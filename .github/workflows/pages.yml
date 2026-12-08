@@ -1,4 +1,4 @@
-name: Deploy Lenny Guides to GitHub Pages
+name: Deploy Lenny Guides — Field Manual to GitHub Pages
 
 on:
   push:
@@ -26,6 +26,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
         run: |

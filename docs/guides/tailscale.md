@@ -202,5 +202,7 @@ Use the laptop for setup, troubleshooting, and heavy work. Use the phone for qui
 
 ## What to read next
 
+- [Mullvad VPN and Tailscale](../systems/mullvad-and-tailscale.md) — fix asymmetric reply drops, boot cgroup races, torrent leaks, and MagicDNS single points of failure when running Mullvad alongside Tailscale.
+- [The Mobile Front Door](../systems/mobile-front-door.md) — expose loopback agent UIs with `tailscale serve` and control sessions safely from your phone.
 - [Herdr guide](herdr.md) — leave coding agents running on `studybox` and reattach from `student-phone`.
 - [Termux guide](termux.md) — turn `student-phone` into a usable SSH client.

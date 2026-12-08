@@ -193,5 +193,6 @@ Use your phone for quick status checks and approvals. Do the heavy setup, coding
 
 ## What to read next
 
+- [The Mobile Front Door](../systems/mobile-front-door.md) — pair Herdr with `tailscale serve`, loopback-bound UIs, and gated phone notifications.
 - [Tailscale guide](tailscale.md) — connect your phone to `studybox` without exposing SSH to the internet.
 - [Termux guide](termux.md) — turn `student-phone` into an SSH client for Herdr.

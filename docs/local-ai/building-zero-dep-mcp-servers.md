@@ -1,0 +1,96 @@
+# Toolsmithing: Zero-Dependency Python MCP Servers
+
+How to bridge real GUI desktop applications—such as Krita 6 (Qt6/PyQt6)—over `0600` Unix domain sockets using Python's standard library alone, with bridge-side undo journals, SHA-1 pixel-diff checks, isolated `Xvfb` + `bubblewrap` integration tests, and lean tool schemas.
+
+## Problem
+
+Most Model Context Protocol (MCP) tutorials wrap Node or Python SDKs with dozens of transitive dependencies and run over local TCP ports (`127.0.0.1` or `0.0.0.0`). On a real desktop workstation, that approach creates three concrete failures:
+
+1. **Fragile runtime trees & startup races:** Heavy virtual environments or `uvx` wrappers break across host Python updates, and shared temp files (like two MCP servers racing on a fixed `state.tmp` -> `state.json` rename) leave servers silently disconnected.
+2. **Broken application undo & unsafe defaults:** GUI plugin APIs often bypass the application's native undo stack (e.g., Krita's Python `Node.setPixelData`, `setOpacity`, and `Filter.apply` do not register with `Ctrl+Z`), while unrestricted scripts or TCP listeners widen the blast radius.
+3. **The 20% context-tax trap:** Attaching bloated global MCP schemas to every worker session pads every LLM turn with thousands of unused schema tokens. Measured across real worker calls, exposing unnecessary desktop-automation and notification MCP schemas raised baseline per-call overhead from **11.9k to 14.8k input tokens (~20% waste)** while giving cheap workers access to tools they never needed.
+
+## What actually works
+
+Build the MCP server as a single auditable Python stdlib process speaking JSON-RPC 2.0 over `stdio`, and bridge it to an in-app plugin (`agent_bridge`) over a user-private (`0600`) Unix domain socket.
+
+```mermaid
+flowchart LR
+    CLI["MCP Client / Agent CLI"] -->|"JSON-RPC 2.0 (stdio)"| MCP["krita_mcp.py (Python stdlib, ~2,700 LOC)"]
+    MCP -->|"JSON lines (Unix socket, chmod 0600)"| BRIDGE["agent_bridge (QLocalServer on Qt event loop)"]
+    BRIDGE -->|"Sequential GUI-thread ops + SHA-1 undo journal"| KRITA["Running Krita 6 Instance"]
+```
+
+Five engineering boundaries keep `krita-mcp` safe and deterministic:
+
+1. **Private Unix socket with live-listener protection:** `agent_bridge` binds `$XDG_RUNTIME_DIR/krita-mcp.sock` (or `$KRITA_MCP_SOCKET`) using `QLocalServer.SocketOption.UserAccessOption` (`chmod 0600`). Before removing an existing socket path, `bridge.py` probes it with `connect()`; if a live Krita instance is serving it, the new instance disables its bridge rather than hijacking the socket.
+2. **Bridge-side undo journal with SHA-1 verification:** Because Krita 6 Python pixel and property calls bypass native `Ctrl+Z`, `agent_bridge` snapshots replaced pixel regions (capped at **48 MB per edit**, **192 MB per document**) and prior property values per document. On `krita_undo`, it hashes the current region with **SHA-1** before restoring pixels so intervening manual brushstrokes are never silently overwritten.
+3. **Deterministic bounds & disabled-by-default code execution:** `rules.py` mirrors validation on both sides: symlink-resolved file paths limited to `$HOME` and `/tmp`, 16,384 px/side and 100 MP document ceilings, 500 shapes / 20,000 points per draw call, 1 MB max JSON payload, 2048 px max `krita_view` export, an action allow-list excluding quit/close/modal dialogs, and `krita_run_script` disabled unless Krita starts with `KRITA_MCP_ALLOW_SCRIPT=1`.
+4. **Refuse to edit `kritarc` while Krita is open:** Krita overwrites `~/.config/kritarc` on shutdown, so `install.sh` checks whether Krita is running and leaves `kritarc` untouched rather than writing config changes that vanish on exit.
+5. **Lean, scoped tool catalogs:** Keep each MCP server focused on one domain (`26` `krita_*` tools here), truncate oversized payloads at the broker boundary (preventing raw file dumps from blowing up context windows), and attach desktop/GUI MCPs only to sessions explicitly doing GUI work.
+
+## Config and commands
+
+Verify the socket bridge without installing third-party Python packages:
+
+```bash
+git clone https://github.com/lennertvhoy/krita-mcp.git
+cd krita-mcp
+
+# Preview symlinks and kritarc updates without writing
+./install.sh --dry-run
+
+# Install plugin symlink + launcher (updates kritarc only while Krita is closed)
+./install.sh
+
+# Verify live Unix socket connectivity from the stdlib launcher
+krita-mcp --check
+```
+
+Minimal MCP client registration (`mcpServers` JSON):
+
+```json
+{
+  "mcpServers": {
+    "krita": {
+      "command": "/path/to/krita-mcp/krita-mcp"
+    }
+  }
+}
+```
+
+### Headless `Xvfb` + `bubblewrap` CI integration tests
+
+Krita 6.0.4 segfaults at startup under `QT_QPA_PLATFORM=offscreen` because Qt's clipboard object is null during initialization. To run real end-to-end integration tests in CI without touching the host's running Krita instance or `~/.config`, `tests/private_krita.py` isolates a headless Krita inside `bubblewrap` (`bwrap`) and `Xvfb`:
+
+- Fresh `tmpfs` over `/tmp` (hides the host's `/tmp/qtsingleapp-Krita*` single-instance lock so test Krita never forwards args to the user's GUI window) and `/run/user/<uid>`.
+- `--unshare-net`, `--unshare-ipc`, and `--unshare-pid` (when `bwrap` exits, every child dies cleanly).
+- Private temp `HOME`, `XDG_*` directories, and a short `/tmp/kmcp-*` root (keeping `AF_UNIX` socket paths well under the ~100-byte kernel limit).
+- Private `Xvfb` display (`QT_QPA_PLATFORM=xcb`, `DISPLAY=:77`).
+
+```bash
+# Pure-Python unit tests (27 tests against fake Unix socket bridge; ~4.4 s, no Krita required)
+python3 -B -m unittest -v tests.test_krita_mcp
+
+# Syntax checks across all scripts and plugin files
+bash -n install.sh register.sh krita-mcp
+python3 -B -m py_compile krita_mcp.py kritarc_switch.py mcp_json_entry.py pykrita/agent_bridge/*.py tests/*.py
+
+# Isolated end-to-end integration tests (requires krita, bwrap, and Xvfb)
+python3 -B -m unittest -v tests.test_integration
+```
+
+## Failure modes and honest limits
+
+- **Linux & Krita 6 only:** `krita-mcp` relies on Unix domain sockets and Krita 6's Qt6/PyQt6 APIs. Krita 5 (Qt5), macOS, and Windows are unsupported.
+- **Sequential GUI-thread execution:** `agent_bridge` executes all requests sequentially on Krita's main Qt event loop to avoid thread-safety crashes; heavy filters or large canvases block subsequent tool calls until finished.
+- **Interleaved manual strokes vs. `krita_undo`:** Because pixel edits bypass Krita's native undo stack, painting manually between two agent calls triggers the SHA-1 mismatch guard rather than letting `krita_undo` silently wipe your manual stroke.
+- **No auto-launch:** If Krita is not already running with `agent_bridge` enabled, every tool fails cleanly with a one-sentence error instead of spawning GUI windows behind the user's back.
+- **Zero-dep scope boundary:** Pure stdlib works cleanly for local `stdio` + Unix-socket bridges; remote HTTP/SSE transport, OAuth, or binary streaming protocols justify external libraries or a small compiled Go/Rust binary once complexity outgrows stdlib `json` + `socket`.
+
+## Further reading
+
+- Primary repository: [lennertvhoy/krita-mcp](https://github.com/lennertvhoy/krita-mcp)
+- Headless GUI isolation for agents: [Headless Agent Desktop](../safety/headless-agent-desktop.md)
+- Tool-boundary security & prompt-injection limits: [Boundaries](../safety/boundaries.md)
+- Routing & avoiding the 20% schema tax: [Local AI vs. Frontier Cloud Routing](local-vs-cloud-routing.md)

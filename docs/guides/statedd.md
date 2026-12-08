@@ -1,5 +1,9 @@
 # StateDD
 
+!!! warning "Legacy guide — superseded by ProjectState v6"
+    **StateDD has evolved into [ProjectState v6](../workflows/projectstate.md).**
+    The 8-file StateDD layout below is preserved for older links so existing bookmarks do not 404. For active projects, use the 4-file v6 core, external journey receipts, and host hooks documented in [ProjectState v6](../workflows/projectstate.md) and [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template).
+
 ## One-line summary
 
 StateDD keeps your project's current status, decisions, backlog, validation evidence, and session handoffs inside the same Git repo where the agent works, so the repo is always the single source of truth.

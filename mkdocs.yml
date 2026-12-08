@@ -1,5 +1,5 @@
-site_name: Lenny Guides
-site_description: Practical guides for safe, effective AI-coding-agent workflows.
+site_name: Lenny Guides — Field Manual
+site_description: Practical field manual for AI coding workflows, Linux systems, local AI, teaching labs, and The Last Light.
 site_url: https://lennertvhoy.github.io/Lenny_Guides/
 repo_url: https://github.com/lennertvhoy/Lenny_Guides
 edit_uri: edit/main/docs/
@@ -25,10 +25,27 @@ theme:
   features:
     - navigation.tabs
     - navigation.sections
-    - navigation.expand
     - navigation.top
     - search.suggest
     - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - footnotes
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - tables
+  - toc:
+      permalink: true
 
 extra_css:
   - assets/css/extra.css
@@ -48,17 +65,79 @@ plugins:
           build: true
 
 nav:
-  - Home: index.md
-  - Getting Started:
-      - Student Setup: getting-started/student-setup.md
-  - Guides:
-      - Herdr: guides/herdr.md
-      - Tailscale: guides/tailscale.md
-      - Termux: guides/termux.md
-      - StudyDD: guides/studydd.md
-      - StateDD: guides/statedd.md
-  - Safety:
-      - Boundaries: safety/boundaries.md
+  - Home:
+      - Field Manual: index.md
+      - Essays:
+          - Conscious Delegation: essays/conscious-delegation.md
+          - Why Plain Files Win: essays/why-plain-files-win.md
+      - Interactive Tools:
+          - 2022–2026 Builder Timeline: interactive/timeline.md
+          - Delegation & Compute Router: interactive/delegation-router.md
+  - Ideas & Archive:
+      - Ideas & Open Problems: ideas/ideas-and-open-problems.md
+      - 4 Years of Field Notes: ideas/field-notes-and-history.md
+      - Project Graveyard: ideas/project-graveyard.md
+      - Turtles All the Way Down: ideas/turtles-to-silicon.md
+  - AI Playbooks:
+      - Workflows:
+          - ProjectState: workflows/projectstate.md
+          - StudyState: workflows/studystate.md
+          - Wave Orchestration: workflows/wave-orchestration.md
+          - Reusable Skills: workflows/reusable-skills.md
+          - Templates & Checklists: workflows/templates-and-checklists.md
+      - Safety:
+          - Boundaries: safety/boundaries.md
+          - Secret Hygiene & Exports: safety/secret-hygiene-and-exports.md
+          - Headless Agent Desktop: safety/headless-agent-desktop.md
+  - Prompts & Postmortems:
+      - Prompt Patterns: prompts/prompt-patterns.md
+      - Agent Failure Modes: prompts/agent-failure-modes.md
+      - Decisions & Heuristics: prompts/decisions-and-heuristics.md
+      - No-BS Glossary & Theses: prompts/no-bs-glossary.md
+  - Linux & Local AI:
+      - Linux:
+          - Arch & Omarchy Daily Driver: linux/arch-omarchy-daily-driver.md
+          - Wayland Hotplug & Ergonomics: linux/wayland-hotplug-and-ergonomics.md
+          - Wayland Raw Accel & Input: linux/wayland-raw-accel-and-input.md
+          - Gaming Coexistence & X3D: linux/gaming-coexistence-and-x3d.md
+          - Wine & Proton Traps: linux/wine-and-proton-traps.md
+          - Backups & Disk Survival: linux/backups-and-disk-survival.md
+          - Dotfiles & Scripts: linux/dotfiles-and-scripts.md
+      - Local AI:
+          - ROCm Local TTS & VRAM: local-ai/rocm-local-tts-and-vram.md
+          - Zero-Dep MCP Servers: local-ai/building-zero-dep-mcp-servers.md
+          - Local vs. Cloud Routing: local-ai/local-vs-cloud-routing.md
+          - Benchmarks & Experiments: local-ai/benchmarks-and-experiments.md
+  - Systems & Teaching:
+      - Getting Started:
+          - Student Setup: getting-started/student-setup.md
+      - Systems & Networking:
+          - Herdr: guides/herdr.md
+          - Tailscale: guides/tailscale.md
+          - Termux: guides/termux.md
+          - Mullvad & Tailscale: systems/mullvad-and-tailscale.md
+          - Mobile Front Door: systems/mobile-front-door.md
+      - Teaching:
+          - Hands-On Labs & Checklists: teaching/hands-on-labs-and-checklists.md
+      - Legacy Guides:
+          - "StateDD (Legacy → ProjectState)": guides/statedd.md
+          - "StudyDD (Legacy → StudyState)": guides/studydd.md
+  - The Last Light:
+      - Overview: book/index.md
+      - Front Matter: book/front-matter.md
+      - "Part I: What Is Happening": book/part-1-diagnosis.md
+      - "Part II: Inside the Mind": book/part-2-the-mind.md
+      - "Part III: The Practical Core": book/part-3-practical-core.md
+      - "Part IV: The Civilizational Horizon": book/part-4-civilizational-horizon.md
+      - "Part V: The Culmination": book/part-5-culmination.md
+      - Appendices:
+          - "Appendix A: Decision Tree": book/appendix-a-decision-tree.md
+          - "Appendix B: Maturity Ladder": book/appendix-b-maturity-ladder.md
+          - "Appendix C: Cognitive Debt Plan": book/appendix-c-cognitive-debt.md
+          - "Appendix D: Classroom Toolkit": book/appendix-d-classroom-toolkit.md
+          - "Appendix E: Professional Guides": book/appendix-e-professional-guides.md
+          - "Appendix F: Governance Starter Kit": book/appendix-f-governance-starter-kit.md
+          - "Appendix G: Sources & Further Reading": book/appendix-g-sources.md
 
 extra:
   social:

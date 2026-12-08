@@ -1,26 +1,29 @@
-# Lenny Guides
+# Lenny Guides — Field Manual
 
-Public bilingual guides for safe, effective AI-coding-agent workflows.
+Practical field manual for AI coding workflows, prompts and failure postmortems, Arch/Wayland Linux systems, local AI infrastructure, teaching labs, and *The Last Light*.
 
 **Live site:** https://lennertvhoy.github.io/Lenny_Guides/
 
-## What is this?
+> Consolidates the original `Lenny_Guides` repository, four years of hands-on AI/Linux/systems notes, and *The Last Light* into a single bilingual publication.
 
-Lenny Guides is a knowledge base for students, teachers, and solo builders who want to work with AI coding agents without losing control of their projects, secrets, or sanity.
+## Structure
 
-Each guide explains **why** a step matters, not just **what** to type. English is the canonical language; Dutch translations are available for students who need them.
+- **Home** — Field manual overview, foundational essays (`essays/`), and interactive tools (`interactive/`).
+- **Ideas & Archive** — Open problems, 4-year field notes, project graveyard, and from-chat-to-silicon explainer (`ideas/`).
+- **AI Playbooks** — Repo-first workflows (`ProjectState`, `StudyState`), wave orchestration, reusable skills, templates, and operational safety boundaries (`workflows/`, `safety/`).
+- **Prompts & Postmortems** — Concrete prompt patterns, observed agent failure modes, engineering heuristics, and no-BS glossary (`prompts/`).
+- **Linux & Local AI** — Daily-driver Arch/Omarchy notes, Wayland ergonomics, input acceleration, X3D/gaming coexistence, Wine/Proton fixes, disk survival, dotfiles, ROCm local TTS, zero-dependency MCP servers, local-vs-cloud routing, and benchmarks (`linux/`, `local-ai/`).
+- **Systems & Teaching** — Student setup, Herdr, Tailscale, Termux, Mullvad + Tailscale split tunneling, mobile front door, classroom lab checklists, and legacy StateDD/StudyDD redirects (`getting-started/`, `guides/`, `systems/`, `teaching/`).
+- **The Last Light** — Rescued 22-chapter book edition with 7 appendices (`docs/book/`).
 
-## Start here
+English (`en`) is the canonical language. Dutch translations (`.nl.md`) are served via `mkdocs-static-i18n` with fallback to English and kept consistent using `docs/TRANSLATION_GLOSSARY.md`.
 
-- [Student setup](https://lennertvhoy.github.io/Lenny_Guides/getting-started/student-setup/) — Build a safe, mobile-friendly workspace with Herdr, Tailscale, Termux, StudyDD, and StateDD.
+## Repository layout
 
-## Repository structure
-
-- `docs/` — Markdown source for all guides.
-- `mkdocs.yml` — Site configuration.
-- `requirements.txt` — Pinned Python dependencies.
-- `.github/workflows/pages.yml` — GitHub Actions deploy pipeline.
-- StateDD files (`AGENTS.md`, `STATUS.md`, `PROJECT_STATE.yaml`, etc.) — Repo-first project governance.
+- `docs/` — Markdown source for all guides, essays, and book chapters.
+- `mkdocs.yml` — MkDocs Material configuration, Mermaid fences, i18n, and navigation.
+- `requirements.txt` — Pinned Python dependencies (`mkdocs`, `mkdocs-material`, `mkdocs-static-i18n`).
+- `.github/workflows/pages.yml` — Strict CI build (`mkdocs build --strict`) and GitHub Pages deployment.
 
 ## Local development
 
@@ -31,8 +34,16 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-Then open http://127.0.0.1:8000/Lenny_Guides/.
+Then open `http://127.0.0.1:8000/Lenny_Guides/`.
+
+To verify there are no broken links or missing navigation targets before pushing:
+
+```bash
+mkdocs build --strict
+```
 
 ## License
 
-See [LICENSE](LICENSE) for details.
+Dual-licensed by Lennert Van Hoyweghen:
+- **Code, templates, and site configuration:** [MIT License](LICENSE)
+- **Editorial content, guides, and *The Last Light*:** [CC BY-SA 4.0](LICENSE)

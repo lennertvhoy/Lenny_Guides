@@ -163,5 +163,6 @@ Treat Termux as a read-only or quick-check companion, not a replacement for your
 
 ## What to read next
 
+- [The Mobile Front Door](../systems/mobile-front-door.md) — combine Termux, `tailscale serve`, loopback auth, Herdr, and rate-limited push alerts into a complete mobile workflow.
 - Read the [Herdr guide](herdr.md) for running background jobs on your study machine.
 - Read the [Tailscale guide](tailscale.md) for reaching `studybox` safely from anywhere without opening ports.

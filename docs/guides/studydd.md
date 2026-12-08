@@ -1,5 +1,9 @@
 # StudyDD
 
+!!! warning "Legacy guide — superseded by StudyState"
+    **StudyDD has evolved into [StudyState](../workflows/studystate.md).**
+    This page is preserved so existing bookmarks do not 404. For active learning repositories with FSRS-5 spaced repetition, conservative readiness grading, and 400-day CI verification, follow [StudyState](../workflows/studystate.md) and [StudyState_Template](https://github.com/lennertvhoy/StudyState_Template).
+
 ## One-line summary
 
 StudyDD keeps your learning topic, sources, weak points, review schedule, and proof of understanding inside the same Git repo where your agent works, so nothing is lost between sessions.
