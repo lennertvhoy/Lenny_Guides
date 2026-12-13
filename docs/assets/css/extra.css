@@ -1,102 +1,102 @@
 /* Lenny Guides — Field Manual
- * Minimal, high-contrast editorial theme. No gradients, no neon accents.
- * Harmonized with the Workshop Hub (lennertvhoy.github.io) warm-amber palette.
+ * Minimal, high-contrast editorial theme aligned with Warm Catppuccin Mocha / Latte
+ * (lennertvhoy/omarchy-warm-catppuccin-theme).
  */
 
 :root {
-  --fg-accent-dark: #d9a441;
-  --fg-accent-light: #85510a;
-  --fg-link-dark: #7db4e8;
-  --fg-link-light: #1a5ca3;
+  --fg-accent-dark: #eba0ac;
+  --fg-accent-light: #762f44;
+  --fg-link-dark: #89b4fa;
+  --fg-link-light: #244574;
 }
 
-/* --- Dark scheme (default) --- */
+/* --- Dark scheme (default: Warm Catppuccin Mocha) --- */
 [data-md-color-scheme="slate"] {
   color-scheme: dark;
 
-  --md-default-bg-color: #141619;
-  --md-default-fg-color: #e6e8ec;
-  --md-default-fg-color--light: #b6bcc6;
-  --md-default-fg-color--lighter: #939ba8;
-  --md-default-fg-color--lightest: #2a2e35;
+  --md-default-bg-color: #1e1e2e;
+  --md-default-fg-color: #cdd6f4;
+  --md-default-fg-color--light: #bac2de;
+  --md-default-fg-color--lighter: #9399b2;
+  --md-default-fg-color--lightest: #313244;
 
-  --md-primary-fg-color: #101215;
-  --md-primary-fg-color--light: #1c1f24;
-  --md-primary-fg-color--dark: #0b0c0e;
-  --md-primary-bg-color: #e6e8ec;
-  --md-primary-bg-color--light: #b6bcc6;
+  --md-primary-fg-color: #181825;
+  --md-primary-fg-color--light: #242436;
+  --md-primary-fg-color--dark: #11111b;
+  --md-primary-bg-color: #cdd6f4;
+  --md-primary-bg-color--light: #bac2de;
 
   --md-accent-fg-color: var(--fg-accent-dark);
-  --md-accent-fg-color--transparent: rgba(217, 164, 65, 0.14);
-  --md-accent-bg-color: #101215;
+  --md-accent-fg-color--transparent: rgba(235, 160, 172, 0.15);
+  --md-accent-bg-color: #11111b;
 
-  --md-typeset-color: #e6e8ec;
+  --md-typeset-color: #cdd6f4;
   --md-typeset-a-color: var(--fg-link-dark);
 
-  --md-code-bg-color: #1b1e23;
-  --md-code-fg-color: #e6e8ec;
+  --md-code-bg-color: #181825;
+  --md-code-fg-color: #cdd6f4;
 
-  --md-typeset-table-color: #2a2e35;
-  --md-typeset-table-head-color: #b6bcc6;
+  --md-typeset-table-color: #313244;
+  --md-typeset-table-head-color: #bac2de;
 
-  --md-admonition-bg-color: #191c21;
-  --md-admonition-fg-color: #e6e8ec;
+  --md-admonition-bg-color: #242436;
+  --md-admonition-fg-color: #cdd6f4;
 
-  --md-footer-bg-color: #101215;
-  --md-footer-bg-color--dark: #0b0c0e;
-  --md-footer-fg-color: #d0d5dd;
-  --md-footer-fg-color--light: #a6aeb9;
-  --md-footer-fg-color--lighter: #8b93a0;
+  --md-footer-bg-color: #181825;
+  --md-footer-bg-color--dark: #11111b;
+  --md-footer-fg-color: #cdd6f4;
+  --md-footer-fg-color--light: #bac2de;
+  --md-footer-fg-color--lighter: #9399b2;
 
-  --editorial-surface: #1b1e23;
-  --editorial-border: #2a2e35;
-  --editorial-rule: #252930;
-  --scroll-shadow-edge: rgba(0, 0, 0, 0.48);
+  --editorial-surface: #242436;
+  --editorial-border: #313244;
+  --editorial-rule: #313244;
+  --scroll-shadow-edge: rgba(17, 17, 27, 0.55);
 }
 
-/* --- Light scheme --- */
+/* --- Light scheme (Warm Uncoated Paper) --- */
 [data-md-color-scheme="default"] {
   color-scheme: light;
 
-  --md-default-bg-color: #fafaf8;
-  --md-default-fg-color: #1c1a17;
-  --md-default-fg-color--light: #47433c;
-  --md-default-fg-color--lighter: #5f5a51;
-  --md-default-fg-color--lightest: #dedcd5;
+  --md-default-bg-color: #faf6ef;
+  --md-default-fg-color: #252433;
+  --md-default-fg-color--light: #45475a;
+  --md-default-fg-color--lighter: #585b70;
+  --md-default-fg-color--lightest: #d8d0c6;
 
-  --md-primary-fg-color: #f3f2ee;
-  --md-primary-fg-color--light: #fafaf8;
-  --md-primary-fg-color--dark: #e6e4dd;
-  --md-primary-bg-color: #1c1a17;
-  --md-primary-bg-color--light: #47433c;
+  --md-primary-fg-color: #eee8df;
+  --md-primary-fg-color--light: #faf6ef;
+  --md-primary-fg-color--dark: #e6dfd5;
+  --md-primary-bg-color: #252433;
+  --md-primary-bg-color--light: #45475a;
 
   --md-accent-fg-color: var(--fg-accent-light);
-  --md-accent-fg-color--transparent: rgba(133, 81, 10, 0.12);
-  --md-accent-bg-color: #fafaf8;
+  --md-accent-fg-color--transparent: rgba(118, 47, 68, 0.12);
+  --md-accent-bg-color: #faf6ef;
 
-  --md-typeset-color: #1c1a17;
+  --md-typeset-color: #252433;
   --md-typeset-a-color: var(--fg-link-light);
 
-  --md-code-bg-color: #f1f0eb;
-  --md-code-fg-color: #1c1a17;
+  --md-code-bg-color: #eee8df;
+  --md-code-fg-color: #252433;
 
-  --md-typeset-table-color: #dedcd5;
-  --md-typeset-table-head-color: #47433c;
+  --md-typeset-table-color: #d8d0c6;
+  --md-typeset-table-head-color: #45475a;
 
-  --md-admonition-bg-color: #f4f3ef;
-  --md-admonition-fg-color: #1c1a17;
+  --md-admonition-bg-color: #fffdf8;
+  --md-admonition-fg-color: #252433;
 
-  /* Explicit dark-on-warm-beige footer tokens (>= 5.5:1 WCAG AA contrast) */
-  --md-footer-bg-color: #f3f2ee;
-  --md-footer-bg-color--dark: #e6e4dd;
-  --md-footer-fg-color: #1c1a17;
-  --md-footer-fg-color--light: #524d45;
-  --md-footer-fg-color--lighter: #6b655b;
+  /* Explicit dark-on-Warm-Paper footer tokens (>= 7:1 WCAG AAA contrast) */
+  --md-footer-bg-color: #eee8df;
+  --md-footer-bg-color--dark: #e6dfd5;
+  --md-footer-fg-color: #252433;
+  --md-footer-fg-color--light: #45475a;
+  --md-footer-fg-color--lighter: #585b70;
 
-  --editorial-surface: #f3f2ee;
-  --editorial-border: #d9d5cb;
-  --editorial-rule: #e4e2da;
-  --scroll-shadow-edge: rgba(28, 26, 23, 0.2);
+  --editorial-surface: #fffdf8;
+  --editorial-border: #d8d0c6;
+  --editorial-rule: #e2dad0;
+  --scroll-shadow-edge: rgba(37, 36, 51, 0.2);
 }
 
 /* --- Header & navigation --- */
