@@ -46,7 +46,7 @@ Part One is the diagnosis: what is actually happening inside classrooms, server 
 
 [pause 1200ms]
 
-Chapter One is The Mirror. Two adult learners sat three desks apart on a Tuesday evening with the same assignment: explain subnetting with a real example and show your work. Both had the same AI tool. One typed: just write the essay for me, I need it for tomorrow. The other typed: I think a slash twenty-six mask gives sixty-two usable hosts because six bits remain, test my reasoning and give me a tricky counterexample.
+Chapter One is The Mirror. Two adult learners sat three desks apart on a Tuesday evening with the same assignment: explain subnetting with a real example and show your work. Both had the same AI tool. One typed: just write the essay for me about subnetting, I need it for tomorrow. The other typed: explain subnetting like I am a network admin who has only worked with IPv6 and is confused about why IPv4 subnet masks exist — and then worked the binary AND operation by hand, checked her mistakes, and wrote a small script to verify her subnets.
 
 [pause 1200ms]
 
@@ -66,7 +66,7 @@ Chapter Three names the hidden cost of getting this wrong: The Half-Sleep, and c
 
 [pause 1200ms]
 
-Meet a careful network administrator in her early thirties. Under deadline pressure, she needed to split a subnet across three floors, add OSPF neighbor adjacencies, redistribute static routes with an external metric of two hundred, and enable MD5 authentication. She asked AI to draft the config, skimmed the clean syntax, verified that neighbor adjacencies came up full, and moved on. For six weeks, packets flowed smoothly.
+Meet a careful network administrator who, three days earlier under deadline pressure, asked AI to draft an OSPF configuration, skimmed the clean syntax, verified that neighbor adjacencies came up full, and moved on. For three days, packets flowed smoothly.
 
 [pause 1200ms]
 
@@ -96,7 +96,7 @@ On that couch, the illusion that my identity equaled my output vanished. Every s
 
 [pause 1500ms]
 
-Chapter Five examines Upward Migration. Imagine a seventeen-year-old student in evening math reaching instinctively for her Casio calculator before I even finished asking whether three hundred forty-two times eighteen was closer to six thousand or six thousand five hundred. Without the keypad, she had no sense of magnitude left.
+Chapter Five examines Upward Migration. Think back to the student in math class reaching instinctively for a Casio calculator before checking whether forty-seven times sixty-two was closer to two thousand eight hundred or three thousand. Without the keypad, the sense of magnitude had faded.
 
 [pause 1200ms]
 

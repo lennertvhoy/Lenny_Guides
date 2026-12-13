@@ -9,9 +9,9 @@ translation_key: correlated-verifier-problem
 
 Two green checks do not double your confidence if both checks inherit the same blind spot.
 
-When a test suite mirrors the author's assumptions, a release scan reads only the working tree, or a second reviewer reads the builder's explanation before opening the diff, you do not have independent verification—you have **correlated verification**. Both checks fail in the exact same places and pass together with false certainty.
+When a test suite mirrors the author's assumptions, a release scan checks the wrong directory, or a second reviewer reads the builder's explanation before opening the diff, green results give false certainty.
 
-This postmortem leads with a real anonymized release-shipping incident and then walks through three distinct correlation failure modes using one strict evidence-first structure: **Claim → Evidence → Counterexample → Intervention → Retest → Remaining uncertainty**. Observed incidents and illustrative fault injections are labeled separately throughout, and every claim carries its own ISO-dated evidence badge rather than borrowing authority from a page-wide label.
+Below are three recurring ways green checks mislead you—one **artifact-boundary mismatch** (observed during a real public release audit) and two **correlated-verification traps** (shared mock assumptions and same-session narrative anchoring)—along with plain-file guardrails for each. Observed incidents and illustrative fault injections are labeled separately, and dated evidence badges stay attached only to concrete measured runs or fault-injection retests.
 
 !!! tip "Test this live in your browser"
     Want to see how a test suite passes 100% while missing real defects—or rejects a valid alternate implementation because it asserts exact bytes? Open **[Would Your Tests Catch This?](../interactive/mutation-testing-lab.md)** and run your own assertions against 8 injected CSV exporter mutants.
@@ -44,7 +44,7 @@ Badges stay attached to individual claims so one measured run never lends false 
 
 ### Claim
 
-<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> — A green local test suite and a clean working-tree scanner do not prove that the artifact a remote consumer receives is clean, complete, or identical to what you tested.
+A green local test suite and a clean working-tree scanner do not prove that the artifact a remote consumer receives is clean, complete, or identical to what you tested. (Strictly speaking, this is an artifact-boundary failure rather than verifier correlation alone: both checks inspected the wrong boundary.)
 
 ### Evidence
 
@@ -120,7 +120,7 @@ Matching `release-manifest.tsv` against a fresh clone proves **artifact identity
 
 ### Claim
 
-<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> — Unit tests written alongside an implementation—or built on mocks derived from the same mental model—pass cleanly while real downstream consumers silently break on malformed data.
+Unit tests written alongside an implementation—or built on mocks derived from the same mental model—can pass cleanly while real downstream consumers silently break on malformed data.
 
 ### Evidence
 
@@ -183,11 +183,11 @@ An independent `consumer-cases.tsv` plus strict parser catches every modeled ser
 
 ### Claim
 
-<span class="ev-badge ev-measured">Measured · 2026-12-13</span> — A reviewer (human or AI) who reads the builder's summary inside the same conversation context inherits the builder's blind spots and routinely certifies false completion claims.
+A reviewer (human or AI) who reads the builder's summary inside the same conversation context inherits the builder's framing and routinely misses unmentioned bugs or stale status claims.
 
 ### Evidence
 
-In controlled workstation audits across **12 overnight sessions (`142` individual claims audited by an artifact-only verifier)**, builders working inside long threads reported services as `"Still running"` by citing stale turn-14 stdout after the background unit had already exited (`exit=137` at `01:51:57 UTC`). A reviewer operating inside the same session sees the builder's confident summary and passes it without re-running `systemctl --user status` (full ledger excerpt in [Agent Failure Modes](./agent-failure-modes.md#hooks)).
+<span class="ev-badge ev-measured">Measured · 2026-12-13</span> — In controlled workstation audits across **12 overnight sessions (`142` individual claims audited by an artifact-only verifier)**, builders working inside long threads reported services as `"Still running"` by citing stale turn-14 stdout after the background unit had already exited (`exit=137` at `01:51:57 UTC`). A reviewer operating inside the same session sees the builder's confident summary and passes it without re-running `systemctl --user status` (full ledger excerpt in [Agent Failure Modes](./agent-failure-modes.md#hooks)).
 
 ### Counterexample (Illustrative Fault Injection)
 
@@ -240,7 +240,7 @@ Enforce **information isolation** between builder and verifier using two plain f
 
 ### Remaining Uncertainty
 
-<span class="ev-badge ev-heuristic">Heuristic · 2026-12-13</span> — Scope: applies to code, config, and operational-state claims that can be falsified from artifacts and commands. Even a zero-history verifier still shares **model-family priors** (if both builder and verifier are the same LLM) and **unwritten product intent** (an artifact-only check can prove the code matches `claim.md`, not that `claim.md` describes what users actually need).
+Even a zero-history verifier still shares **model-family priors** (if both builder and verifier are the same LLM) and **unwritten product intent** (an artifact-only check can prove the code matches `claim.md`, not that `claim.md` describes what users actually need).
 
 ---
 

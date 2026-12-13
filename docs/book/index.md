@@ -1,20 +1,21 @@
 ---
 title: Overview
-description: Overview, interactive reading tracks, operational worksheets, word counts, and practical Almanac & Monograph cross-links for The Last Light—a 22-chapter (~134,300-word) open field guide to AI, agency, and Conscious Delegation.
+description: Overview, reading tracks, operational worksheets, and ecosystem links for The Last Light — an exploratory 22-chapter (~134,000-word) open book draft on AI, agency, and delegation.
 lang: en
 translation_key: book-overview
 ---
 
 # The Last Light: How to Stay Human When Everything Can Be Outsourced
 
-**A Field Guide to AI, Agency, and Conscious Delegation**
+**An open book draft on AI, human judgment, and delegation**
 
-> *Outsource the burden. Preserve the judgment. Migrate upward. Govern the transformation.*
+!!! note "Author's note on genre & drafting"
+    *The Last Light* is an **exploratory, reflective book draft**, separate from the measured technical postmortems and tool benchmarks in the rest of Lenny Guides. Classroom and workplace vignettes in this draft are composites drawn from teaching experience rather than controlled studies, and parts of the manuscript were drafted with AI assistance as a live test of editing and conscious delegation. For measured hardware runs and concrete engineering notes, start with [Field Notes](https://lennertvhoy.github.io/field-notes/) or [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/).
 
-**The Last Light** is an open 22-chapter book (**~134,300 words**, roughly **10 hours** cover-to-cover at 225 WPM, CC BY-SA 4.0) examining cognitive debt, upward skill migration, verification, State Driven Development, insight-proof classroom design, and civilizational governance. Every chapter includes typography controls (`Aa`), a sticky chapter jumper, distraction-free Focus Mode, and direct links into the live labs and field manual.
+**The Last Light** is a free 22-chapter open book draft (**about 134,000 words**, CC BY-SA 4.0) exploring cognitive debt, verification, classroom design, and what happens to human judgment when execution becomes cheap. Every chapter includes typography controls (`Aa`), a sticky chapter jumper, and Focus Mode.
 
 <div class="almanac-hub-strip">
-  <span>Part of the open engineering ecosystem at <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> — alongside the <a href="../">Builder's Almanac</a>, <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents (30-min Distillate + Audio)</a>, and <a href="https://lennertvhoy.github.io/field-notes/">Field Notes</a>.</span>
+  <span>Part of <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> alongside <a href="../">Lenny Guides</a>, <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents (Guide + Audio)</a>, and <a href="https://lennertvhoy.github.io/field-notes/">Field Notes</a>.</span>
   <span><a href="#audio-guide">&#9654; Listen (37 min)</a> · <a href="front-matter/">Start reading →</a> · <a href="../nl/book/">Nederlands (NL)</a></span>
 </div>
 
@@ -101,9 +102,9 @@ Pick the depth that matches your question today—every surface reinforces the o
     <span class="book-progression-desc">Match 11 real agent, test, Linux, or classroom failures straight to the first deterministic check.</span>
   </a>
   <a class="book-progression-step" href="https://lennertvhoy.github.io/governing-ai-agents/">
-    <span class="book-progression-num">02 · Understand · 30 min / 50 min audio</span>
+    <span class="book-progression-num">02 · Practical Guide · 9 chapters / 50 min audio</span>
     <span class="book-progression-title">Governing AI Agents</span>
-    <span class="book-progression-desc">Four-year engineering distillate, 12 real setups, Teaching Edition PDF, and 8-chapter audio guide.</span>
+    <span class="book-progression-desc">Plain-English notes on shared local memory, independent checks, 12 small local tools, PDF, and audio.</span>
   </a>
   <a class="book-progression-step" href="../#interactive-labs">
     <span class="book-progression-num">03 · Experiment · 5 live labs</span>
@@ -111,9 +112,9 @@ Pick the depth that matches your question today—every surface reinforces the o
     <span class="book-progression-desc">Run mutation testing, context-burn math, FSRS-5 memory decay, and compute routing live in your browser.</span>
   </a>
   <div class="book-progression-step is-current" aria-current="page">
-    <span class="book-progression-num">04 · Master · You are here</span>
-    <span class="book-progression-title">The Last Light (Open Book)</span>
-    <span class="book-progression-desc">22 chapters + 7 printable toolkits covering human agency, cognitive debt, teaching, and governance.</span>
+    <span class="book-progression-num">04 · Reflective Draft · You are here</span>
+    <span class="book-progression-title">The Last Light (Open Book Draft)</span>
+    <span class="book-progression-desc">22 chapters + 7 printable worksheets on human judgment, cognitive debt, teaching, and delegation.</span>
   </div>
 </div>
 
@@ -121,7 +122,7 @@ Pick the depth that matches your question today—every surface reinforces the o
 
 ## Pick a Curated Reading Track
 
-You do not need to read 134,300 words linearly to extract the operational core. Choose the track that matches your role and check stops off locally in your browser (zero tracking; stored only on your device):
+You do not need to read ~134,000 words cover to cover. Choose a track below and check stops off locally in your browser (zero tracking; stored only on your device):
 
 <div class="book-tracks-toolbar">
   <span><strong>4 role-based tracks</strong> (+ Full Cover-to-Cover below) — progress stays local in your browser.</span>

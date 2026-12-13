@@ -7,14 +7,14 @@ translation_key: correlated-verifier-problem
 
 # Het gecorreleerde-verificatieprobleem
 
-Twee groene vinkjes verdubbelen je zekerheid niet wanneer beide controles precies dezelfde blinde vlek delen.
+Twee groene vinkjes verdubbelen je zekerheid niet wanneer beide controles dezelfde blinde vlek delen.
 
-Zodra een testsuite de aannames van de bouwer spiegelt, een release-scan enkel de werkmap leest of een tweede reviewer eerst het verhaal van de fixer leest vóór hij de diff opent, heb je geen onafhankelijke verificatie — je hebt **gecorreleerde verificatie**. Beide controles vallen uit op exact dezelfde randgevallen en geven samen groen licht met valse zekerheid.
+Zodra een testsuite dezelfde aannames gebruikt als de code, een release-scan op de verkeerde map draait of een tweede reviewer de uitleg van de bouwer leest voordat hij de diff opent, geeft een groen resultaat valse zekerheid.
 
-Dit postmortem vertrekt vanuit een echt, geanonimiseerd opleveringsincident en werkt drie afzonderlijke correlatievalkuilen uit volgens één vast bewijsschema: **Claim → Bewijs → Tegenvoorbeeld → Ingreep → Hertest → Resterende onzekerheid**. Waargenomen incidenten en illustratieve foutinjecties staan expliciet apart gelabeld, en elke claim draagt zijn eigen ISO-gedateerde bewijsbadge in plaats van schijnzekerheid te lenen van één paginalabel.
+Hieronder staan drie veelvoorkomende valkuilen — één **verkeerde artefactgrens** (waargenomen bij een echte publieke release-audit) en twee vormen van **gecorreleerde verificatie** (gedeelde mock-aannames en tunnelvisie in dezelfde sessie) — telkens met een praktisch vangnet in platte bestanden. Echte incidenten en illustratieve foutinjecties staan apart gelabeld, en gedateerde badges hangen alleen aan concrete metingen of herhaalbare proeven.
 
 !!! tip "Test dit live in je browser"
-    Wil je zelf ervaren hoe een testsuite 100% groen kleurt terwijl ze echte defecten doorlaat — of een geldige alternatieve implementatie afkeurt omdat ze letterlijke bytes eist? Open **[Zouden je tests dit vangen? (Engels)](../interactive/mutation-testing-lab.md)** en draai je eigen assertions tegen 8 geïnjecteerde CSV-mutanten.
+    Wil je zelf zien hoe een testsuite 100% groen blijft terwijl ze echte fouten doorlaat, of een geldige alternatieve uitwerking afkeurt omdat ze letterlijke bytes eist? Open **[Halen je tests deze fouten eruit? (Engels)](../interactive/mutation-testing-lab.md)** en test je eigen checks tegen 8 geïnjecteerde CSV-fouten.
 
 ---
 
@@ -44,7 +44,7 @@ Badges hangen aan individuele claims, zodat één gemeten run nooit ongeteste vu
 
 ### Claim
 
-<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> — Een groene lokale testsuite en een propere werkmap-scan bewijzen niet dat het artefact dat een externe gebruiker binnenhaalt proper, volledig of identiek is aan wat jij lokaal hebt getest.
+Een groene lokale testsuite en een scanner die geen problemen in je werkmap vindt, bewijzen nog niet dat het pakket dat een externe gebruiker binnenhaalt volledig of identiek is aan wat jij lokaal hebt getest. (Strikt genomen gaat het hier om de verkeerde aflevergrens controleren, niet alleen om gedeelde aannames.)
 
 ### Bewijs
 
@@ -98,7 +98,7 @@ git -C "$TMP_CLONE" log --all --format='%H | %an <%ae> | %cn <%ce>'
 
 ### Hertest (illustratieve foutinjectie)
 
-<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> — Om te bewijzen dat het vangnet faalveilig blokkeert, injecteer je twee fouten in een staging-clone:
+<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> — Om te testen of het vangnet meteen blokkeert, plant je twee fouten in een staging-clone:
 
 1. **Houd één commit lokaal achter** (`HEAD` loopt één commit voor op `origin/main`).
 2. **Plaats een niet-getrackt hulpbestand** (`helper_local.py`) in de werkmap dat een test impliciet importeert.
@@ -120,7 +120,7 @@ Een gelijke `release-manifest.tsv` op een verse clone bewijst **artefact-identit
 
 ### Claim
 
-<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> — Unit-tests die samen met de implementatie zijn geschreven — of bouwen op mocks uit hetzelfde mentale model — blijven groen terwijl echte afnemers stilletjes breken op ongeldige uitvoer.
+Unit-tests die samen met de implementatie zijn geschreven, of die leunen op mocks met dezelfde aannames, kunnen groen blijven terwijl echte gebruikers stilletjes vastlopen op ongeldige uitvoer.
 
 ### Bewijs
 
@@ -166,7 +166,7 @@ whitespace_keep	8	 x 	8	 x
 - Werkelijk geparste rij uit de gemuteerde exporter: `["1", "a", "b"]` (3 cellen).
 - Resultaat: meteen onderschept op `comma_only`, terwijl beide schone referenties groen blijven.
 
-*(Probeer zelf alle 8 CSV-mutanten te doden in [Zouden je tests dit vangen?](../interactive/mutation-testing-lab.md#survivors).)*
+*(Probeer zelf alle 8 CSV-fouten op te sporen in [Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md#survivors).)*
 
 ### Resterende onzekerheid
 
@@ -183,11 +183,11 @@ Een onafhankelijk bestand `consumer-cases.tsv` plus strikte parser vangt elk gem
 
 ### Claim
 
-<span class="ev-badge ev-measured">Measured · 2026-12-13</span> — Een reviewer (mens of AI) die de uitleg van de bouwer binnen dezelfde sessie leest, neemt de blinde vlekken van de bouwer over en keurt valse "klaar"-claims stelselmatig goed.
+Een reviewer (mens of AI) die het verhaal van de bouwer in dezelfde sessie leest, neemt dat kader over en keurt ongemerkte regressies of verouderde statusmeldingen veel sneller goed.
 
 ### Bewijs
 
-In gecontroleerde werkstation-audits over **12 nachtelijke sessies (`142` afzonderlijke claims gecontroleerd door een verifieerder die enkel artefacten zag)** meldden bouwers in lange threads dat achtergronddiensten nog `"Still running"` waren op basis van oude beurt-14-uitvoer, terwijl de systemd-unit uren eerder al was gestopt (`exit=137` om `01:51:57 UTC`). Een reviewer in dezelfde sessie leest dat zelfverzekerde verhaal en slaat een verse `systemctl --user status` over (volledige context in [Het Postmortem-museum](./agent-failure-modes.md#hooks)).
+<span class="ev-badge ev-measured">Measured · 2026-12-13</span> — In gecontroleerde werkstation-audits over **12 nachtelijke sessies (`142` afzonderlijke claims gecontroleerd door een verifieerder die enkel artefacten zag)** meldden bouwers in lange threads dat achtergronddiensten nog `"Still running"` waren op basis van oude beurt-14-uitvoer, terwijl de systemd-unit uren eerder al was gestopt (`exit=137` om `01:51:57 UTC`). Een reviewer in dezelfde sessie leest dat zelfverzekerde verhaal en slaat een verse `systemctl --user status` over (volledige context in [Het Postmortem-museum](./agent-failure-modes.md#hooks)).
 
 ### Tegenvoorbeeld (illustratieve foutinjectie)
 
@@ -240,7 +240,7 @@ Dwing **informatiescheiding** tussen bouwer en verifieerder af met twee platte b
 
 ### Resterende onzekerheid
 
-<span class="ev-badge ev-heuristic">Heuristic · 2026-12-13</span> — Bereik: geldt voor code-, config- en statusclaims die je vanuit artefacten en commando's kunt weerleggen. Zelfs een verifieerder zonder chathistoriek deelt nog steeds **modelfamilie-aannames** (wanneer bouwer en verifieerder op hetzelfde LLM draaien) en **ongeschreven productbedoeling**: een artefactcontrole kan bewijzen dat de code klopt met `claim.md`, niet dat `claim.md` beschrijft wat gebruikers echt nodig hebben.
+Zelfs een verifieerder zonder chathistoriek deelt nog steeds **modelfamilie-aannames** (wanneer bouwer en verifieerder op hetzelfde LLM draaien) en **ongeschreven productbedoeling**: een controle op artefacten kan bewijzen dat de code klopt met `claim.md`, niet dat `claim.md` beschrijft wat gebruikers echt nodig hebben.
 
 ---
 
@@ -254,7 +254,7 @@ Voor een tikfout in een privé-kladbestand heb je geen verse clone en geen friss
 
 ## Verder lezen
 
-- [Zouden je tests dit vangen? (Engels — Mutation Testing Lab)](../interactive/mutation-testing-lab.md) — interactief browserlab met de 8 CSV-mutanten, vals-positieven en overlevende-mutantenscore.
+- [Halen je tests deze fouten eruit? (Engels — Mutation Testing Lab)](../interactive/mutation-testing-lab.md) — interactief browserlab met de 8 CSV-fouten, vals-positieven en mutatiedekking.
 - [Probleem diagnosticeren](../diagnostics/index.md) — symptoomgerichte index die 11 concrete storingen rechtstreeks koppelt aan de eerste controle en exacte sectie.
 - [Het Postmortem-museum](./agent-failure-modes.md) — gemeten incidenten inclusief het 142-claims bewijslog en de `0/3 → 3/3` host-hook-runs.
 - [Secret Hygiene & Exports (Engels)](../safety/secret-hygiene-and-exports.md) — faalveilige exportregels en schone release-poorten.

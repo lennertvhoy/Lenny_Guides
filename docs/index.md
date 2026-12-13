@@ -2,12 +2,12 @@
 description: Practical field manual for repo-native AI coding workflows, Linux/Wayland/ROCm systems, interactive engineering labs, measured postmortems, and The Last Light.
 ---
 
-# Lenny Guides — A Builder's Almanac
+# Lenny Guides
 
-Four years of shipping with AI agents, tuning Linux workstations, and teaching technical systems taught one rule: **trust the mechanism, not the narrative.** This field manual puts every measured postmortem, prompt pattern, repo-native state workflow, Wayland/ROCm config, interactive simulator, and *The Last Light* into plain files you can inspect, test, and borrow.
+Practical guides, troubleshooting notes, browser labs, and Linux/Wayland configs from running coding agents daily and teaching IT. Everything here is plain Markdown and YAML you can read, test, and adapt on your own machine.
 
 <div class="almanac-hub-strip">
-  <span>Part of the open engineering library alongside the <a href="https://lennertvhoy.github.io/">Workshop Hub</a>, <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents (30-min Monograph + Audio)</a>, <a href="https://lennertvhoy.github.io/field-notes/">Field Notes</a>, and <a href="https://github.com/lennertvhoy/Lenny_Guides">GitHub source</a>.</span>
+  <span>Part of <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> alongside <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents (Guide, PDF &amp; Audio)</a>, <a href="https://lennertvhoy.github.io/field-notes/">Field Notes</a>, and the <a href="https://github.com/lennertvhoy/Lenny_Guides">GitHub source</a>.</span>
   <span><a href="feed.xml">Atom feed</a> · <a href="llms.txt">llms.txt</a></span>
 </div>
 
@@ -15,33 +15,33 @@ Four years of shipping with AI agents, tuning Linux workstations, and teaching t
 
 ## Interactive Labs
 
-Zero-dependency browser tools grounded in the exact math and postmortem measurements documented in this manual.
+Small browser tools that run locally with no backend or tracking.
 
 <div class="almanac-lab-grid">
   <a class="almanac-lab-card" href="interactive/context-burn-simulator/">
-    <span class="almanac-lab-kicker">Lab 01 · Quota &amp; Context Math</span>
+    <span class="almanac-lab-kicker">Lab 01 · Token &amp; Quota Math</span>
     <span class="almanac-lab-title">Context-Burn &amp; Quota Simulator</span>
-    <span class="almanac-lab-desc">Reproduce the 153.1M-token coordinator trap, 11-fork meltdowns, and 15-minute telemetry lag—then test 120-turn checkpoint guards live.</span>
+    <span class="almanac-lab-desc">See why long coding chats burn exponentially more tokens, compare resetting every 120 turns, and test how parallel sub-agents drain a 5-hour quota window.</span>
   </a>
   <a class="almanac-lab-card" href="interactive/fsrs-readiness-visualizer/">
     <span class="almanac-lab-kicker">Lab 02 · Spaced Repetition</span>
     <span class="almanac-lab-title">FSRS-5 Readiness Visualizer</span>
-    <span class="almanac-lab-desc">Explore exact 19-parameter FSRS-5 memory decay, conservative mastery gates, and 400-day clock-offset time travel with live YAML state output.</span>
+    <span class="almanac-lab-desc">Explore FSRS-5 memory decay curves, see why StudyState waits for repeated proof before marking a topic ready, and scrub 400 days forward.</span>
   </a>
   <a class="almanac-lab-card" href="interactive/delegation-router/">
     <span class="almanac-lab-kicker">Lab 03 · Decision Tree</span>
     <span class="almanac-lab-title">Delegation &amp; Compute Router</span>
-    <span class="almanac-lab-desc">Toggle stakes, reversibility, privacy, and your verification Map to pick the cheapest safe lane and copy a scoped worker brief.</span>
+    <span class="almanac-lab-desc">Pick between a plain script, a cheaper model, a frontier review, or doing the task yourself based on risk, reversibility, and privacy.</span>
   </a>
   <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
     <span class="almanac-lab-kicker">Lab 04 · Mutation Testing</span>
     <span class="almanac-lab-title">Would Your Tests Catch This?</span>
-    <span class="almanac-lab-desc">Pick assertions against 8 injected CSV exporter defects, predict surviving mutants, and spot brittle exact-byte false positives live.</span>
+    <span class="almanac-lab-desc">Inject 8 real bugs into a CSV exporter, watch weak tests stay green, and spot brittle assertions that fail on valid output.</span>
   </a>
   <a class="almanac-lab-card" href="interactive/timeline/">
     <span class="almanac-lab-kicker">Lab 05 · 2022–2026 Archive</span>
-    <span class="almanac-lab-title">Builder Timeline &amp; Receipts</span>
-    <span class="almanac-lab-desc">Filter 30+ dated milestones from 2023 PowerShell subnetting and multi-agent bake-offs through Arch/Omarchy, blind verifiers, and local ROCm tools.</span>
+    <span class="almanac-lab-title">Builder Timeline</span>
+    <span class="almanac-lab-desc">Filter 30+ dated milestones from PowerShell subnetting scripts and multi-agent tests through Arch Linux, independent verifiers, and local ROCm tools.</span>
   </a>
 </div>
 
@@ -49,16 +49,16 @@ Zero-dependency browser tools grounded in the exact math and postmortem measurem
 
 ## Start Here by Question
 
-Pick the doorway that matches what broke—or what you want to build next.
+Pick the starting point that matches what broke or what you want to build:
 
-- **Something broke right now and you want the first deterministic check.** Open **[Diagnose a Problem](diagnostics/index.md)** to jump from 11 concrete symptoms straight to the exact check and anchor.
-- **An agent is burning quota, drifting, or passing correlated checks.** Read [Agent Failure Modes](prompts/agent-failure-modes.md) and [The Correlated Verifier Problem](prompts/correlated-verifier-problem.md), test your assertions in [Would Your Tests Catch This?](interactive/mutation-testing-lab.md) or the [Context-Burn Simulator](interactive/context-burn-simulator.md), then steal Turn-0 briefs from [Prompt Patterns](prompts/prompt-patterns.md) and live 17-word steering moves from [Field Prompting Techniques](prompts/field-prompting-techniques.md).
-- **You want agents to keep durable state without SaaS lock-in.** Start with [Why Plain Files Win](essays/why-plain-files-win.md), then pick the matching runtime: [ProjectState](workflows/projectstate.md) for software delivery, [StudyState](workflows/studystate.md) for spaced-repetition learning, or [CognitionState](workflows/cognitionstate.md) for deterministic cognitive-architecture research.
-- **You broke Wayland input, monitors, Mullvad, or AMD ROCm VRAM.** Jump straight to [Wayland Raw Accel & Input](linux/wayland-raw-accel-and-input.md), [Wayland Hotplug & Ergonomics](linux/wayland-hotplug-and-ergonomics.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md), or [Mullvad & Tailscale](systems/mullvad-and-tailscale.md).
-- **You want lean local tooling instead of 300 MB frameworks.** Read [Zero-Dep MCP Servers](local-ai/building-zero-dep-mcp-servers.md), [Arch & Omarchy Daily Driver](linux/arch-omarchy-daily-driver.md), and [Mobile Front Door](systems/mobile-front-door.md).
-- **You teach technical courses or want insight-proof labs.** Check [Hands-On Labs & Checklists](teaching/hands-on-labs-and-checklists.md), [Student Setup](getting-started/student-setup.md), and [Appendix D: Classroom Toolkit](book/appendix-d-classroom-toolkit.md).
-- **You want the 30-minute engineering distillate (or 50-minute audio guide).** Open **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/)** for the four-year field monograph, 12 real setups, and downloadable Teaching Edition PDF.
-- **You want to read a book about staying human when everything can be outsourced.** Open [*The Last Light*](book/index.md) (22 chapters, 4 interactive reading tracks, printable toolkits, Focus Mode & typography controls) or start with the distilled thesis in [Conscious Delegation](essays/conscious-delegation.md).
+- **Something broke right now and you want the first check.** Open **[Diagnose a Problem](diagnostics/index.md)** to match 11 concrete symptoms straight to the first check.
+- **An agent is burning quota, drifting, or passing weak tests.** Read [Agent Failure Modes](prompts/agent-failure-modes.md) and [The Correlated Verifier Problem](prompts/correlated-verifier-problem.md), test assertions in [Would Your Tests Catch This?](interactive/mutation-testing-lab.md) or the [Context-Burn Simulator](interactive/context-burn-simulator.md), then check [Prompt Patterns](prompts/prompt-patterns.md) and [Field Prompting Techniques](prompts/field-prompting-techniques.md).
+- **You want agents to keep project state in plain files.** Start with [Why Plain Files Win](essays/why-plain-files-win.md), then pick a template: [ProjectState](workflows/projectstate.md) for software projects, [StudyState](workflows/studystate.md) for spaced-repetition study, or [CognitionState](workflows/cognitionstate.md) for typed YAML state experiments.
+- **You hit trouble with Wayland input, monitors, Mullvad, or AMD ROCm VRAM.** Jump straight to [Wayland Raw Accel & Input](linux/wayland-raw-accel-and-input.md), [Wayland Hotplug & Ergonomics](linux/wayland-hotplug-and-ergonomics.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md), or [Mullvad & Tailscale](systems/mullvad-and-tailscale.md).
+- **You want small local tools without heavy frameworks.** Read [Zero-Dep MCP Servers](local-ai/building-zero-dep-mcp-servers.md), [Arch & Omarchy Daily Driver](linux/arch-omarchy-daily-driver.md), and [Mobile Front Door](systems/mobile-front-door.md).
+- **You teach IT courses or build hands-on labs.** Check [Hands-On Labs & Checklists](teaching/hands-on-labs-and-checklists.md), [Student Setup](getting-started/student-setup.md), and [Appendix D: Classroom Toolkit](book/appendix-d-classroom-toolkit.md).
+- **You want the 9-chapter overview (with PDF and 50-minute audio guide).** Open **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/)**.
+- **You want to browse the exploratory open book draft.** Open [*The Last Light*](book/index.md) (22-chapter draft on judgment and deciding what to delegate to machines) or read the shorter essay [Conscious Delegation](essays/conscious-delegation.md).
 
 ---
 
@@ -95,7 +95,7 @@ Every essay, config, postmortem, and lab in this manual maps to one of 25 entry 
 | 22 | **Hardware & Tuning** | X3D cache/governor yields, multi-monitor hotplug, Btrfs/disk survival | [Gaming & X3D](linux/gaming-coexistence-and-x3d.md) · [Wayland Hotplug](linux/wayland-hotplug-and-ergonomics.md) · [Backups & Disk Survival](linux/backups-and-disk-survival.md) |
 | 23 | **No-BS Glossary** | Sharp engineering definitions + locked English–Dutch vocabulary | [No-BS Glossary & Theses](prompts/no-bs-glossary.md) · [Translation Glossary](TRANSLATION_GLOSSARY.md) |
 | 24 | **Open Problems** | Sentinel Protocol, Bionic Tables, epistemic boundaries, post-work agency | [Ideas & Open Problems](ideas/ideas-and-open-problems.md) · [Part IV: Civilizational Horizon](book/part-4-civilizational-horizon.md) |
-| 25 | ***The Last Light* Book** | Full 22-chapter open book (~134.6k words) on agency, debt, and verification | [The Last Light Overview](book/index.md) |
+| 25 | ***The Last Light* (Book Draft)** | Exploratory 22-chapter open book draft (~134,000 words) on agency and delegation | [The Last Light Overview](book/index.md) |
 
 </details>
 
@@ -109,7 +109,7 @@ This manual documents real, inspectable repositories across the public ecosystem
 
 | Repository | What it is | Field Guide / Lab |
 | :--- | :--- | :--- |
-| [governing-ai-agents](https://github.com/lennertvhoy/governing-ai-agents) | Four-year empirical AI-agent distillate: [standalone site](https://lennertvhoy.github.io/governing-ai-agents/), 19-page Teaching Edition PDF, 50-min chaptered audio guide, and 12 setups. | [The Last Light](book/index.md) · [Diagnostics](diagnostics/index.md) |
+| [governing-ai-agents](https://github.com/lennertvhoy/governing-ai-agents) | Nine plain-English chapters on running coding agents daily: [standalone site](https://lennertvhoy.github.io/governing-ai-agents/), printable A4 PDF, 50-min audio guide, and 12 local tool setups. | [Diagnostics](diagnostics/index.md) |
 | [field-notes](https://github.com/lennertvhoy/field-notes) | Zero-tracking static HTML field notes on local AI, agents, and systems — starting with [An Autonomous, Tor-Routed AI Agent on a Consumer GPU](https://lennertvhoy.github.io/field-notes/tor-routed-agent/). | [Local vs. Cloud Routing](local-ai/local-vs-cloud-routing.md) |
 | [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template) | 4-file repo governance (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `evidence/`), host hooks, and external SHA-bound journey receipts. | [ProjectState v6](workflows/projectstate.md) |
 | [StudyState_Template](https://github.com/lennertvhoy/StudyState_Template) | Repo-native study brain pairing plain Markdown/YAML logs with exact FSRS-5 spaced repetition and conservative readiness grading. | [StudyState](workflows/studystate.md) · [FSRS-5 Lab](interactive/fsrs-readiness-visualizer.md) |

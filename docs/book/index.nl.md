@@ -1,20 +1,21 @@
 ---
 title: Overzicht
-description: Nederlands overzicht, leesroutes, interactieve werkbladen en koppelingen naar het praktijkhandboek voor The Last Light — een open boek van 22 hoofdstukken (~134.300 woorden) over AI, menselijk oordeelsvermogen en bewust delegeren.
+description: Nederlands overzicht, leesroutes en werkbladen voor The Last Light — een open boekontwerp van 22 hoofdstukken (~134.000 woorden) over AI, oordeelsvermogen en delegeren.
 lang: nl
 translation_key: book-overview
 ---
 
 # The Last Light: menselijk blijven wanneer alles uitbesteed kan worden
 
-**Een open veldgids over AI, handelingsvermogen en bewust delegeren**
+**Een open boekontwerp over AI, oordeelsvermogen en delegeren**
 
-> *Besteed de last uit. Bewaar het oordeelsvermogen. Migreer opwaarts. Stuur de verandering bewust.*
+!!! note "Noot van de auteur over genre en redactie"
+    *The Last Light* is een **verkennend, reflectief boekontwerp**, los van de gemeten technische postmortems en benchmarks in de rest van Lenny Guides. De klascasussen zijn samengesteld uit leservaring (geen gecontroleerde studies), en delen van het manuscript zijn mee opgesteld met AI-hulp als oefening in kritisch redigeren. Zoek je gemeten hardwaretests of concrete engineeringgidsen? Begin dan bij [Field Notes](https://lennertvhoy.github.io/field-notes/) of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/).
 
-**The Last Light** is een vrij beschikbaar open boek van 22 hoofdstukken en 7 praktijkbijlagen (**~134.300 woorden**, ongeveer **10 uur** integraal lezen, licentie CC BY-SA 4.0). De volledige boektekst is in het **Engels** geschreven; deze Nederlandse overzichtspagina bundelt de kernargumentatie, vier gerichte leesroutes, de interactieve werkbladen en alle rechtstreekse bruggen naar de Nederlandstalige gidsen in **Lenny Guides**.
+**The Last Light** is een vrij beschikbaar open boekontwerp van 22 hoofdstukken en 7 bijlagen (**ongeveer 134.000 woorden**, licentie CC BY-SA 4.0). De volledige boektekst staat in het **Engels**; deze pagina bundelt de kernlijn, vier leesroutes en de directe links naar de Nederlandse gidsen in **Lenny Guides**.
 
 <div class="almanac-hub-strip">
-  <span>Onderdeel van de open kennisbank op <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> — naast het <a href="../">Nederlandstalig handboek</a>, <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents (30-min destillaat + audio)</a> en <a href="https://lennertvhoy.github.io/field-notes/">Field Notes</a>.</span>
+  <span>Onderdeel van <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> naast het <a href="../">Nederlandstalig handboek</a>, <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents (gids + audio)</a> en <a href="https://lennertvhoy.github.io/field-notes/">Field Notes</a>.</span>
   <span><a href="#audio-guide">&#9654; Luister (EN, 37 min)</a> · <a href="front-matter/">Start boek (EN) →</a> · <a href="../../book/">English overview</a></span>
 </div>
 
@@ -101,19 +102,19 @@ Kies de diepgang die bij je vraag van vandaag past:
     <span class="book-progression-desc">Koppel 11 concrete agent-, test-, Linux- of onderwijsproblemen meteen aan de eerste deterministische controle.</span>
   </a>
   <a class="book-progression-step" href="https://lennertvhoy.github.io/governing-ai-agents/">
-    <span class="book-progression-num">02 · Begrijpen · 30 min / 50 min audio</span>
+    <span class="book-progression-num">02 · Praktijkgids · 9 hoofdstukken / 50 min audio</span>
     <span class="book-progression-title">Governing AI Agents (EN)</span>
-    <span class="book-progression-desc">Vier jaar praktijkervaring samengebald in één monografie met Teaching Edition-PDF en 8-hoofdstukken audiogids.</span>
+    <span class="book-progression-desc">Heldere praktijkgids over gedeeld lokaal geheugen, onafhankelijke checks, 12 lokale tools, PDF en audio.</span>
   </a>
   <a class="book-progression-step" href="../#interactieve-labs-engels">
     <span class="book-progression-num">03 · Experimenteren · 5 labs</span>
     <span class="book-progression-title">Interactieve browserlabs</span>
-    <span class="book-progression-desc">Test mutatietesten, context-burn, FSRS-5-verval en delegatierouting live in je browser.</span>
+    <span class="book-progression-desc">Test mutatietesten, contextgroei, FSRS-5-geheugencurves en delegatierouting live in je browser.</span>
   </a>
   <div class="book-progression-step is-current" aria-current="page">
-    <span class="book-progression-num">04 · Verdiepen · Je bent hier</span>
-    <span class="book-progression-title">The Last Light (Open boek)</span>
-    <span class="book-progression-desc">22 hoofdstukken + 7 afdrukbare werkbladen over cognitieve schuld, de Kaart, onderwijs en governance.</span>
+    <span class="book-progression-num">04 · Boekontwerp · Je bent hier</span>
+    <span class="book-progression-title">The Last Light (Open boekontwerp)</span>
+    <span class="book-progression-desc">22 hoofdstukken + 7 afdrukbare werkbladen over cognitieve schuld, onderwijs en delegeren.</span>
   </div>
 </div>
 
