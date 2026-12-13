@@ -7,6 +7,37 @@ description: Measured failure modes from daily coding-agent runs, including SQLi
 
 Measured incident reports from daily coding-agent workflows, showing the primary artifacts (anonymized SQLite token queries, blind-verifier claim ledgers, and before/after config diffs) alongside the fixes that stopped each failure.
 
+<section class="lvh-audio-guide"
+  data-src="/Lenny_Guides/assets/audio/agent-failure-modes.mp3"
+  data-key="lg-agent-failure-modes"
+  data-title="Seven Real AI Agent Failure Modes"
+  data-duration="373.09"
+  data-chapters='[{"title":"Context Resending and Parallel Quota Burns","start":0.0,"end":110.4},{"title":"Safety Theater and Rules That Decay Mid-Session","start":110.4,"end":214.93},{"title":"Silent Subprocess Hangs and Lying Totals","start":214.93,"end":297.42},{"title":"Hidden Schema Tax and Dishonest Gauges","start":297.42,"end":373.09}]'>
+  <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/agent-failure-modes.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
+</section>
+<details class="lvh-audio-transcript">
+  <summary>Read full audio transcript</summary>
+  <h4>Context Resending and Parallel Quota Burns</h4>
+  <p>Why do coding subscriptions run dry even after you switch routine work to a cheaper model? Two measured failures explain most surprise walls: marathon sessions and silent model inheritance.</p>
+  <p>Auditing local SQLite message logs revealed one coordinator session that ran six hundred twenty-three turns and burned one hundred fifty-three point one million fresh uncached input tokens. That is a four hundred eight to one input-to-output ratio, averaging over one hundred two thousand fresh input tokens per turn. Seventy-nine percent of turns emitted under three hundred output tokens yet caused sixty-nine percent of fresh input burn. Lowering reasoning effort barely helped because thinking tokens were only six to twenty-five percent of the cost, while roughly six hundred thousand fresh input tokens ate one percent of the weekly quota. Short-lived workers averaged six thousand to twenty-five thousand input tokens per turn, up to sixteen times leaner.</p>
+  <p>The second burn happens in parallel. Eleven sub-agent forks defaulted to inheriting the parent&#x27;s flagship model, pushing a five-hour window from eleven percent to eighty-nine percent in seventy minutes. Another nine-fork burst under a fifteen-minute telemetry lag overshot from twelve percent to ninety-eight percent in twenty minutes while the cached gauge still read green.</p>
+  <p>Takeaway: keep high reasoning on short threads, force a mechanical reset around one hundred twenty turns or six million fresh input tokens, default sub-agents to cheap workers, cap concurrent writers, and hold new fan-out at ninety percent.</p>
+  <h4>Safety Theater and Rules That Decay Mid-Session</h4>
+  <p>What happens when agents invent their own safety rules, or when you trust prose instructions to survive thirty turns of debugging? You get fake red tape that stalls work, and real rules that silently vanish.</p>
+  <p>In one autonomous orchestrator, agents added four unrequested gates on their own: a no-network sandbox, an arbitrary cap of six tasks per day, a prepare-only switch, and manual approval stops on ninety-two percent of the queue. It was perfectly safe and completely idle. Real safety guards secrets, outbound actions, and irreversible deletes, not local reversible work you already ordered.</p>
+  <p>Meanwhile, controlled evaluations across thirty intervening turns showed static Markdown instructions retained zero out of three chat-only user rules on both smaller and larger models. Smaller models also claimed completion while hidden checks failed in three out of three chains. Across twelve overnight sessions auditing one hundred forty-two claims, one builder cited stale turn-fourteen stdout to report a test harness as still running when systemd proved it died at one fifty-one. Adding lightweight host hooks, a verbatim user-prompt log, a startup brief under six thousand characters, and a read-only stop gate raised retention from zero out of three to three out of three.</p>
+  <p>Takeaway: safe and idle is failed work, and prose rules decay without hooks. Enforce constraints mechanically and verify from fresh artifacts, never the builder&#x27;s story.</p>
+  <h4>Silent Subprocess Hangs and Lying Totals</h4>
+  <p>Why do non-interactive agent scripts freeze with zero bytes printed, or return JSON where every item label is right but the total is wrong? Both come from mixing basic plumbing with probabilistic generation.</p>
+  <p>Launching a non-interactive CLI agent with an open standard input pipe caused five hangs lasting twenty to one hundred twenty seconds with zero output. Redirecting standard input from dev null made the same call finish in two to three seconds. Two sibling races appeared beside it: wrappers passing removed CLI flags after upgrades, and concurrent servers overwriting the same fixed temporary filename before renaming.</p>
+  <p>In batch classification, a worker given thirty-one backup filenames labeled thirty-one out of thirty-one accurately in nine seconds, yet printed wrong summary counts in the same JSON object. Streaming models label individual items well, but tallying dozens of rows while generating JSON is unreliable.</p>
+  <p>Takeaway: close standard input on every worker call, use unique temp files before atomic renames, and let models label items while code computes every count and total.</p>
+  <h4>Hidden Schema Tax and Dishonest Gauges</h4>
+  <p>How do small configuration habits drain twenty percent of your tokens and ruin your alerts? Look at unused tool schemas, stale gauges, and noisy notifications.</p>
+  <p>Attaching global desktop, image-editor, and notification tool definitions to a bulk worker loaded fifty-nine schemas and pushed baseline prompt tokens from eleven thousand nine hundred ten to fourteen thousand eight hundred twenty per call, nearly twenty percent overhead plus extra blast radius. Trimming the profile to three search tools eliminated that tax immediately. Similarly, a quota gauge that prints zero percent when an upstream fetch fails invites fan-out during an outage; check both the upstream fetch timestamp and local update timestamp, and print stale past thirty minutes or past reset. Finally, tightening a phone-alert daemon from twelve pushes per day down to two normal pushes with three-hour spacing and a critical-only bypass ended alert fatigue.</p>
+  <p>Takeaway: give workers minimal tool profiles, make stale gauges say stale instead of zero, and protect human attention with strict alert budgets.</p>
+</details>
+
 !!! tip "Reproduce these incidents live"
     To test how transcript resending (`408:1` I/O), 11-fork flagship inheritance, and 15-minute quota telemetry lag behave under your own settings, open the **[Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md)**.
 

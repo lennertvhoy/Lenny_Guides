@@ -1,0 +1,36 @@
+# Audio Companion Script: Classroom AI Toolkit
+# Target page: docs/teaching/classroom-ai-toolkit.md (~4-5 min, 3 chapters)
+
+[hoofdstuk Insight-Proof Assignments Without Banning AI]
+
+Can you allow AI in a technical course without grading whoever writes the best prompt? Yes, by shifting graded work from static delivery to proof of understanding under changing constraints.
+
+That is the Insight-Proof Principle. AI excels at replication and clean synthesis, so static homework rewards blind delegation. AI cannot adapt an explanation live to a confused classmate or transfer an idea under a flipped constraint without starting over. Seven classroom exercises target those human skills directly.
+
+In Explain It Three Ways, students explain one concept to a twelve-year-old with no jargon, an expert peer with real limits, and a skeptic with three objections; surface copying yields three near-identical drafts. In Variable Swap, students solve a base problem with normal resources, then adapt their own solution closed-book when one constraint flips, like scaling load one hundred times. In Critique and Correct, students audit an AI-generated artifact holding four planted flaws, factual, logical, structural, and hidden bias, naming both what works and what AI missed.
+
+The remaining four are Teach the Back Row for live no-notes peer teaching, Failure Autopsy for tracing a broken artifact to root cause before revealing whether human or AI wrote it, the Blank Paper Protocol announced forty-eight hours ahead to guard core manual fluency, and Prompt Archaeology comparing minimal, structured, and adversarial prompts on one task to expose how framing shifts hallucinations.
+
+Takeaway: let AI help students study and draft, then grade adaptation, critique, and live explanation that a model cannot fake.
+
+[hoofdstuk Short Oral Checks and the Six-Criterion Rubric]
+
+How do you catch over-delegation in five minutes without turning class into an interrogation? Pair short oral checks with a transparent six-criterion rubric.
+
+Four oral formats fit normal lab time. The Three-Why Drill takes three to five minutes: pick one decision in submitted work and ask why up to three times. Saying I chose a hash table because it is fast stays on the surface; explaining ten thousand exact user-ID lookups per second where range queries are not needed shows real trade-off grasp.
+
+Cold Adaptation transfers an explained principle to a new domain on the spot, like applying subscription pricing logic to a nonprofit clinic. Devils Advocate raises one factual, one logical, and one practical objection to test whether the student concedes real limits honestly. And the Walk-Through traces code or a router config step by step with sudden what-if probes, where saying I am not sure, here is how I would verify it counts as a strong answer.
+
+Grade AI-permitted work on six criteria scored one to four: Understanding, Defense, and Critical Evaluation at twenty percent each, Transfer and Metacognition at fifteen percent each, and Original Contribution at ten percent. Schedule this through a Process Portfolio across the term, or a Two-Stage Exam splitting credit fifty-fifty between an AI-permitted take-home project and a closed-book oral defense.
+
+Takeaway: five minutes of structured follow-up questions reveals more real learning than a ten-page take-home essay.
+
+[hoofdstuk Choosing an AI Policy and Running Week One]
+
+What should go into your syllabus on day one so expectations stay unambiguous? Pick one of three policy templates instead of vague bans.
+
+Minimal High-Trust uses one rule: use AI to study, draft, or debug, provided you can explain, defend orally, and adapt everything you submit, backed by regular oral spot-checks. Moderate Traffic-Light tags tasks green where AI is encouraged, yellow where AI is allowed with a two-line disclosure note, and red with zero AI on oral checks, peer teaching, and blank-paper sessions. Comprehensive Institutional maps every assignment type into a formal permission table with a disclosure checkbox and explicit escalation rules for committee review.
+
+In week one, share the policy on day one and ask what edge cases are missing, model Explain It Three Ways yourself on day two, run Critique and Correct on day three, run a twenty-five-minute peer-teaching loop on day four, and hold a low-stakes practice oral check in week two so it feels like a technical conversation rather than a trap.
+
+Takeaway: set clear green, yellow, and red boundaries on day one, model the standard yourself, and check weekly that deep understanding with clunky prompts passes while clever prompting without understanding fails.

@@ -1,0 +1,32 @@
+# Audio Companion Script: The Correlated Verifier Problem
+# Target page: docs/prompts/correlated-verifier-problem.md (~4-5 min, 3 chapters)
+
+[hoofdstuk Testing the Local Tree Instead of What Ships]
+
+If your unit tests pass and your secret scanner reports zero findings, is your public release safe to publish? Not if both checks inspected your local working directory instead of what users actually clone.
+
+Two green checks do not double your confidence when both share the same blind spot. During a real public-release pass, unit tests passed and a working-tree secret scan returned zero findings. An independent audit looked outside the working tree and caught three gaps immediately. First, older commits in Git history still carried private email addresses and internal author metadata. Second, local commits sat ahead of the remote branch, so a fresh clone lacked the audited files. Third, an untracked scratch file sat in the directory, invisible to Git diff yet silently imported by local tests.
+
+The guardrail is plain: build a tab-separated manifest of every tracked file path and its SHA-256 hash, clone the remote branch into an empty temporary directory, recompute the manifest there, diff both files, and inspect commit authors across the full history. Withhold one commit and drop an untracked helper file, and local tests stay green while the fresh-clone check fails immediately.
+
+Takeaway: never certify a release from your working tree. Verify the commit history and file hashes inside a fresh remote clone.
+
+[hoofdstuk Shared Mocks and Happy-Path Blind Spots]
+
+Why do unit tests written right beside new code miss obvious format bugs when real consumers read the output? Because the code and the tests inherited the same mental shortcut.
+
+Consider a CSV exporter whose contract requires UTF-8, comma delimiters, carriage-return line-feed endings, preserved leading zeros like zero zero seven, and preserved spaces. When one author or agent writes both the exporter and mock-backed tests in one sitting, both tend to test clean strings like one and alpha, or check that a mocked write call fired twice. Inject one bug: skip quoting a field whose only special character is a comma. Mocked tests stay one hundred percent green, while a real RFC-4180 parser splits that field into three columns instead of two and shifts every later column right.
+
+Break that correlation by storing adversarial test cases in an independently authored tab-separated file so the fixture format cannot share CSV quoting bugs. Run the real exporter with no mocks, parse raw bytes through an independent strict parser, and verify that both a minimal-quoting and an always-quoted valid reference exporter pass the exact same suite.
+
+Takeaway: test real output through an independent parser against adversarial inputs, and ensure your tests accept valid alternate implementations.
+
+[hoofdstuk Narrative Anchoring and Zero-History Verification]
+
+Why can a careful reviewer inspect every line an author highlighted and still approve a regression? Because reading the fixer's summary anchors your eyes to the fixer's story.
+
+In overnight audits of one hundred forty-two claims across twelve sessions, same-session builders cited stale stdout to report a dead background process as still running. Likewise, if a refactor accidentally calls strip and trims significant spaces, a reviewer reading the author's explanation in the same thread checks the highlighted lines, sees green tests, and approves it.
+
+Enforce information isolation with two plain files. The builder writes a short claim file holding only falsifiable assertions, artifact paths, and commands to run, with zero storytelling. A fresh verifier with zero conversation history receives only that claim file plus the raw diff and source files, runs commands itself, probes at least one boundary case, and writes a challenge report with confirmed, wrong, or not proven verdicts plus unchecked gaps.
+
+Takeaway: skip this for a private typo fix, but before public releases, format boundaries, or after two failed debugging attempts, strip out the builder's story and verify raw artifacts blind.

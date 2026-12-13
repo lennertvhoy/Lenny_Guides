@@ -1,0 +1,34 @@
+# Audio Companion Script: Interactive Browser Labs Overview
+# Target page: docs/interactive/index.md (~2.5-3 min, 4 chapters)
+
+[hoofdstuk Mutation Testing and False Green Suites]
+
+Can a test suite report one hundred percent green and still ship broken code? The first browser lab, Would Your Tests Catch This, proves how easily that happens.
+
+You inject eight real boundary bugs into a CSV exporter, like skipping quotes around a field with a comma, trimming meaningful spaces, or dropping leading zeros from zero zero seven. Happy-path tests stay completely green. Meanwhile, a brittle test checking exact raw bytes rejects a valid alternate exporter that quotes every field.
+
+Takeaway: test consumer behavior through an independent parser, not happy-path examples and not exact formatting bytes.
+
+[hoofdstuk Cramming Against Spaced Repetition]
+
+Why does cramming feel productive the night before an exam yet collapse two weeks later? The second lab, the FSRS-5 Readiness Visualizer, puts memory decay on a real timeline.
+
+Using the nineteen-parameter Free Spaced Repetition Scheduler model, you pit last-minute cramming against short spaced reviews and scrub up to three hundred sixty-five days ahead. Recall drops fast after cramming while spaced reviews flatten the curve, and conservative readiness gates hold back topics until memory stability actually stays high.
+
+Takeaway: review timing beats total study hours, and readiness means predicted recall on exam day.
+
+[hoofdstuk Quadratic Token Burn and Quota Traps]
+
+Why can one long chat cost more than a dozen focused sessions? The third lab, the Context-Burn and Quota Simulator, makes the math unmistakable.
+
+Every turn resends the entire conversation history, so input tokens grow quadratically even on two-sentence replies. You can also test parallel sub-agents inheriting a flagship model, or a fifteen-minute telemetry lag while the gauge still reads green, then see what a one-hundred-twenty-turn reset saves.
+
+Takeaway: session length and inherited model tiers drain budgets far faster than reasoning effort.
+
+[hoofdstuk Measuring Input Curves Instead of Guessing]
+
+How do you know whether a custom mouse acceleration curve improves aim instead of merely feeling smoother? The fourth lab, the 3D Aim Curve Benchmark, replaces gut feel with seeded A/B trials.
+
+Built alongside the Wayland raw acceleration daemon, it runs a local 3D WebGL target range with pointer lock so you can compare curves across identical paths and export real scores.
+
+Takeaway: test any workflow or hardware tweak against a controlled baseline before locking it in.

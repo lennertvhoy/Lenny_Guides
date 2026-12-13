@@ -5,14 +5,15 @@ Copyright (c) 2026 Lennert Van Hoyweghen
 This repository uses a dual-licensing model separating site infrastructure from
 written editorial work:
 
-1. **Site Code, Configuration, and Templates — MIT License**
+1. **Site Code, Configuration, and Templates: MIT License**
    Applies to `mkdocs.yml`, `.github/workflows/`, `requirements.txt`,
-   `docs/assets/css/`, scripts, and configuration snippets or templates included
-   in the guides.
+   `docs/assets/css/`, `docs/assets/js/`, scripts, and configuration snippets or
+   templates included in the guides.
 
-2. **Editorial Content and Book — CC BY-SA 4.0**
+2. **Guides and Editorial Content: CC BY-SA 4.0**
    Applies to all prose, guides, essays, postmortems, teaching materials, and
-   *The Last Light* (`docs/**/*.md`, excluding standalone code/config snippets).
+   spoken audio companions (`docs/**/*.md`, `docs/assets/audio/`, and
+   `scripts/audio/`, excluding standalone code/config snippets).
    Licensed under the **Creative Commons Attribution-ShareAlike 4.0
    International License** (CC BY-SA 4.0).
    Canonical license text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
@@ -43,26 +44,26 @@ SOFTWARE.
 
 ---
 
-## Part 2: Creative Commons Attribution-ShareAlike 4.0 International (Editorial Content & Book)
+## Part 2: Creative Commons Attribution-ShareAlike 4.0 International (Guides and Editorial Content)
 
 Copyright (c) 2026 Lennert Van Hoyweghen
 
-The written guides, essays, teaching labs, and *The Last Light* in `docs/` are
-licensed under the Creative Commons Attribution-ShareAlike 4.0 International
-License.
+The written guides, essays, postmortems, teaching labs, and spoken audio
+companions in `docs/` are licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International License.
 
 You are free to:
-- **Share** — copy and redistribute the material in any medium or format for any
+- **Share:** copy and redistribute the material in any medium or format for any
   purpose, even commercially.
-- **Adapt** — remix, transform, and build upon the material for any purpose,
+- **Adapt:** remix, transform, and build upon the material for any purpose,
   even commercially.
 
 Under the following terms:
-- **Attribution** — You must give appropriate credit, provide a link to the
+- **Attribution:** You must give appropriate credit, provide a link to the
   license, and indicate if changes were made.
-- **ShareAlike** — If you remix, transform, or build upon the material, you must
+- **ShareAlike:** If you remix, transform, or build upon the material, you must
   distribute your contributions under the same license as the original.
-- **No additional restrictions** — You may not apply legal terms or
+- **No additional restrictions:** You may not apply legal terms or
   technological measures that legally restrict others from doing anything the
   license permits.
 

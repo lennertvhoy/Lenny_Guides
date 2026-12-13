@@ -55,6 +55,7 @@ extra_css:
   - assets/css/context-burn-simulator.css
   - assets/css/fsrs-readiness-visualizer.css
   - assets/css/mutation-testing-lab.css
+  - assets/css/audio-companion.css
 
 extra_javascript:
   - assets/js/theme-sync.js
@@ -62,6 +63,7 @@ extra_javascript:
   - assets/js/context-burn-simulator.js
   - assets/js/fsrs-readiness-visualizer.js
   - assets/js/mutation-testing-lab.js
+  - assets/js/audio-companion.js
 
 plugins:
   - search

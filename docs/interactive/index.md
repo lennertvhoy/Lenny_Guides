@@ -9,6 +9,34 @@ translation_key: labs-and-demos
 
 Four interactive browser tools built to test concrete engineering trade-offs. All four run locally in your browser with no backend and no tracking.
 
+<section class="lvh-audio-guide"
+  data-src="/Lenny_Guides/assets/audio/labs-overview.mp3"
+  data-key="lg-labs-overview"
+  data-title="What each of the 4 interactive browser labs proves"
+  data-duration="176.89"
+  data-chapters='[{"title":"Mutation Testing and False Green Suites","start":0.0,"end":46.35},{"title":"Cramming Against Spaced Repetition","start":46.35,"end":95.48},{"title":"Quadratic Token Burn and Quota Traps","start":95.48,"end":138.8},{"title":"Measuring Input Curves Instead of Guessing","start":138.8,"end":176.89}]'>
+  <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/labs-overview.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
+</section>
+<details class="lvh-audio-transcript">
+  <summary>Read full audio transcript</summary>
+  <h4>Mutation Testing and False Green Suites</h4>
+  <p>Can a test suite report one hundred percent green and still ship broken code? The first browser lab, Would Your Tests Catch This, proves how easily that happens.</p>
+  <p>You inject eight real boundary bugs into a CSV exporter, like skipping quotes around a field with a comma, trimming meaningful spaces, or dropping leading zeros from zero zero seven. Happy-path tests stay completely green. Meanwhile, a brittle test checking exact raw bytes rejects a valid alternate exporter that quotes every field.</p>
+  <p>Takeaway: test consumer behavior through an independent parser, not happy-path examples and not exact formatting bytes.</p>
+  <h4>Cramming Against Spaced Repetition</h4>
+  <p>Why does cramming feel productive the night before an exam yet collapse two weeks later? The second lab, the FSRS-5 Readiness Visualizer, puts memory decay on a real timeline.</p>
+  <p>Using the nineteen-parameter Free Spaced Repetition Scheduler model, you pit last-minute cramming against short spaced reviews and scrub up to three hundred sixty-five days ahead. Recall drops fast after cramming while spaced reviews flatten the curve, and conservative readiness gates hold back topics until memory stability actually stays high.</p>
+  <p>Takeaway: review timing beats total study hours, and readiness means predicted recall on exam day.</p>
+  <h4>Quadratic Token Burn and Quota Traps</h4>
+  <p>Why can one long chat cost more than a dozen focused sessions? The third lab, the Context-Burn and Quota Simulator, makes the math unmistakable.</p>
+  <p>Every turn resends the entire conversation history, so input tokens grow quadratically even on two-sentence replies. You can also test parallel sub-agents inheriting a flagship model, or a fifteen-minute telemetry lag while the gauge still reads green, then see what a one-hundred-twenty-turn reset saves.</p>
+  <p>Takeaway: session length and inherited model tiers drain budgets far faster than reasoning effort.</p>
+  <h4>Measuring Input Curves Instead of Guessing</h4>
+  <p>How do you know whether a custom mouse acceleration curve improves aim instead of merely feeling smoother? The fourth lab, the 3D Aim Curve Benchmark, replaces gut feel with seeded A/B trials.</p>
+  <p>Built alongside the Wayland raw acceleration daemon, it runs a local 3D WebGL target range with pointer lock so you can compare curves across identical paths and export real scores.</p>
+  <p>Takeaway: test any workflow or hardware tweak against a controlled baseline before locking it in.</p>
+</details>
+
 ---
 
 <div class="almanac-lab-grid">
