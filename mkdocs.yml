@@ -52,6 +52,7 @@ markdown_extensions:
 
 extra_css:
   - assets/css/extra.css
+  - assets/css/ecosystem-nav.css
   - assets/css/lab-instrument.css
   - assets/css/context-burn-simulator.css
   - assets/css/fsrs-readiness-visualizer.css
@@ -79,7 +80,12 @@ plugins:
           name: Nederlands
           build: true
           nav_translations:
-            Diagnose a Problem: Probleem diagnosticeren
+            Labs & Demos: Labs & Demo's
+            All Labs & Demos: Alle Labs & Demo's
+            Diagnose: Diagnose
+            Prompts: Prompts
+            Systems: Systemen
+            4-Year Build Log: 4 jaar bouwlogboek
             Field Prompting Techniques: Veldtechnieken voor Prompting
             The Correlated Verifier Problem: Het gecorreleerde-verificatieprobleem
             Would Your Tests Catch This?: Zouden je tests dit vangen?
@@ -91,16 +97,19 @@ nav:
       - Essays:
           - Conscious Delegation: essays/conscious-delegation.md
           - Why Plain Files Win: essays/why-plain-files-win.md
-      - Interactive Labs:
-          - Context-Burn & Quota Simulator: interactive/context-burn-simulator.md
-          - FSRS-5 Readiness Visualizer: interactive/fsrs-readiness-visualizer.md
-          - Delegation & Compute Router: interactive/delegation-router.md
-          - Would Your Tests Catch This?: interactive/mutation-testing-lab.md
-          - 2022–2026 Builder Timeline: interactive/timeline.md
-  - Diagnose a Problem: diagnostics/index.md
+  - Labs & Demos:
+      - All Labs & Demos: interactive/index.md
+      - Would Your Tests Catch This?: interactive/mutation-testing-lab.md
+      - Context-Burn & Quota Simulator: interactive/context-burn-simulator.md
+      - FSRS-5 Readiness Visualizer: interactive/fsrs-readiness-visualizer.md
+      - Delegation & Compute Router: interactive/delegation-router.md
+      - 2022–2026 Builder Timeline: interactive/timeline.md
+      - "sumi-cosmos (Visual Explorer)": https://lennertvhoy.github.io/sumi-cosmos/
+      - "wayland-raw-accel (3D Benchmark)": https://lennertvhoy.github.io/wayland-raw-accel/
+  - Diagnose: diagnostics/index.md
   - Ideas & Archive:
       - Ideas & Open Problems: ideas/ideas-and-open-problems.md
-      - 4 Years of Field Notes: ideas/field-notes-and-history.md
+      - 4-Year Build Log: ideas/field-notes-and-history.md
       - Project Graveyard: ideas/project-graveyard.md
       - Turtles All the Way Down: ideas/turtles-to-silicon.md
   - AI Playbooks:
@@ -115,7 +124,7 @@ nav:
           - Boundaries: safety/boundaries.md
           - Secret Hygiene & Exports: safety/secret-hygiene-and-exports.md
           - Headless Agent Desktop: safety/headless-agent-desktop.md
-  - Prompts & Postmortems:
+  - Prompts:
       - Field Prompting Techniques: prompts/field-prompting-techniques.md
       - Prompt Patterns: prompts/prompt-patterns.md
       - Agent Failure Modes: prompts/agent-failure-modes.md
@@ -136,7 +145,7 @@ nav:
           - Zero-Dep MCP Servers: local-ai/building-zero-dep-mcp-servers.md
           - Local vs. Cloud Routing: local-ai/local-vs-cloud-routing.md
           - Benchmarks & Experiments: local-ai/benchmarks-and-experiments.md
-  - Systems & Teaching:
+  - Systems:
       - Getting Started:
           - Student Setup: getting-started/student-setup.md
       - Systems & Networking:
@@ -166,7 +175,6 @@ nav:
           - "Appendix E: Professional Guides": book/appendix-e-professional-guides.md
           - "Appendix F: Governance Starter Kit": book/appendix-f-governance-starter-kit.md
           - "Appendix G: Sources & Further Reading": book/appendix-g-sources.md
-  - Workshop Hub: https://lennertvhoy.github.io/
 
 extra:
   social:

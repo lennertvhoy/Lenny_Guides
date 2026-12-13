@@ -194,3 +194,130 @@
   </script>
   {% endif %}
 {% endblock %}
+
+{% block header %}
+{%- set eco_locale = i18n_page_locale | default('en') -%}
+{%- set eco_raw = (page.url if page and page.url is defined and page.url else '') -%}
+{%- set eco_rel = eco_raw[3:] if eco_raw.startswith('nl/') else eco_raw -%}
+{%- if eco_rel.startswith('book/') or eco_rel == 'book' -%}
+  {%- set eco_active = 'book' -%}
+{%- elif eco_rel.startswith('interactive/') or eco_rel == 'interactive' -%}
+  {%- set eco_active = 'labs' -%}
+{%- else -%}
+  {%- set eco_active = 'guides' -%}
+{%- endif -%}
+{%- set eco_is_nl = (eco_locale == 'nl') -%}
+{%- set eco_sections = [
+  ('guides', 'Gidsen' if eco_is_nl else 'Guides', '55+ EN · 18 NL', 'Field manual, workflows, Linux & diagnostics', 'https://lennertvhoy.github.io/Lenny_Guides/nl/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/'),
+  ('labs', "Labs & Demo's" if eco_is_nl else 'Labs & Demos', '7 Interactive', '5 simulators, pass explorer & 3D benchmark', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
+  ('book', 'Boek' if eco_is_nl else 'Book', '22 Ch · 37m Audio', 'The Last Light — 22 chapters, worksheets & audio', 'https://lennertvhoy.github.io/Lenny_Guides/nl/book/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/book/'),
+  ('monograph', 'Monografie' if eco_is_nl else 'Monograph', '9 Ch · PDF · Audio', 'Governing AI Agents — PDF, setups & audio', 'https://lennertvhoy.github.io/governing-ai-agents/'),
+  ('field-notes', 'Veldnotities' if eco_is_nl else 'Field Notes', 'Deep-Dive Essays', 'Standalone local-AI & agent case studies', 'https://lennertvhoy.github.io/field-notes/'),
+  ('stateport', 'StatePort', '37 Docs · Alpha', 'Local-first AI runtime docs & releases', 'https://lennertvhoy.github.io/StatePort-Site/'),
+  ('projects', 'Projecten' if eco_is_nl else 'Projects', '18 Repos · Map', '18 blueprints, archives & system map', 'https://lennertvhoy.github.io/#catalog')
+] -%}
+{%- set eco_active_label = '' -%}
+{%- set eco_active_url = 'https://lennertvhoy.github.io/' -%}
+{%- for sid, slbl, smeta, sdesc, surl in eco_sections -%}
+  {%- if sid == eco_active -%}
+    {%- set eco_active_label = slbl -%}
+    {%- set eco_active_url = surl -%}
+  {%- endif -%}
+{%- endfor -%}
+<!-- lvh-ecosystem-bar:start -->
+<nav class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.1" data-lvh-active="{{ eco_active }}">
+  <div class="lvh-eco-inner">
+    <div class="lvh-eco-left">
+      <a class="lvh-eco-home" href="https://lennertvhoy.github.io/" aria-label="lennertvhoy.github.io Home">
+        <span class="lvh-eco-mark" aria-hidden="true">LV</span>
+        <span class="lvh-eco-home-full">lennertvhoy</span>
+        <span class="lvh-eco-home-short">Home</span>
+      </a>
+      <span class="lvh-eco-sep" aria-hidden="true">/</span>
+      <a class="lvh-eco-crumb" href="{{ eco_active_url }}" aria-current="page">{{ eco_active_label }}</a>
+    </div>
+    <ul class="lvh-eco-links">
+      {% for sid, slbl, smeta, sdesc, surl in eco_sections %}
+      <li><a class="lvh-eco-link{% if sid == eco_active %} is-active{% endif %}" href="{{ surl }}"{% if sid == eco_active %} aria-current="page"{% endif %}>{{ slbl }}</a></li>
+      {% endfor %}
+    </ul>
+    <details class="lvh-eco-menu">
+      <summary class="lvh-eco-trigger"><span>{{ 'Alle onderdelen' if eco_is_nl else 'All sections' }}</span><span class="lvh-eco-caret" aria-hidden="true">&#9662;</span></summary>
+      <div class="lvh-eco-panel">
+        <div class="lvh-eco-panel-head">
+          <span class="lvh-eco-panel-title">{{ 'Alles op lennertvhoy.github.io' if eco_is_nl else 'All of lennertvhoy.github.io' }}</span>
+          <a class="lvh-eco-panel-home" href="https://lennertvhoy.github.io/">{{ 'Overzicht ->' if eco_is_nl else 'Directory Home ->' }}</a>
+        </div>
+        <div class="lvh-eco-grid">
+          {% for sid, slbl, smeta, sdesc, surl in eco_sections %}
+          <a class="lvh-eco-card{% if sid == eco_active %} is-active{% endif %}" href="{{ surl }}"{% if sid == eco_active %} aria-current="page"{% endif %}>
+            <span class="lvh-eco-card-top">
+              <span class="lvh-eco-card-title">{{ slbl }}</span>
+              {% if sid == eco_active %}<span class="lvh-eco-here">{{ 'Hier' if eco_is_nl else 'Here' }}</span>{% else %}<span class="lvh-eco-meta">{{ smeta }}</span>{% endif %}
+            </span>
+            <span class="lvh-eco-card-desc">{{ sdesc }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        <div class="lvh-eco-shortcuts">
+          <span class="lvh-eco-shortcuts-label">{{ 'Snelkoppelingen:' if eco_is_nl else 'Quick links:' }}</span>
+          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">Diagnose a Symptom</a>
+          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/sumi-cosmos/">sumi-cosmos</a>
+          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/wayland-raw-accel/">3D Aim Benchmark</a>
+          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/#ecosystem">System Map</a>
+          <a class="lvh-eco-shortcut" href="https://github.com/lennertvhoy">GitHub</a>
+        </div>
+      </div>
+    </details>
+  </div>
+</nav>
+<!-- lvh-ecosystem-bar:end -->
+{{ super() }}
+{% endblock %}
+
+{% block footer %}
+{%- set eco_locale = i18n_page_locale | default('en') -%}
+{%- set eco_raw = (page.url if page and page.url is defined and page.url else '') -%}
+{%- set eco_rel = eco_raw[3:] if eco_raw.startswith('nl/') else eco_raw -%}
+{%- if eco_rel.startswith('book/') or eco_rel == 'book' -%}
+  {%- set eco_active = 'book' -%}
+{%- elif eco_rel.startswith('interactive/') or eco_rel == 'interactive' -%}
+  {%- set eco_active = 'labs' -%}
+{%- else -%}
+  {%- set eco_active = 'guides' -%}
+{%- endif -%}
+{%- set eco_is_nl = (eco_locale == 'nl') -%}
+{%- set eco_sections = [
+  ('guides', 'Gidsen' if eco_is_nl else 'Guides', 'Field manual, workflows, Linux & diagnostics', 'https://lennertvhoy.github.io/Lenny_Guides/nl/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/'),
+  ('labs', "Labs & Demo's" if eco_is_nl else 'Labs & Demos', '5 simulators, pass explorer & 3D benchmark', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
+  ('book', 'Boek' if eco_is_nl else 'Book', 'The Last Light — 22 chapters, worksheets & audio', 'https://lennertvhoy.github.io/Lenny_Guides/nl/book/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/book/'),
+  ('monograph', 'Monografie' if eco_is_nl else 'Monograph', 'Governing AI Agents — PDF, setups & audio', 'https://lennertvhoy.github.io/governing-ai-agents/'),
+  ('field-notes', 'Veldnotities' if eco_is_nl else 'Field Notes', 'Standalone local-AI & agent case studies', 'https://lennertvhoy.github.io/field-notes/'),
+  ('stateport', 'StatePort', 'Local-first AI runtime docs & releases', 'https://lennertvhoy.github.io/StatePort-Site/'),
+  ('projects', 'Projecten' if eco_is_nl else 'Projects', '18 blueprints, archives & system map', 'https://lennertvhoy.github.io/#catalog')
+] -%}
+<!-- lvh-ecosystem-footer:start -->
+<section class="lvh-eco-footer" aria-label="Site directory" data-lvh-nav-version="2026-12-13.1" data-lvh-active="{{ eco_active }}">
+  <div class="lvh-eco-footer-inner">
+    <div class="lvh-eco-footer-head">
+      <a class="lvh-eco-footer-brand" href="https://lennertvhoy.github.io/">{{ 'Verder op lennertvhoy.github.io' if eco_is_nl else 'Across lennertvhoy.github.io' }}</a>
+      <div class="lvh-eco-footer-quick">
+        <a href="https://lennertvhoy.github.io/">{{ 'Overzicht' if eco_is_nl else 'Hub Home' }}</a>
+        <a href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">{{ 'Probleem diagnosticeren' if eco_is_nl else 'Diagnose a Symptom' }}</a>
+        <a href="https://lennertvhoy.github.io/#ecosystem">{{ 'Systeemkaart' if eco_is_nl else 'System Map' }}</a>
+        <a href="https://github.com/lennertvhoy">GitHub</a>
+      </div>
+    </div>
+    <div class="lvh-eco-footer-grid">
+      {% for sid, slbl, sdesc, surl in eco_sections %}
+      <a class="lvh-eco-fitem{% if sid == eco_active %} is-active{% endif %}" href="{{ surl }}"{% if sid == eco_active %} aria-current="page"{% endif %}>
+        <span class="lvh-eco-ftitle">{{ slbl }}{% if sid == eco_active %} <span class="lvh-eco-fhere">{{ 'Hier' if eco_is_nl else 'Here' }}</span>{% endif %}</span>
+        <span class="lvh-eco-fdesc">{{ sdesc }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<!-- lvh-ecosystem-footer:end -->
+{{ super() }}
+{% endblock %}
