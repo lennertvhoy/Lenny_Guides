@@ -8,7 +8,7 @@ description: "Praktisch handboek voor repo-first AI-codingworkflows, Linux/Wayla
 Vier jaar dagelijks bouwen met AI-agents, Linux-werkstations afstellen en praktijklessen geven leverden één vaste regel op: **vertrouw het mechanisme, niet het verhaal.** Dit handboek bundelt elk gemeten postmortem, promptpatroon, repo-first workflow, Wayland/ROCm-config, interactief lab en *The Last Light* in platte bestanden die je zelf kunt lezen, testen en overnemen.
 
 <div class="almanac-hub-strip">
-  <span>Onderdeel van de open engineeringbibliotheek naast de <a href="https://lennertvhoy.github.io/">Workshop Hub (lennertvhoy.github.io)</a> en de <a href="https://github.com/lennertvhoy/Lenny_Guides">GitHub-broncode</a>.</span>
+  <span>Onderdeel van de open engineeringbibliotheek naast de <a href="https://lennertvhoy.github.io/">Workshop Hub</a>, <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents (30-min monografie + audio)</a>, <a href="https://lennertvhoy.github.io/field-notes/">Field Notes</a> en de <a href="https://github.com/lennertvhoy/Lenny_Guides">GitHub-broncode</a>.</span>
   <span><a href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml">Atom-feed</a> · <a href="https://lennertvhoy.github.io/Lenny_Guides/llms.txt">llms.txt</a></span>
 </div>
 
@@ -55,20 +55,22 @@ Afhankelijkheidsvrije browsertools gebouwd op exact dezelfde wiskunde en postmor
 - **Je wilt dat agents status bijhouden zonder SaaS-lock-in.** Begin met [Waarom platte bestanden winnen](essays/why-plain-files-win.md) en kies daarna [ProjectState v6](workflows/projectstate.md) voor projectwerk of [StudyState](workflows/studystate.md) (plus de [FSRS-5 Readiness Visualizer](interactive/fsrs-readiness-visualizer.md)) om te leren.
 - **Je wilt eerst scherp bepalen wat je wel of niet delegeert.** Lees [Bewust delegeren](essays/conscious-delegation.md), doorloop de [Delegation & Compute Router](interactive/delegation-router.md) en leg je basisregels vast met [Grenzen](safety/boundaries.md).
 - **Wayland, muisinvoer, ROCm of Mullvad werkt tegen.** Ga rechtstreeks naar [Wayland Raw Accel & Input](linux/wayland-raw-accel-and-input.md), [Wayland Hotplug & Ergonomics](linux/wayland-hotplug-and-ergonomics.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md) of [Mullvad & Tailscale](systems/mullvad-and-tailscale.md).
-- **Je wilt het volledige boek over menselijk blijven naast AI lezen.** Open [*The Last Light*](book/index.md) (Engels) of bekijk het vierjarige overzicht in de [Builder Timeline](interactive/timeline.md).
+- **Je wilt het 30-minuten destillaat of een 50-minuten audiogids.** Open **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/)** (Engels, met Teaching Edition-PDF en 12 praktijkopstellingen).
+- **Je wilt het volledige boek over menselijk blijven naast AI lezen.** Open het **[Nederlandstalig overzicht van *The Last Light*](book/index.md)** (4 interactieve leesroutes, afdrukbare werkbladen en hoofdstukken in het Engels) of bekijk de [Builder Timeline](interactive/timeline.md).
 
 ---
 
-## Alle 17 Nederlandstalige pagina's
+## Alle 18 Nederlandstalige pagina's
 
-Zeventien kernpagina's van dit handboek zijn volledig in het Nederlands geschreven (deze startpagina, de symptoomgerichte diagnose-index en de 15 gidsen, essays en postmortems hieronder). Alle termen volgen de vaste [vertaallijst](TRANSLATION_GLOSSARY.md) zodat begrippen zoals `repo first`, `tailnet`, `shell`, `MagicDNS`, `spaced review` en `handoff` overal gelijk blijven.
+Achttien kernpagina's van dit handboek zijn volledig in het Nederlands geschreven (deze startpagina, de symptoomgerichte diagnose-index, het Nederlandstalige overzicht van *The Last Light* en de 15 gidsen, essays en postmortems hieronder). Alle termen volgen de vaste [vertaallijst](TRANSLATION_GLOSSARY.md) zodat begrippen zoals `repo first`, `tailnet`, `shell`, `MagicDNS`, `spaced review` en `handoff` overal gelijk blijven.
 
-### Startpagina, diagnose & kernessays (4)
+### Startpagina, diagnose, boekoverzicht & kernessays (5)
 
 1. **[Startpagina (deze pagina)](index.md)** — Overzicht van de Nederlandstalige dekking, de 5 interactieve labs en het Engelstalige vervolg.
 2. **[Probleem diagnosticeren](diagnostics/index.md)** — Symptoomgerichte diagnose-index die 11 concrete agent-, verificatie-, Linux/ROCm- en onderwijsproblemen rechtstreeks koppelt aan de eerste controle.
-3. **[Bewust delegeren](essays/conscious-delegation.md)** — Waarom je AI-agents niet blind vertrouwt, hoe de Kaart en blinde verificatie werken en waarom schijnveiligheid faalt.
-4. **[Waarom platte bestanden winnen](essays/why-plain-files-win.md)** — Waarom versiebeheerde Markdown en YAML onder Git elke propriëtaire chatthread overleven.
+3. **[The Last Light — Nederlands overzicht](book/index.md)** — Nederlandse samenvatting, 4 rolgerichte leesroutes, interactieve werkbladen en rechtstreekse koppelingen naar het Engelstalige boek.
+4. **[Bewust delegeren](essays/conscious-delegation.md)** — Waarom je AI-agents niet blind vertrouwt, hoe de Kaart en blinde verificatie werken en waarom schijnveiligheid faalt.
+5. **[Waarom platte bestanden winnen](essays/why-plain-files-win.md)** — Waarom versiebeheerde Markdown en YAML onder Git elke propriëtaire chatthread overleven.
 
 ### AI-playbooks, prompts & postmortems (6)
 
@@ -128,4 +130,4 @@ Alle code achter deze gidsen staat publiek op GitHub en is doorzoekbaar gebundel
 
 ---
 
-*Engels is de canonieke brontaal van deze kennisbank; 17 kernpagina's zijn volledig in het Nederlands beschikbaar. Gebruik de taalschakelaar bovenaan om tussen Nederlands en Engels te wisselen.*
+*Engels is de canonieke brontaal van deze kennisbank; 18 kernpagina's zijn volledig in het Nederlands beschikbaar. Gebruik de taalschakelaar bovenaan om tussen Nederlands en Engels te wisselen.*

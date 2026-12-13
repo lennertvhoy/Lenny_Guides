@@ -308,6 +308,103 @@ def check_marked_procedures(md_files: list[Path], errors: list[str]) -> None:
                         )
 
 
+def check_book_integrity(errors: list[str]) -> None:
+    """Validate The Last Light book headings, duplicate anchors, and internal relative links."""
+    book_dir = DOCS_DIR / "book"
+    if not book_dir.is_dir():
+        return
+    book_files = sorted(book_dir.glob("*.md"))
+    anchor_cache: dict[Path, set[str]] = {}
+    md_link_re = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
+    html_href_re = re.compile(r"""href\s*=\s*["']([^"']+)["']""")
+
+    for path in book_files:
+        rel = path.relative_to(REPO_ROOT)
+        text = path.read_text(encoding="utf-8")
+        seen_ids: set[str] = set()
+        for line_no, line in strip_fenced_code_lines(text):
+            hm = HEADING_RE.match(line)
+            if hm:
+                heading_text = hm.group(2)
+                if re.match(r"^(Chapter\s+\d+|Interlude\s+[IVX]+|Appendix\s+[A-G]):", heading_text):
+                    errors.append(
+                        f"[book] {rel}:{line_no}: inconsistent colon heading punctuation (use '—'): {heading_text}"
+                    )
+                em = EXPLICIT_ID_RE.search(heading_text)
+                hid = em.group(1) if em else slugify_heading(heading_text)
+                # H1/H2 chapter and section anchors must be unique per page;
+                # H3 template subheadings (e.g. role cards in Appendix E) legitimately repeat.
+                if len(hm.group(1)) <= 2:
+                    if hid in seen_ids:
+                        errors.append(f"[book] {rel}:{line_no}: duplicate H1/H2 heading anchor '#{hid}'")
+                    seen_ids.add(hid)
+
+            # Check internal relative Markdown links (with optional #anchor)
+            for match in md_link_re.finditer(line):
+                href = match.group(1)
+                if href.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                target_str, _, frag = href.partition("#")
+                target_path = (path.parent / target_str).resolve()
+                if not target_path.exists():
+                    errors.append(f"[book] {rel}:{line_no}: broken relative link '{href}'")
+                    continue
+                if frag and target_path.suffix == ".md":
+                    if target_path not in anchor_cache:
+                        anchor_cache[target_path] = extract_anchors(target_path)
+                    if frag not in anchor_cache[target_path]:
+                        errors.append(
+                            f"[book] {rel}:{line_no}: missing target anchor '#{frag}' in {target_path.relative_to(REPO_ROOT)}"
+                        )
+
+            # Check relative HTML hrefs inside book/index*.md cards
+            if path.name in {"index.md", "index.nl.md"}:
+                for match in html_href_re.finditer(line):
+                    href = match.group(1)
+                    if href.startswith(("http://", "https://", "mailto:", "#")):
+                        continue
+                    target_str, _, frag = href.partition("#")
+                    clean = target_str.rstrip("/")
+                    if not clean:
+                        continue
+                    # Resolve directory-style MkDocs URLs relative to docs/book/
+                    if clean.startswith("../../book"):
+                        continue
+                    cand_dir = (path.parent / clean / "index.md").resolve()
+                    cand_md = (path.parent / (clean + ".md")).resolve()
+                    cand_nl = (path.parent / (clean + ".nl.md")).resolve()
+                    cand_file = (path.parent / clean).resolve()
+                    cand_nl_asset = (
+                        (DOCS_DIR / clean[len("../../") :]).resolve()
+                        if path.name.endswith(".nl.md") and clean.startswith("../../assets/")
+                        else None
+                    )
+                    if clean == "../nl/book":
+                        target_path = (DOCS_DIR / "book" / "index.nl.md").resolve()
+                    elif clean == "..":
+                        target_path = (DOCS_DIR / ("index.nl.md" if path.name.endswith(".nl.md") else "index.md")).resolve()
+                    elif cand_dir.exists():
+                        target_path = cand_dir
+                    elif cand_md.exists():
+                        target_path = cand_md
+                    elif cand_nl.exists():
+                        target_path = cand_nl
+                    elif cand_file.is_file():
+                        target_path = cand_file
+                    elif cand_nl_asset is not None and cand_nl_asset.is_file():
+                        target_path = cand_nl_asset
+                    else:
+                        errors.append(f"[book] {rel}:{line_no}: broken HTML href '{href}'")
+                        continue
+                    if frag and target_path.suffix == ".md":
+                        if target_path not in anchor_cache:
+                            anchor_cache[target_path] = extract_anchors(target_path)
+                        if frag not in anchor_cache[target_path]:
+                            errors.append(
+                                f"[book] {rel}:{line_no}: missing HTML target anchor '#{frag}' in {target_path.relative_to(REPO_ROOT)}"
+                            )
+
+
 def main() -> int:
     md_files = sorted(DOCS_DIR.rglob("*.md"))
     errors: list[str] = []
@@ -317,6 +414,7 @@ def main() -> int:
     check_placeholders(md_files, errors)
     check_nl_parity(md_files, errors)
     check_marked_procedures(md_files, errors)
+    check_book_integrity(errors)
 
     if errors:
         print(f"Almanac editorial lint FAILED with {len(errors)} error(s):", file=sys.stderr)

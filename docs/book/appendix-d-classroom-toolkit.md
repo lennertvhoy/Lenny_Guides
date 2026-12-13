@@ -1,6 +1,6 @@
-# Appendix D: Insight-Proof Classroom Toolkit
+# Appendix D — Insight-Proof Classroom Toolkit
 
-**Cross-references:** Chapter 15 (Course Design), Chapter 7 (Deep Work), Chapter 9 (Conscious Delegation), Chapter 12 (Cognitive Homesteading), Appendix A (Delegation Decision Tree), Appendix B (Delegation Maturity Ladder)
+**Cross-references:** [Chapter 15 (Course Design)](part-3-practical-core.md#chapter-15-course-design-and-professional-integration), [Chapter 7 (Deep Work)](part-2-the-mind.md#chapter-7-deep-work-shallow-work), [Chapter 9 (Conscious Delegation)](part-3-practical-core.md#chapter-9-conscious-delegation), [Chapter 12 (Cognitive Homesteading)](part-3-practical-core.md#chapter-12-cognitive-homesteading), [Appendix A (Decision Tree)](appendix-a-decision-tree.md), [Appendix B (Maturity Ladder)](appendix-b-maturity-ladder.md)
 
 **Purpose:** Ready-to-deploy exercises, rubrics, oral assessments, peer-teaching structures, AI-use policies, and assessment architectures for teachers at any level. Pick components as needed. Each stands alone.
 
@@ -478,3 +478,8 @@ If you answer "no" to the first three or "yes" to the last two, you are policing
 - [ ] Disclosure statement template ready (D.6.3)
 - [ ] One "live problem" source identified
 - [ ] Blank Paper session scheduled (at least one this term)
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Classroom playbooks & labs:** [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md) and [Student Setup](../getting-started/student-setup.md).
+    - **5-minute live prompting drills:** [Field Prompting Techniques (13 Mined Moves)](../prompts/field-prompting-techniques.md) and [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md).
+    - **Teaching Edition PDF & Audio:** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) includes active-recall *Pause & Check* cards and a 19-page Teaching Edition PDF.

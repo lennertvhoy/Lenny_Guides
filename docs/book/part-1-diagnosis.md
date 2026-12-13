@@ -2,7 +2,7 @@
 
 *The mirror, the delegate, the half-sleep, and the procedure.*
 
-## Chapter 1: The Mirror
+## Chapter 1 — The Mirror
 
 *Part I — Diagnosis*
 
@@ -114,6 +114,10 @@ I want to return to the classroom for a moment, because the classroom is where a
 The mirror does not judge what it reflects. But the reflection is always true. The question is whether we are willing to look at it.
 
 If the mirror reveals what we bring, then the next question is: what are we actually delegating, and how?
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Short steering over prompt bloat:** See [Field Prompting Techniques (13 Mined Moves)](../prompts/field-prompting-techniques.md).
+    - **Formal engineering framing:** Chapters 1–2 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch1).
 
 ---
 
@@ -265,6 +269,10 @@ The mirror shows us our posture — what the tool amplifies in us, curiosity or 
 
 That is the half-sleep. And that is where we go next.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Map your current stage:** Complete the interactive [Appendix B — Delegation Maturity Ladder](appendix-b-maturity-ladder.md).
+    - **Route a real task:** Try the live [Delegation & Compute Router](../interactive/delegation-router.md).
+
 ---
 
 ### Sources
@@ -275,7 +283,7 @@ That is the half-sleep. And that is where we go next.
 
 [^18]: Bureau d'Enquêtes et d'Analyses (BEA), *Final Report on the Accident on 1st June 2009 to the Airbus A330-203 Operated by Air France Flight AF 447* (Paris: BEA, 2012). The official investigation documented the pilots' loss of manual flying proficiency and situational awareness under automation failure.
 
-## Chapter 3: The Half-Sleep
+## Chapter 3 — The Half-Sleep
 
 I will call her B. She is a network administrator in her early thirties, the kind of professional who takes notes during meetings and actually reads the release notes before upgrading firmware. She is not lazy. She is not careless. She is competent in the way that comes from years of building things by hand — from knowing the difference between a /24 and a /26 not just as numbers but as territories, as boundaries that determine how many hosts can live on a network and what happens when you cross them. She is the kind of person who scares you most when she fails, because if she can fall into this trap, anyone can.
 
@@ -404,6 +412,10 @@ Most of my students avoid serious debt because they have learned to run this aud
 Cognitive debt is the personal cost of failed migration. When you outsource the burden without growing into the space it leaves behind, the debt accrues in exactly the place where your competence used to live. It does not announce itself. It does not send warnings. It simply waits — in the config you can't debug, in the argument you can't defend, in the skill that used to be yours and now belongs to the tool — until the moment when the system breaks at 2 AM and you reach for understanding and find only output.
 
 But there is a deeper, more insidious pattern — not a moment of crisis, but a way of living. A way of operating procedures without inhabiting them, of executing without choosing, of being present without being engaged. The half-sleep becomes the full sleep. And the person who sleeps through their own work wakes up to find that their work was never really theirs.
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Measure your own debt:** Run the 15-question live audit in [Appendix C — Cognitive Debt Repayment Plan](appendix-c-cognitive-debt.md).
+    - **Prevent recall decay:** Explore the [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md) and [StudyState](../workflows/studystate.md).
 
 ---
 
@@ -544,6 +556,10 @@ We have diagnosed the problem now — three ways the transition can fail us. The
 The tool can carry the procedure. But the tool cannot inhabit the choice. Only the human can do that — and only if the human decides to. The decision is not made once. It is made in every moment of frustration, every temptation to copy without understanding, every afternoon when the work is hard and the AI offers to make it easy. Conscious delegation is not a policy you adopt. It is a presence you practice.
 
 We have diagnosed the problem. But diagnosis is exhausting without a bridge to something better. What if the very experiences that strip us of capacity also teach us what capacity really means?
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **See real procedural failures:** Browse the [Agent Failure Modes (Postmortem Museum)](../prompts/agent-failure-modes.md).
+    - **Keep state inspectable:** Read [Why Plain Files Win](../essays/why-plain-files-win.md), then continue to [Part II: Inside the Mind](part-2-the-mind.md).
 
 ---
 

@@ -1,6 +1,6 @@
 # Appendix B — The Delegation Maturity Ladder
 
-**Cross-references:** Chapter 2 (The Delegate), Chapter 5 (Upward Migration), Chapter 9 (Conscious Delegation), Appendix A (Conscious Delegation Decision Tree)
+**Cross-references:** [Chapter 2 (The Delegate)](part-1-diagnosis.md#chapter-2-the-delegate), [Chapter 5 (Upward Migration)](part-2-the-mind.md#chapter-5-upward-migration), [Chapter 9 (Conscious Delegation)](part-3-practical-core.md#chapter-9-conscious-delegation), [Appendix A (Decision Tree)](appendix-a-decision-tree.md)
 
 **Purpose:** Identify your current stage, spot the next stage, recognize traps, and navigate advancement without losing your Map.
 
@@ -286,3 +286,8 @@ CROSS-REFERENCES:
 ---
 
 *Appendix B is designed for printing, laminating, and keeping visible. Maturity is not a destination. It is a practice of constant calibration. The ladder does not climb itself.*
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **If you scored 13+ in Part C:** Jump straight to [Appendix C — Cognitive Debt Repayment Plan](appendix-c-cognitive-debt.md).
+    - **Compare against real engineering patterns:** [Decisions & Heuristics](../prompts/decisions-and-heuristics.md) · [Governing AI Agents (30-Min Distillate)](https://lennertvhoy.github.io/governing-ai-agents/).
+    - **Explore the full book:** [Book Overview & Reading Tracks](index.md).

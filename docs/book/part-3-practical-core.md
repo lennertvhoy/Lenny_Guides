@@ -2,7 +2,7 @@
 
 *Conscious delegation, the cost of refusal, the map, cognitive homesteading, verification, state-driven development, and course design.*
 
-## Chapter 9: Conscious Delegation
+## Chapter 9 — Conscious Delegation
 
 ### What to Hand Over, What to Keep, How to Decide
 
@@ -192,7 +192,11 @@ But this is the path. Conscious delegation is the practice of remaining the auth
 
 Conscious delegation is the path forward. But what about the opposite path — the refusal to engage at all?
 
-## Chapter 10: The Cost of Refusal
+!!! tip "Put this into practice" {: .book-practice }
+    - **Use the decision tree right now:** Open [Appendix A — Conscious Delegation Decision Tree](appendix-a-decision-tree.md) (with interactive triage) or the live [Delegation & Compute Router](../interactive/delegation-router.md).
+    - **Short companion essay:** [Conscious Delegation](../essays/conscious-delegation.md).
+
+## Chapter 10 — The Cost of Refusal
 
 *Part III — Practice*
 
@@ -356,11 +360,14 @@ That question does not have a technological answer. It has a human one. And the 
 
 The Map is where we go next.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Real boundaries vs. approval theater:** Read [Boundaries](../safety/boundaries.md) and [Decisions & Heuristics](../prompts/decisions-and-heuristics.md).
+
 ---
 
 [^80]: Nicholas Carr, *The Glass Cage: Automation and Us* (New York: W.W. Norton, 2014).
 
-## Chapter 11: The Map
+## Chapter 11 — The Map
 
 I will call her S. She was three years out of a networking certification program, working her first real job as a junior network administrator for a mid-sized logistics company outside Antwerp. S was bright. S was diligent. S had learned her craft during the first wave of AI-assisted tooling, and she had learned it well — or so she thought.
 
@@ -486,6 +493,10 @@ But protecting it requires something more active than vigilance. It requires zon
 
 The Map is what you protect. But protecting it requires something more active — it requires zones where human formation still happens.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Build and verify your Map over time:** Run [StudyState](../workflows/studystate.md) and explore exact forgetting curves in the [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md).
+    - **Audit existing gaps:** Complete [Appendix C — Cognitive Debt Repayment Plan](appendix-c-cognitive-debt.md).
+
 ---
 
 **Notes**
@@ -502,7 +513,7 @@ The Map is what you protect. But protecting it requires something more active �
 
 [^86]: This observation is grounded in my own situated classroom experience — roughly eighty students across varied programs — and is offered as testimony rather than population-level evidence.
 
-## Chapter 12: Cognitive Homesteading
+## Chapter 12 — Cognitive Homesteading
 
 *Part III — Practice*
 
@@ -661,6 +672,10 @@ Cognitive homesteading is not nostalgia. It is selective preservation. The homes
 Some skills should die into higher skills. But some skills should not die at all. The ability to reason without a screen, to sit with boredom, to do work that is slow on purpose — these are the soil. Without them, judgment cannot grow.
 
 But homesteading is not enough. The world will not wait for us to tend our gardens. We also need to verify what the tool produces. The next chapter is about how.
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Local-first AI on your own hardware:** Read the standalone field note [An Autonomous, Tor-Routed AI Agent on a Consumer GPU](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) and [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md).
+    - **Zero-lock-in local tooling:** Explore [ROCm Local TTS & VRAM](../local-ai/rocm-local-tts-and-vram.md) and [Zero-Dep MCP Servers](../local-ai/building-zero-dep-mcp-servers.md).
 
 ---
 
@@ -878,6 +893,10 @@ Verification is what you do to individual outputs. But what about the system? Wh
 
 That is where we go next.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Break correlated checks live:** Launch [Would Your Tests Catch This? (Mutation Testing Lab)](../interactive/mutation-testing-lab.md).
+    - **Read the postmortem & monograph:** [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) · [Governing AI Agents Ch. 4](https://lennertvhoy.github.io/governing-ai-agents/#ch4).
+
 ---
 
 [^94]: Parasuraman, R., & Manzey, D. H. (2010). Complacency and bias in human use of automation: An attentional integration. *Human Factors*, 52(3), 381–410. https://doi.org/10.1177/0018720810376055
@@ -888,7 +907,7 @@ That is where we go next.
 
 [^97]: Bainbridge, L. (1983). Ironies of automation. *Automatica*, 19(6), 775–779. https://doi.org/10.1016/0005-1098(83)90046-8
 
-## Chapter 14: State Driven Development
+## Chapter 14 — State Driven Development
 
 *Part III — Practice*
 
@@ -1122,6 +1141,10 @@ State is what makes individual practice possible. But practice is not just indiv
 
 The question is not whether you will lose state. You will. The question is whether you will know how to find it again — and whether you will build your work so that losing it costs less.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Adopt the 4-file workflow tonight:** Open [ProjectState v6](../workflows/projectstate.md), [Wave Orchestration](../workflows/wave-orchestration.md), and [Prompt Patterns](../prompts/prompt-patterns.md).
+    - **See the 50-project architecture:** [Governing AI Agents Ch. 2 &amp; Ch. 6](https://lennertvhoy.github.io/governing-ai-agents/#ch6).
+
 ---
 
 [^98]: Cowan, N. (2001). The magical number 4 in short-term memory: a reconsideration of mental storage capacity. *Behavioral and Brain Sciences*, 24(1), 87-114.
@@ -1345,3 +1368,8 @@ The classroom should not be AI-free. It should be insight-proof. Not because ins
 But before we look to the civilizational horizon — before we ask who governs these tools, who has access to them, what world they are building — there is a question that practice cannot answer. The classroom can teach insight. It cannot teach love. It can teach verification. It cannot teach what makes a life worth living when the work changes or disappears. Practice builds the human who can use tools well. It does not resolve what that human owes to others, or what can be simulated but never replaced.
 
 That question waits in the space between doing and being. We turn to it now.
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Deploy in class or on your team:** Open [Appendix D — Insight-Proof Classroom Toolkit](appendix-d-classroom-toolkit.md) and [Appendix E — Professional Integration Guides](appendix-e-professional-guides.md).
+    - **Runnable student checklists:** [Hands-On Labs &amp; Checklists](../teaching/hands-on-labs-and-checklists.md) · [Student Setup](../getting-started/student-setup.md).
+    - **Continue the book:** Move to [Part IV: The Civilizational Horizon](part-4-civilizational-horizon.md).

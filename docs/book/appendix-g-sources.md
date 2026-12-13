@@ -1,6 +1,6 @@
-# Appendix G: Source and Further Reading Guide
+# Appendix G — Source and Further Reading Guide
 
-**Cross-references:** Ch 1, 2, 3, 5, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 20; Appendices A-F
+**Cross-references:** [Part I (Ch. 1–4)](part-1-diagnosis.md), [Part II (Ch. 5–8)](part-2-the-mind.md), [Part III (Ch. 9–15)](part-3-practical-core.md), [Part IV (Ch. 16–19)](part-4-civilizational-horizon.md), [Part V (Ch. 20–22)](part-5-culmination.md); Appendices [A](appendix-a-decision-tree.md) · [B](appendix-b-maturity-ladder.md) · [C](appendix-c-cognitive-debt.md) · [D](appendix-d-classroom-toolkit.md) · [E](appendix-e-professional-guides.md) · [F](appendix-f-governance-starter-kit.md)
 
 ---
 
@@ -250,3 +250,7 @@ Before citing any source from this guide:
 ---
 
 *Sources current as of June 2025. This appendix cross-references the book's source library (v1.0, compiled 2025-06-27). Verify all URLs, regulatory timelines, and statistics before final citation.*
+
+!!! tip "Continue exploring the ecosystem" {: .book-practice }
+    - **Return to the Book Hub:** [The Last Light Overview & Reading Tracks](index.md).
+    - **Empirical engineering companion:** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) · [Field Notes](https://lennertvhoy.github.io/field-notes/) · [Workshop Hub](https://lennertvhoy.github.io/).

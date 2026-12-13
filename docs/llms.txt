@@ -40,6 +40,8 @@
 - [ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/): Socket-activated AMD ROCm VoxCPM2 neural TTS with zero idle VRAM and Whisper WER benchmarks.
 - [Zero-Dep MCP Servers](https://lennertvhoy.github.io/Lenny_Guides/local-ai/building-zero-dep-mcp-servers/): Python stdlib JSON-RPC MCP bridge over `0600` Unix sockets with SHA-1 undo guards.
 
-## Open Book
+## Open Book & Sister Publications
 
-- [The Last Light Overview](https://lennertvhoy.github.io/Lenny_Guides/book/): 22 chapters, 7 appendices (~134,300 words, CC BY-SA 4.0) with curated reading tracks for engineers, educators, and executives.
+- [The Last Light Overview (EN)](https://lennertvhoy.github.io/Lenny_Guides/book/) & [Nederlands Overzicht (NL)](https://lennertvhoy.github.io/Lenny_Guides/nl/book/): 22 chapters, 7 appendices (~134,300 words, CC BY-SA 4.0) with 4 interactive reading tracks, scoped long-form reader (typography, chapter progress, Focus Mode), printable interactive self-assessments in Appendices A/B/C/D/F, and end-of-chapter Almanac bridges.
+- [Governing AI Agents (Monograph, PDF & Audio)](https://lennertvhoy.github.io/governing-ai-agents/): 30-minute four-year engineering distillate, 12 real workstation setups, 19-page Teaching Edition PDF, and 50-minute chaptered audio guide.
+- [Field Notes](https://lennertvhoy.github.io/field-notes/): Standalone zero-tracking static HTML field essays on local AI, agents, and isolated consumer-GPU systems.

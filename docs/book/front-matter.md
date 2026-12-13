@@ -187,6 +187,11 @@ The question is not whether the pond will fill. The question is what we build, w
 
 Let me show you what I mean.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Want the 30-minute engineering companion?** Read or listen to [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) (Teaching Edition PDF + 50-min chaptered audio guide).
+    - **Need to diagnose a live workflow failure first?** Open the [Symptom-First Diagnostic Index](../diagnostics/index.md).
+    - **Pick a shorter reading path:** Return to [Curated Reading Tracks](index.md#pick-a-curated-reading-track) or continue to [Part I: What Is Happening](part-1-diagnosis.md).
+
 ---
 
 [^1]: Singla, A., Sukharevsky, A., Yee, L., & Chui, M. (May 2024). "The state of AI in early 2024: Gen AI adoption spikes and starts to generate value." McKinsey & Company. https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2024 — AI adoption jumped to 72% of organizations; generative AI adoption nearly doubled to 65% in ten months.

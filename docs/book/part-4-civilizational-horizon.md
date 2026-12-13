@@ -2,7 +2,7 @@
 
 *Love and simulation, the successor environment, governance and access, after work, and worthy ancestors.*
 
-## Interlude II: Love and Simulation
+## Interlude II — Love and Simulation
 
 I will call her E. She was in her mid-twenties, retraining from a career she never named out loud. The first two weeks of the network fundamentals course, she sat near the front and asked the kind of questions that tell you a student is actually thinking — not just absorbing, but wrestling. She wanted to know why a subnet mask worked the way it did, not just how to calculate one. She reminded me of the students who make teaching feel like a conversation instead of a performance.
 
@@ -201,6 +201,9 @@ I think of T., the student from the opening scene. She is seventeen. She will li
 She asked the right question. That is where preparation begins.
 
 The successor environment is built by choices. But who makes those choices? And who has access to the tools?
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Explore open systems questions:** Read [Ideas &amp; Open Problems](../ideas/ideas-and-open-problems.md) and [Turtles All the Way Down](../ideas/turtles-to-silicon.md).
 
 ---
 
@@ -424,6 +427,10 @@ Governance is how the species-level migration is directed. The arc does not clim
 
 But governance is about who decides. The deeper question is: what are we deciding FOR? What happens to meaning when work changes? What happens to purpose when the tasks that defined us can be outsourced? These are not policy questions. They are human questions. And they are the questions the next chapter must face.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Deploy an organizational AI policy:** Use the interactive 150-point audit and templates in [Appendix F — Governance and AI Literacy Starter Kit](appendix-f-governance-starter-kit.md).
+    - **Formal systems governance:** Read [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) and [Boundaries](../safety/boundaries.md).
+
 ---
 
 **Sources**
@@ -456,7 +463,7 @@ But governance is about who decides. The deeper question is: what are we decidin
 
 [^137]: Epoch AI. (2024). AI safety spending analysis. Epoch AI research organization documents a roughly 100:1 ratio of capabilities-to-safety spending among frontier AI companies. The ratio varies depending on whether all Big-Tech capital expenditure is counted as AI-specific (range: 200:1 to 1,200:1). See Epoch AI data at https://epoch.ai/. This estimate is corroborated by independent analyses (e.g., Open Philanthropy and the EA Crux Project) suggesting current global AI safety spending of approximately $100-500 million annually compared to tens of billions in capability investment.
 
-## Chapter 18: After Work
+## Chapter 18 — After Work
 
 ---
 
@@ -641,6 +648,10 @@ That capacity survives the end of work. What we do with it — whether we build 
 The conscious delegator creates space. The conscious human fills it with something that matters. Neither act is sufficient alone. Both are necessary.
 
 But meaning is not only personal. It is also ancestral. What will we have given, before we go?
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Map how your own role evolves:** Browse role-by-role splits in [Appendix E — Professional Integration Guides](appendix-e-professional-guides.md).
+    - **Continue to Part V:** After Chapter 19, proceed to [Part V: The Culmination](part-5-culmination.md).
 
 ---
 

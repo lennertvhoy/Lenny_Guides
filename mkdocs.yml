@@ -56,12 +56,14 @@ extra_css:
   - assets/css/context-burn-simulator.css
   - assets/css/fsrs-readiness-visualizer.css
   - assets/css/mutation-testing-lab.css
+  - assets/css/book-reader.css
 
 extra_javascript:
   - assets/js/lab-instrument.js
   - assets/js/context-burn-simulator.js
   - assets/js/fsrs-readiness-visualizer.js
   - assets/js/mutation-testing-lab.js
+  - assets/js/book-reader.js
 
 plugins:
   - search
@@ -81,6 +83,7 @@ plugins:
             Field Prompting Techniques: Veldtechnieken voor Prompting
             The Correlated Verifier Problem: Het gecorreleerde-verificatieprobleem
             Would Your Tests Catch This?: Zouden je tests dit vangen?
+            Overview: Overzicht
 
 nav:
   - Home:

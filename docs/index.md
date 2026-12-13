@@ -7,7 +7,7 @@ description: Practical field manual for repo-native AI coding workflows, Linux/W
 Four years of shipping with AI agents, tuning Linux workstations, and teaching technical systems taught one rule: **trust the mechanism, not the narrative.** This field manual puts every measured postmortem, prompt pattern, repo-native state workflow, Wayland/ROCm config, interactive simulator, and *The Last Light* into plain files you can inspect, test, and borrow.
 
 <div class="almanac-hub-strip">
-  <span>Part of the open engineering library alongside the <a href="https://lennertvhoy.github.io/">Workshop Hub (lennertvhoy.github.io)</a> and <a href="https://github.com/lennertvhoy/Lenny_Guides">GitHub source</a>.</span>
+  <span>Part of the open engineering library alongside the <a href="https://lennertvhoy.github.io/">Workshop Hub</a>, <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents (30-min Monograph + Audio)</a>, <a href="https://lennertvhoy.github.io/field-notes/">Field Notes</a>, and <a href="https://github.com/lennertvhoy/Lenny_Guides">GitHub source</a>.</span>
   <span><a href="feed.xml">Atom feed</a> · <a href="llms.txt">llms.txt</a></span>
 </div>
 
@@ -57,7 +57,8 @@ Pick the doorway that matches what broke—or what you want to build next.
 - **You broke Wayland input, monitors, Mullvad, or AMD ROCm VRAM.** Jump straight to [Wayland Raw Accel & Input](linux/wayland-raw-accel-and-input.md), [Wayland Hotplug & Ergonomics](linux/wayland-hotplug-and-ergonomics.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md), or [Mullvad & Tailscale](systems/mullvad-and-tailscale.md).
 - **You want lean local tooling instead of 300 MB frameworks.** Read [Zero-Dep MCP Servers](local-ai/building-zero-dep-mcp-servers.md), [Arch & Omarchy Daily Driver](linux/arch-omarchy-daily-driver.md), and [Mobile Front Door](systems/mobile-front-door.md).
 - **You teach technical courses or want insight-proof labs.** Check [Hands-On Labs & Checklists](teaching/hands-on-labs-and-checklists.md), [Student Setup](getting-started/student-setup.md), and [Appendix D: Classroom Toolkit](book/appendix-d-classroom-toolkit.md).
-- **You want to read a book about staying human when everything can be outsourced.** Open [*The Last Light*](book/index.md) (with reading tracks and time estimates) or start with the distilled thesis in [Conscious Delegation](essays/conscious-delegation.md).
+- **You want the 30-minute engineering distillate (or 50-minute audio guide).** Open **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/)** for the four-year field monograph, 12 real setups, and downloadable Teaching Edition PDF.
+- **You want to read a book about staying human when everything can be outsourced.** Open [*The Last Light*](book/index.md) (22 chapters, 4 interactive reading tracks, printable toolkits, Focus Mode & typography controls) or start with the distilled thesis in [Conscious Delegation](essays/conscious-delegation.md).
 
 ---
 
@@ -104,10 +105,12 @@ Every essay, config, postmortem, and lab in this manual maps to one of 25 entry 
 
 This manual documents real, inspectable repositories across the public ecosystem—all indexed on the [Workshop Hub](https://lennertvhoy.github.io/).
 
-### Active Public Repositories (16)
+### Active Public Repositories (18)
 
 | Repository | What it is | Field Guide / Lab |
 | :--- | :--- | :--- |
+| [governing-ai-agents](https://github.com/lennertvhoy/governing-ai-agents) | Four-year empirical AI-agent distillate: [standalone site](https://lennertvhoy.github.io/governing-ai-agents/), 19-page Teaching Edition PDF, 50-min chaptered audio guide, and 12 setups. | [The Last Light](book/index.md) · [Diagnostics](diagnostics/index.md) |
+| [field-notes](https://github.com/lennertvhoy/field-notes) | Zero-tracking static HTML field notes on local AI, agents, and systems — starting with [An Autonomous, Tor-Routed AI Agent on a Consumer GPU](https://lennertvhoy.github.io/field-notes/tor-routed-agent/). | [Local vs. Cloud Routing](local-ai/local-vs-cloud-routing.md) |
 | [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template) | 4-file repo governance (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `evidence/`), host hooks, and external SHA-bound journey receipts. | [ProjectState v6](workflows/projectstate.md) |
 | [StudyState_Template](https://github.com/lennertvhoy/StudyState_Template) | Repo-native study brain pairing plain Markdown/YAML logs with exact FSRS-5 spaced repetition and conservative readiness grading. | [StudyState](workflows/studystate.md) · [FSRS-5 Lab](interactive/fsrs-readiness-visualizer.md) |
 | [cognitionstate-template](https://github.com/lennertvhoy/cognitionstate-template) | Deterministic hexagonal Python runtime and epistemic boundary checks (`cognitionstate doctor`) separating canonical state from transient traces. | [CognitionState](workflows/cognitionstate.md) |

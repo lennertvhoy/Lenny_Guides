@@ -5,11 +5,27 @@
   <link href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml" rel="self" type="application/atom+xml" />
   <link href="https://lennertvhoy.github.io/Lenny_Guides/" rel="alternate" type="text/html" />
   <id>https://lennertvhoy.github.io/Lenny_Guides/</id>
-  <updated>2026-12-08T18:00:00Z</updated>
+  <updated>2026-12-13T16:00:00Z</updated>
   <author>
     <name>Lennert Van Hoyweghen</name>
     <uri>https://lennertvhoy.github.io/</uri>
   </author>
+
+  <entry>
+    <title>The Last Light: Scoped Long-Form Reader, Interactive Toolkits, Dutch Overview &amp; Ecosystem Bridges</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/book/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/book/#reader-2026-12-13</id>
+    <updated>2026-12-13T16:00:00Z</updated>
+    <summary>Upgraded the 22-chapter open book (~134,300 words) with a scoped long-form reader (sticky chapter jumper, chapter-relative progress, typography controls, Focus Mode, local resume), interactive printable scorers in Appendices A/B/C/D/F, clickable cross-references, end-of-chapter practice bridges, and a dedicated Dutch overview (/nl/book/).</summary>
+  </entry>
+
+  <entry>
+    <title>Interactive Lab: Would Your Tests Catch This? (Mutation Testing Lab)</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/interactive/mutation-testing-lab/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/interactive/mutation-testing-lab/</id>
+    <updated>2026-12-13T08:15:00Z</updated>
+    <summary>Inject 8 realistic CSV defects into a green suite, predict surviving mutants, and catch brittle exact-byte false positives alongside The Correlated Verifier Problem and the Symptom-First Diagnostic Index.</summary>
+  </entry>
 
   <entry>
     <title>Interactive Lab: Context-Burn &amp; Quota-Trap Simulator</title>

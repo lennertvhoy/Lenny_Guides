@@ -1,6 +1,7 @@
 # Appendix C — Cognitive Debt Repayment Plan
 
-**Cross-references:** Chapter 3 (The Half-Sleep), Chapter 11 (The Map), Chapter 13 (Verification)
+**Cross-references:** [Chapter 3 (The Half-Sleep)](part-1-diagnosis.md#chapter-3-the-half-sleep), [Chapter 11 (The Map)](part-3-practical-core.md#chapter-11-the-map), [Chapter 13 (Verification)](part-3-practical-core.md#chapter-13-verification) · **Live companion:** [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)
+
 **Purpose:** A diagnostic and repayment system for when output has outrun understanding.
 **Use case:** Personal audit, workshop exercise, team retrospective, onboarding protocol.
 
@@ -382,3 +383,8 @@ For teams and organizations. Use in retrospectives, quarterly reviews, or compli
 
 *Appendix C — Cognitive Debt Repayment Plan  |  From The Last Light*
 *Photocopy the worksheet (Section C.2), tracking template (Section C.4), and warning sign tracker (Section C.5) for ongoing use.*
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Track durable recall without cramming:** Model your retention curve in the [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md) or run [StudyState](../workflows/studystate.md).
+    - **Rebuild verification depth:** Test whether your checks catch injected defects in [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md).
+    - **Next in the toolkit:** [Appendix D — Insight-Proof Classroom Toolkit](appendix-d-classroom-toolkit.md) · [Book Overview](index.md).

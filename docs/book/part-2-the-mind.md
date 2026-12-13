@@ -186,6 +186,10 @@ The burden moves. It has always moved. The only question is whether the person m
 
 If upward migration is where the person goes when the old task is automated, then the next question is: what becomes scarce when the old tasks are gone? What is the new bottleneck? What does the human who has migrated upward actually *do*?
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Assess your upward migration:** Take the live Part C diagnostic in [Appendix B — Delegation Maturity Ladder](appendix-b-maturity-ladder.md#part-c-diagnostic-questions).
+    - **See four years of skill migration in practice:** Filter the [2022–2026 Builder Timeline](../interactive/timeline.md).
+
 ---
 
 ### Notes
@@ -374,6 +378,10 @@ But attention is not infinite. The new bottleneck only matters if you can reach 
 
 The question of how to protect that formation — how to create and defend the conditions for deep work in a world that conspires against it — is the question the next chapter takes up. Because the bottleneck has moved, yes. But whether any of us can actually reach it depends on something more fundamental: whether we still know how to pay attention, deeply and for long enough, that something inside us changes.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Why green suites still fail:** Read [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md).
+    - **Test your judgment live:** Run [Would Your Tests Catch This? (Mutation Testing Lab)](../interactive/mutation-testing-lab.md).
+
 ---
 
 [^53]: Kahneman, D., & Klein, G. (2009). "Conditions for intuitive expertise: A failure to disagree." *American Psychologist*, 64(6), 515-526. https://doi.org/10.1037/a0016755. Kahneman and Klein identified the conditions under which intuitive expertise is valid: environments must provide regular patterns and timely, accurate feedback. In "kind" learning environments, experts develop reliable pattern recognition. In "wicked" environments with noisy or delayed feedback, confidence outpaces accuracy. This is Tier 2 (peer-reviewed research).
@@ -392,7 +400,7 @@ The question of how to protect that formation — how to create and defend the c
 
 [^60]: Newport, C. (2016). *Deep work: Rules for focused success in a distracted world* (pp. 3-16, 149-157). New York: Grand Central Publishing. Newport defines deep work as "professional activities performed in a state of distraction-free concentration that push your cognitive capabilities to their limit" and argues this capacity is both rare and valuable — creating new value, improving skill, and being hard to replicate.
 
-## Chapter 7: Deep Work, Shallow Work
+## Chapter 7 — Deep Work, Shallow Work
 
 ---
 
@@ -498,6 +506,10 @@ Deep work is where the Map is built. Shallow work is where the Map is eroded. An
 
 But deep work requires something even more fundamental than time and environment. It requires state — the continuity of self across interruption, the thread that holds when everything else fragments. Deep work is a practice. State is the ground beneath it. And without that ground, no practice can stand.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Protect attention and token budgets:** Replay the 623-turn resending trap in the [Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md).
+    - **Keep steering surgical:** Use the 17-word median moves in [Field Prompting Techniques](../prompts/field-prompting-techniques.md).
+
 ---
 
 ### Sources
@@ -524,7 +536,7 @@ But deep work requires something even more fundamental than time and environment
 
 [^71]: Stone, L. (1998). "Continuous partial attention." Presentation at the Attention Centered Design Workshop, Microsoft. Stone's concept was further developed in subsequent talks and essays; see also her discussion in various technology and design conferences from 1998–2010.
 
-## Chapter 8: State
+## Chapter 8 — State
 
 *Part II — Mechanism*
 
@@ -689,6 +701,10 @@ Epictetus called it the discipline of assent — the gate between what the world
 State is not mystical. It is the difference between a router with a running-config and one without. It is the difference between a technician who can debug the AI's suggestion and one who just accepts it. It is the difference between delegation and abdication. Between growing into the space the tool creates, and disappearing into it.
 
 We have diagnosed. We have understood the mechanism. The question now is: what do we do?
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Plain-file state in production:** Read [Why Plain Files Win](../essays/why-plain-files-win.md), [ProjectState v6](../workflows/projectstate.md), and [CognitionState](../workflows/cognitionstate.md).
+    - **Continue to Part III:** Jump into [Part III: The Practical Core](part-3-practical-core.md).
 
 ---
 

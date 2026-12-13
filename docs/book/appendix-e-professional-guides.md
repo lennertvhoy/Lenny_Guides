@@ -1,6 +1,7 @@
 # Appendix E — Professional Integration Guides
 
-**Cross-references:** Chapter 9 (Conscious Delegation), Chapter 15 (Course Design and Professional Integration), Appendix A (Delegation Decision Tree), Appendix B (Maturity Ladder)
+**Cross-references:** [Chapter 9 (Conscious Delegation)](part-3-practical-core.md#chapter-9-conscious-delegation), [Chapter 15 (Course Design and Professional Integration)](part-3-practical-core.md#chapter-15-course-design-and-professional-integration), [Appendix A (Decision Tree)](appendix-a-decision-tree.md), [Appendix B (Maturity Ladder)](appendix-b-maturity-ladder.md)
+
 **Purpose:** One-page integration guides for 16 professional roles. Each guide identifies Core, Supervisory, and Disposable tasks; provides a 5-day quick-start plan; and flags role-specific cognitive-debt risks and skill-migration opportunities.
 **Use case:** Personal career planning, team workshops, professional training, onboarding, job redesign.
 
@@ -888,4 +889,8 @@ Groups of 4–6 with diverse roles.
 
 **End of Appendix E**
 
-*See also: Appendix A (Delegation Decision Tree), Appendix B (Maturity Ladder), Appendix C (Cognitive Debt Repayment), Appendix D (Classroom Toolkit).*
+*See also: [Appendix A (Delegation Decision Tree)](appendix-a-decision-tree.md), [Appendix B (Maturity Ladder)](appendix-b-maturity-ladder.md), [Appendix C (Cognitive Debt Repayment)](appendix-c-cognitive-debt.md), [Appendix D (Classroom Toolkit)](appendix-d-classroom-toolkit.md), and [Appendix F (Governance Starter Kit)](appendix-f-governance-starter-kit.md).*
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **See 12 real workstation setups:** Chapter 9 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch9) documents concrete AI-native patterns across engineering, ops, and teaching.
+    - **Map your own workflow:** [Delegation & Compute Router](../interactive/delegation-router.md) · [ProjectState v6](../workflows/projectstate.md).

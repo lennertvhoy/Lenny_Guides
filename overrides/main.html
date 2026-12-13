@@ -9,6 +9,7 @@
   {%- set en_url = site_base ~ '/' ~ en_rel -%}
   {%- set nl_url = site_base ~ '/nl/' ~ en_rel -%}
   {%- set is_book = raw_url.startswith('book/') or raw_url.startswith('nl/book/') or raw_url == 'book' -%}
+  {%- set is_book_index = en_rel in ['book/', 'book/index.html', 'book'] -%}
   {%- set is_home = (page.is_homepage if page and page.is_homepage is defined else false) or raw_url in ['', 'nl/', 'index.html', 'nl/index.html'] -%}
   {%- set src_path = (page.file.src_path if page and page.file is defined and page.file and page.file.src_path is defined else '') -%}
   {%- set is_nl_fallback = (locale == 'nl') and (src_path != '') and (not src_path.endswith('.nl.md')) -%}
@@ -68,6 +69,27 @@
   <meta name="twitter:image" content="{{ og_image | e }}">
   <meta name="twitter:image:alt" content="{{ og_image_alt | e }}">
 
+  {% if is_book %}
+  {%- set raw_parts = raw_url.strip('/').split('/') if raw_url.strip('/') else [] -%}
+  {%- set root_rel = ('../' * (raw_parts | length)) -%}
+  <meta name="lvh-book-page" content="{{ en_rel | e }}">
+  <meta name="lvh-book-locale" content="{{ jsonld_lang | e }}">
+  <meta name="lvh-book-audio-base" content="{{ (root_rel ~ 'assets/audio/') | e }}">
+  <script>
+    (function () {
+      var r = document.documentElement;
+      r.setAttribute("data-book-page", "true");
+      try {
+        var f = localStorage.getItem("lvh-book-font");
+        var s = localStorage.getItem("lvh-book-size");
+        var m = localStorage.getItem("lvh-book-measure");
+        if (f === "serif" || f === "sans") r.setAttribute("data-book-font", f);
+        if (s === "sm" || s === "md" || s === "lg") r.setAttribute("data-book-size", s);
+        if (m === "narrow" || m === "book" || m === "wide") r.setAttribute("data-book-measure", m);
+      } catch (e) {}
+    })();
+  </script>
+  {% endif %}
   {% if is_home %}
   <script type="application/ld+json">
   {
@@ -97,10 +119,43 @@
     "description": {{ og_description | tojson }},
     "url": {{ canonical_url | tojson }},
     "image": {{ og_image | tojson }},
-    "inLanguage": "en",
+    "inLanguage": {{ jsonld_lang | tojson }},
+    "wordCount": 134302,
     "bookFormat": "https://schema.org/EBook",
     "isAccessibleForFree": true,
     "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "associatedMedia": {
+      "@type": "AudioObject",
+      "name": "The Last Light — Spoken Audio Companion",
+      "description": "8-chapter spoken audio companion walking through the full arc of The Last Light (Front Matter, Parts I–V, and Appendices A–G).",
+      "contentUrl": {{ (site_base ~ "/assets/audio/the-last-light-audio-guide.mp3") | tojson }},
+      "encodingFormat": "audio/mpeg",
+      "inLanguage": "en",
+      "duration": "PT37M20S"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "@id": {{ (site_base ~ "/#website") | tojson }},
+      "name": {{ (config.site_name or "Lenny Guides — Field Manual") | tojson }},
+      "url": {{ (site_base ~ "/") | tojson }}
+    },
+    {% if is_book_index %}
+    "hasPart": [
+      { "@type": "Chapter", "name": "Front Matter", "url": {{ (site_base ~ "/book/front-matter/") | tojson }} },
+      { "@type": "Chapter", "name": "Part I: What Is Happening (Chapters 1–4)", "url": {{ (site_base ~ "/book/part-1-diagnosis/") | tojson }} },
+      { "@type": "Chapter", "name": "Part II: Inside the Mind (Chapters 5–8)", "url": {{ (site_base ~ "/book/part-2-the-mind/") | tojson }} },
+      { "@type": "Chapter", "name": "Part III: The Practical Core (Chapters 9–15)", "url": {{ (site_base ~ "/book/part-3-practical-core/") | tojson }} },
+      { "@type": "Chapter", "name": "Part IV: The Civilizational Horizon (Chapters 16–19)", "url": {{ (site_base ~ "/book/part-4-civilizational-horizon/") | tojson }} },
+      { "@type": "Chapter", "name": "Part V: The Culmination (Chapters 20–22 & Epilogue)", "url": {{ (site_base ~ "/book/part-5-culmination/") | tojson }} },
+      { "@type": "WebPage", "name": "Appendix A: Conscious Delegation Decision Tree", "url": {{ (site_base ~ "/book/appendix-a-decision-tree/") | tojson }} },
+      { "@type": "WebPage", "name": "Appendix B: The Delegation Maturity Ladder", "url": {{ (site_base ~ "/book/appendix-b-maturity-ladder/") | tojson }} },
+      { "@type": "WebPage", "name": "Appendix C: Cognitive Debt Repayment Plan", "url": {{ (site_base ~ "/book/appendix-c-cognitive-debt/") | tojson }} },
+      { "@type": "WebPage", "name": "Appendix D: Insight-Proof Classroom Toolkit", "url": {{ (site_base ~ "/book/appendix-d-classroom-toolkit/") | tojson }} },
+      { "@type": "WebPage", "name": "Appendix E: Professional Integration Guides", "url": {{ (site_base ~ "/book/appendix-e-professional-guides/") | tojson }} },
+      { "@type": "WebPage", "name": "Appendix F: Governance and AI Literacy Starter Kit", "url": {{ (site_base ~ "/book/appendix-f-governance-starter-kit/") | tojson }} },
+      { "@type": "WebPage", "name": "Appendix G: Source and Further Reading Guide", "url": {{ (site_base ~ "/book/appendix-g-sources/") | tojson }} }
+    ],
+    {% endif %}
     "author": {
       "@type": "Person",
       "@id": "https://lennertvhoy.github.io/#person",

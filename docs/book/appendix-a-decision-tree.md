@@ -1,6 +1,6 @@
-# Appendix A: Conscious Delegation Decision Tree
+# Appendix A — Conscious Delegation Decision Tree
 
-**Cross-references:** Chapter 9 (Conscious Delegation), Chapter 10 (Cost of Refusal), Chapter 11 (The Map), Chapter 13 (Verification)
+**Cross-references:** [Chapter 9 (Conscious Delegation)](part-3-practical-core.md#chapter-9-conscious-delegation), [Chapter 10 (Cost of Refusal)](part-3-practical-core.md#chapter-10-the-cost-of-refusal), [Chapter 11 (The Map)](part-3-practical-core.md#chapter-11-the-map), [Chapter 13 (Verification)](part-3-practical-core.md#chapter-13-verification) · **Live companion:** [Delegation & Compute Router](../interactive/delegation-router.md)
 
 ---
 
@@ -317,3 +317,8 @@ Cut, fold, or screenshot this section. Keep it visible.
 ---
 
 *Revisit this card monthly. Tasks migrate. Maps degrade. Red flags accumulate silently.*
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Run the live router:** Score a real task and copy a scoped worker brief in the [Delegation & Compute Router](../interactive/delegation-router.md).
+    - **Read the field essay:** [Conscious Delegation](../essays/conscious-delegation.md) and [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md).
+    - **Continue in the book:** [Appendix B — The Delegation Maturity Ladder](appendix-b-maturity-ladder.md) · [Book Overview & Tracks](index.md).

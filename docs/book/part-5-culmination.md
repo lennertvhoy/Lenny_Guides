@@ -168,6 +168,9 @@ The last light is not a metaphor for doom. It is the light by which we see what 
 
 But practices are what we do. The deeper question is what we face. And what we face, finally, is our own ending.
 
+!!! tip "Put this into practice" {: .book-practice }
+    - **Turn daily practices into reusable modules:** See [Reusable Skills](../workflows/reusable-skills.md) and the printable toolkits in [Appendices A–C](index.md#operational-toolkits-printable-worksheets-appendices-ag).
+
 ---
 
 ### Sources
@@ -298,7 +301,7 @@ The answer does not need to be large. It needs to be real. It needs to be consci
 
 This is the edge. The last question.
 
-## Chapter 22: The Edge
+## Chapter 22 — The Edge
 
 There is a place in Belgium, on the coast near De Panne, where the land ends and the North Sea begins. Not with drama. The Belgian shore is almost obstinately flat — no cliffs, no crashing breakers, just a wide beach of damp sand that stretches toward a horizon so low it feels like you could reach it on foot. The waterline moves in slowly, almost politely, across that expanse. You can walk for half a kilometer and still only be knee-deep. The tide comes and goes with the resigned patience of something that has been doing this for thousands of years and expects to do it for thousands more.
 
@@ -427,4 +430,9 @@ Whether we manage this is not certain. That it is possible is enough.
 The invitation remains open. It has always been open. Walk through it — not perfectly, not without fear, not with the confidence of those who claim to have seen the future, but with your eyes open and your hands ready and your judgment intact.
 
 The rider is waiting. The road is longer than we know. Give what you have prepared.
+
+!!! tip "Where to go from here" {: .book-practice }
+    - **Put the toolkits to work:** Jump to [Appendices A–G](index.md#operational-toolkits-printable-worksheets-appendices-ag) or review [Curated Reading Tracks](index.md#pick-a-curated-reading-track).
+    - **Read or listen to the engineering distillate:** [Governing AI Agents (30-Min Monograph, PDF &amp; 50-Min Audio)](https://lennertvhoy.github.io/governing-ai-agents/).
+    - **Explore the full open workshop:** [Workshop Hub (`lennertvhoy.github.io`)](https://lennertvhoy.github.io/) · [Field Notes](https://lennertvhoy.github.io/field-notes/).
 

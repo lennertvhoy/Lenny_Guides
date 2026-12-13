@@ -1,6 +1,7 @@
 # Appendix F — Governance and AI Literacy Starter Kit
 
-**Cross-references:** Chapter 17 (Governance and Access), Chapter 9 (Conscious Delegation), Appendix A (Conscious Delegation Decision Tree), Appendix B (Delegation Maturity Ladder)
+**Cross-references:** [Chapter 17 (Governance and Access)](part-4-civilizational-horizon.md#chapter-17-governance-and-access), [Chapter 9 (Conscious Delegation)](part-3-practical-core.md#chapter-9-conscious-delegation), [Appendix A (Decision Tree)](appendix-a-decision-tree.md), [Appendix B (Maturity Ladder)](appendix-b-maturity-ladder.md)
+
 **Purpose:** A complete governance starter kit for organizations implementing AI-use policies, risk frameworks, training programs, and EU AI Act compliance. Designed for immediate deployment by compliance officers, HR leaders, team managers, and executive sponsors.
 
 ---
@@ -631,4 +632,9 @@ START: Classify this AI use case
 
 ---
 
-*This appendix is designed for immediate deployment. Customize to your sector and jurisdiction. For EU AI Act compliance, consult qualified legal counsel. For training design, see Appendix B and Chapter 15.*
+*This appendix is designed for immediate deployment. Customize to your sector and jurisdiction. For EU AI Act compliance, consult qualified legal counsel. For training design, see [Appendix B](appendix-b-maturity-ladder.md) and [Chapter 15](part-3-practical-core.md#chapter-15-course-design-and-professional-integration).*
+
+!!! tip "Put this into practice" {: .book-practice }
+    - **Hard limits vs. approval theater:** Read [Boundaries](../safety/boundaries.md) and [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md).
+    - **Full governance architecture:** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) covers DIFC boundaries, crash-proof outboxes, and the six real hard limits.
+    - **Reference implementation:** Inspect [SupportPlane](https://github.com/lennertvhoy/SupportPlane) for a governed service-desk cockpit with policy gates and audit logs.
