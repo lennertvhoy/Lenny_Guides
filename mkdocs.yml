@@ -108,6 +108,7 @@ nav:
           - ProjectState: workflows/projectstate.md
           - StudyState: workflows/studystate.md
           - Wave Orchestration: workflows/wave-orchestration.md
+          - Weighted Dimension Grading: workflows/weighted-dimension-grading.md
           - Reusable Skills: workflows/reusable-skills.md
           - Starter Templates & Checklists: workflows/templates-and-checklists.md
       - Prompts:
