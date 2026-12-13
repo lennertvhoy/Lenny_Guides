@@ -4,6 +4,8 @@
  */
 
 :root {
+  --md-text-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --md-code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fg-accent-dark: #eba0ac;
   --fg-accent-light: #762f44;
   --fg-link-dark: #89b4fa;
@@ -358,7 +360,7 @@
 }
 
 .almanac-lab-kicker {
-  font-family: "Roboto Mono", monospace;
+  font-family: var(--md-code-font);
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -410,7 +412,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-family: var(--md-code-font);
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -481,5 +483,13 @@
     border: 1px solid #444444 !important;
     color: #111111 !important;
     background-color: #f4f4f4 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

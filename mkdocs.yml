@@ -21,9 +21,7 @@ theme:
       toggle:
         icon: material/weather-sunny
         name: Switch to dark mode
-  font:
-    text: Open Sans
-    code: Roboto Mono
+  font: false
   features:
     - navigation.tabs
     - navigation.sections
@@ -59,6 +57,7 @@ extra_css:
   - assets/css/mutation-testing-lab.css
 
 extra_javascript:
+  - assets/js/theme-sync.js
   - assets/js/lab-instrument.js
   - assets/js/context-burn-simulator.js
   - assets/js/fsrs-readiness-visualizer.js

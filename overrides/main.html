@@ -1,7 +1,40 @@
 {% extends "base.html" %}
 
+{% block site_meta %}
+  {{ super() }}
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mvl2A1C64dq7kl83l1E2jgSfrT6VJq0R3e5kKbE+Y74=' 'sha256-DrEMJJ29sL7vIloQzly+VUGMxKcBTMII+OfW7Y8AkG4=' 'sha256-/8wPdzX9q0NNJXyA5lzsLojXFpkeaXVxhbfkUOQaWy8=' 'sha256-apoQPHefCNWjxbCm+HzVDOAW4CSVWhY7VylQjgOFyfk=' 'sha256-/K9p2JtEqCycL2fSbEonMakkteWpAHv57x2wndLqMNo=' 'sha256-/nhm8p50KJxvwWLggwJ1OF8Xgq5W/b3iKECITLASfOg=' 'sha256-0GFu787/AB2fAMyxux7Dp8eiOR0gFInKosPAeAkszqQ=' 'sha256-jMZOrvah33P1hLTVEmqZqUDNY7IDRGqdcXFfv+i/lps='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
+  <script>
+  (function () {
+    var theme = "dark";
+    try {
+      var saved = localStorage.getItem("lvh-theme");
+      if (saved === "light" || saved === "dark") {
+        theme = saved;
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        theme = "light";
+      }
+    } catch (e) {}
+    document.documentElement.setAttribute("data-theme", theme);
+    var isLight = theme === "light";
+    try {
+      if (typeof __md_set === "function") {
+        __md_set("__palette", {
+          index: isLight ? 1 : 0,
+          color: {
+            media: "",
+            scheme: isLight ? "default" : "slate",
+            primary: "custom",
+            accent: "custom"
+          }
+        });
+      }
+    } catch (e) {}
+  })();
+  </script>
   {%- set site_base = (config.site_url or 'https://lennertvhoy.github.io/Lenny_Guides/').rstrip('/') -%}
   {%- set locale = i18n_page_locale | default('en') -%}
   {%- set raw_url = (page.url if page and page.url is defined and page.url else '') -%}
@@ -43,8 +76,8 @@
   <link rel="alternate" hreflang="x-default" href="{{ en_url | e }}">
   <link rel="alternate" type="application/atom+xml" title="{{ (config.site_name or 'Lenny Guides') | e }} — Feed" href="{{ site_base | e }}/feed.xml">
   <link rel="alternate" type="application/atom+xml" title="Lennert Van Hoyweghen — Feed" href="https://lennertvhoy.github.io/feed.xml">
-  <link rel="icon" href="https://lennertvhoy.github.io/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="https://lennertvhoy.github.io/apple-touch-icon.png" sizes="180x180">
+  <link rel="icon" href="{{ 'assets/images/favicon.svg' | url }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ 'assets/images/apple-touch-icon.png' | url }}" sizes="180x180">
 
   <meta property="og:type" content="{{ og_type }}">
   <meta property="og:site_name" content="{{ (config.site_name or 'Lenny Guides') | e }}">
@@ -226,4 +259,11 @@
 </section>
 <!-- lvh-ecosystem-footer:end -->
 {{ super() }}
+{% endblock %}
+
+{% block scripts %}
+  {% if page and page.content and 'class="mermaid"' in page.content %}
+    <script src="{{ 'assets/vendor/mermaid.min.js' | url }}"></script>
+  {% endif %}
+  {{ super() }}
 {% endblock %}
