@@ -1,38 +1,24 @@
 ---
 title: FSRS-5 Memory Decay & StudyState Readiness Visualizer
-description: Interactive FSRS-5 (fsrs-rs v2.0.0) spaced-repetition forgetting curve simulator with StudyState's conservative readiness gate, --clock-offset-days time travel, and live REVIEW_STATE.yaml preview.
+description: Interactive FSRS-5 spaced-repetition duel and forgetting-curve simulator showing why spaced practice beats cramming and how StudyState prevents false-green mastery.
 ---
 
-# Interactive Lab: FSRS-5 Memory Decay & StudyState Readiness Visualizer
+# Interactive Lab: FSRS-5 Memory Decay & Readiness Visualizer
 
-Explore how **FSRS-5** (`fsrs-rs` v2.0.0, 19-parameter power-law forgetting model) schedules spaced repetition—and why [StudyState](../workflows/studystate.md) pairs it with a **conservative readiness gate** so a single lucky guess or last-minute cramming session never gets falsely promoted to `confirmed`.
+**FSRS-5** (Free Spaced Repetition Scheduler) is an open-source memory model that predicts when you are about to forget a topic and schedules the next review right before recall drops below your target. Compare cramming against spaced repetition directly on exam day below, or switch to the single-timeline editor to see why [StudyState](../workflows/studystate.md) refuses to mark a lucky guess as mastered.
 
-Every calculation below runs the exact 19-weight equations ported 1:1 from [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) in vanilla JavaScript with zero external libraries.
+Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 1:1 from [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) in plain JavaScript.
 
 
 <div class="fs-lab" id="fs-app">
-  <!-- 0. Lab Instrument Toolbar -->
-  <div class="li-toolbar" role="toolbar" aria-label="Experiment sharing and evidence export">
-    <div class="li-toolbar-group">
-      <span class="li-toolbar-label">Lab Instrument</span>
-      <button type="button" class="li-btn li-btn--primary" id="fs-share-btn">Copy Shareable Link</button>
-      <button type="button" class="li-btn" id="fs-toolbar-reset">Reset Defaults</button>
-    </div>
-    <div class="li-toolbar-group">
-      <button type="button" class="li-btn" id="fs-export-md">Copy Markdown</button>
-      <button type="button" class="li-btn" id="fs-export-json">Export JSON</button>
-      <span class="li-status" id="fs-toolbar-status" aria-live="polite"></span>
-    </div>
-  </div>
-
-  <!-- Mode Switcher: Single Timeline vs Exam-Day Schedule Duel -->
+  <!-- Mode Switcher: Exam-Day Schedule Duel first -->
   <div class="fs-mode-tabs" role="tablist" aria-label="FSRS visualizer mode">
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-selected="true">Single Timeline &amp; Readiness Gate</button>
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-selected="false">Exam-Day Schedule Duel (Cramming vs Spaced)</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-selected="true">Exam-Day Schedule Duel (Cramming vs Spaced)</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-selected="false">Single Timeline &amp; Readiness Gate</button>
   </div>
 
-  <!-- Exam-Day Schedule Duel Panel (hidden until Duel tab selected) -->
-  <div class="fs-duel-panel" id="fs-duel-panel" hidden>
+  <!-- Exam-Day Schedule Duel Panel (open by default) -->
+  <div class="fs-duel-panel" id="fs-duel-panel">
     <div class="fs-panel-head">
       <span class="fs-panel-title">Exam-Day Schedule Duel: Identical Memory Start, Review Count &amp; Ratings</span>
       <span class="fs-panel-sub">Exact 19-weight FSRS-5 engine (<code>fsrs-rs</code> v2.0.0)</span>
@@ -66,23 +52,23 @@ Every calculation below runs the exact 19-weight equations ported 1:1 from [`Stu
     <div class="fs-duel-kpis" aria-live="polite">
       <div class="fs-duel-kpi">
         <span class="fs-duel-kpi-k">Exam-Day R(exam)</span>
-        <span class="fs-duel-kpi-v" id="fs-duel-exam-r">—</span>
-        <span class="fs-duel-kpi-sub" id="fs-duel-exam-sub">—</span>
+        <span class="fs-duel-kpi-v" id="fs-duel-exam-r">--</span>
+        <span class="fs-duel-kpi-sub" id="fs-duel-exam-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
         <span class="fs-duel-kpi-k">Minimum R(t) in Window</span>
-        <span class="fs-duel-kpi-v" id="fs-duel-min-r">—</span>
-        <span class="fs-duel-kpi-sub" id="fs-duel-min-sub">—</span>
+        <span class="fs-duel-kpi-v" id="fs-duel-min-r">--</span>
+        <span class="fs-duel-kpi-sub" id="fs-duel-min-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
         <span class="fs-duel-kpi-k">Final Stability S</span>
-        <span class="fs-duel-kpi-v" id="fs-duel-stab">—</span>
-        <span class="fs-duel-kpi-sub" id="fs-duel-stab-sub">—</span>
+        <span class="fs-duel-kpi-v" id="fs-duel-stab">--</span>
+        <span class="fs-duel-kpi-sub" id="fs-duel-stab-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
         <span class="fs-duel-kpi-k">Total Workload &amp; Gate</span>
-        <span class="fs-duel-kpi-v" id="fs-duel-work">—</span>
-        <span class="fs-duel-kpi-sub" id="fs-duel-work-sub">—</span>
+        <span class="fs-duel-kpi-v" id="fs-duel-work">--</span>
+        <span class="fs-duel-kpi-sub" id="fs-duel-work-sub">--</span>
       </div>
     </div>
 
@@ -113,33 +99,33 @@ Every calculation below runs the exact 19-weight equations ported 1:1 from [`Stu
   <div class="fs-kpi-grid" aria-live="polite">
     <div class="fs-kpi">
       <span class="fs-kpi-label">Current Retrievability R(t)</span>
-      <span class="fs-kpi-value" id="fs-kpi-rnow">—</span>
-      <span class="fs-kpi-sub" id="fs-kpi-rnow-sub">—</span>
+      <span class="fs-kpi-value" id="fs-kpi-rnow">--</span>
+      <span class="fs-kpi-sub" id="fs-kpi-rnow-sub">--</span>
     </div>
     <div class="fs-kpi">
       <span class="fs-kpi-label">Stability S (90% Window)</span>
-      <span class="fs-kpi-value" id="fs-kpi-stability">—</span>
-      <span class="fs-kpi-sub" id="fs-kpi-stability-sub">—</span>
+      <span class="fs-kpi-value" id="fs-kpi-stability">--</span>
+      <span class="fs-kpi-sub" id="fs-kpi-stability-sub">--</span>
     </div>
     <div class="fs-kpi">
       <span class="fs-kpi-label">Difficulty D (1–10)</span>
-      <span class="fs-kpi-value" id="fs-kpi-difficulty">—</span>
-      <span class="fs-kpi-sub" id="fs-kpi-difficulty-sub">—</span>
+      <span class="fs-kpi-value" id="fs-kpi-difficulty">--</span>
+      <span class="fs-kpi-sub" id="fs-kpi-difficulty-sub">--</span>
     </div>
     <div class="fs-kpi">
       <span class="fs-kpi-label">Next Optimal Review</span>
-      <span class="fs-kpi-value" id="fs-kpi-nextdue">—</span>
-      <span class="fs-kpi-sub" id="fs-kpi-nextdue-sub">—</span>
+      <span class="fs-kpi-value" id="fs-kpi-nextdue">--</span>
+      <span class="fs-kpi-sub" id="fs-kpi-nextdue-sub">--</span>
     </div>
     <div class="fs-kpi">
       <span class="fs-kpi-label">Exam-Day Predicted R(t)</span>
-      <span class="fs-kpi-value" id="fs-kpi-examr">—</span>
-      <span class="fs-kpi-sub" id="fs-kpi-examr-sub">—</span>
+      <span class="fs-kpi-value" id="fs-kpi-examr">--</span>
+      <span class="fs-kpi-sub" id="fs-kpi-examr-sub">--</span>
     </div>
     <div class="fs-kpi fs-kpi-verdict" id="fs-kpi-verdict-card" data-tier="exam-ready">
       <span class="fs-kpi-label">Readiness Verdict</span>
-      <span class="fs-kpi-value" id="fs-kpi-verdict">—</span>
-      <span class="fs-kpi-sub" id="fs-kpi-verdict-sub">—</span>
+      <span class="fs-kpi-value" id="fs-kpi-verdict">--</span>
+      <span class="fs-kpi-sub" id="fs-kpi-verdict-sub">--</span>
     </div>
   </div>
 
@@ -147,7 +133,7 @@ Every calculation below runs the exact 19-weight equations ported 1:1 from [`Stu
   <div class="fs-chart-card">
     <div class="fs-chart-head">
       <span class="fs-chart-title">Power-Law Forgetting Curve: R(t, S) = (1 + (19/81) · t / S)<sup>−0.5</sup></span>
-      <span class="fs-chart-hint">Click or drag directly on the graph to scrub <code>--clock-offset-days</code></span>
+      <span class="fs-chart-hint">Click or drag directly on the graph to change Today's Date</span>
     </div>
     <div class="fs-svg-wrap">
       <svg class="fs-chart-svg" id="fs-chart-svg" viewBox="0 0 760 310" role="img" aria-label="Interactive FSRS-5 memory decay curve"></svg>
@@ -224,13 +210,13 @@ Every calculation below runs the exact 19-weight equations ported 1:1 from [`Stu
     <!-- Right Panel: Time Travel, Retention & Conservative Gate -->
     <div class="fs-panel">
       <div class="fs-panel-head">
-        <span class="fs-panel-title">Time Travel &amp; Readiness Gate</span>
-        <span class="fs-panel-sub">Simulates <code>--clock-offset-days</code></span>
+        <span class="fs-panel-title">Date Simulation &amp; Readiness Gate</span>
+        <span class="fs-panel-sub">Scrub up to 365 days forward</span>
       </div>
 
       <div class="fs-slider-block">
         <div class="fs-slider-row">
-          <label class="fs-slider-label" for="fs-clock-slider"><code>--clock-offset-days</code> (NOW)</label>
+          <label class="fs-slider-label" for="fs-clock-slider">Simulate Today's Date</label>
           <span class="fs-slider-val" id="fs-clock-val">Day 60</span>
         </div>
         <input class="fs-range" id="fs-clock-slider" type="range" min="0" max="365" step="1" value="60">
@@ -276,22 +262,39 @@ Every calculation below runs the exact 19-weight equations ported 1:1 from [`Stu
     </div>
   </div>
 
-  <!-- 5. Live REVIEW_STATE.yaml / SKILL_MAP.yaml Preview -->
-  <div class="fs-yaml-card">
-    <div class="fs-yaml-head">
-      <div class="fs-yaml-tabs" role="tablist" aria-label="YAML state preview">
-        <button type="button" class="fs-yaml-tab" role="tab" data-tab="review" aria-selected="true">reviews/REVIEW_STATE.yaml</button>
-        <button type="button" class="fs-yaml-tab" role="tab" data-tab="skill" aria-selected="false">state/SKILL_MAP.yaml</button>
+  <!-- 5. Live YAML Preview tucked inside details -->
+  <details style="margin-top: 1rem;">
+    <summary><strong>Live StudyState YAML Preview</strong> (<code>reviews/REVIEW_STATE.yaml</code> &amp; <code>state/SKILL_MAP.yaml</code>)</summary>
+    <div class="fs-yaml-card" style="margin-top: 0.65rem;">
+      <div class="fs-yaml-head">
+        <div class="fs-yaml-tabs" role="tablist" aria-label="YAML state preview">
+          <button type="button" class="fs-yaml-tab" role="tab" data-tab="review" aria-selected="true">reviews/REVIEW_STATE.yaml</button>
+          <button type="button" class="fs-yaml-tab" role="tab" data-tab="skill" aria-selected="false">state/SKILL_MAP.yaml</button>
+        </div>
+        <button type="button" class="fs-copy-btn" id="fs-copy-yaml">Copy YAML</button>
       </div>
-      <button type="button" class="fs-copy-btn" id="fs-copy-yaml">Copy YAML</button>
+      <pre class="fs-yaml-pre" id="fs-yaml-pre" aria-live="polite"></pre>
+      <div class="fs-yaml-foot">
+        <span>Plain files you can inspect, validate, and <code>git diff</code> across semesters.</span>
+        <span class="fs-yaml-links">
+          <a href="../../workflows/studystate/">Read StudyState Guide &rarr;</a>
+          <a href="https://github.com/lennertvhoy/StudyState_Template" target="_blank" rel="noopener">StudyState_Template on GitHub &rarr;</a>
+        </span>
+      </div>
     </div>
-    <pre class="fs-yaml-pre" id="fs-yaml-pre" aria-live="polite"></pre>
-    <div class="fs-yaml-foot">
-      <span>Plain files you can <code>cat</code>, validate, and <code>git diff</code> across semesters.</span>
-      <span class="fs-yaml-links">
-        <a href="../../workflows/studystate/">Read StudyState Guide &rarr;</a>
-        <a href="https://github.com/lennertvhoy/StudyState_Template" target="_blank" rel="noopener">StudyState_Template on GitHub &rarr;</a>
-      </span>
+  </details>
+
+  <!-- 6. Share & Export Toolbar below main simulator -->
+  <div class="li-toolbar" role="toolbar" aria-label="Experiment sharing and evidence export" style="margin-top: 1rem;">
+    <div class="li-toolbar-group">
+      <span class="li-toolbar-label">Share &amp; Export</span>
+      <button type="button" class="li-btn li-btn--primary" id="fs-share-btn">Copy Shareable Link</button>
+      <button type="button" class="li-btn" id="fs-toolbar-reset">Reset Defaults</button>
+    </div>
+    <div class="li-toolbar-group">
+      <button type="button" class="li-btn" id="fs-export-md">Copy Markdown</button>
+      <button type="button" class="li-btn" id="fs-export-json">Export JSON</button>
+      <span class="li-status" id="fs-toolbar-status" aria-live="polite"></span>
     </div>
   </div>
 </div>
@@ -299,31 +302,31 @@ Every calculation below runs the exact 19-weight equations ported 1:1 from [`Stu
 
 <noscript>
 <div class="admonition note">
-<p class="admonition-title">JavaScript disabled — static FSRS-5 worked example</p>
+<p class="admonition-title">JavaScript disabled: static FSRS-5 worked example</p>
 <p>The interactive curve requires JavaScript, but the exact outputs computed by <code>StudyState_Template/scripts/review_state.py</code> (at 90% desired retention, 30-day cap) are shown below:</p>
 </div>
 
 | Scenario | Review Sequence | Final Stability `S` | Difficulty `D` | Predicted `R(t)` at Exam | Naive AI Tutor | StudyState Conservative Gate |
 | :--- | :--- | ---: | ---: | ---: | :--- | :--- |
-| **Last-Minute Crammer** | `D0 Hard`, `D0.5 Good`, `D1.0 Good`, `D1.5 Good` | `3.30 d` | `6.44` | `57.5%` (Day 30) | `exam-ready` (95 — false green) | `fragile` (`practiced`, 55) |
+| **Last-Minute Crammer** | `D0 Hard`, `D0.5 Good`, `D1.0 Good`, `D1.5 Good` | `3.30 d` | `6.44` | `57.5%` (Day 30) | `exam-ready` (95, false green) | `fragile` (`practiced`, 55) |
 | **Steady FSRS Spacing** | `D0 Good`, `+1d`, `+4d`, `+12d`, `+32d Good` | `101.89 d` | `5.24` | `95.6%` (Day 90) | `exam-ready` (95) | `exam-ready` (`confirmed`, 94) |
-| **Forgot After Holiday** | `D0, D3, D12 Good` → `D57 Again` → `D58, D63 Good` | `14.64 d` | `6.75` | `83.5%` (Day 90) | `exam-ready` (95 — false green) | `progressing` (`demonstrated`, 77) |
+| **Forgot After Holiday** | `D0, D3, D12 Good` → `D57 Again` → `D58, D63 Good` | `14.64 d` | `6.75` | `83.5%` (Day 90) | `exam-ready` (95, false green) | `progressing` (`demonstrated`, 77) |
 | **Exam-Ready Mastery** | `D0, D3 Good`, `D14 Easy`, `D44 Good`, `D90 Easy` | `411.69 d` | `3.60` | `99.2%` (Day 120) | `exam-ready` (100) | `exam-ready` (`confirmed`, 98) |
-| **One Lucky Guess** | `D0 Easy` (1 single answer) | `15.69 d` | `3.22` | `83.1%` (Day 30) | `exam-ready` (100 — false green) | `fragile` (`practiced`, 55) |
+| **One Lucky Guess** | `D0 Easy` (1 single answer) | `15.69 d` | `3.22` | `83.1%` (Day 30) | `exam-ready` (100, false green) | `fragile` (`practiced`, 55) |
 </noscript>
 
 ## Under the hood: FSRS-5 math & StudyState's gate
 
 ### 1. Power-law forgetting curve (`fsrs-rs` v2.0.0)
 
-FSRS-5 models memory with two variables persisted per item in `reviews/REVIEW_STATE.yaml`: **stability** `S` (days for recall probability to fall from 100% to 90%) and **difficulty** `D` (clamped to `[1.0, 10.0]`):
+FSRS-5 models memory with two variables stored per item in `reviews/REVIEW_STATE.yaml`: **stability** `S` (days for recall probability to fall from 100% to 90%) and **difficulty** `D` (clamped to `[1.0, 10.0]`):
 
-- **Retrievability:** `R(t, S) = (1 + (19/81) · (t / S))^(-0.5)` — calibrated so `R(S, S) = 0.90` exactly.
-- **Next optimal interval:** `I(S, R_d) = (S / (19/81)) · (R_d^(-2) - 1)` — StudyState clamps scheduled intervals to `[1, 30]` days by default (`DEFAULT_MAX_INTERVAL_DAYS = 30`) while allowing underlying stability `S` to grow freely.
-- **Same-day cramming (`elapsed < 1d`):** Uses FSRS-5's short-term update `S' = S · exp(w17 · (G - 3 + w18))`, which prevents rapid-fire same-day clicks from inflating long-term stability.
-- **Post-lapse memory trace (`Again`):** Drops stability via `S'_f = min(S, w11 · D^(-w12) · ((S + 1)^w13 - 1) · exp(w14 · (1 - R)))` and bumps difficulty via linear damping `(10 - D) / 9` — so forgetting hurts, yet relearning after a lapse still recovers faster than starting from zero.
+- **Retrievability:** `R(t, S) = (1 + (19/81) · (t / S))^(-0.5)`, calibrated so `R(S, S) = 0.90` exactly.
+- **Next optimal interval:** `I(S, R_d) = (S / (19/81)) · (R_d^(-2) - 1)`. StudyState caps scheduled intervals at 30 days by default while letting underlying stability `S` grow freely.
+- **Same-day cramming (`elapsed < 1d`):** Uses FSRS-5's short-term update `S' = S · exp(w17 · (G - 3 + w18))`, preventing rapid-fire same-day clicks from inflating long-term stability.
+- **Post-lapse memory trace (`Again`):** Drops stability via `S'_f = min(S, w11 · D^(-w12) · ((S + 1)^w13 - 1) · exp(w14 · (1 - R)))` and nudges difficulty up, so forgetting hurts while relearning still recovers faster than starting from scratch.
 
-### 2. StudyState `(grade, confidence)` → FSRS rating mapping
+### 2. StudyState `(grade, confidence)` to FSRS rating mapping
 
 | StudyState Verdict | Learner Confidence | FSRS-5 Rating | Scheduler Effect |
 | :--- | :--- | :--- | :--- |
@@ -340,6 +343,6 @@ An LLM tutor without deterministic state routinely commits **false green**: one 
 1. **One right answer caps at `practiced` (`55/100`):** `validate_touched_state.py` rejects any skill claiming readiness `>= 70` with fewer than 2 distinct evidence records.
 2. **Single-mode repetition stays `fragile`:** Answering flashcards in `recall` mode alone never confirms transfer into `scenario`, `troubleshoot`, or `explain-back`.
 3. **Lapses and overrides block promotion:** A `wrong` answer clamps readiness `<= 30` (`weak`); skipping a due review appends an explicit `override_count` entry rather than silently clearing the queue.
-4. **Time travel catches stale confidence:** Running `scripts/run_tests.py --clock-offset-days 400` in CI verifies that overdue review queues surface before new material is allowed.
+4. **Date simulation catches stale confidence:** Running `scripts/run_tests.py --clock-offset-days 365` in CI verifies that overdue review queues surface before new material is allowed.
 
-Continue in the [StudyState Field Guide](../workflows/studystate.md) or clone [`StudyState_Template`](https://github.com/lennertvhoy/StudyState_Template) to cast your own plain-file study brain.
+Continue in the [StudyState Guide](../workflows/studystate.md) or clone [`StudyState_Template`](https://github.com/lennertvhoy/StudyState_Template) to set up your own plain-file study repository.

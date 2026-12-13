@@ -1549,15 +1549,17 @@
       el.kpiIoSub.textContent = "avg " + fmtTokens(active.avgInputPerTurn) + "/turn · peak " + fmtTokens(active.peakCtx);
       el.kpiIoCard.setAttribute("data-tone", active.ioRatio >= 200 ? "danger" : (active.ioRatio >= 80 ? "warn" : "good"));
 
-      // KPI 3: Quota Burn % (Weekly + 5h)
+      // KPI 3: Quota Burn % (Weekly + 5h) + illustrative $3/1M API cost
+      var apiDollars = (active.totalWeighted / 1000000) * 3.0;
+      var apiStr = apiDollars >= 100 ? "$" + Math.round(apiDollars) : "$" + apiDollars.toFixed(2);
       if (state.view === "fiveh") {
         el.kpiQuotaVal.textContent = fmtPct(fh.endFiveH) + " 5h";
         el.kpiQuotaSub.textContent =
-          "weekly +" + fmtPct(active.weeklyPct) + (state.lagMin > 0 ? " · lagged gauge " + fh.endLaggedFiveH.toFixed(0) + "%" : "");
+          "API ~" + apiStr + " (@$3/1M) · wk +" + fmtPct(active.weeklyPct) + (state.lagMin > 0 ? " · lagged " + fh.endLaggedFiveH.toFixed(0) + "%" : "");
         el.kpiQuotaCard.setAttribute("data-tone", fh.endFiveH >= HARD_HOLD_PCT ? "danger" : (fh.endFiveH >= CAUTION_PCT ? "warn" : "good"));
       } else {
         el.kpiQuotaVal.textContent = fmtPct(active.weeklyPct) + " wk";
-        el.kpiQuotaSub.textContent = "5h burst " + fmtPct(fh.endFiveH) + " (starts " + fh.startQ + "%)";
+        el.kpiQuotaSub.textContent = "API ~" + apiStr + " (@$3/1M) · 5h burst " + fmtPct(fh.endFiveH);
         el.kpiQuotaCard.setAttribute("data-tone", active.weeklyPct >= HARD_HOLD_PCT ? "danger" : (active.weeklyPct >= CAUTION_PCT ? "warn" : "good"));
       }
 

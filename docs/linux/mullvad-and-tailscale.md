@@ -1,3 +1,8 @@
+---
+title: Mullvad VPN and Tailscale Without Broken Replies
+description: Run Mullvad VPN in lockdown mode alongside a Tailscale mesh on Linux without asymmetric reply drops, boot cgroup races, IPv6 dual-stack stalls, or DNS overrides.
+---
+
 # Mullvad VPN and Tailscale Without Broken Replies
 
 Run Mullvad VPN with lockdown mode enabled alongside a Tailscale mesh on Linux without asymmetric reply drops, boot cgroup races, IPv6 dual-stack stalls, torrent leaks, or MagicDNS single points of failure.
@@ -189,6 +194,6 @@ Or pass `TS_ENABLEDNS=never` to `msiexec /i tailscale-setup.msi ... /quiet`.
 
 ## Further reading
 
-- [Tailscale guide](../guides/tailscale.md) — initial tailnet setup for workstation and phone.
-- [The Mobile Front Door](mobile-front-door.md) — exposing loopback dev servers over `tailscale serve` once Mullvad and Tailscale coexist cleanly.
-- [Termux guide](../guides/termux.md) — SSH and Git checks from Android.
+- [Tailscale guide](../guides/tailscale.md): initial tailnet setup and loopback `tailscale serve` hardening.
+- [Termux guide](../guides/termux.md): SSH keepalives and Git checks from Android.
+- [Safety Boundaries](../safety/boundaries.md): rules for what belongs on a phone versus a workstation.

@@ -9,9 +9,9 @@ translation_key: diagnostics-index
 
 # Diagnose a Problem
 
-Start from what broke—not from the table of contents. Every row below pairs an observable symptom with the **first deterministic check** to run and links straight to the exact field-manual section or interactive lab.
+Start from what broke, not from the table of contents. Every row below pairs an observable symptom with the **first deterministic check** to run and links straight to the exact guide section or interactive lab.
 
-Each entry carries its own ISO-dated evidence badge (`Measured`, `Reproduced`, or `Heuristic`) so you can tell at a glance what came from logged runs versus classroom rules of thumb.
+Measured and reproduced runs carry an ISO date (`Measured` or `Reproduced`); general practice guidelines are labeled `Heuristic` without a synthetic date.
 
 ---
 
@@ -19,32 +19,32 @@ Each entry carries its own ISO-dated evidence badge (`Measured`, `Reproduced`, o
 
 | Symptom | First check | Destination | Evidence |
 |---|---|---|---|
-| **Rules disappear mid-session** | Replay the same task with host hooks toggled off vs. on | [Agent Failure Modes](../prompts/agent-failure-modes.md#hooks) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
-| **Tiny edit consumes huge context** | Compare resent (uncached) input tokens against new output tokens | [Agent Failure Modes](../prompts/agent-failure-modes.md#resends) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
-| **Consultant demands repository access** | Inspect the evidence supplied in your sanitized pre-digest brief | [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md#zero-tool) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **Rules disappear mid-session** | Replay the same task with host-level enforcement hooks toggled off vs. on | [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md#hooks) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **Tiny edit consumes huge context** | Compare resent (uncached) input tokens against newly generated output tokens | [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md#resends) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **Isolated review model asks for full repo access** | Check whether your sanitized architecture brief included exact schemas, constraints, and measurements | [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md#zero-tool) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
 
 ## Verification & Shipping { #verification-shipping }
 
 | Symptom | First check | Destination | Evidence |
 |---|---|---|---|
-| **Green locally, broken remotely** | Verify the remote commit SHA and diff release-manifest.tsv against a fresh clone | [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md#delivery) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Valid CSV output fails tests** | Run the assertion against both Reference A (minimal quoting) and Reference B (always quote) | [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md#brittleness) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Two reviewers miss the identical defect** | Compare whether both reviewers read the same narrative or fixture instead of independent artifacts | [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md#anchoring) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **Green locally, broken remotely** | Compare the remote commit SHA and file list against a fresh clean clone | [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md#delivery) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **Valid CSV output fails tests** | Run the assertion against both minimal-quoting and always-quoted valid CSV outputs | [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md#brittleness) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **Two reviewers miss the identical defect** | Check whether both reviewers read the same narrative or fixture instead of inspecting artifacts independently | [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md#anchoring) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
 
 ## Local Systems { #local-systems }
 
 | Symptom | First check | Destination | Evidence |
 |---|---|---|---|
-| **GUI launches invisibly** | Compare WAYLAND_DISPLAY and inspect active vs. HEADLESS monitor assignments | [Wayland Hotplug & Ergonomics](../linux/wayland-hotplug-and-ergonomics.md#display) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **GPU remains idle** | Inspect rocminfo GPU agents and DRM VRAM admission-guard headroom | [ROCm Local TTS & VRAM](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
-| **MCP works only interactively** | Compare the non-interactive launcher PATH and XDG_RUNTIME_DIR against your shell | [Zero-Dep MCP Servers](../local-ai/building-zero-dep-mcp-servers.md#environment) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **GUI agent window opens invisibly or steals desktop focus** | Inspect WAYLAND_DISPLAY and HYPRLAND_INSTANCE_SIGNATURE to confirm which compositor receives the window | [Headless Hyprland Desktop for GUI Agents](../safety/headless-agent-desktop.md#display) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **Local GPU remains idle or hits VRAM contention** | Check rocminfo GPU devices and free GPU memory under /sys/class/drm/card*/device/mem_info_vram_* | [ROCm Local TTS & VRAM](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **MCP server works only in an interactive shell** | Compare PATH and XDG_RUNTIME_DIR in the non-interactive launcher against your login shell | [Zero-Dep MCP Servers](../local-ai/building-zero-dep-mcp-servers.md#environment) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 
 ## Teaching { #teaching }
 
 | Symptom | First check | Destination | Evidence |
 |---|---|---|---|
-| **Students equate green tests with correctness** | Count surviving mutants after running the suite against injected defects | [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md#survivors) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Demo fails on a student machine** | Replay the full worksheet from an empty workspace or fresh offline VM snapshot | [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md#preflight) | <span class="ev-badge ev-heuristic">Heuristic · 2026-12-13</span> |
+| **Students equate green tests with correctness** | Count surviving mutants after running the test suite against deliberate injected bugs | [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md#survivors) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **Classroom demo fails on a student machine** | Replay the full lab sheet from an empty directory or fresh offline VM snapshot before class | [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md#preflight) | <span class="ev-badge ev-heuristic">Heuristic</span> |
 
 ---
 

@@ -168,14 +168,19 @@ def check_diagnostics(errors: list[str]) -> None:
     for item in entries:
         entry_id = str(item["id"]).strip()
         ev_level = str(item["evidence_level"]).strip()
-        ev_date = str(item["evidence_date"]).strip()
+        ev_date = str(item.get("evidence_date", "") or "").strip()
         if ev_level not in VALID_EVIDENCE_LEVELS:
             errors.append(
                 f"[diagnostics:{entry_id}] invalid evidence_level '{ev_level}' "
                 f"(allowed: {sorted(VALID_EVIDENCE_LEVELS)})"
             )
-        if not is_valid_iso_date(ev_date):
-            errors.append(f"[diagnostics:{entry_id}] invalid ISO evidence_date '{ev_date}'")
+        if ev_level in {"Measured", "Reproduced"}:
+            if not is_valid_iso_date(ev_date):
+                errors.append(f"[diagnostics:{entry_id}] invalid ISO evidence_date '{ev_date}'")
+        elif ev_date:
+            errors.append(
+                f"[diagnostics:{entry_id}] {ev_level} entry must not carry a synthetic evidence_date ('{ev_date}')"
+            )
 
         target = str(item["target"]).strip().lstrip("/")
         anchor = str(item["anchor"]).strip().lstrip("#")
@@ -212,14 +217,15 @@ def check_evidence_badges(md_files: list[Path], errors: list[str]) -> None:
             # Check HTML span badges
             for match in HTML_BADGE_RE.finditer(line):
                 inner = re.sub(r"\s+", " ", match.group(1)).strip()
-                has_level = any(re.search(rf"\b{lvl}\b", inner) for lvl in VALID_EVIDENCE_LEVELS)
+                matched_levels = [lvl for lvl in VALID_EVIDENCE_LEVELS if re.search(rf"\b{lvl}\b", inner)]
                 date_match = ISO_DATE_RE.search(inner)
-                if not has_level:
+                if not matched_levels:
                     errors.append(f"[badge] {rel}:{line_no}: ev-badge missing valid level: '{inner}'")
-                elif not date_match or not is_valid_iso_date(date_match.group(1)):
-                    errors.append(
-                        f"[badge] {rel}:{line_no}: ev-badge missing valid ISO date (YYYY-MM-DD): '{inner}'"
-                    )
+                elif any(lvl in {"Measured", "Reproduced"} for lvl in matched_levels):
+                    if not date_match or not is_valid_iso_date(date_match.group(1)):
+                        errors.append(
+                            f"[badge] {rel}:{line_no}: ev-badge missing valid ISO date (YYYY-MM-DD): '{inner}'"
+                        )
 
             # Check Markdown inline-code badges (skip schema docs explaining YYYY-MM-DD literal)
             for match in MD_BADGE_RE.finditer(line):

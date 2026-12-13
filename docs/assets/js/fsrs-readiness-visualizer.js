@@ -1265,7 +1265,7 @@
     root.dataset.bound = "1";
 
     var state = {
-      viewMode: "single",
+      viewMode: "duel",
       activePreset: "steady",
       reviews: cloneReviews(PRESETS.steady.reviews),
       gapDays: 7,
@@ -1720,7 +1720,7 @@
     }
     if (els.toolbarReset) {
       els.toolbarReset.addEventListener("click", function () {
-        state.viewMode = "single";
+        state.viewMode = "duel";
         state.duelCount = 5;
         state.duelExamDay = 45;
         state.duelProfile = "good";

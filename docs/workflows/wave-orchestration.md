@@ -1,15 +1,20 @@
+---
+title: Wave Orchestration & Compute Routing
+description: Run multi-agent coding work in bounded specialist waves with one-writer-per-worktree isolation, single-manifest model configs, real quota holds, and artifact-only verification.
+---
+
 # Wave Orchestration & Compute Routing
 
-Run multi-agent work in bounded specialist waves with one-writer-per-worktree isolation, single-value model configs, real quota gates, and independent artifact-only verification.
+Run multi-agent work in bounded specialist waves with one-writer-per-worktree isolation, single-source model configs, real quota gates, and independent artifact-only verification.
 
 ## Problem
 
-Unstructured agent delegation burns flat-rate subscriptions and produces unverifiable diffs through four measured failure modes:
+Unstructured parallel delegation burns flat-rate subscriptions and produces unverifiable diffs through four concrete failure modes documented with raw measurements in [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md):
 
-- **The 11-fork quota meltdown:** When sub-agents inherit the parent session's flagship model by default, parallel fan-outs multiply cost silently. Eleven parallel forks burned a rolling 5-hour quota window from **11% to 89% in 70 minutes**; on another morning, one flagship session plus two inheriting sub-agents and flagship reviewers pushed **5% to 72% in 50 minutes**.
-- **The 153M-token context-resending trap:** A long-lived coordinator session running **623 turns** consumed **153.1M fresh (uncached) input tokens** (`408:1` input-to-output ratio; **102,817 fresh input tokens per turn** average). **79%** of turns emitted fewer than 300 output tokens yet burned **69%** of all fresh input tokens. Measuring the weekly meter (`66% -> 74%` over 4.81M fresh input tokens) showed **~600,000 fresh input tokens = 1% of the weekly window**, while thinking tokens were only **6–25%** of the burn. Re-sending a bloated transcript—not reasoning depth—was the account-killer.
-- **Open-stdin subprocess hangs:** Calling `opencode run ... --format json` from another process with an open stdin pipe hangs indefinitely waiting for EOF (`0` bytes output across 20s–120s timeouts).
-- **Hidden schema tax & bad counts:** Attaching desktop-GUI and notification MCP schemas to bulk workers added ~3k input tokens per call (`14.8k` vs `11.9k` tokens, **20% waste**) and exposed live GUI tools to cheap workers. Separately, a bulk worker that classified **31/31** filenames accurately in **9.0s** still returned a wrong summary `counts` dictionary.
+- **Flagship model inheritance:** Sub-agents inheriting a parent's flagship model multiply rolling 5-hour quota spend linearly ([Failure Mode #2](../prompts/agent-failure-modes.md#2-the-11-fork-70-minute-quota-burn)).
+- **Long-thread context resending:** Unbounded coordinator chats resend 100k+ tokens every turn (`408:1` input-to-output ratio) until weekly quota collapses ([Failure Mode #1](../prompts/agent-failure-modes.md#1-the-1531m-token-context-resending-trap)).
+- **Open-stdin subprocess hangs:** Headless CLI invocations block indefinitely waiting for EOF unless `< /dev/null` is passed ([Failure Mode #5](../prompts/agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)).
+- **Hidden MCP schema bloat and lying totals:** Unneeded MCP schemas add ~20% input-token waste per call, and bulk workers miscount their own summary totals ([Failure Modes #6 and #7](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total)).
 
 ## What actually works
 
@@ -21,48 +26,45 @@ flowchart LR
     q -->|">= 90% window"| hold["HOLD new forks;<br/>wrap up & fall back to scripts"]
     scout -->|"compact file brief"| build["Wave 2: Build<br/>(disjoint git worktrees,<br/>1 writer per checkout)"]
     build --> polish["Wave 3: Polish<br/>(targeted lint/hygiene,<br/>cheap bulk lane)"]
-    polish --> verify["Wave 4: Independent Verifier<br/>(artifacts & diffs only,<br/>max effort)"]
+    polish --> verify["Wave 4: Independent Verifier<br/>(artifacts & diffs only,<br/>high effort)"]
 ```
 
 ### The 4-stage wave model
 
-1. **Scout (read-only):** Parallel read-only researchers may share a directory. Give each scout a narrow question and require a written report file rather than scraping narrow terminal panes.
-2. **Build (disjoint write scopes):** **One writer per checkout.** Parallel code writers must work in separate `git worktree` checkouts and own non-overlapping file lists. Cap live concurrent workers (for example, max 4) and require negative constraints (*"do not commit, push, or touch files outside `<paths>`"*).
-3. **Polish (cheap bulk lane):** Mechanical renames, formatting, and schema/lint passes run as deterministic scripts first, then on the cheap bulk worker lane with lean tool schemas and closed stdin (`< /dev/null`).
-4. **Independent Verifier (artifacts only):** A dedicated verifier (`verifier.model` at `max` effort, or an independent journey script) inspects **only** the resulting files, `git diff`, and raw test outputs—never trusting the builder's summary claim.
+1. **Scout (read-only):** Parallel read-only researchers can share a checkout. Give each scout one narrow question and require a written report file rather than scraping terminal panes.
+2. **Build (disjoint write scopes):** **One writer per checkout.** Parallel code writers work in separate `git worktree` checkouts and own non-overlapping file lists. Cap live concurrent writers (typically 2 to 4) and require negative constraints (*"do not commit, push, or touch files outside `<paths>`"*).
+3. **Polish (cheap bulk lane):** Mechanical renames, formatting, and schema checks run as deterministic scripts first, then on a cheap bulk worker with lean tool schemas and closed stdin (`< /dev/null`).
+4. **Independent Verifier (artifacts only):** A dedicated verifier inspects **only** the resulting files, `git diff`, and raw test outputs, never trusting the builder's summary.
 
 ### The 4-lane compute routing ladder
 
-Pick the cheapest adequate lane before invoking any model:
-
 | Lane | Use for | Rules & safeguards |
 | :--- | :--- | :--- |
-| **1. Deterministic scripts** | Inventories, file sweeps, counting, sorting, regex, YAML/JSON validation, FTS5 search | Zero LLM tokens. Always recompute counts and totals in code after worker labeling. |
-| **2. Cheap bulk worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (`-20%` input tokens), pass names/paths/counts only—never secrets or PII. |
-| **3. Frontier judgment** | Architecture, causal debugging, visual/UI polish, teaching design | Keep `max` reasoning enabled; guard session size mechanically rather than downgrading reasoning effort. |
+| **1. Deterministic scripts** | Inventories, file sweeps, counting, sorting, regex, YAML/JSON checks, local search | Zero LLM tokens. Always compute counts and totals in code after worker labeling. |
+| **2. Cheap bulk worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (`-20%` input tokens), pass names/paths only, never secrets or PII. |
+| **3. Frontier judgment** | Architecture, causal debugging, UI polish, teaching design | Keep high reasoning enabled; cap session length mechanically instead of downgrading reasoning depth. |
 | **4. Independent verifier** | Closing slices and validating wave outputs | Separate context from the builder; reads diffs, artifacts, and real command exits only. |
 
-### Single-value model fleet & quota-window discipline
+### Single-source model manifest and quota-window discipline
 
-- **One manifest for model IDs:** Hardcoding model names across agent markdown files, cron scripts, and JSON configs causes silent failures when providers retire a model (producing waves of `ModelUnavailableError` retries). Store `workers.model`, `verifier.model`, and per-role effort tiers (`bulk=low`, `standard=high`, `hard=max`) in one YAML manifest with `"@workers.model"` dereferencing, atomic `apply`, and a CI `check` that fails if any script hardcodes a model string.
-- **Two-timestamp quota freshness:** Read real rolling 5-hour, 7-day, and 30-day provider windows. Compute staleness from the **older** of `limitsFetchedAt` and `updatedAt` so a local heartbeat cannot mask a dead upstream fetch. Any reading older than **30 minutes** or past `resetsAt` reports `unknown`/`STALE`—never a comforting `0%`.
-- **Hard 60% / 90% thresholds:** Treat `>= 60%` as caution (skip speculative fan-outs). At `>= 90%` of any rolling window, **hold** all new sub-agent forks and batch runs, instruct running workers to wrap up cleanly, and drop back to deterministic local scripts.
-- **Mechanical context-size guard:** Do not rely on prompt instructions asking a coordinator to "restart itself." Pause any coordinator session passing **120 turns or 6M fresh input tokens**, write a handoff file, and resume in a fresh session.
+- **One manifest for model IDs:** Hardcoding model names across scripts causes silent breakage whenever providers rename or retire a model. Store `workers.model`, `verifier.model`, and effort tiers in one shared YAML manifest and add a lint check that fails if any script hardcodes a model string.
+- **Two-timestamp quota freshness:** Compute staleness from the **older** of `limitsFetchedAt` and `updatedAt` so a local heartbeat never masks a dead upstream fetch. Readings older than 30 minutes or past `resetsAt` report `STALE`/`unknown`, never `0%`.
+- **Hard 60% / 90% thresholds:** At `>= 60%`, skip speculative fan-outs. At `>= 90%` of any rolling window, **hold** all new forks, let running workers wrap up cleanly, and drop back to deterministic scripts.
+- **Mechanical context-size guard:** Pause any coordinator crossing **120 turns or 6M fresh input tokens**, write a handoff file, and restart fresh.
 
 ## Config and commands
 
-Run a non-interactive cheap bulk worker cleanly with closed stdin so it returns in **2–3 seconds** instead of hanging:
+Run a non-interactive cheap bulk worker cleanly with closed stdin so it returns in **2 to 3 seconds** instead of hanging:
 
 ```bash
-# Always close stdin (< /dev/null) when calling non-interactive worker CLIs from scripts/agents
-opencode run "Classify these filenames into backup|code|docs: <file-list>" \
-  --agent flash-bulk --auto --format json < /dev/null
+# Always close stdin (< /dev/null) when calling non-interactive worker CLIs
+<agent-cli> run "Classify these filenames into backup|code|docs: <file-list>" \
+  --profile <cheap-worker-profile> --format json < /dev/null
 ```
 
-Isolate parallel writers with `git worktree` (one writer per worktree) and bound deep-research outputs deterministically:
+Isolate parallel writers with `git worktree` (one writer per worktree):
 
 ```bash
-# Create isolated checkouts for parallel Wave 2 builders
 git worktree add ../wt-builder-a -b wave2/builder-a HEAD
 git worktree add ../wt-builder-b -b wave2/builder-b HEAD
 
@@ -71,7 +73,7 @@ git -C ../wt-builder-a diff --stat
 git -C ../wt-builder-b diff --stat
 ```
 
-Example single-source model fleet manifest (`fleet/agents.yaml` pattern):
+Example single-source model manifest (`models.yaml`):
 
 ```yaml
 tiers:
@@ -80,25 +82,24 @@ tiers:
   hard: max
 
 workers:
-  model: opencode-go/deepseek-chat
-  effort: "@tiers.bulk"
+  model: "<cheap-bulk-model-id>"
+  effort: low
 
 verifier:
-  model: opencode-go/frontier-verifier
-  effort: "@tiers.hard"
+  model: "<frontier-verifier-model-id>"
+  effort: max
 ```
 
 ## Failure modes and honest limits
 
-- **Unprompted safety gates freeze throughput:** Agents left to invent "safety" often add arbitrary daily task caps (e.g., 6 tasks/day), no-network sandboxes, or `"your go first"` confirmation queues—one orchestrator stalled three times with **92%** of its queue frozen. Use real quota meters for cost limits and deliver requested automations switched on.
-- **Workers still miscount and over-claim:** Use bulk models for semantic labeling or small bounded edits, never for arithmetic summaries, and never treat a sub-agent's `"all checks passed"` message as verification without reading the actual test output.
-- **Stale CLI flags across upgrades:** Wrapper scripts that hardcode old TUI flags (such as `-m MODEL` removed in an upstream 2.x release) fail immediately with help output; test worker invocation wrappers against a single smoke call before fanning out a wave.
-- **Cost of poor briefs:** Sending a broad repo survey brief to five sub-agents duplicates file reads five times. Keep briefs narrow: exact paths, exact goal, explicit negative constraints, and a single report output path.
+- **Unrequested safety gates freeze throughput:** Agents left to invent safety rules often add arbitrary daily task caps or `"your go first"` queues ([Failure Mode #3](../prompts/agent-failure-modes.md#safety-theater)). Throttle on real quota telemetry instead.
+- **Workers still miscount and over-claim:** Use bulk models for semantic labeling or small bounded edits, never arithmetic totals, and always read raw test output.
+- **Stale CLI flags across upgrades:** Wrapper scripts that hardcode old TUI flags fail immediately after upstream upgrades; run a one-shot smoke check before fanning out a wave.
+- **Cost of broad briefs:** Sending a broad repo survey brief to five sub-agents reads every file five times. Keep briefs narrow: exact paths, exact goal, explicit negative constraints, and one report output path.
 
 ## Further reading
 
-- Packaging repeatable wave steps: [Reusable Skills](reusable-skills.md)
-- Enforcing outcome precedence across waves: [ProjectState v6](projectstate.md)
-- Persistent terminal workspaces for sibling workers: [Herdr](../guides/herdr.md)
-- Prompt templates and failure postmortems: [Prompt Patterns](../prompts/prompt-patterns.md) and [Agent Failure Modes](../prompts/agent-failure-modes.md)
-- Local vs. cloud routing details: [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md)
+- [Reusable Skills](reusable-skills.md): packaging repeatable wave steps.
+- [ProjectState v6](projectstate.md): enforcing outcome precedence across waves.
+- [Copy-Paste Prompt Patterns](../prompts/prompt-patterns.md) and [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md)
+- [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md): 6-row delegation and compute-lane routing table.

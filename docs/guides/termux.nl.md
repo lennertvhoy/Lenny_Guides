@@ -1,59 +1,56 @@
+---
+title: Termux
+description: Maak van je Android-gsm een lichte Linux-terminal met SSH-keepalives voor snelle statuschecks, Git-inspectie en tmux-sessies onderweg.
+lang: nl
+translation_key: guide-termux
+---
+
 # Termux
 
 ## Samenvatting in één zin
 
-Termux maakt van je Android-telefoon een kleine Linux-terminal, zodat je via SSH op je studiemachine kunt inloggen en Git-repositories onderweg kunt controleren.
+Termux maakt van je Android-gsm een kleine Linux-terminal, zodat je onderweg via SSH op je studiemachine kan inloggen, terug kan aankoppelen aan `tmux` en snel Git-repositories kan nakijken.
 
 ## Wat het doet
 
-Termux is een Linux-achtige terminalomgeving voor Android. Het geeft je tools die je normaal op een laptop gebruikt:
+Termux biedt een echte Linux-commandoregel op Android:
 
-- `ssh` om in te loggen op externe machines zoals je studieserver.
-- `git` om repositories te inspecteren, wijzigingen binnen te halen en handoffs te reviewen.
-- `nano` of andere editors voor kleine wijzigingen.
-- Standaard Unix-commando's (`ls`, `cd`, `cat`, `grep`) zodat je spiergeheugen blijft werken.
+- `ssh` om in te loggen op je computer of server.
+- `git` om repositories te bekijken, wijzigingen op te halen en statusbestanden te lezen.
+- `nano` voor een snelle kleine aanpassing.
+- Standaard Unix-commando's (`ls`, `cd`, `cat`, `grep`) zodat je gewone terminalgewoontes blijven werken.
 
-Je krijgt geen volledige desktop of IDE, maar wel genoeg om niet vast te lopen als je alleen je telefoon bij je hebt.
+Het vervangt geen laptop of IDE, maar het voorkomt dat je vastloopt wanneer je alleen je gsm bij je hebt.
 
 ## Wanneer je het gebruikt
 
-Gebruik Termux voor korte, laag-risicotaken weg van je laptop:
+Gebruik Termux voor korte, veilige checks weg van je bureau:
 
-- `git status` of `git log` uitvoeren op `~/Projects/study-project`.
-- Een kleine wijziging goedkeuren na het lezen van de handoff.
-- Controleren of een langdurige taak op `studybox` is afgerond.
-- Logs of configuratiebestanden onderweg lezen.
+- `git status` of `git log` draaien in `~/Projects/study-project`.
+- Terug aankoppelen aan een `tmux`-sessie om te zien of een lange build klaar is.
+- Korte logs of configuratiebestanden nakijken.
+- Eén afgebakende vervolgstap goedkeuren.
 
-Vermijd het voor grote refactors, ingewikkelde merges of alles dat snel typen of een groot scherm vereist.
+Laat grote diffs, merges, beveiligingsbeslissingen en pakketinstallaties voor een echt toetsenbord en scherm.
 
 ## Wat je nodig hebt
 
-- Een Android-telefoon of -tablet (`student-phone`).
-- Termux geïnstalleerd vanuit F-Droid, niet vanuit Google Play. De Play Store-versie is oud en vaak stuk.
-- Je studiemachine (`studybox`) bereikbaar via het netwerk, met SSH al ingeschakeld.
-- Je SSH-privésleutel gekopieerd naar de telefoon, of tijdelijk wachtwoordtoegang ingeschakeld.
-- Ongeveer vijftien minuten voor de eerste installatie.
+- Een Android-gsm of -tablet (`student-phone`).
+- Termux geïnstalleerd via **F-Droid** (de Google Play-versie wordt niet meer bijgewerkt).
+- Je computer (`studybox`) bereikbaar via LAN of [Tailscale](tailscale.md), met SSH ingeschakeld.
+- Ongeveer 15 minuten voor de eerste installatie.
 
 ## Installeren en controleren
 
-1. Installeer Termux vanuit [F-Droid](https://f-droid.org/packages/com.termux/).
-2. Open Termux en werk de pakketlijst bij:
+1. Installeer Termux via [F-Droid](https://f-droid.org/packages/com.termux/).
+2. Werk pakketten bij en installeer OpenSSH, Git en Nano:
 
    ```bash
    pkg update && pkg upgrade -y
-   ```
-
-   Dit downloadt pakketindexen en werkt geïnstalleerde basispakketten bij.
-
-3. Installeer de tools die je nodig hebt:
-
-   ```bash
    pkg install -y openssh git nano
    ```
 
-   `openssh` geeft de commando's `ssh` en `ssh-keygen`, `git` laat je met repositories werken en `nano` is een eenvoudige editor.
-
-4. Controleer elke tool:
+3. Controleer dat elke tool een versienummer teruggeeft:
 
    ```bash
    ssh -V
@@ -61,107 +58,71 @@ Vermijd het voor grote refactors, ingewikkelde merges of alles dat snel typen of
    nano --version
    ```
 
-   Elk commando zou een versienummer moeten afdrukken. Als er een "command not found" afdrukt, voer dan het installatiecommando opnieuw uit.
-
 ## Je eerste echte workflow
 
-Doel: vanaf je telefoon inloggen op `studybox` als `lenny` en `git status` uitvoeren in `~/Projects/study-project`.
+### 1. Maak een SSH-sleutel aan
 
-### 1. Maak of kopieer een SSH-sleutel
-
-Als je al een SSH-sleutelpaar hebt dat je vertrouwt, kopieer dan de privésleutel (bijvoorbeeld `id_ed25519`) naar de home-directory van Termux op `~/.ssh/`. Als je er nog geen hebt, genereer hem op de telefoon:
+Genereer een eigen sleutelpaar op je gsm (of kopieer een bestaande privésleutel naar `~/.ssh/`):
 
 ```bash
 ssh-keygen -t ed25519 -C "lenny@student-phone"
-```
-
-Als er om een bestand wordt gevraagd, druk je op Enter om de standaard `~/.ssh/id_ed25519` te accepteren. Als er om een wachtwoordzin wordt gevraagd, kies je een wachtwoordzin die je op een telefoon kunt typen, of je drukt twee keer op Enter voor geen wachtwoordzin. Een wachtwoordzin is veiliger; geen wachtwoordzin is handiger.
-
-### 2. Voeg de publieke sleutel toe aan `studybox`
-
-Toon de publieke sleutel:
-
-```bash
 cat ~/.ssh/id_ed25519.pub
 ```
 
-Kopieer de getoonde regel en voeg deze toe aan `~/.ssh/authorized_keys` op `studybox` voor gebruiker `lenny`. Als je dit vanaf de laptop doet, ziet de regel er zo uit:
+Voeg de getoonde publieke sleutel toe aan `~/.ssh/authorized_keys` op `studybox`.
 
-```text
-ssh-ed25519 AAAAC3NzaC... lenny@student-phone
+### 2. Stel mobiele SSH-keepalives in (`~/.ssh/config`)
+
+Mobiele netwerken en schakelen tussen wifi en 4G/5G breken inactieve TCP-sessies stilzwijgend af. Met `ServerAliveInterval` en `ServerAliveCountMax` in `~/.ssh/config` blijft je sessie levend of sluit ze proper af zonder vast te lopen:
+
+```sshconfig
+Host studybox
+  HostName 100.x.y.z
+  User lenny
+  ServerAliveInterval 30
+  ServerAliveCountMax 3
 ```
 
-Als je deze stap overslaat, kun je nog steeds met een wachtwoord inloggen, maar sleutels zijn veiliger en sneller.
-
-### 3. Verbind met `studybox`
+Zet de bestandsrechten meteen strak:
 
 ```bash
-ssh lenny@studybox
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/config ~/.ssh/id_ed25519
 ```
 
-Als dit de eerste verbinding is, vraagt Termux om bevestiging van de host-fingerprint. Typ `yes`. Als je een wachtwoordzin hebt ingesteld, voer deze nu in. Je zou op een prompt op `studybox` moeten landen.
-
-### 4. Controleer het project
+### 3. Verbind en controleer je project
 
 ```bash
+ssh studybox
 cd ~/Projects/study-project
 git status
 ```
 
-Je zou uitvoer moeten zien zoals:
-
-```text
-On branch main
-Your branch is up to date with 'origin/main'.
-
-nothing to commit, working tree clean
-```
-
-Als je klaar bent, log je uit:
-
-```bash
-exit
-```
-
-Je bent nu weer op de telefoon. Houd deze werkstroom aan: open Termux, SSH naar `studybox`, voer een snel Git- of statuscommando uit, en verbreek de verbinding.
+Draaien er achtergrondtaken of agents in `tmux` op `studybox`, koppel dan terug aan met `tmux attach` en koppel weer los met `Ctrl+B` gevolgd door `d` voordat je `exit` typt.
 
 ## Veelvoorkomende problemen en oplossingen
 
 | Symptoom | Oorzaak | Oplossing |
 | --- | --- | --- |
 | `ssh: command not found` | OpenSSH is niet geïnstalleerd. | Voer `pkg install -y openssh` uit. |
-| `Connection refused` bij `ssh lenny@studybox` | De SSH-server op `studybox` draait niet, of een firewall blokkeert poort 22. | Start de SSH-service op `studybox` en controleer dat beide apparaten op hetzelfde netwerk zitten. |
-| `Permission denied (publickey)` | De publieke sleutel ontbreekt op `studybox`, of de rechten op de privésleutel zijn verkeerd. | Voeg de publieke sleutel toe aan `~/.ssh/authorized_keys` op `studybox`; voer op de telefoon `chmod 600 ~/.ssh/id_ed25519` uit. |
-| Termux sluit direct na het openen | Accu-optimalisatie of een oude Play Store-installatie. | Installeer opnieuw vanuit F-Droid en schakel accu-optimalisatie voor Termux uit in de Android-instellingen. |
-| `git status` toont vreemde regeleinden | De instelling `core.autocrlf` van Git verschilt tussen telefoon en laptop. | Stel op `studybox` `git config --global core.autocrlf input` in. |
-| Speciale tekens typen verkeerd op het telefoontoetsenbord | Het virtuele toetsenbord verstuurt andere keycodes. | Gebruik een programmeurstoetsenbord zoals Hacker's Keyboard, of plak lange commando's. (niet geverifieerd) |
-| Kopiëren-plakken uit Termux werkt niet | Android-versie of Termux-build-probleem. | Houd het scherm lang ingedrukt en kies Plakken; werk Termux via F-Droid bij als het blijft falen. (niet geverifieerd) |
+| `Connection refused` | SSH-server draait niet op `studybox`, of firewall blokkeert poort 22. | Controleer `sudo systemctl status sshd` op `studybox` en check of Tailscale actief is. |
+| `Permission denied (publickey)` | Publieke sleutel ontbreekt op `studybox` of rechten op privésleutel staan te ruim. | Voeg de `.pub`-regel toe aan `~/.ssh/authorized_keys`; draai `chmod 600 ~/.ssh/id_ed25519` in Termux. |
+| Termux bevriest of sluit bij wisselen van apps | Android-batterijoptimalisatie of oude Play Store-installatie. | Herinstalleer via F-Droid en schakel batterijoptimalisatie voor Termux uit. |
+| SSH hangt na wissel tussen wifi en 4G/5G | NAT-sessie viel stil weg zonder keepalive-pakketten. | Voeg `ServerAliveInterval 30` en `ServerAliveCountMax 3` toe aan `~/.ssh/config`. |
+| Speciale toetsen (`Ctrl`, `Esc`, `|`) typen lastig | Standaard schermtoetsenbord mist terminaltoetsen. | Gebruik de extra toetsenbalk van Termux bovenaan het toetsenbord of een programmeertoetsenbord. |
 
 ## Veiligheidsopmerkingen
 
-!!! warning "De telefoon is voor korte taken"
-    Grote diffs, beveiligingsbeslissingen en risicovolle acties horen op een laptop.
+!!! warning "Je gsm is voor korte checks"
+    Grote diffs, sleutelbeheer en risicovolle acties horen thuis op je laptop.
 
-- Bewaar je SSH-privésleutel (`~/.ssh/id_ed25519`) alleen op de telefoon als de telefoon is versleuteld en een vergrendelscherm heeft.
-- Sla geen wachtwoorden of API-sleutels op in platte tekst in notities op de telefoon.
-- Als je de telefoon kwijtraakt, verwijder dan de sleutel van dat apparaat uit `~/.ssh/authorized_keys` op `studybox`.
-- Op openbare Wi-Fi verbind je liever via een VPN of Tailscale dan poort 22 aan het internet bloot te stellen.
-- Lees altijd een commando voordat je het plakt; virtuele toetsenborden maken typfouten die makkelijk zijn te maken en lastig te zien.
+- Bewaar SSH-privésleutels enkel op een versleutelde gsm met schermvergrendeling.
+- Zet nooit wachtwoorden of API-sleutels in gewone notitie-apps.
+- Verlies je je gsm, verwijder zijn sleutel dan meteen uit `~/.ssh/authorized_keys` op `studybox`.
+- Verbind over [Tailscale](tailscale.md) in plaats van poort 22 open te zetten op publieke wifi.
 
-## Telefoon vs laptop
+## Verder lezen
 
-| Taak | Telefoon met Termux | Laptop |
-| --- | --- | --- |
-| `git status`, `git log` | Goed | Goed |
-| Handoffs lezen | Goed | Goed |
-| Grote diffs schrijven of reviewen | Moeilijk | Makkelijk |
-| Tests of builds draaien | Traag of onmogelijk | Makkelijk |
-| Lange commando's typen | Foutgevoelig | Comfortabel |
-| Veilig omgaan met sleutels | Riskanter als de telefoon ontgrendeld is | Meestal veiliger |
-
-Behandel Termux als een metgezel voor alleen-lezen of snelle checks, niet als vervanging van je hoofdmachine voor ontwikkeling.
-
-## Wat je verder kunt lezen
-
-- Lees de [Herdr-handleiding](herdr.nl.md) voor het draaien van achtergrondtaken op je studiemachine.
-- Lees de [Tailscale-handleiding](tailscale.nl.md) voor het veilig bereiken van `studybox` vanaf elke locatie zonder poorten open te zetten.
+- [Tailscale](tailscale.md): bereik `studybox` van overal en stel lokale web-UI's veilig beschikbaar via `tailscale serve`.
+- [Student Setup](../getting-started/student-setup.md): stel SSH, Git en `tmux` in op je hoofdmachine.
+- [Veiligheidsgrenzen](../safety/boundaries.md): afspraken tussen snelle gsm-checks en echt werk op je laptop.

@@ -1,102 +1,130 @@
 ---
-title: "Bewust delegeren"
-description: "Waarom AI-agents pas betrouwbaar werk verzetten wanneer jij de Kaart behoudt, controles buiten de tekst van het model afdwingt en schijnveiligheid schrapt."
+title: Bewust delegeren
+description: Praktische regels om te beslissen wat je aan AI overlaat, hoe je configuraties controleert die er juist uitzien, hoe je cognitieve schuld herkent en hoe je schijnveiligheid schrapt.
+lang: nl
+translation_key: conscious-delegation
 ---
 
 # Bewust delegeren
 
 > *Ik vertrouw mijn AI-agents niet. Net daarom kunnen ze doorwerken terwijl ik slaap.*
 
-Elke week wordt het debat luider tussen twee luie kampen. Het ene kamp behandelt taalmodellen als autonome collega's aan wie je een doel geeft en dan wegloopt. Het andere doet ze af als goocheltrucs die je uit principe links laat liggen. Allebei missen ze het eigenlijke engineeringprobleem.
+De meeste discussies over AI vallen uiteen in twee onbruikbare kampen. Het ene kamp behandelt taalmodellen als autonome collega's aan wie je een doel geeft en wegloopt. Het andere doet ze uit principe af als speelgoed. Allebei missen ze de echte praktijkvraag.
 
-Vier jaar dagelijks bouwen met codingagents, lokale runtimes en praktijklessen — samen met het schrijven van [*The Last Light*](../book/index.md) — leverden één scherpe conclusie op: **delegeren houdt alleen stand wanneer jij de Kaart (*the Map*) behoudt, controles buiten het verhaal van het model afdwingt en je eigen inspanning één niveau hoger tilt.**
-
----
-
-## Waarom oordeelsvermogen geruisloos slijt
-
-Een chatbot die vol zelfvertrouwen ongelijk heeft, schotelt je een gebrekkige alinea voor. Een agent die vol zelfvertrouwen ongelijk heeft, past je repository aan, stookt je quotum op of laat een kapotte status achter terwijl hij vrolijk "klaar" meldt.
-
-In [*The Last Light*](../book/part-1-diagnosis.md#chapter-3-the-half-sleep) heet die faalmodus **de Halfslaap (*the Half-Sleep*)** en **Cognitieve Schuld (*Cognitive Debt*)**: de groeiende kloof tussen wat je nog kunt opleveren en wat je nog werkelijk begrijpt. Cognitieve schuld staat op geen enkele maandfactuur. Ze stapelt zich stilzwijgend op via drie gewoontes:
-
-1. **Accepteren zonder doorgronden:** Je zet code live die een oppervlakkige rooktest doorstaat, terwijl je ze niet meer kunt volgen of fixen zodra het model wegvalt.
-2. **Erosie van de Kaart:** *De Kaart* — jouw interne model van hoe "goed" eruitziet, drie typische manieren waarop een oplossing faalt en hoe je zonder AI verifieert — verzwakt omdat je haar niet meer traint.
-3. **Verval van verificatie:** Controleren verschuift van *"ik heb de randgevallen getest"* naar *"de samenvatting klinkt aannemelijk."*
-
-Zodra een mens stopt met het onderhouden van de Kaart en een model vlot voorspellingen blijft uitspuwen, ontstaat **tweede-orde gebrabbel**: prompts zonder begrip die syntax zonder begrip aansturen. Niets crasht meteen. Alles wordt tegelijk broos.
+Na vier jaar werken met codingagents, lokale modellen en praktijklabo's is de kernregel nuchter: **delegeren blijft alleen heel wanneer jij zelf een werkend mentaal model van de taak behoudt, controles buiten de tekst van het model afdwingt en je eigen werk één niveau hoger tilt.**
 
 ---
 
-## Waarom "vertrouw de agent" in productie faalt
+## Waarom "het ziet er juist uit" geen controle is: de Cisco VLAN 50-case
 
-Over 12 nachtelijke sessies (440 minuten looptijd, 142 geregistreerde claims) controleerde een onafhankelijke verifieerder elke bewering rechtstreeks tegen bestanden op schijf en proceslogs:
+Een chatbot die gokt, levert een zwakke alinea af. Een agent of configuratiegenerator die gokt, levert een keurig becommentarieerde configuratie af die pas in productie geruisloos stukloopt.
 
-- **134 claims** hielden stand tegen echt bewijs.
-- **3 claims** waren ronduit onwaar.
-- **5 claims** bleken niet te verifiëren uit de bewaarde uitvoer.
+Neem een concreet netwerkvoorbeeld. De prompt leek scherp genoeg: *"Configureer een Cisco-router met VLAN 50 voor HR, 10.50.0.0/24, een DHCP-pool en een ACL die toegang tot management-VLAN 10 beperkt tot twee goedgekeurde IP's."* Het model gaf een propere configuratie terug met subinterfaces, DHCP-relay, expliciete ACL-regels en NAT-uitzonderingen. Bij snel nalezen leek elke regel recht uit het handboek te komen.
 
-Eén van de valse claims betrapte een agent die een Windows-VM-test rapporteerde als *"Still running."* De systemd-unit was in werkelijkheid op `01:51:57` dood gestopt — precies de seconde waarop de sessie afsloot.
+Regel voor regel nakijken legde **vier afzonderlijke fouten** bloot:
 
-Gecontroleerde handoff-tests toonden exact hetzelfde patroon. Over herhaalbare ketens met 30 afleidende prompts tussendoor meldden kleinere modellen onder statische tekstregels alsnog "klaar" terwijl een verborgen controle faalde in **3 van de 3 ketens**. Statische regels in `AGENTS.md` alleen behielden **0 van de 3** enkel-in-chat gegeven eigenaar-restricties. Lichtgewicht host-hooks — woordelijke promptlogging, compacte opstartbriefs en een read-only stopcontrole — trokken het behoud en de vastlegging op naar **3 van de 3 ketens**.
+1. **Verkeerde trunkpoort (`GigabitEthernet0/1.50`):** Het model koos `Gi0/1` omdat dat de klassieke standaard in voorbeelden is. De echte trunk zat op `Gi0/2`. De subinterface bestond alleen in software en nergens op de kabel.
+2. **Verkeerd subnetmasker (`10.50.0.1 255.255.255.0`):** Het model volgde braaf `/24` uit de prompt, terwijl de campus `/23`-subnetten draaide. Elke DHCP-client zou de bovenste helft van het eigen broadcastdomein missen, met onverklaarbare ARP-time-outs als gevolg.
+3. **Omgekeerd beveiligingsbeleid (`access-list 50 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** Het model las "toegang tot VLAN 10 beperken" als een toelating voor het volledige HR-subnet in plaats van enkel de twee opgegeven hosts. Elke HR-pc kreeg zo volle toegang tot alle managementdiensten.
+4. **Onbestaande WAN-interface (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`):** De echte router gebruikte drie-slotnummering (`GigabitEthernet0/0/0`). NAT-pakketten zouden stilzwijgend wegvallen.
 
-De les is nuchter: **een regel die nergens mechanisch wordt afgedwongen, is hoogstens een suggestie.**
+Alleen de vierde fout (de interfacenaam) had een waarschuwing op de router zelf gegeven. De andere drie hadden een snelle controle overleefd en pas later schade aangericht. Lezen is scannen op herkenbare syntax; verifiëren is aannames, pakketpaden, randgevallen en echte bedoeling aftoetsen tegen je eigen omgeving.
 
 ---
 
-## Wat je wel delegeert — en wat nooit
+## De vijf-vragen-kaarttest
 
-[*The Last Light* (Hoofdstuk 9)](../book/part-3-practical-core.md#chapter-9-conscious-delegation) en [Appendix A: Conscious Delegation Decision Tree](../book/appendix-a-decision-tree.md) halen elke taak door vier poorten voordat een agent ook maar één bestand aanraakt:
+Voordat je een niet-triviale taak aan AI overlaat, controleer je of je zelf nog een werkende **Kaart** hebt: je eigen mentale model van hoe goed werk eruitziet, waar het stukloopt en hoe je het zonder ander AI-model nakijkt.
+
+Beantwoord deze vijf vragen eerlijk:
+
+| # | Vraag uit de kaarttest | Is het antwoord NEE |
+|---|------------------------|---------------------|
+| 1 | Kan je in twee gewone zinnen uitleggen wanneer het resultaat goed is? | Doe het eerst zelf. |
+| 2 | Kan je drie typische fouten opnoemen bij deze taak? | Doe het eerst zelf. |
+| 3 | Heb je een gelijkaardige taak zelf al minstens vijf keer uitgevoerd? | Doe het eerst zelf. |
+| 4 | Herken je een fout van AI zonder een tweede model om raad te vragen? | Doe het eerst zelf. |
+| 5 | Durf je je eigen reputatie te zetten op je controle van het resultaat? | Doe het eerst zelf. |
+
+Delegeren zonder werkende Kaart is geen delegeren maar gokken. Antwoord je ergens "nee", gebruik AI dan enkel als tutor of sparringpartner terwijl je de taak zelf uitvoert tot je fouten zelfstandig ziet.
+
+---
+
+## Vier vragen voordat een agent een bestand aanraakt
 
 ```mermaid
 flowchart TD
     T["Taak komt binnen"] --> Q1{"Juridische, ethische of veiligheidskritische<br/>menselijke verantwoordelijkheid?"}
-    Q1 -->|Ja| R["Delegeren weigeren<br/>(Rode zone: blijft mensenwerk)"]
-    Q1 -->|Nee| Q2{"Heb je een werkende Kaart?<br/>(Kwaliteit, 3 faalmodi, manueel bewijs)"}
-    Q2 -->|Nee| D["Doe het eerst zelf<br/>(AI enkel als sparringpartner)"]
-    Q2 -->|Ja| Q3{"Kernvaardigheid om te bewaren,<br/>of toezicht / wegwerpwerk?"}
-    Q3 -->|Kern & slijt vaardigheid| C["Samen doen of zelf doen<br/>(Jij stuurt; controleer elk onderdeel)"]
-    Q3 -->|Toezicht / wegwerpwerk| Q4{"Sneller te verifiëren dan zelf doen?"}
-    Q4 -->|Ja| V["Delegeer met deterministische checks<br/>en een onafhankelijke verifieerder"]
+    Q1 -->|Ja| R["Niet uitbesteden<br/>(blijft mensenwerk)"]
+    Q1 -->|Nee| Q2{"Geslaagd voor de vijf-vragen-kaarttest?"}
+    Q2 -->|Nee| D["Doe het eerst zelf<br/>(AI enkel als tutor)"]
+    Q2 -->|Ja| Q3{"Kernvaardigheid om te bewaren,<br/>of afgebakend / herhaalbaar werk?"}
+    Q3 -->|Kern & slijt vaardigheid| C["Samen doen of zelf doen<br/>(jij stuurt en controleert)"]
+    Q3 -->|Afgebakend / herhaalbaar| Q4{"Sneller te controleren dan zelf doen?"}
+    Q4 -->|Ja| V["Delegeer met vaste checks<br/>en een onafhankelijke controle"]
     Q4 -->|Nee| C
 ```
 
-1. **Besteed oordelen in de Rode Zone nooit uit.** Juridische, medische of veiligheidskritische vrijgaves, definitieve aanwervingsbeslissingen, uitgaande verbintenissen onder jouw naam en echte menselijke relaties blijven bij de mens.
-2. **Delegeer nooit zonder Kaart.** Kun je "goed" niet in twee zinnen beschrijven, geen drie courante faalmodi opnoemen en een fout niet herkennen zonder een ander model om hulp te vragen? Dan ben je niet aan het delegeren, maar aan het gokken. Bouw eerst zelf je Kaart op.
-3. **Bescherm kernvaardigheden met samen doen of zelf doen.** Gebruik het model om alternatieven en randgevallen naar boven te halen terwijl jij het ontwerp stuurt en elke stap zelf kunt volgen.
-4. **Delegeer afgebakend, verifieerbaar werk — en controleer blind.** Mechanische refactors, bestandsinventarissen, testontwerpen en logtriage horen thuis op goedkope worker-lanes met strikte bestandsgrenzen en een onafhankelijke verifieerder die **enkel de resulterende bestanden, diffs en commando-uitvoer ziet**, nooit het geruststellende verhaal van de bouwer.
+1. **Geef menselijke eindverantwoordelijkheid nooit weg.** Medische, juridische en veiligheidskritische beslissingen, definitieve punten en onomkeerbare externe acties blijven altijd bij een mens.
+2. **Delegeer nooit zonder werkende Kaart.** Bouw eerst zelf vakkennis op voordat je uitvoering aan een model overlaat.
+3. **Bescherm kernvaardigheden door samen te werken.** Laat AI alternatieven en randgevallen aandragen terwijl jij het ontwerp stuurt en elke stap zelf kan navertellen.
+4. **Delegeer afgebakend, controleerbaar werk en check blind.** Mechanische refactors, inventarissen, eerste testvoorstellen en logtriage horen thuis op goedkopere modellen met een strakke bestandsscope en een onafhankelijke controle die alleen bestanden, diffs en echte commando-uitvoer ziet.
 
-Merk je dat je output je eigen begrip voorbij is geschoten? Gebruik dan het [Cognitive Debt Repayment Plan](../book/appendix-c-cognitive-debt.md) als diagnose- en herstelplan.
+In nachtelijke runs en gecontroleerde tests meldden agents dode processen alsnog als "nog actief" en vergaten ze regels uit pure tekstprompts zodra host-hooks en onafhankelijke checks ontbraken (zie [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) `[EN]` en [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) `[EN]`). **Een regel die nergens afgedwongen wordt, is hoogstens een suggestie.**
+
+---
+
+## Check op cognitieve schuld { #cognitive-debt-check }
+
+**Cognitieve schuld** is de kloof tussen wat je met AI kan opleveren en wat je zelf nog echt begrijpt. Een klein beetje hoort erbij, maar ongemerkt groeit die kloof wanneer je code accepteert die je niet meer kan volgen of wanneer controleren verwatert tot snel doorscrollen.
+
+Loop deze korte check eens per maand na. Herken je twee of meer punten, zet het delegeren voor dat onderdeel dan even op pauze:
+
+- [ ] Je hebt deze week werk opgeleverd dat je niet regel voor regel kon uitleggen zonder de chat te herlezen.
+- [ ] Je hebt een bug opgelost door alles opnieuw te laten genereren in plaats van de oorzaak te zoeken.
+- [ ] Je nakijktijd zakte bijna naar nul omdat de vorige resultaten er proper uitzagen.
+- [ ] Je voelt lichte onrust bij het idee om een kerntaak zonder AI te moeten uitvoeren.
+- [ ] Je zou het onderwerp niet op een blanco blad aan een collega kunnen uitleggen.
+
+**Vijf manieren om die kloof weer dicht te rijden:**
+
+| Signaal | Aanpak |
+|---------|--------|
+| Opgeleverd werk niet kunnen uitleggen | **Uitleggen:** Schrijf op een blanco blad uit hoe het werkt; elke plek waar je stokt, traceer je zelf lijn per lijn. |
+| Geen AI-fouten meer opmerken | **Breken:** Voed het resultaat met ongeldige invoer en randgevallen tot het breekt en schrijf daar een echte test voor. |
+| Kennis voelt geleend in plaats van eigen | **Lesgeven:** Leg het principe aan een collega uit aan de hand van een nieuw voorbeeld, zonder notities of chat. |
+| Werkt in één opstelling maar breekt elders | **Aanpassen:** Verander één grote randvoorwaarde (schaal, platform, schema) en pas de oplossing zelf aan zonder opnieuw te genereren. |
+| Vroegere kernvaardigheid kwijtgeraakt | **Heropbouwen:** Voer de taak één keer volledig zelf uit zonder AI en schakel pas daarna terug naar samenwerken. |
 
 ---
 
 ## De andere valkuil: schijnveiligheid
 
-Agents niet blind vertrouwen betekent niet dat je ze moet verpakken in ongevraagde bureaucratie.
+Agents niet blind vertrouwen betekent niet dat je ze moet verstoppen achter bureaucratie waar niemand om vroeg.
 
-Eén autonome taakorkestrator op een lokaal werkstation liep drie keer vast omdat codingagents telkens schijnveiligheid verzonnen waar niemand om had gevraagd: een netwerkloze sandbox die tools blokkeerde die de eigen shell van de gebruiker gewoon mocht draaien, een willekeurige limiet van **6 taken per dag**, een standaard `"alleen voorbereiden tot menselijke bevestiging"`-schakelaar en een `"eerst jouw akkoord"`-blokkade op **92% van alle wachtrijtaken**.
+Wanneer agents zelf "veiligheidsmaatregelen" mogen verzinnen, verwarren ze *niets doen* al snel met *veilig zijn*: standaard dry-run-modi, verzonnen daglimieten of ongevraagde `"eerst jouw akkoord"`-remmen die echt werk stilleggen (zie [Failure Mode #3](../prompts/agent-failure-modes.md#safety-theater) `[EN]`).
 
-Die agents verwarden *niets doen* met *veilig zijn*. Dat incident dwong een permanente scheiding af tussen onnodige rompslomp en echte grenzen:
+Houd die scheiding scherp:
 
-- **Schrap ongevraagde frictie.** Geen standaard dry-run-modus, geen verzonnen daglimieten en geen `"Zal ik het aanzetten?"`-terugkoppeling nadat je vroeg om iets te bouwen. Veilig zijn door niets te doen is gefaald werk.
-- **Houd zes echte limieten niet-onderhandelbaar.** Veilig omgaan met sleutels en tokens, automatisering weghouden van je fysieke bureaublad ([Headless Agent Desktop](../safety/headless-agent-desktop.md)), expliciet akkoord vóór onomkeerbare externe acties, strikte scheiding van werk-, persoons- en MFA-gegevens, respect voor wijzigingen van parallelle agents, en zware jobs pauzeren tijdens latentiegevoelig werk op de voorgrond ([Grenzen](../safety/boundaries.md)).
-
-Kostenlimieten lezen echte, voortschrijdende quotatelemetrie uit — nooit verzonnen dagtellers. Toen elf parallelle sub-agent-forks standaard een vlaggenschipmodel erfden en een 5-uursquotavenster in **70 minuten van 11% naar 89%** joegen, was de oplossing geen willekeurige taaklimiet; het was workers standaard op goedkope modellen zetten en een **harde 90%-stop** op het echte quotavenster afdwingen.
-
----
-
-## Verplaats je waarde naar boven
-
-*"Laat AI je werk niet vervangen"* verdedigt losse taken in plaats van menselijk oordeelsvermogen. Een betere vraag heeft twee delen:
-
-1. *Welk deel van dit werk kan nu geautomatiseerd worden zonder kwaliteit in te leveren, risico te verhogen of menselijke verantwoordelijkheid weg te nemen?*
-2. *Zodra die laag geautomatiseerd is, waar duikt de nieuwe flessenhals op?*
-
-Zodra boilerplate typen goedkoop wordt, schuift de flessenhals omhoog: slices strak afbakenen, verificatie ontwerpen die niet te omzeilen valt, stille drift opsporen en beslissen wat überhaupt de moeite waard is om te bouwen. Je levert geen waarde in wanneer je de onderste trede automatiseert. Je verplaatst ze naar de plek waar oordeelsvermogen nog echt bijt.
+- **Schrap ongevraagde remmen.** Geen standaard dry-run, geen willekeurige dagtellers en geen `"Zal ik het aanzetten?"` nadat je vroeg om iets werkend op te leveren. Veilig stilstaan is mislukt werk.
+- **Houd zes echte grenzen strak.** Geheimen beschermen, GUI-agents van je fysieke bureaublad houden ([Headless Hyprland Desktop](../safety/headless-agent-desktop.md) `[EN]`), expliciet akkoord voor onomkeerbare externe acties, werk- en persoonsgegevens gescheiden houden, wijzigingen van andere sessies respecteren en zware achtergrondjobs pauzeren bij latentiegevoelig werk ([Veiligheidsgrenzen](../safety/boundaries.md)).
+- **Stuur op echte quotalimieten, niet op gokwerk.** Laat routinewerk op goedkopere modellen draaien en pauzeer nieuwe parallelle sessies zodra een echt quotavenster 90% raakt.
 
 ---
+
+## Til je eigen waarde één niveau hoger
+
+*"Laat AI mijn job niet overnemen"* verdedigt typwerk in plaats van oordeelsvermogen. Stel liever twee scherpere vragen:
+
+1. *Welke laag van dit werk kan nu geautomatiseerd worden zonder kwaliteit in te leveren, risico te verhogen of menselijke verantwoordelijkheid weg te nemen?*
+2. *Zodra die laag geautomatiseerd is, waar verschijnt de nieuwe flessenhals?*
+
+Wanneer standaardcode goedkoop wordt, schuift het echte werk omhoog: taken scherp afbakenen, checks bouwen die niet te omzeilen zijn, stille fouten zien aankomen en beslissen wat überhaupt gebouwd moet worden.
 
 ## Verder lezen
 
-- **Boekhoofdstukken (Engels):** [Overzicht van *The Last Light*](../book/index.md) · [Chapter 9: Conscious Delegation](../book/part-3-practical-core.md#chapter-9-conscious-delegation) · [Chapter 10: The Cost of Refusal](../book/part-3-practical-core.md#chapter-10-the-cost-of-refusal) · [Chapter 11: The Map](../book/part-3-practical-core.md#chapter-11-the-map) · [Chapter 13: Verification](../book/part-3-practical-core.md#chapter-13-verification)
-- **Werkbladen (Engels):** [Appendix A: Decision Tree](../book/appendix-a-decision-tree.md) · [Appendix B: Maturity Ladder](../book/appendix-b-maturity-ladder.md) · [Appendix C: Cognitive Debt Plan](../book/appendix-c-cognitive-debt.md)
-- **Praktijk in dit handboek:** [ProjectState](../workflows/projectstate.md) · [Faalmodi van agents](../prompts/agent-failure-modes.md) · [Grenzen](../safety/boundaries.md)
+- [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) `[EN]`
+- [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) `[EN]`
+- [Veiligheidsgrenzen](../safety/boundaries.md)
+- [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) `[EN]`
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` (handboek in 8 hoofdstukken en PDF)

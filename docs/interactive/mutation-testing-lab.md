@@ -17,20 +17,6 @@ Every assertion runs against **both valid references first**. Any check that rej
 
 <div class="mt-wrap" id="mt-app" role="region" aria-label="Mutation Testing Lab: Would Your Tests Catch This?">
 
-  <div class="li-toolbar" role="toolbar" aria-label="Experiment sharing and evidence export">
-    <div class="li-toolbar-group">
-      <span class="li-toolbar-label">Lab Instrument</span>
-      <button type="button" class="li-btn li-btn--primary" id="mt-share-btn">Copy Shareable Link</button>
-      <button type="button" class="li-btn" id="mt-reset-btn">Reset Defaults</button>
-    </div>
-    <div class="li-toolbar-group">
-      <button type="button" class="li-btn" id="mt-export-md">Copy Markdown</button>
-      <button type="button" class="li-btn" id="mt-export-json">Export JSON</button>
-      <button type="button" class="li-btn" id="mt-export-csv">Export CSV</button>
-      <span class="li-status" id="mt-toolbar-status" aria-live="polite"></span>
-    </div>
-  </div>
-
   <div class="mt-presets-bar" role="group" aria-label="Test suite presets">
     <span class="mt-eyebrow">Suites:</span>
     <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Naive Green CI (0/8)</button>
@@ -121,6 +107,20 @@ Every assertion runs against **both valid references first**. Any check that rej
 
   <div class="mt-inspector-card" id="mt-inspector" aria-live="polite"></div>
 
+  <div class="li-toolbar" role="toolbar" aria-label="Experiment sharing and evidence export" style="margin-top: 1rem;">
+    <div class="li-toolbar-group">
+      <span class="li-toolbar-label">Share &amp; Export</span>
+      <button type="button" class="li-btn li-btn--primary" id="mt-share-btn">Copy Shareable Link</button>
+      <button type="button" class="li-btn" id="mt-reset-btn">Reset Defaults</button>
+    </div>
+    <div class="li-toolbar-group">
+      <button type="button" class="li-btn" id="mt-export-md">Copy Markdown</button>
+      <button type="button" class="li-btn" id="mt-export-json">Export JSON</button>
+      <button type="button" class="li-btn" id="mt-export-csv">Export CSV</button>
+      <span class="li-status" id="mt-toolbar-status" aria-live="polite"></span>
+    </div>
+  </div>
+
 </div>
 
 <noscript>
@@ -151,7 +151,7 @@ Toggle **Brittle Byte-Matcher** (or enable **#10 Exact bytes**) to see the class
 - **Reference A** writes `id,value\r\n1,alpha\r\n2,"a,b"\r\n`.
 - **Reference B** writes `"id","value"\r\n"1","alpha"\r\n"2","a,b"\r\n`.
 
-Both outputs parse to the exact same `[["id","value"], ["1","alpha"], ["2","a,b"]]` matrix under strict RFC-4180. Yet an `Exact bytes` snapshot test fails Reference B immediately. In real repositories—and especially when AI agents write both the implementation and the tests in the same session—byte-locked snapshots create two opposite hazards:
+Both outputs parse to the exact same `[["id","value"], ["1","alpha"], ["2","a,b"]]` matrix under strict RFC-4180. Yet an `Exact bytes` snapshot test fails Reference B immediately. In real repositories, and especially when AI agents write both the implementation and the tests in the same session, byte-locked snapshots create two opposite hazards:
 
 1. **False positives on valid refactors:** Switching libraries, quoting policy, or JSON key ordering breaks CI even though behavior is identical.
 2. **Correlated blind spots:** If the test only mirrors how the author happened to format one happy path, it can fail valid alternatives while still letting silent data corruption slip through.
@@ -162,16 +162,16 @@ Both outputs parse to the exact same `[["id","value"], ["1","alpha"], ["2","a,b"
 
 ## Why Green CI Hides Surviving Mutants { #survivors }
 
-Switch to **Naive Green CI (0/8)** or turn on **Prediction Mode** before enabling assertions one by one. Every single mutant (`M1` through `M8`) passes the baseline smoke check (`id,value` header + row count on `1,ok`)—producing a reassuring green build while quietly corrupting production data:
+Switch to **Naive Green CI (0/8)** or turn on **Prediction Mode** before enabling assertions one by one. Every single mutant (`M1` through `M8`) passes the baseline smoke check (`id,value` header plus row count on `1,ok`), producing a reassuring green build while quietly corrupting production data:
 
 - **Silent data loss (`M4`, `M7`):** Trailing empty fields vanish and duplicate keys overwrite earlier rows without throwing an exception.
-- **Silent type/encoding drift (`M5`, `M6`, `M8`):** Leading zeros in postal codes or IDs (`"007"`), significant whitespace (`" x "`), and decomposed Unicode (`e\u0301`) mutate silently unless assertions check strict string identity.
+- **Silent type or encoding drift (`M5`, `M6`, `M8`):** Leading zeros in postal codes or IDs (`"007"`), significant whitespace (`" x "`), and decomposed Unicode (`e\u0301`) mutate silently unless assertions check strict string identity.
 - **Corrupted downstream consumers (`M1`, `M2`, `M3`):** Unquoted commas shift columns, partially escaped quotes break strict parsers, and folded CRLFs alter checksums inside multiline fields.
 
 In both **classroom grading** and **AI-assisted engineering**, "all tests pass" is only meaningful when paired with the question: ***which concrete faults would have made this suite turn red?*** Counting surviving mutants turns vague confidence into a falsifiable score.
 
 ## Further Reading
 
-- [Agent Failure Modes](../prompts/agent-failure-modes.md) — why correlated self-verification produces false greens
-- [Context-Burn & Quota Simulator](./context-burn-simulator.md) — measuring verification and consultation cost
-- [Delegation & Compute Router](./delegation-router.md) — deciding when independent verification is mandatory
+- [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md): why correlated self-verification produces false greens.
+- [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md): separating producer and verifier blind spots.
+- [Context-Burn & Quota Simulator](context-burn-simulator.md): measuring verification and consultation cost.

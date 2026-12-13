@@ -32,7 +32,6 @@ REQUIRED_KEYS = (
     "target",
     "anchor",
     "evidence_level",
-    "evidence_date",
 )
 
 
@@ -86,9 +85,9 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "# Diagnose a Problem",
                 "",
-                "Start from what broke—not from the table of contents. Every row below pairs an observable symptom with the **first deterministic check** to run and links straight to the exact field-manual section or interactive lab.",
+                "Start from what broke, not from the table of contents. Every row below pairs an observable symptom with the **first deterministic check** to run and links straight to the exact guide section or interactive lab.",
                 "",
-                "Each entry carries its own ISO-dated evidence badge (`Measured`, `Reproduced`, or `Heuristic`) so you can tell at a glance what came from logged runs versus classroom rules of thumb.",
+                "Measured and reproduced runs carry an ISO date (`Measured` or `Reproduced`); general practice guidelines are labeled `Heuristic` without a synthetic date.",
                 "",
                 "---",
                 "",
@@ -109,9 +108,9 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "# Probleem diagnosticeren",
                 "",
-                "Vertrek vanuit wat stukloopt — niet vanuit een inhoudstafel. Elke rij koppelt een waarneembaar symptoom aan de **eerste deterministische controle** en linkt rechtstreeks naar de juiste sectie of het interactieve lab.",
+                "Vertrek vanuit wat stukloopt, niet vanuit een inhoudstafel. Elke rij koppelt een waarneembaar symptoom aan de **eerste controle** en linkt rechtstreeks naar de juiste sectie of het interactieve lab.",
                 "",
-                "Elke ingang draagt een eigen ISO-gedateerde bewijsbadge (`Measured`, `Reproduced` of `Heuristic`), zodat je meteen ziet wat uit gemeten logs komt en wat een vuistregel uit de praktijk is.",
+                "Gemeten en gereproduceerde incidenten dragen een datum (`Measured` of `Reproduced`); algemene vuistregels krijgen het label `Heuristic` zonder kunstmatige datum.",
                 "",
                 "---",
                 "",
@@ -134,9 +133,12 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
             target = str(item["target"]).strip().lstrip("/")
             anchor = str(item["anchor"]).strip().lstrip("#")
             ev_level = str(item["evidence_level"]).strip()
-            ev_date = str(item["evidence_date"]).strip()
+            ev_date = str(item.get("evidence_date", "") or "").strip()
             href = f"../{target}#{anchor}"
-            badge = f'<span class="ev-badge ev-{ev_level.lower()}">{ev_level} · {ev_date}</span>'
+            if ev_date and ev_level in {"Measured", "Reproduced"}:
+                badge = f'<span class="ev-badge ev-{ev_level.lower()}">{ev_level} · {ev_date}</span>'
+            else:
+                badge = f'<span class="ev-badge ev-{ev_level.lower()}">{ev_level}</span>'
             lines.append(f"| **{symptom}** | {check} | [{dest_label}]({href}) | {badge} |")
         lines.append("")
 

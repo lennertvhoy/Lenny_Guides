@@ -1,21 +1,26 @@
+---
+title: Fail-Closed Public Exports & Secret Hygiene
+description: Sanitize a private repo into a clean public GitHub release by staging allowlisted files into an orphan root commit, scrubbing secrets and image metadata, and running a fail-closed audit.
+---
+
 # Fail-Closed Public Exports & Secret Hygiene
 
-Sanitizing a private working repository into a clean public GitHub release by staging allowlisted files into an orphan root commit, scrubbing secrets and metadata, and running a fail-closed pre-push audit.
+Sanitizing a private working repository into a clean public GitHub release by staging allowlisted files into an orphan root commit, scrubbing secrets and binary metadata, and running a fail-closed pre-push audit.
 
 ## Problem
 
-Running `git push` directly from a private workstation repository onto public GitHub almost always leaks things you did not intend to publish:
+Running `git push` straight from a private working repository onto public GitHub routinely leaks things you never meant to ship:
 
-- **Committed secrets and `.env` slips:** Even if `.env` is in `.gitignore` today, old commits, test fixtures, or `*.sqlite` databases often retain real API keys, webhook URLs, or passwords.
-- **Dirty Git metadata:** Local commit histories regularly expose personal email addresses, internal hostnames, and automated agent trailers (`Co-authored-by: <local-agent>@localhost`).
-- **Leaked network and filesystem context:** Hardcoded paths (`/home/<user>/...`), Tailscale/CGNAT addresses, private LAN subnets, and internal domain names sit inside scripts, comments, and logs.
-- **Hidden binary metadata:** Screenshots carry PNG `tEXt` chunks, window titles, or terminal text; `.pptx` and `.docx` files embed author names, company properties, and speaker notes; JPEGs carry EXIF device and GPS tags.
+- **Committed secrets and `.env` slips:** Even if `.env` is ignored today, older commits, fixtures, or `*.sqlite` files often retain real API keys, webhooks, or passwords.
+- **Dirty Git metadata:** Local commit histories expose personal email addresses, internal hostnames, and automated agent trailers (`Co-authored-by: <local-agent>@localhost`).
+- **Leaked network and filesystem context:** Hardcoded paths (`/home/<user>/...`), Tailscale/CGNAT addresses, private LAN subnets, and internal domains sit inside scripts, comments, and logs.
+- **Hidden binary metadata:** Screenshots hold PNG `tEXt` chunks or visible terminal text; `.pptx` and `.docx` files embed author names, company fields, and speaker notes; JPEGs carry EXIF camera and GPS tags.
 
-Blocklisting files inside your working checkout is fragile—one missed file or forgotten commit exposes everything.
+Blocklisting files inside a live working checkout is fragile. One missed file or forgotten commit exposes everything.
 
 ## What actually works
 
-Build public releases **fail-closed** in a separate staging directory: copy only explicitly reviewed files into a clean folder, squash history into a fresh orphan root commit under your GitHub noreply identity, strip binary metadata, and block the push unless every automated gate exits `0`.
+Build public releases **fail-closed** in a separate staging directory: copy only reviewed files into a clean folder, squash history into a fresh orphan root commit under your GitHub noreply identity, strip binary metadata, and block the push unless every automated gate exits `0`.
 
 ```mermaid
 flowchart LR
@@ -29,18 +34,18 @@ flowchart LR
 
 ### Core rules of the pipeline
 
-1. **Never copy `.git/` into a fresh public export.** Start with an orphan root commit (`git init -b main`). *Exception:* If an existing public repository already has external forks, stars, or release tags, preserve its public history and land sanitized additive commits instead—unless a confirmed secret leak requires a full history purge and credential rotation.
-2. **Use a GitHub noreply commit identity.** Set both author and committer email to `<id>+<username>@users.noreply.github.com` (found in GitHub Settings → Emails) and strip any `Co-authored-by:` or `Signed-off-by:` trailers referencing local tools or personal emails.
-3. **Separate operational state from product code.** Exclude `.env`, `.env.*` (keep only placeholder-only `.env.example`), private keys (`*.pem`, `*.key`, `*.p12`), databases (`*.sqlite*`, `*.db`), and internal agent state (`WORKLOG.md`, `STATE.yaml`, `.claude/`, `.opencode/`, `evidence/`) unless the repo itself is a public state-management template.
-4. **Scrub images and rich documents.** Strip EXIF/PNG `tEXt` chunks before staging, OCR screenshots to catch visible tokens or hostnames in terminal captures, and inspect `.docx`/`.pptx`/`.xlsx`/`.pdf` XML properties (`author`, `lastModifiedBy`, `company`, speaker notes).
-5. **Preserve existing licenses and attributions.** Never blindly overwrite copyleft (`AGPL-3.0`, `GPL-3.0`), custom, or third-party copyright notices with a generic `MIT` file.
-6. **Fail closed on audit output.** When the audit detects a match, log only the file path, line number, and rule name—never print the matched secret value into logs or terminal transcripts.
+1. **Never copy `.git/` into a fresh public export.** Start with an orphan root commit (`git init -b main`). If an existing public repository already has external forks, stars, or release tags, preserve its public history and land sanitized additive commits instead, unless a confirmed secret leak requires a full history purge and credential rotation.
+2. **Use a GitHub noreply commit identity.** Set author and committer email to `<id>+<username>@users.noreply.github.com` (from GitHub Settings -> Emails) and strip local `Co-authored-by:` trailers.
+3. **Separate operational state from product code.** Exclude `.env`, `.env.*` (keeping only placeholder-only `.env.example`), private keys (`*.pem`, `*.key`, `*.p12`), databases (`*.sqlite*`, `*.db`), and internal agent state (`WORKLOG.md`, `STATE.yaml`, `.claude/`, `.opencode/`, `evidence/`) unless the repo itself is a public state-management template.
+4. **Scrub images and rich documents.** Strip EXIF/PNG `tEXt` chunks before staging, OCR screenshots to catch stray tokens or hostnames in terminal captures, and inspect `.docx`/`.pptx`/`.xlsx`/`.pdf` XML properties (`author`, `lastModifiedBy`, `company`, speaker notes).
+5. **Preserve existing licenses and attributions.** Never overwrite copyleft (`AGPL-3.0`, `GPL-3.0`), custom, or third-party copyright notices with a generic `MIT` file.
+6. **Fail closed on audit output.** When a scan flags a hit, print only the file path, line number, and rule ID; never echo matched secret values into logs or terminal transcripts.
 
 ## Config and commands
 
 ### 1. Stage a clean orphan-root release
 
-Copy allowlisted files into a staging directory (never `.git/`), enforce `.gitignore`, and commit with your GitHub noreply identity:
+Copy reviewed files into a staging directory (never `.git/`). Notice that `rsync` evaluates include/exclude rules in order, so `--include='.env.example'` **must** come before `--exclude='.env.*'`:
 
 ```bash
 SRC=~/Projects/<repo>
@@ -51,9 +56,9 @@ mkdir -p "$STAGE"
 # Copy tracked/reviewed source without .git or local secret/runtime dirs
 rsync -av \
   --exclude='.git/' \
+  --include='.env.example' \
   --exclude='.env' \
   --exclude='.env.*' \
-  --exclude='!.env.example' \
   --exclude='*.pem' \
   --exclude='*.key' \
   --exclude='*.sqlite*' \
@@ -71,7 +76,7 @@ git commit -m "Initial public release"
 
 ### 2. Strip image EXIF/tEXt chunks and OCR-check screenshots
 
-Remove embedded camera, software, and text metadata from images, and scan screenshots for leaked terminal text before committing:
+Enable `shopt -s globstar` in Bash before expanding `**/*.png` so nested image folders are actually scanned:
 
 ```bash
 # Strip all EXIF / XMP / PNG tEXt metadata in-place (requires exiftool or imagemagick)
@@ -81,16 +86,17 @@ find "$STAGE" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) 
 # Optional fallback with ImageMagick:
 # find "$STAGE" -type f \( -iname '*.png' -o -iname '*.jpg' \) -exec mogrify -strip {} +
 
-# OCR scan screenshots for stray hostnames, tokens, or emails
+# OCR scan screenshots recursively for stray hostnames, tokens, or emails
+shopt -s globstar nullglob
 for img in "$STAGE"/docs/**/*.png; do
   [ -f "$img" ] || continue
   tesseract "$img" stdout 2>/dev/null | grep -iE '(@|sk-|ghp_|token|password|192\.168\.)' && echo "CHECK OCR: $img"
 done
 ```
 
-### 3. Copy-pasteable pre-push audit script
+### 3. Copy-paste pre-push audit script
 
-Save this as `pre-push-audit.sh`, run it against your staged repository, and treat any non-zero exit as a hard publish block. It uses generic patterns only and prints rule IDs rather than raw secret strings:
+Save this as `pre-push-audit.sh`, run it against your staged repository, and treat any non-zero exit as a hard publish block. It uses generic patterns and prints rule IDs rather than raw secret strings:
 
 ```bash
 #!/usr/bin/env bash
@@ -161,10 +167,10 @@ PY
 
 echo "==> [5/5] Summary"
 if (( FAIL != 0 )); then
-  echo "AUDIT FAILED — DO NOT PUSH"
+  echo "AUDIT FAILED: DO NOT PUSH"
   exit 1
 fi
-echo "AUDIT PASSED — Ready for review"
+echo "AUDIT PASSED: Ready for review"
 ```
 
 Run it against the staged export:
@@ -176,14 +182,14 @@ chmod +x pre-push-audit.sh
 
 ## Failure modes and honest limits
 
-- **Regexes produce false positives on documentation examples.** RFC 1918 subnets (`192.168.0.0/16`) inside networking guides or `user:pass` examples in Markdown will trigger `PRIVATE_NET` or `DSN_CRED`. Replace example IPs with RFC 5737 documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and use `${DB_PASSWORD}` in example URIs so real leaks never hide behind noisy exceptions.
-- **High-entropy strings in lockfiles or SVGs.** Base64 assets, SRI integrity hashes, and long SVG `<path>` coordinates can mimic tokens under naive entropy checks; keep binary/bundled assets minimal and inspect unknown blobs manually.
-- **Squashing history does not revoke an already-leaked secret.** If a token was ever pushed to a remote—even briefly—assume it was scraped. Rotate the credential immediately before cleaning Git history.
-- **Automated scanners cannot judge business sensitivity or client context.** A clean `gitleaks` run does not verify that a dataset is synthetic or that an employer granted permission to publish a case study.
+- **Regexes produce false positives on doc examples:** RFC 1918 subnets (`192.168.0.0/16`) or `user:pass` examples in Markdown trigger `PRIVATE_NET` or `DSN_CRED`. Use RFC 5737 documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and `${DB_PASSWORD}` placeholders so real leaks never hide behind noisy exceptions.
+- **High-entropy strings in lockfiles or SVGs:** Base64 assets, SRI hashes, and long SVG paths can mimic tokens under entropy checks; keep bundled binary assets minimal and inspect exceptions manually.
+- **Squashing history never revokes a leaked secret:** If a token was ever pushed to a remote, even briefly, assume it was scraped. Rotate the credential before cleaning Git history.
+- **Scanners cannot judge business sensitivity:** A clean `gitleaks` run does not verify that a dataset is synthetic or approved for public release.
 
 ## Further reading
 
-- [Boundaries: Real Hard Limits vs. Fake Red Tape](./boundaries.md) — keeping `.env` out of Git and separating hard safety limits from agent red tape.
-- [Headless Agent Desktop Isolation](./headless-agent-desktop.md) — preventing GUI agents from capturing or exposing your live desktop windows.
-- [ProjectState](../workflows/projectstate.md) — separating versioned project governance files from public product code.
-- [Gitleaks documentation](https://github.com/gitleaks/gitleaks) — rule configuration and custom allowlists.
+- [Safety Boundaries](boundaries.md): separating hard safety limits from agent red tape.
+- [Headless Hyprland Desktop for GUI Agents](headless-agent-desktop.md): keeping GUI agents off your live screens.
+- [ProjectState](../workflows/projectstate.md): separating versioned project state from product code.
+- [Gitleaks documentation](https://github.com/gitleaks/gitleaks): rule configuration and allowlists.

@@ -1,14 +1,19 @@
-# Stealable Templates & Launch Checklists
+---
+title: Starter Templates & Checklists
+description: Copy-paste starter files and pre-flight checklists for AGENTS.md, SKILL.md, incident postmortems, new public repositories, and pre-push privacy checks.
+---
 
-Copy-paste starter files and pre-flight checklists for `AGENTS.md`, `SKILL.md`, incident postmortems, new public repositories, and pre-push privacy verification.
+# Starter Templates & Checklists
+
+Copy-paste starter files and pre-flight checklists for `AGENTS.md`, `SKILL.md`, incident postmortems, new public repositories, and pre-push privacy checks.
 
 ## Problem
 
-Starting every project or postmortem from a blank file causes predictable omissions: missing read-order contracts, unquoted YAML descriptions that break strict skill loaders, postmortems that describe symptoms without naming a structural guard, and public pushes that accidentally ship local paths, personal email addresses, or internal scratch dumps.
+Starting every project or postmortem from a blank file causes predictable omissions: missing read-order contracts, unquoted YAML descriptions that break strict skill loaders, postmortems that describe symptoms without naming a mechanical guard, and public pushes that accidentally ship local paths, personal emails, or internal scratch logs.
 
 ## What actually works
 
-Keep minimal, plain-text skeletons that declare explicit ownership, deterministic verification steps, and fail-closed privacy checks before any remote push. Each template below omits unrequested ceremony—no arbitrary daily task caps, no dry-run-only defaults—while keeping real boundaries intact.
+Keep minimal, plain-text skeletons that declare explicit ownership, deterministic verification steps, and fail-closed privacy checks before any remote push. Each template skips unrequested ceremony (no arbitrary daily task caps, no dry-run-only defaults) while keeping real boundaries intact.
 
 ## Config and commands
 
@@ -71,7 +76,7 @@ Run `bash tests/test.sh` (must exit `0` without touching production state or sec
 
 ### 3. Incident Postmortem template
 
-Write postmortems around measured blast radius and the mechanical guard that prevents recurrence—not vague promises to "be more careful":
+Write postmortems around measured blast radius and the mechanical guard that stops recurrence, rather than vague promises to "be more careful":
 
 ```markdown
 # Incident Postmortem: <Short Title>
@@ -102,32 +107,32 @@ Write postmortems around measured blast radius and the mechanical guard that pre
 
 Run through this before making any repository public or publishing a release:
 
-- [ ] **License matches intent:** Explicit `LICENSE` file present at repo root (preserve custom/copyleft licenses; only add `MIT` where intended).
-- [ ] **Clean `README.md`:** States what the project does in 2 lines, gives a working quickstart (`install` + `verify` commands), lists real limits honestly, and links to live docs/demo if hosted.
+- [ ] **License matches intent:** Explicit `LICENSE` file present at repo root.
+- [ ] **Clean `README.md`:** States what the project does in 2 lines, gives a working quickstart (`install` + `verify`), lists real limits honestly, and links to live docs/demo if hosted.
 - [ ] **No internal scaffolding leaked:** Remove unreferenced agent scratch dumps (`WORKLOG.md`, `BACKLOG.md`, `session-*-report.md`, or boilerplate `Not yet defined` files) unless the repo intentionally ships a template.
 - [ ] **Safe environment config:** `.gitignore` excludes `.env`, `.env.*`, keys (`*.pem`, `*.key`), local state folders (`.projectstate/`, `runtime/current/`), and build caches; `.env.example` holds dummy placeholders only.
 - [ ] **Fresh-clone verification:** Run the test suite, linter, and primary user journey from a clean clone or temporary worktree.
-- [ ] **GitHub metadata aligned:** Set repository description, `homepageUrl`, and clean topic tags (`gh repo edit` / topics API) and cut a tagged release matching `VERSION`.
+- [ ] **GitHub metadata aligned:** Set repository description, homepage URL, and topic tags, and cut a tagged release matching `VERSION`.
 
 ### 5. Pre-Push Verification Checklist
 
 Run before every `git push` to a public or shared remote:
 
-- [ ] **Commit author identity:** Confirm `git log -1 --format="%an <%ae>"` uses your intended public/noreply address (not a local machine or employer email).
-- [ ] **Fail-closed privacy & secret scan on the staged diff:** Check `git diff --cached` and tracked files for local home directories (`/home/<user>`), private hostnames, tailnet/LAN IPs, API tokens, employer names, or unredacted logs.
-- [ ] **Dirty-tree isolation:** Confirm `git status` contains only files you intended to change; never discard or overwrite dirty edits left by a sibling agent without inspecting them.
-- [ ] **Strict build & tests after final edit:** Run the repository's real verification commands (e.g., `pytest`, `ruff check`, `mkdocs build --strict`, or `agent_privacy_check.py`) **after** your last edit and inspect the actual exit code and counts.
+- [ ] **Commit author identity:** Confirm `git log -1 --format="%an <%ae>"` uses your intended public or noreply address.
+- [ ] **Fail-closed privacy and secret scan on the staged diff:** Check `git diff --cached` and tracked files for local home directories (`/home/<user>`), private hostnames, tailnet/LAN IPs, API tokens, employer names, or unredacted logs.
+- [ ] **Dirty-tree isolation:** Confirm `git status` contains only files you intended to change; never discard edits left by another session without inspecting them.
+- [ ] **Strict build and tests after final edit:** Run the repository's real verification commands (`pytest`, `ruff check`, `mkdocs build --strict`, or `agent_privacy_check.py`) **after** your last edit and inspect the actual exit code.
 - [ ] **No `force-push` to shared branches:** Use normal forward commits unless explicitly rewriting an isolated staging branch you own.
 
 ## Failure modes and honest limits
 
-- **Checklists fail when treated as checkbox theater:** Running a privacy regex without reading `git diff --stat` misses newly added binary screenshots or oversized log directories that quietly bloat repository size.
-- **Template drift:** Copying `AGENTS.md` or `SKILL.md` into ten repositories without an update mechanism recreates the exact drift these templates prevent; use `projectstate_update.py` or symlinked `~/.agents/skills/` wherever repos stay active.
+- **Checklists fail when treated as checkbox theater:** Running a regex scan without reading `git diff --stat` misses newly added binary screenshots or oversized log folders.
+- **Template drift:** Copying `AGENTS.md` or `SKILL.md` into ten repos without an update path recreates drift; use `projectstate_update.py` or symlinked `~/.agents/skills/` for active repos.
 
 ## Further reading
 
-- Full governance workflow: [ProjectState v6](projectstate.md)
-- Learning loop workflow: [StudyState](studystate.md)
-- Skill distribution and smoke tests: [Reusable Skills](reusable-skills.md)
-- Multi-agent wave rules: [Wave Orchestration & Compute Routing](wave-orchestration.md)
-- Detailed secret scrubbing: [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md)
+- [ProjectState v6](projectstate.md): full governance workflow.
+- [StudyState](studystate.md): plain-file learning workflow.
+- [Reusable Skills](reusable-skills.md): skill distribution and smoke tests.
+- [Wave Orchestration & Compute Routing](wave-orchestration.md): multi-agent wave rules.
+- [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md): detailed secret scrubbing.

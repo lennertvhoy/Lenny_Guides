@@ -8,34 +8,28 @@
   {%- set en_rel = raw_url[3:] if raw_url.startswith('nl/') else raw_url -%}
   {%- set en_url = site_base ~ '/' ~ en_rel -%}
   {%- set nl_url = site_base ~ '/nl/' ~ en_rel -%}
-  {%- set is_book = raw_url.startswith('book/') or raw_url.startswith('nl/book/') or raw_url == 'book' -%}
-  {%- set is_book_index = en_rel in ['book/', 'book/index.html', 'book'] -%}
   {%- set is_home = (page.is_homepage if page and page.is_homepage is defined else false) or raw_url in ['', 'nl/', 'index.html', 'nl/index.html'] -%}
   {%- set src_path = (page.file.src_path if page and page.file is defined and page.file and page.file.src_path is defined else '') -%}
   {%- set is_nl_fallback = (locale == 'nl') and (src_path != '') and (not src_path.endswith('.nl.md')) -%}
   {%- set canonical_url = en_url if is_nl_fallback else (page.canonical_url if page and page.canonical_url else (nl_url if locale == 'nl' else en_url)) -%}
   {%- set page_meta = (page.meta if page and page.meta is defined and page.meta else {}) -%}
   {%- if is_home -%}
-    {%- set og_title = config.site_name or "Lenny Guides — Field Manual" -%}
-  {%- elif is_book and page and page.title -%}
-    {%- set og_title = page.title ~ " — The Last Light" -%}
+    {%- set og_title = config.site_name or "Lenny Guides" -%}
   {%- elif page and page.title -%}
     {%- set og_title = page.title ~ " — " ~ (config.site_name or "Lenny Guides") -%}
   {%- else -%}
-    {%- set og_title = config.site_name or "Lenny Guides — Field Manual" -%}
+    {%- set og_title = config.site_name or "Lenny Guides" -%}
   {%- endif -%}
   {%- if page_meta.description -%}
     {%- set og_description = page_meta.description -%}
-  {%- elif is_book -%}
-    {%- set og_description = "The Last Light: How to Stay Human When Everything Can Be Outsourced — a free 22-chapter open-source book on AI systems, cognitive debt, and human agency (CC BY-SA 4.0)." -%}
   {%- elif locale == 'nl' and not is_nl_fallback -%}
-    {%- set og_description = "Praktisch veldhandboek voor AI-codeerworkflows, Linux-systemen, lokale AI, interactieve labs en onderwijs door Lennert Van Hoyweghen." -%}
+    {%- set og_description = "Praktische gidsen, probleemoplossing en browserlabs voor AI-codingworkflows, Linux-systemen, lokale AI en IT-onderwijs." -%}
   {%- else -%}
-    {%- set og_description = config.site_description or "Practical field manual for AI coding workflows, Linux systems, local AI, teaching labs, and The Last Light." -%}
+    {%- set og_description = config.site_description or "Practical guides, troubleshooting checklists, and browser labs for AI coding workflows, Linux systems, local AI, and IT teaching." -%}
   {%- endif -%}
-  {%- set og_type = "book" if is_book else ("website" if is_home else "article") -%}
-  {%- set og_image = (site_base ~ "/assets/images/og-last-light.png") if is_book else (site_base ~ "/assets/images/og-almanac.png") -%}
-  {%- set og_image_alt = "The Last Light — Free open-source book on human agency in the age of AI by Lennert Van Hoyweghen" if is_book else "Lenny Guides — Builder's Almanac: Field Notes, Playbooks and Interactive Labs" -%}
+  {%- set og_type = "website" if is_home else "article" -%}
+  {%- set og_image = site_base ~ "/assets/images/og-almanac.png" -%}
+  {%- set og_image_alt = "Lenny Guides — Practical Guides and Interactive Engineering Labs" -%}
   {%- set og_locale = "nl_BE" if (locale == 'nl' and not is_nl_fallback) else "en_US" -%}
   {%- set jsonld_lang = "nl" if (locale == 'nl' and not is_nl_fallback) else "en" -%}
   {% if is_nl_fallback %}
@@ -48,12 +42,12 @@
   <link rel="alternate" hreflang="nl" href="{{ nl_url | e }}">
   <link rel="alternate" hreflang="x-default" href="{{ en_url | e }}">
   <link rel="alternate" type="application/atom+xml" title="{{ (config.site_name or 'Lenny Guides') | e }} — Feed" href="{{ site_base | e }}/feed.xml">
-  <link rel="alternate" type="application/atom+xml" title="Lennert Van Hoyweghen — Open Knowledge Base Feed" href="https://lennertvhoy.github.io/feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Lennert Van Hoyweghen — Feed" href="https://lennertvhoy.github.io/feed.xml">
   <link rel="icon" href="https://lennertvhoy.github.io/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="https://lennertvhoy.github.io/apple-touch-icon.png" sizes="180x180">
 
   <meta property="og:type" content="{{ og_type }}">
-  <meta property="og:site_name" content="{{ (config.site_name or 'Lenny Guides — Field Manual') | e }}">
+  <meta property="og:site_name" content="{{ (config.site_name or 'Lenny Guides') | e }}">
   <meta property="og:locale" content="{{ og_locale }}">
   <meta property="og:title" content="{{ og_title | e }}">
   <meta property="og:description" content="{{ og_description | e }}">
@@ -69,93 +63,16 @@
   <meta name="twitter:image" content="{{ og_image | e }}">
   <meta name="twitter:image:alt" content="{{ og_image_alt | e }}">
 
-  {% if is_book %}
-  {%- set raw_parts = raw_url.strip('/').split('/') if raw_url.strip('/') else [] -%}
-  {%- set root_rel = ('../' * (raw_parts | length)) -%}
-  <meta name="lvh-book-page" content="{{ en_rel | e }}">
-  <meta name="lvh-book-locale" content="{{ jsonld_lang | e }}">
-  <meta name="lvh-book-audio-base" content="{{ (root_rel ~ 'assets/audio/') | e }}">
-  <script>
-    (function () {
-      var r = document.documentElement;
-      r.setAttribute("data-book-page", "true");
-      try {
-        var f = localStorage.getItem("lvh-book-font");
-        var s = localStorage.getItem("lvh-book-size");
-        var m = localStorage.getItem("lvh-book-measure");
-        if (f === "serif" || f === "sans") r.setAttribute("data-book-font", f);
-        if (s === "sm" || s === "md" || s === "lg") r.setAttribute("data-book-size", s);
-        if (m === "narrow" || m === "book" || m === "wide") r.setAttribute("data-book-measure", m);
-      } catch (e) {}
-    })();
-  </script>
-  {% endif %}
   {% if is_home %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": {{ (site_base ~ "/#website") | tojson }},
-    "name": {{ (config.site_name or "Lenny Guides — Field Manual") | tojson }},
+    "name": {{ (config.site_name or "Lenny Guides") | tojson }},
     "url": {{ (site_base ~ "/") | tojson }},
     "description": {{ og_description | tojson }},
     "inLanguage": ["en", "nl"],
-    "author": {
-      "@type": "Person",
-      "@id": "https://lennertvhoy.github.io/#person",
-      "name": "Lennert Van Hoyweghen",
-      "url": "https://lennertvhoy.github.io/"
-    }
-  }
-  </script>
-  {% elif is_book %}
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Book",
-    "@id": {{ (site_base ~ "/book/#book") | tojson }},
-    "name": "The Last Light: How to Stay Human When Everything Can Be Outsourced",
-    "headline": {{ og_title | tojson }},
-    "description": {{ og_description | tojson }},
-    "url": {{ canonical_url | tojson }},
-    "image": {{ og_image | tojson }},
-    "inLanguage": {{ jsonld_lang | tojson }},
-    "wordCount": 134302,
-    "bookFormat": "https://schema.org/EBook",
-    "isAccessibleForFree": true,
-    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "associatedMedia": {
-      "@type": "AudioObject",
-      "name": "The Last Light — Spoken Audio Companion",
-      "description": "8-chapter spoken audio companion walking through the full arc of The Last Light (Front Matter, Parts I–V, and Appendices A–G).",
-      "contentUrl": {{ (site_base ~ "/assets/audio/the-last-light-audio-guide.mp3") | tojson }},
-      "encodingFormat": "audio/mpeg",
-      "inLanguage": "en",
-      "duration": "PT37M20S"
-    },
-    "isPartOf": {
-      "@type": "WebSite",
-      "@id": {{ (site_base ~ "/#website") | tojson }},
-      "name": {{ (config.site_name or "Lenny Guides — Field Manual") | tojson }},
-      "url": {{ (site_base ~ "/") | tojson }}
-    },
-    {% if is_book_index %}
-    "hasPart": [
-      { "@type": "Chapter", "name": "Front Matter", "url": {{ (site_base ~ "/book/front-matter/") | tojson }} },
-      { "@type": "Chapter", "name": "Part I: What Is Happening (Chapters 1–4)", "url": {{ (site_base ~ "/book/part-1-diagnosis/") | tojson }} },
-      { "@type": "Chapter", "name": "Part II: Inside the Mind (Chapters 5–8)", "url": {{ (site_base ~ "/book/part-2-the-mind/") | tojson }} },
-      { "@type": "Chapter", "name": "Part III: The Practical Core (Chapters 9–15)", "url": {{ (site_base ~ "/book/part-3-practical-core/") | tojson }} },
-      { "@type": "Chapter", "name": "Part IV: The Civilizational Horizon (Chapters 16–19)", "url": {{ (site_base ~ "/book/part-4-civilizational-horizon/") | tojson }} },
-      { "@type": "Chapter", "name": "Part V: The Culmination (Chapters 20–22 & Epilogue)", "url": {{ (site_base ~ "/book/part-5-culmination/") | tojson }} },
-      { "@type": "WebPage", "name": "Appendix A: Conscious Delegation Decision Tree", "url": {{ (site_base ~ "/book/appendix-a-decision-tree/") | tojson }} },
-      { "@type": "WebPage", "name": "Appendix B: The Delegation Maturity Ladder", "url": {{ (site_base ~ "/book/appendix-b-maturity-ladder/") | tojson }} },
-      { "@type": "WebPage", "name": "Appendix C: Cognitive Debt Repayment Plan", "url": {{ (site_base ~ "/book/appendix-c-cognitive-debt/") | tojson }} },
-      { "@type": "WebPage", "name": "Appendix D: Insight-Proof Classroom Toolkit", "url": {{ (site_base ~ "/book/appendix-d-classroom-toolkit/") | tojson }} },
-      { "@type": "WebPage", "name": "Appendix E: Professional Integration Guides", "url": {{ (site_base ~ "/book/appendix-e-professional-guides/") | tojson }} },
-      { "@type": "WebPage", "name": "Appendix F: Governance and AI Literacy Starter Kit", "url": {{ (site_base ~ "/book/appendix-f-governance-starter-kit/") | tojson }} },
-      { "@type": "WebPage", "name": "Appendix G: Source and Further Reading Guide", "url": {{ (site_base ~ "/book/appendix-g-sources/") | tojson }} }
-    ],
-    {% endif %}
     "author": {
       "@type": "Person",
       "@id": "https://lennertvhoy.github.io/#person",
@@ -181,7 +98,7 @@
     "isPartOf": {
       "@type": "WebSite",
       "@id": {{ (site_base ~ "/#website") | tojson }},
-      "name": {{ (config.site_name or "Lenny Guides — Field Manual") | tojson }},
+      "name": {{ (config.site_name or "Lenny Guides") | tojson }},
       "url": {{ (site_base ~ "/") | tojson }}
     },
     "author": {
@@ -199,22 +116,16 @@
 {%- set eco_locale = i18n_page_locale | default('en') -%}
 {%- set eco_raw = (page.url if page and page.url is defined and page.url else '') -%}
 {%- set eco_rel = eco_raw[3:] if eco_raw.startswith('nl/') else eco_raw -%}
-{%- if eco_rel.startswith('book/') or eco_rel == 'book' -%}
-  {%- set eco_active = 'book' -%}
-{%- elif eco_rel.startswith('interactive/') or eco_rel == 'interactive' -%}
+{%- if eco_rel.startswith('interactive/') or eco_rel == 'interactive' -%}
   {%- set eco_active = 'labs' -%}
 {%- else -%}
   {%- set eco_active = 'guides' -%}
 {%- endif -%}
 {%- set eco_is_nl = (eco_locale == 'nl') -%}
 {%- set eco_sections = [
-  ('guides', 'Gidsen' if eco_is_nl else 'Guides', '55+ EN · 18 NL', 'Field manual, workflows, Linux & diagnostics', 'https://lennertvhoy.github.io/Lenny_Guides/nl/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/'),
-  ('labs', "Labs & Demo's" if eco_is_nl else 'Labs & Demos', '7 Interactive', '5 simulators, pass explorer & 3D benchmark', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
-  ('book', 'Boek' if eco_is_nl else 'Book', '22 Ch · 37m Audio', 'The Last Light: 22 chapters, worksheets & audio', 'https://lennertvhoy.github.io/Lenny_Guides/nl/book/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/book/'),
-  ('monograph', 'Monografie' if eco_is_nl else 'Monograph', '9 Ch · PDF · Audio', 'Governing AI Agents: PDF, 12 tools & audio', 'https://lennertvhoy.github.io/governing-ai-agents/'),
-  ('field-notes', 'Veldnotities' if eco_is_nl else 'Field Notes', 'Deep-Dive Essays', 'Standalone local-AI & agent case studies', 'https://lennertvhoy.github.io/field-notes/'),
-  ('stateport', 'StatePort', '37 Docs · Alpha', 'Local-first AI runtime docs & releases', 'https://lennertvhoy.github.io/StatePort-Site/'),
-  ('projects', 'Projecten' if eco_is_nl else 'Projects', '18 Repos · Map', '18 blueprints, archives & system map', 'https://lennertvhoy.github.io/#catalog')
+  ('guides', 'Gidsen' if eco_is_nl else 'Guides', 'EN & NL', 'AI agents, Linux, troubleshooting & teaching' if not eco_is_nl else 'AI-agents, Linux, probleemoplossing & onderwijs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/'),
+  ('labs', 'Interactieve labs' if eco_is_nl else 'Interactive Labs', '4 Tools', '4 browser-native engineering simulators' if not eco_is_nl else '4 interactieve browserlabs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
+  ('tools', 'Tools', 'Open Source', 'Open-source templates, utilities & StatePort' if not eco_is_nl else 'Open-source templates, utilities & StatePort', 'https://lennertvhoy.github.io/#tools')
 ] -%}
 {%- set eco_active_label = '' -%}
 {%- set eco_active_url = 'https://lennertvhoy.github.io/' -%}
@@ -225,7 +136,7 @@
   {%- endif -%}
 {%- endfor -%}
 <!-- lvh-ecosystem-bar:start -->
-<nav class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.1" data-lvh-active="{{ eco_active }}">
+<nav class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.2" data-lvh-active="{{ eco_active }}">
   <div class="lvh-eco-inner">
     <div class="lvh-eco-left">
       <a class="lvh-eco-home" href="https://lennertvhoy.github.io/" aria-label="lennertvhoy.github.io Home">
@@ -246,7 +157,7 @@
       <div class="lvh-eco-panel">
         <div class="lvh-eco-panel-head">
           <span class="lvh-eco-panel-title">{{ 'Alles op lennertvhoy.github.io' if eco_is_nl else 'All of lennertvhoy.github.io' }}</span>
-          <a class="lvh-eco-panel-home" href="https://lennertvhoy.github.io/">{{ 'Overzicht ->' if eco_is_nl else 'Directory Home ->' }}</a>
+          <a class="lvh-eco-panel-home" href="https://lennertvhoy.github.io/">{{ 'Overzicht ->' if eco_is_nl else 'Home ->' }}</a>
         </div>
         <div class="lvh-eco-grid">
           {% for sid, slbl, smeta, sdesc, surl in eco_sections %}
@@ -261,10 +172,10 @@
         </div>
         <div class="lvh-eco-shortcuts">
           <span class="lvh-eco-shortcuts-label">{{ 'Snelkoppelingen:' if eco_is_nl else 'Quick links:' }}</span>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">Diagnose a Symptom</a>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/sumi-cosmos/">sumi-cosmos</a>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/wayland-raw-accel/">3D Aim Benchmark</a>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/#ecosystem">System Map</a>
+          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents</a>
+          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/field-notes/tor-routed-agent/">Tor-Routed Agent</a>
+          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">{{ 'Probleem diagnosticeren' if eco_is_nl else 'Diagnose a Problem' }}</a>
+          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/nl/">Nederlands</a>
           <a class="lvh-eco-shortcut" href="https://github.com/lennertvhoy">GitHub</a>
         </div>
       </div>
@@ -279,32 +190,27 @@
 {%- set eco_locale = i18n_page_locale | default('en') -%}
 {%- set eco_raw = (page.url if page and page.url is defined and page.url else '') -%}
 {%- set eco_rel = eco_raw[3:] if eco_raw.startswith('nl/') else eco_raw -%}
-{%- if eco_rel.startswith('book/') or eco_rel == 'book' -%}
-  {%- set eco_active = 'book' -%}
-{%- elif eco_rel.startswith('interactive/') or eco_rel == 'interactive' -%}
+{%- if eco_rel.startswith('interactive/') or eco_rel == 'interactive' -%}
   {%- set eco_active = 'labs' -%}
 {%- else -%}
   {%- set eco_active = 'guides' -%}
 {%- endif -%}
 {%- set eco_is_nl = (eco_locale == 'nl') -%}
 {%- set eco_sections = [
-  ('guides', 'Gidsen' if eco_is_nl else 'Guides', 'Field manual, workflows, Linux & diagnostics', 'https://lennertvhoy.github.io/Lenny_Guides/nl/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/'),
-  ('labs', "Labs & Demo's" if eco_is_nl else 'Labs & Demos', '5 simulators, pass explorer & 3D benchmark', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
-  ('book', 'Boek' if eco_is_nl else 'Book', 'The Last Light: 22 chapters, worksheets & audio', 'https://lennertvhoy.github.io/Lenny_Guides/nl/book/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/book/'),
-  ('monograph', 'Monografie' if eco_is_nl else 'Monograph', 'Governing AI Agents: PDF, 12 tools & audio', 'https://lennertvhoy.github.io/governing-ai-agents/'),
-  ('field-notes', 'Veldnotities' if eco_is_nl else 'Field Notes', 'Standalone local-AI & agent case studies', 'https://lennertvhoy.github.io/field-notes/'),
-  ('stateport', 'StatePort', 'Local-first AI runtime docs & releases', 'https://lennertvhoy.github.io/StatePort-Site/'),
-  ('projects', 'Projecten' if eco_is_nl else 'Projects', '18 blueprints, archives & system map', 'https://lennertvhoy.github.io/#catalog')
+  ('guides', 'Gidsen' if eco_is_nl else 'Guides', 'AI agents, Linux, troubleshooting & teaching' if not eco_is_nl else 'AI-agents, Linux, probleemoplossing & onderwijs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/'),
+  ('labs', 'Interactieve labs' if eco_is_nl else 'Interactive Labs', '4 browser-native engineering simulators' if not eco_is_nl else '4 interactieve browserlabs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
+  ('tools', 'Tools', 'Open-source templates, utilities & StatePort' if not eco_is_nl else 'Open-source templates, utilities & StatePort', 'https://lennertvhoy.github.io/#tools')
 ] -%}
 <!-- lvh-ecosystem-footer:start -->
-<section class="lvh-eco-footer" aria-label="Site directory" data-lvh-nav-version="2026-12-13.1" data-lvh-active="{{ eco_active }}">
+<section class="lvh-eco-footer" aria-label="Site directory" data-lvh-nav-version="2026-12-13.2" data-lvh-active="{{ eco_active }}">
   <div class="lvh-eco-footer-inner">
     <div class="lvh-eco-footer-head">
       <a class="lvh-eco-footer-brand" href="https://lennertvhoy.github.io/">{{ 'Verder op lennertvhoy.github.io' if eco_is_nl else 'Across lennertvhoy.github.io' }}</a>
       <div class="lvh-eco-footer-quick">
         <a href="https://lennertvhoy.github.io/">{{ 'Overzicht' if eco_is_nl else 'Hub Home' }}</a>
-        <a href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">{{ 'Probleem diagnosticeren' if eco_is_nl else 'Diagnose a Symptom' }}</a>
-        <a href="https://lennertvhoy.github.io/#ecosystem">{{ 'Systeemkaart' if eco_is_nl else 'System Map' }}</a>
+        <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents</a>
+        <a href="https://lennertvhoy.github.io/field-notes/tor-routed-agent/">Tor-Routed Agent</a>
+        <a href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">{{ 'Probleem diagnosticeren' if eco_is_nl else 'Diagnose a Problem' }}</a>
         <a href="https://github.com/lennertvhoy">GitHub</a>
       </div>
     </div>

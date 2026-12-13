@@ -10,10 +10,10 @@ symptoms:
     group_nl: Codingagents
     symptom_en: Rules disappear mid-session
     symptom_nl: Regels verdwijnen midden in een sessie
-    check_en: Replay the same task with host hooks toggled off vs. on
-    check_nl: Speel dezelfde taak opnieuw met host-hooks uit vs. aan
-    destination_en: Agent Failure Modes
-    destination_nl: Het Postmortem-museum
+    check_en: Replay the same task with host-level enforcement hooks toggled off vs. on
+    check_nl: Draai dezelfde taak opnieuw met afdwingende host-hooks uit tegenover aan
+    destination_en: Seven Real AI Agent Failure Modes
+    destination_nl: Seven Real AI Agent Failure Modes [EN]
     target: prompts/agent-failure-modes.md
     anchor: hooks
     evidence_level: Measured
@@ -24,11 +24,11 @@ symptoms:
     group_en: Coding Agents
     group_nl: Codingagents
     symptom_en: Tiny edit consumes huge context
-    symptom_nl: Kleine aanpassing vreet enorme context
-    check_en: Compare resent (uncached) input tokens against new output tokens
-    check_nl: Vergelijk herverzonden (ongecachete) inputtokens met nieuwe outputtokens
-    destination_en: Agent Failure Modes
-    destination_nl: Het Postmortem-museum
+    symptom_nl: Kleine aanpassing vreet enorm veel context
+    check_en: Compare resent (uncached) input tokens against newly generated output tokens
+    check_nl: Vergelijk opnieuw verzonden inputtokens met pas gegenereerde outputtokens
+    destination_en: Seven Real AI Agent Failure Modes
+    destination_nl: Seven Real AI Agent Failure Modes [EN]
     target: prompts/agent-failure-modes.md
     anchor: resends
     evidence_level: Measured
@@ -38,12 +38,12 @@ symptoms:
     group_id: coding-agents
     group_en: Coding Agents
     group_nl: Codingagents
-    symptom_en: Consultant demands repository access
-    symptom_nl: Consultant vraagt toegang tot de hele repository
-    check_en: Inspect the evidence supplied in your sanitized pre-digest brief
-    check_nl: Controleer welk bewijs in je geschoonde voorverteerde brief zat
+    symptom_en: Isolated review model asks for full repo access
+    symptom_nl: Afgeschermd reviewmodel vraagt toegang tot de hele repository
+    check_en: Check whether your sanitized architecture brief included exact schemas, constraints, and measurements
+    check_nl: Kijk na of je opgeschoonde architectuursamenvatting de nodige schema's, grenzen en meetcijfers bevatte
     destination_en: Local vs. Cloud Routing
-    destination_nl: Local vs. Cloud Routing (Engels)
+    destination_nl: Local vs. Cloud Routing [EN]
     target: local-ai/local-vs-cloud-routing.md
     anchor: zero-tool
     evidence_level: Measured
@@ -55,11 +55,11 @@ symptoms:
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
     symptom_en: Green locally, broken remotely
-    symptom_nl: Lokaal groen, op remote stuk of vervuild
-    check_en: Verify the remote commit SHA and diff release-manifest.tsv against a fresh clone
-    check_nl: Controleer de remote commit-SHA en vergelijk release-manifest.tsv met een verse clone
+    symptom_nl: Lokaal groen, maar stuk op de remote
+    check_en: Compare the remote commit SHA and file list against a fresh clean clone
+    check_nl: Vergelijk de remote commit-SHA en bestandenlijst met een verse clone
     destination_en: The Correlated Verifier Problem
-    destination_nl: Het gecorreleerde-verificatieprobleem
+    destination_nl: The Correlated Verifier Problem [EN]
     target: prompts/correlated-verifier-problem.md
     anchor: delivery
     evidence_level: Reproduced
@@ -71,10 +71,10 @@ symptoms:
     group_nl: Verificatie & oplevering
     symptom_en: Valid CSV output fails tests
     symptom_nl: Geldige CSV-uitvoer laat tests falen
-    check_en: Run the assertion against both Reference A (minimal quoting) and Reference B (always quote)
-    check_nl: Draai de assertion tegen zowel Referentie A (minimaal quoten) als Referentie B (alles quoten)
+    check_en: Run the assertion against both minimal-quoting and always-quoted valid CSV outputs
+    check_nl: Test de assertion op geldige CSV met minimale aanhalingstekens en met volledige aanhalingstekens
     destination_en: Would Your Tests Catch This?
-    destination_nl: Halen je tests deze fouten eruit? (Engels)
+    destination_nl: Halen je tests deze fouten eruit? [EN]
     target: interactive/mutation-testing-lab.md
     anchor: brittleness
     evidence_level: Reproduced
@@ -85,11 +85,11 @@ symptoms:
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
     symptom_en: Two reviewers miss the identical defect
-    symptom_nl: Twee reviewers missen exact hetzelfde defect
-    check_en: Compare whether both reviewers read the same narrative or fixture instead of independent artifacts
-    check_nl: Ga na of beide reviewers hetzelfde verhaal of dezelfde fixture lazen in plaats van onafhankelijke artefacten
+    symptom_nl: Twee reviewers missen exact dezelfde fout
+    check_en: Check whether both reviewers read the same narrative or fixture instead of inspecting artifacts independently
+    check_nl: Ga na of beide reviewers hetzelfde verslag of dezelfde testdata lazen in plaats van los de bestanden te bekijken
     destination_en: The Correlated Verifier Problem
-    destination_nl: Het gecorreleerde-verificatieprobleem
+    destination_nl: The Correlated Verifier Problem [EN]
     target: prompts/correlated-verifier-problem.md
     anchor: anchoring
     evidence_level: Measured
@@ -100,13 +100,13 @@ symptoms:
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
-    symptom_en: GUI launches invisibly
-    symptom_nl: GUI start onzichtbaar op
-    check_en: Compare WAYLAND_DISPLAY and inspect active vs. HEADLESS monitor assignments
-    check_nl: Vergelijk WAYLAND_DISPLAY en bekijk actieve vs. HEADLESS-monitoren
-    destination_en: Wayland Hotplug & Ergonomics
-    destination_nl: Wayland Hotplug & Ergonomics (Engels)
-    target: linux/wayland-hotplug-and-ergonomics.md
+    symptom_en: GUI agent window opens invisibly or steals desktop focus
+    symptom_nl: GUI-venster van een agent opent onzichtbaar of kaapt je schermfocus
+    check_en: Inspect WAYLAND_DISPLAY and HYPRLAND_INSTANCE_SIGNATURE to confirm which compositor receives the window
+    check_nl: Controleer WAYLAND_DISPLAY en HYPRLAND_INSTANCE_SIGNATURE om te zien op welke compositor het venster opent
+    destination_en: Headless Hyprland Desktop for GUI Agents
+    destination_nl: Headless Hyprland Desktop for GUI Agents [EN]
+    target: safety/headless-agent-desktop.md
     anchor: display
     evidence_level: Reproduced
     evidence_date: "2026-12-13"
@@ -115,12 +115,12 @@ symptoms:
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
-    symptom_en: GPU remains idle
-    symptom_nl: GPU blijft ongebruikt
-    check_en: Inspect rocminfo GPU agents and DRM VRAM admission-guard headroom
-    check_nl: Controleer GPU-agents in rocminfo en de DRM-VRAM-toelatingsgrens
+    symptom_en: Local GPU remains idle or hits VRAM contention
+    symptom_nl: Lokale GPU blijft ongebruikt of loopt vast op VRAM
+    check_en: Check rocminfo GPU devices and free GPU memory under /sys/class/drm/card*/device/mem_info_vram_*
+    check_nl: Controleer de GPU's in rocminfo en het vrije VRAM onder /sys/class/drm/card*/device/mem_info_vram_*
     destination_en: ROCm Local TTS & VRAM
-    destination_nl: ROCm Local TTS & VRAM (Engels)
+    destination_nl: ROCm Local TTS & VRAM [EN]
     target: local-ai/rocm-local-tts-and-vram.md
     anchor: discovery
     evidence_level: Measured
@@ -130,12 +130,12 @@ symptoms:
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
-    symptom_en: MCP works only interactively
-    symptom_nl: MCP werkt alleen in een interactieve shell
-    check_en: Compare the non-interactive launcher PATH and XDG_RUNTIME_DIR against your shell
-    check_nl: Vergelijk PATH en XDG_RUNTIME_DIR van de niet-interactieve launcher met je shell
+    symptom_en: MCP server works only in an interactive shell
+    symptom_nl: MCP-server werkt alleen in een interactieve shell
+    check_en: Compare PATH and XDG_RUNTIME_DIR in the non-interactive launcher against your login shell
+    check_nl: Vergelijk PATH en XDG_RUNTIME_DIR van de niet-interactieve launcher met je gewone shell
     destination_en: Zero-Dep MCP Servers
-    destination_nl: Zero-Dep MCP Servers (Engels)
+    destination_nl: Zero-Dep MCP Servers [EN]
     target: local-ai/building-zero-dep-mcp-servers.md
     anchor: environment
     evidence_level: Reproduced
@@ -147,11 +147,11 @@ symptoms:
     group_en: Teaching
     group_nl: Onderwijs
     symptom_en: Students equate green tests with correctness
-    symptom_nl: Studenten stellen groene tests gelijk aan juistheid
-    check_en: Count surviving mutants after running the suite against injected defects
-    check_nl: Tel overlevende mutanten nadat de suite tegen geïnjecteerde defecten loopt
+    symptom_nl: Studenten denken dat groene tests gelijkstaan aan juiste code
+    check_en: Count surviving mutants after running the test suite against deliberate injected bugs
+    check_nl: Tel hoeveel ingebouwde fouten de testsuite toch als groen laat passeren
     destination_en: Would Your Tests Catch This?
-    destination_nl: Halen je tests deze fouten eruit? (Engels)
+    destination_nl: Halen je tests deze fouten eruit? [EN]
     target: interactive/mutation-testing-lab.md
     anchor: survivors
     evidence_level: Reproduced
@@ -161,13 +161,12 @@ symptoms:
     group_id: teaching
     group_en: Teaching
     group_nl: Onderwijs
-    symptom_en: Demo fails on a student machine
-    symptom_nl: Demo faalt op het toestel van een student
-    check_en: Replay the full worksheet from an empty workspace or fresh offline VM snapshot
-    check_nl: Speel het volledige werkblad opnieuw af vanuit een lege werkmap of verse offline VM-snapshot
+    symptom_en: Classroom demo fails on a student machine
+    symptom_nl: Lesdemo werkt bij jou maar faalt bij studenten
+    check_en: Replay the full lab sheet from an empty directory or fresh offline VM snapshot before class
+    check_nl: Loop het volledige laboblad vooraf door in een lege map of een verse offline VM-snapshot
     destination_en: Hands-On Labs & Checklists
-    destination_nl: Hands-On Labs & Checklists (Engels)
+    destination_nl: Hands-On Labs & Checklists [EN]
     target: teaching/hands-on-labs-and-checklists.md
     anchor: preflight
     evidence_level: Heuristic
-    evidence_date: "2026-12-13"

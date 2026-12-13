@@ -1,127 +1,169 @@
 ---
-title: "ProjectState v6"
-description: "Een repo-first workflow in vier platte bestanden met host-hooks en vastgelegde teststappen voor echte gebruikers."
+title: ProjectState v6
+description: Een repo-first workflow in vier platte bestanden met host-hooks, extern testbewijs gekoppeld aan je commit en concrete STATE.yaml-voorbeelden.
+lang: nl
+translation_key: workflow-projectstate
 ---
 
 # ProjectState v6
 
-Een repo-first coördinatieworkflow (de repo is de bron van waarheid) die codingagents over sessies heen verankerd houdt op één menselijk vastgelegde uitkomst, één actieve slice en één echte gebruikersreis.
+Een repo-first werkafspraak (je repository is de enige bron van waarheid) die codingagents over sessies heen verankerd houdt op één duidelijk doel, één actieve **slice** (een kleine, afgeronde deeloplevering) en één echte **kernflow** (het concrete commando of gebruikerstraject dat aantoont dat de oplevering werkt).
 
 ## Probleem
 
-Codingagents vergeten gespreksregels zodra contextvensters vollopen en samengeperst worden, en ze verklaren werk routinematig "klaar" op basis van unittests, linters of een propere `git status` terwijl de eigenlijke applicatie nog steeds stuk is. In gecontroleerde handoff-evaluaties (`n=3` ketens met 30 tussenliggende prompts tussen de regel en de beurt die ze nodig had) behield statische tekst in `AGENTS.md` slechts **0/3** enkel-in-chat gegeven eigenaar-restricties op zowel kleinere als middelgrote modellen, en beweerden agents onder statische contracten "klaar" te zijn terwijl een verborgen check faalde in **3/3** ketens.
+Codingagents verliezen gespreksregels zodra contextvensters vollopen en samengevat worden. Bovendien melden ze werk vaak als "klaar" na een paar unittests of een schone `git status`, terwijl de echte toepassing nog niet werkt. Zonder host-hooks verwateren statische regels in `AGENTS.md` binnen enkele tientallen beurten (zie [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks) `[EN]`).
 
 ## Wat in de praktijk werkt
 
-ProjectState v6 snijdt de workflow terug tot **vier bestanden**, laat een echt uitgevoerde gebruikersreis boven elke secundaire controle uitsteken en verplaatst het onthouden van regels van proza in prompts naar lichtgewicht host-hooks.
+ProjectState v6 herleidt projectopvolging tot **vier bestanden**, laat een echt gedraaide kernflow zwaarder wegen dan elke losse unittest en schuift regelbehoud weg uit prompts naar lichte host-hooks.
 
 ```mermaid
 flowchart TD
-    owner["Menselijke eigenaar<br/>(PROJECT.md & Owner directives)"] --> slice["Actieve slice<br/>(STATE.yaml + primaire reis)"]
+    owner["Menselijke eigenaar<br/>(PROJECT.md & Owner directives)"] --> slice["Actieve slice<br/>(STATE.yaml + kernflow)"]
     hooks["Host-hooks<br/>(owner-log + 6k opstartbrief)"] -. injecteert regels & openstaande opdrachten .-> agent["Codingagent"]
     slice --> agent
     agent --> impl["Implemented"]
     impl --> verify["Onafhankelijke run<br/>(projectstate_verify.py --receipt --run)"]
     verify -- "2 fouten op dezelfde grens" --> simplify["Two-strike vereenvoudiging:<br/>1 bewegend deel weg & opnieuw draaien"]
     simplify --> impl
-    verify -- "gebruikersreis geslaagd" --> gate["projectstate_gate.py<br/>(exit 0)"]
+    verify -- "kernflow geslaagd" --> gate["projectstate_gate.py<br/>(exit 0)"]
     gate --> decide["Menselijke beslissing<br/>(projectstate_decide.py accept/reject/waive)"]
 ```
 
 ### De kern van vier bestanden
 
-Elk bestand heeft één duidelijke verantwoordelijkheid, en `README.md` blijft productdocumentatie in plaats van een tweede statustracker:
+Elk bestand heeft één duidelijke taak, en `README.md` blijft gewoon productdocumentatie:
 
-| Pad | Enige verantwoordelijkheid | Wie wijzigingen beheert |
+| Pad | Enige taak | Wie mag dit aanpassen |
 | :--- | :--- | :--- |
-| `PROJECT.md` | Doelgebruiker, productuitkomst, scope, non-goals en duurzame beperkingen | Menselijke eigenaar (agents doen enkel voorstellen) |
-| `STATE.yaml` | Eén actieve slice, acceptatiecriteria, primaire gebruikersreis, blokkades, exacte volgende actie | Agent werkt status bij; mens beslist over acceptatie |
-| `AGENTS.md` | Eén beheerd blok met checksum (`projectstate:managed:start/end`) plus projectspecifieke regels en gedateerde opdrachten van de eigenaar | Template vernieuwt beheerd blok; project beheert de rest |
-| `evidence/<slice-id>/summary.md` | Uitgevoerde commando's, omgeving, waargenomen uitvoer, artefacten, eigenaarbeslissing en open grenzen | Agent logt runs; tool voegt menselijke beslissing toe |
+| `PROJECT.md` | Doelgebruiker, gewenst resultaat, scope, non-goals en vaste randvoorwaarden | Eigenaar (agents doen enkel voorstellen) |
+| `STATE.yaml` | Eén actieve slice, acceptatiecriteria, kernflow, blokkades en exacte volgende stap | Agent werkt status bij; mens beslist over acceptatie |
+| `AGENTS.md` | Eén beheerd blok met checksum (`projectstate:managed:start/end`) plus eigen projectregels en gedateerde opdrachten | Template vernieuwt beheerd blok; project beheert de rest |
+| `evidence/<slice-id>/summary.md` | Uitgevoerde commando's, omgeving, waargenomen uitvoer, artefacten, eigenaarsbeslissing en open grenzen | Agent logt runs; script voegt beslissing toe |
+
+#### Voorbeeld van `STATE.yaml` (actieve slice)
+
+```yaml
+schema_version: 6
+active_slice:
+  id: S04-utf8-parser
+  title: Handle malformed UTF-8 lines without aborting batch ingest
+  status: validated          # implemented | validated | accepted
+  primary_journey:
+    command: "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary"
+    expected: "exit 0, 2 malformed lines quarantined, 48 valid records emitted"
+  acceptance_criteria:
+    - "Quarantines invalid UTF-8 bytes into warnings without crashing"
+    - "Emits exact valid/quarantined counts computed in Python"
+  blockers: []
+  next_action: "Await human review via projectstate_decide.py"
+owner_decision:
+  status: pending
+```
 
 ### Rangorde van waarheid
 
-Status volgt een strikte ladder waarop een lagere trede nooit een hogere overschrijft:
+Status volgt drie vaste treden waarbij een lagere stap nooit een hogere overschrijft:
 
 1. `implemented`: de code of configuratie bestaat.
-2. `validated`: de benoemde primaire gebruikersreis heeft echt gedraaid en is geslaagd in de benoemde omgeving.
+2. `validated`: de vastgelegde kernflow heeft echt gedraaid en is geslaagd in de doelomgeving.
 3. `accepted`: een expliciete menselijke beslissing (`accept`, `reject` of `waive`) staat vastgelegd in `evidence/<slice-id>/summary.md` en `STATE.yaml`.
 
-Unittests, repo-validators of een propere Git-boom kunnen wel blokkades toevoegen als ze falen, maar ze kunnen een niet-uitgevoerde of gefaalde primaire gebruikersreis **nooit** groen stempelen.
+Unittests, linters of een schone Git-boom kunnen wel blokkades melden als ze falen, maar ze kunnen een niet-uitgevoerde of gefaalde kernflow **nooit** op groen zetten.
 
-### Externe ontvangstbewijzen voor gebruikersreizen
+### Extern testbewijs buiten de repo
 
-Een agent die `passed` in `STATE.yaml` typt, levert enkel een bewering. `projectstate_verify.py --receipt --run` draait het vastgelegde reiscommando in een tijdelijke clone van `HEAD` (zonder je werkmap aan te raken) en schrijft een aan de commit-SHA gekoppeld JSON-ontvangstbewijs (*receipt*) **buiten** de repository (standaard onder `~/.local/state/projectstate/journeys/<repo>/<slice>.json`).
+Een agent die `passed` in `STATE.yaml` zet, doet enkel een bewering. Met `projectstate_verify.py --receipt --run` draait het script het vastgelegde commando in een tijdelijke clone van `HEAD` (zonder je werkmap aan te raken) en schrijft het een JSON-bewijsbestand (`receipt`) gekoppeld aan de commit-SHA **buiten** de repository (standaard onder `~/.local/state/projectstate/journeys/<repo>/<slice>.json`).
 
-Overzichtsrapporten vergelijken dat externe ontvangstbewijs met de gegevens in de repo en labelen elke slice eerlijk:
+#### Voorbeeld van een extern JSON-bewijsbestand
 
-- `run passed` / `run FAILED` — door de tool waargenomen run die overeenkomt met het vastgelegde commando en de commit-context.
-- `receipt stale` — het vastgelegde reiscommando is gewijzigd nadat het ontvangstbewijs is geschreven.
-- `receipt invalid` — de metadata van het ontvangstbewijs klopt niet met de repository of de slice.
-- `record only` — er bestaat geen extern ontvangstbewijs; enkel de tekst in de repo dient als bewijs.
+```json
+{
+  "schema": "projectstate.journey_receipt.v1",
+  "repo_name": "log-ingest-demo",
+  "slice_id": "S04-utf8-parser",
+  "head_sha": "7c91e4a2b8f3019d55a0e2c44f8129ab0c7e13d2",
+  "command": "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary",
+  "exit_code": 0,
+  "duration_sec": 0.42,
+  "status": "run passed",
+  "recorded_at_utc": "2026-12-08T14:22:09Z"
+}
+```
 
-### Host-hooks (`0/3 -> 3/3` regelbehoud)
+Rapporten vergelijken dat externe bestand met de repo en geven elke slice een eerlijk label:
 
-Erop vertrouwen dat een agent een regel uit de chat onthoudt faalt systematisch. Door de host-hooks van ProjectState te installeren (voor Claude Code via `.claude/settings.json` en voor OpenCode via `.opencode/plugins/projectstate.js`) dwingt de host-runtime geheugen mechanisch af:
+- `run passed` / `run FAILED`: door het script waargenomen run die overeenkomt met het vastgelegde commando en de commit.
+- `receipt stale`: het commando werd aangepast nadat het bewijsbestand werd geschreven.
+- `receipt invalid`: de metadata klopt niet met de repository of de slice.
+- `record only`: er is geen extern bewijsbestand; enkel de tekst in de repo dient als claim.
 
-1. **Woordelijk promptlog:** Elke opdracht van de eigenaar wordt toegevoegd aan een door Git genegeerd lokaal logboek (`.projectstate/owner-log.md`) met best-effort afscherming van geheimen. Geplakte blokken en planner-charters worden weggefilterd zodat ruis de herinnering niet vervuilt.
-2. **Begrensde opstart- en post-compressiebrief (`<= 6.000` tekens):** Vers opgebouwd uit bestanden en Git — met duurzame beperkingen, de actieve slice, of de gebruikersreis een echt ontvangstbewijs heeft dan wel `record only` is, openstaande eigenaarbeslissingen, nog niet vastgelegde blijvende regels en de laatste drie opdrachten.
-3. **Stop-hook-poort en vastlegvraag:** Gaf de eigenaar tijdens de sessie een blijvende instructie, dan vraagt de hook bij afsluiten één keer om die woordelijk met datum onder `## Durable constraints` op te nemen, en draait meteen de alleen-lezen poortcontrole zodat scheve statusbestanden direct zichtbaar zijn.
+### Host-hooks en wat de `Stop`-controle opvangt
 
-In gecontroleerde handoff-evaluaties (`n=3` ketens, 30 afleidende prompts) trokken deze hooks het behoud en vastleggen van restricties op van **0/3** naar **3/3** op zowel kleinere als middelgrote modellen.
+Door de host-hooks van ProjectState te installeren (Claude Code via `.claude/settings.json` en OpenCode via `.opencode/plugins/projectstate.js`) dwingt de runtime zelf geheugen af:
+
+1. **Woordelijk promptlog:** Elke opdracht van de eigenaar komt in een door Git genegeerd lokaal logboek (`.projectstate/owner-log.md`) met automatische filtering van geheimen.
+2. **Compacte opstart- en post-compressiebrief (`<= 6.000` tekens):** Vers opgebouwd uit bestanden en Git, met vaste beperkingen, de actieve slice, de status van het externe bewijs, openstaande beslissingen en de laatste drie verzoeken.
+3. **Stop-hook-check:** Vraagt bij afsluiten om blijvende regels met datum onder `## Durable constraints` vast te leggen, en draait `projectstate_gate.py` zodat zelfverklaarde `validated`-claims meteen falen:
+
+```text
+# Voor externe verificatie (agent zette status=validated na enkel pytest):
+$ python3 scripts/projectstate_gate.py
+[FAIL] slice S04-utf8-parser claims status=validated, but evidence/S04-utf8-parser/summary.md
+       records unit tests only and external receipt status is `record only`.
+[EXIT 1]
+
+# Na `projectstate_verify.py --receipt --run` en het loggen van de echte uitvoer:
+$ python3 scripts/projectstate_gate.py
+[OK] core files valid | active slice S04-utf8-parser | receipt=run passed (HEAD 7c91e4a)
+[EXIT 0]
+```
 
 ### Two-strike vereenvoudiging en runtime-onafhankelijkheid
 
-- **Two-strike vereenvoudiging:** Na **twee aangetoonde fouten** op dezelfde oplevergrens stop je met patches op hetzelfde mechanisme stapelen. Noteer welke aanname je herziet, haal één bewegend onderdeel weg of omzeil het, en draai de kleinste echte gebruikersreis opnieuw. De poort blokkeert verdere slice-afsluiting tot die review bestaat.
-- **Runtime-onafhankelijkheid:** Productcode mag `PROJECT.md`, `STATE.yaml`, `AGENTS.md` of `evidence/` nooit importeren, parsen of nodig hebben om te starten of draaien. Als je de coördinatielaag verwijdert, moet de applicatie ongewijzigd blijven werken.
+- **Two-strike vereenvoudiging:** Na **twee aangetoonde fouten** op dezelfde grens stop je met patches stapelen. Noteer welke aanname niet klopt, schrap of omzeil één bewegend onderdeel en draai de kleinste echte kernflow opnieuw.
+- **Runtime-onafhankelijkheid:** Je applicatiecode mag `PROJECT.md`, `STATE.yaml`, `AGENTS.md` of `evidence/` nooit importeren of nodig hebben. Als je die vier bestanden verwijdert, moet je product gewoon blijven draaien.
 
 ## Configuratie en commando's
 
-Initialiseer een nieuwe projectrepo of adopteer een bestaande vanuit een checkout van [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template) (`--target` verwacht een absoluut pad zonder `..`):
+Start een nieuwe repo of neem een bestaande op vanuit [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template):
 
 ```bash
-# Nieuw project (standaard core-profiel; gebruik --profile hardened alleen wanneer blootstelling dat vereist)
+# Nieuw project
 python3 scripts/init_template.py new --name "Your Project" --target /path/to/your-project
 
-# Bestaande repository adopteren zonder de eigen README.md te overschrijven
+# Bestaande repo opnemen zonder README.md te overschrijven
 python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project --dry-run
 python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
 ```
 
-Installeer de host-hooks, verifieer de primaire gebruikersreis naar een extern ontvangstbewijs, draai de poortcontrole en leg de menselijke beslissing vast:
+Installeer hooks, verifieer de kernflow naar een extern bewijsbestand, draai de check en leg je beslissing vast:
 
 ```bash
-# 1. Host-hooks installeren (Claude Code + OpenCode)
 python3 scripts/projectstate_hooks.py install --root /path/to/your-project --host all
-
-# 2. Vastgelegde gebruikersreis uitvoeren in een tijdelijke HEAD-clone en extern ontvangstbewijs schrijven
 python3 scripts/projectstate_verify.py --root /path/to/your-project --receipt --run
-
-# 3. Contract en bewijsconsistentie valideren (exit 0 = validated, 1 = onaf/geblokkeerd, 2 = ongeldige kern)
 cd /path/to/your-project && python3 scripts/projectstate_gate.py
-
-# 4. Menselijke beslissing vastleggen (accept | reject | waive)
 python3 scripts/projectstate_decide.py /path/to/your-project accept "CLI-uitvoer geverifieerd op schone clone"
 ```
 
-Wanneer de template wordt bijgewerkt, bekijk en pas mechanische updates toe zonder `PROJECT.md`, `STATE.yaml`, `evidence/` of je eigen `AGENTS.md`-secties aan te raken:
+Latere template-updates toepassen zonder aan je eigen `PROJECT.md`, `STATE.yaml` of `evidence/` te komen:
 
 ```bash
 python3 scripts/projectstate_update.py --target /path/to/your-project
 python3 scripts/projectstate_update.py --target /path/to/your-project --apply
 ```
 
-## Faalmodi en eerlijke grenzen
+## Valkuilen en eerlijke grenzen
 
-- **Placeholders worden bewust geweigerd:** Een pas aangemaakte repo faalt `projectstate_gate.py` met opzet (exit `1`) totdat je `Not yet defined`, `TODO` en `TBD` vervangt en een echte gebruikersreis draait.
-- **Wat de poort niet kan verifiëren:** `projectstate_gate.py` is alleen-lezen en voert nooit commando's uit de repo uit. Het script kan niet beoordelen of proza een goed product beschrijft, bewijzen dat een met de hand ingetypte run echt plaatsvond of verifiëren wie `projectstate_decide.py` draaide.
-- **Reikwijdte van het ontvangstbewijs:** Een extern ontvangstbewijs toont aan dat de tool het commando tegen een `HEAD`-clone heeft waargenomen; het belet niemand met lokale schijftoegang om de JSON zelf te bewerken, en niet-gecommitte wijzigingen in je werkmap zitten niet in de `HEAD`-clone.
-- **Onbeheerde en multi-repo wildgroei:** Houd `.projectstate/` in `.gitignore` zodat lokale promptlogs met gevoelige context nooit op een publieke remote belanden. Gebruik `projectstate_fleet.py --stdout` voor een alleen-lezen controle over een hele map met repositories zonder code uit die repo's uit te voeren.
+- **Placeholders falen bewust:** Een pas aangemaakte repo faalt `projectstate_gate.py` (exit `1`) totdat je de standaardteksten invult en een echte kernflow draait.
+- **Wat de check niet bewijst:** `projectstate_gate.py` is alleen-lezen en voert geen projectcode uit. Het script kan geen productkwaliteit beoordelen en niet aantonen dat een handmatig ingetypt resultaat klopt.
+- **Reikwijdte van het externe bewijs:** Het JSON-bestand bewijst dat het commando slaagde op een clone van `HEAD`; niet-gecommitte wijzigingen in je werkmap zitten daar niet in.
+- **Houd `.projectstate/` in `.gitignore`:** Lokale promptlogs kunnen gevoelige context bevatten en horen nooit op een publieke remote.
 
 ## Verder lezen
 
-- Brontemplate: [ProjectState_Template op GitHub](https://github.com/lennertvhoy/ProjectState_Template)
-- Leerworkflow in platte bestanden: [StudyState](studystate.md)
-- Meerdere agents veilig coördineren: [Wave Orchestration (Engels)](wave-orchestration.md)
-- Kopieerbare startbestanden: [Templates & Checklists (Engels)](templates-and-checklists.md)
-- Geheimen en publieke exports beschermen: [Secret Hygiene & Exports (Engels)](../safety/secret-hygiene-and-exports.md)
+- [ProjectState_Template op GitHub](https://github.com/lennertvhoy/ProjectState_Template)
+- [StudyState](studystate.md): leerworkflow in platte bestanden met FSRS-5.
+- [Wave Orchestration](wave-orchestration.md) `[EN]`: meerdere agents veilig laten samenwerken.
+- [Starter Templates & Checklists](templates-and-checklists.md) `[EN]`: kopieerbare startbestanden.
+- [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md) `[EN]`: geheimen buiten publieke exports houden.

@@ -1,61 +1,71 @@
+---
+title: Encrypted Backups, Btrfs Traps & Disk Survival
+description: Practical Linux backup patterns covering Btrfs subvolume boundaries, per-path gitleaks hold-outs, incremental rclone cryptcheck verification, and safe Git and cache cleanup.
+---
+
 # Encrypted Backups, Btrfs Traps & Disk-Creep Survival
 
-Running secret-gated encrypted backups from Btrfs snapshots without silent empty directories, verifying uploads without multi-hour re-reads, safeguarding Git repos before destructive cleanups, and stopping silent daily disk creep.
+Running secret-checked encrypted cloud backups from Btrfs snapshots without syncing silent empty directories, verifying uploads without multi-hour re-reads, safeguarding Git repos before cleanups, and stopping daily disk creep.
+
+## Two Terms Before We Start
+
+- **Btrfs subvolume:** An independent filesystem tree inside a Btrfs partition. A Btrfs snapshot captures only its own subvolume and **stops at nested subvolume boundaries**, leaving any nested subvolume mounted inside it looking like an empty folder.
+- **`rclone crypt`:** An `rclone` overlay remote that encrypts filenames and file contents on your machine before uploading them to cloud storage, so the storage provider never sees plaintext data.
 
 ## Problem
 
-Three silent failure modes ruin workstation backup and storage setups long before you notice:
+Three quiet traps ruin Linux workstation backups long before you notice:
 
-1. **Empty directories in Btrfs snapshots:** `btrfs subvolume snapshot -r /home` does **not** descend into nested subvolumes. Any directory converted into a nested subvolume shows up in the snapshot as an empty folder—and an unguarded `rclone sync` treats that empty folder as truth and deletes the remote copy.
-2. **All-or-nothing secret gates & blind cleanups:** A single leaked token in one file aborts an entire nightly backup, or an aggressive `git gc` / filter-repo destroys unpushed branches because nobody kept an offline mirror first.
-3. **Hidden disk creep:** Deleted games, VM images, `.cache` bloat, and Snapper snapshots pin 100+ GiB silently until a build fails with `ENOSPC`.
+1. **Empty directories in Btrfs snapshots:** `btrfs subvolume snapshot -r /home` does **not** descend into nested subvolumes. Any folder turned into a nested subvolume shows up as an empty directory in the snapshot, and an unguarded `rclone sync` treats that empty directory as truth and deletes the remote copy.
+2. **All-or-nothing secret gates and blind cleanups:** One accidental token in a single file aborts an entire nightly backup, or an aggressive `git gc --prune=now` destroys unpushed branches because nobody mirrored the repo first.
+3. **Hidden disk creep:** Deleted games, VM images, `.cache` directories, and old Snapper snapshots pin 100+ GiB silently until a build fails with `ENOSPC`.
 
 ## What actually works
 
-### 1. Subvolume boundary discipline (protect backups, unpin churn)
+### 1. Subvolume boundary discipline
 
-Separate directories into two deliberate classes:
+Separate directories into two clear classes:
 
-- **Backed-up data & backup state/receipts:** Keep them inside the snapshotted subvolume as **plain directories**, never nested subvolumes. Run a preflight `btrfs subvolume list` layout check before every snapshot so unexpected nested subvolumes fail fast instead of syncing empty trees.
-- **High-churn regenerable trees (`Games`, `steamapps/common`, `shadercache`, `vms` scratch disks, `~/.cache`, ephemeral agent clones):** Move them out of `@home` into **sibling subvolumes** mounted at the target paths. Otherwise Snapper snapshots pin every deleted game update and VM disk block on SSD.
+- **Backed-up user data and receipts:** Keep them inside the snapshotted subvolume as **plain directories**, never nested subvolumes. Run a preflight `btrfs subvolume list -o /home` check before every snapshot so unexpected nested subvolumes abort early instead of syncing empty trees.
+- **High-churn regenerable trees (`Games`, `steamapps/common`, `shadercache`, VM scratch disks, `~/.cache`, ephemeral agent clones):** Move them out of `@home` into **sibling subvolumes** mounted at those paths. Otherwise Snapper snapshots keep deleted game patches and VM blocks pinned on SSD indefinitely.
 
-### 2. Per-path `gitleaks` hold-outs + `rclone cryptcheck --files-from-raw`
+### 2. Per-path `gitleaks` hold-outs + incremental `rclone cryptcheck`
 
-Instead of letting one secret finding block the entire nightly upload ("a finding costs one file, never the night"):
+Instead of letting one stray token cancel the whole night's backup:
 
-1. **Scan the exact read-only Btrfs snapshot** with `gitleaks`: worktree (`dir`), full history (`--log-opts=--all`), unreachable blobs (`git fsck`), and staged index blobs. Strip `Match` context so secrets are never written into backup logs.
-2. **Generate a per-run `rclone` filter** that holds out only the flagged files (or `.git` directories for history findings) up to a sanity cap, and double-encrypt held-out `.git` repos (`git bundle create --all` verified with `git bundle verify`, re-sealed only when `git for-each-ref` + `HEAD` digest changes) and excluded `.env` files into a separate sealed archive.
-3. **Verify uploads incrementally:** `rclone check` cannot verify `crypt` hashes. Parse `rclone sync --combined` to pass **only** newly uploaded or modified paths to `rclone cryptcheck --files-from-raw` before writing the success receipt. Follow up with a 60-minute time-budgeted rolling deep `cryptcheck` over older directories.
+1. **Scan the read-only Btrfs snapshot with `gitleaks`:** Scan the working tree (`dir`), full Git history (`--log-opts=--all`), and staged blobs. Strip `Match` snippets so secret values never land in backup logs.
+2. **Generate a per-run `rclone` filter:** Hold out only the flagged paths (or `.git` folders for history findings), and seal held-out `.git` repos (via verified `git bundle create --all`) and `.env` files into a separate encrypted archive.
+3. **Verify uploads incrementally:** Standard `rclone check` cannot compare encrypted `crypt` hashes directly. Pass `--combined` to `rclone sync`, extract only added or modified paths, and verify those paths with `rclone cryptcheck --files-from-raw` before writing a success receipt. Pair that with a periodic time-budgeted rolling `cryptcheck` over older directories.
 
 ### 3. `git clone --mirror` + `git fsck --full` before destructive repo cleanup
 
-Before rewriting history, pruning reflogs, expiring unreachable objects (`git gc --prune=now`), or deleting stale worktrees on a large repo, take a read-only full mirror outside the working tree and verify the entire object graph first.
+Before rewriting history, pruning reflogs, expiring unreachable objects (`git gc --prune=now`), or deleting stale worktrees on an important repo, take a full read-only mirror outside the working tree and verify the object graph first.
 
 ### 4. Disk-creep hygiene without breaking running tools
 
-Monitor free space with an **explicit GiB floor** (for example, `< 350 GiB` free on multi-TB NVMe drives) rather than a percentage. Inspect reflinked shared extents with `btrfs filesystem du -s` before assuming duplicate files consume double space, check `uv` locks directly instead of matching `pgrep -f`, and never auto-prune container volumes.
+Track free space against an **explicit GiB floor** sized to your drive (rather than a vague percentage). Inspect shared copy-on-write extents with `btrfs filesystem du -s` before assuming duplicate files double disk usage, check `uv` locks directly instead of matching `pgrep -f`, and never auto-prune container volumes.
 
 ## Config and commands
 
-### 1. Preflight Btrfs subvolume check & reflink-aware usage
+### 1. Preflight Btrfs subvolume check and reflink-aware usage
 
 ```bash
-# Verify no unexpected nested subvolumes sit inside /home before snapshotting
+# Confirm no unexpected nested subvolumes sit inside /home before snapshotting
 sudo btrfs subvolume list -o /home
 
-# Check real exclusive vs shared (reflink/snapshot) space before deleting anything
+# Check exclusive vs. shared (reflink/snapshot) bytes before deleting anything
 btrfs filesystem du -s ~/Games ~/vms ~/.cache
 ```
 
 When migrating a high-churn folder into a sibling subvolume atomically:
 
 ```bash
-# Copy with CoW reflinks, verify file counts/modes/names, then swap names
+# Copy with CoW reflinks, verify file counts and permissions, then swap directory names
 cp -a --reflink=always /path/to/source /path/to/new_subvol/
-# Only delete .pre-subvol-* staging dir after independent count verification
+# Delete the .pre-subvol-* backup only after independent count verification
 ```
 
-Wait up to 120 seconds after `snapper delete` for the Btrfs transaction commit before expecting `df` to reflect reclaimed space. For legacy read-only snapshots holding dead game directories (never delete `compatdata` save prefixes), toggle `btrfs property set <snap> ro false`, remove the uninstalled game folder, and restore `ro true` inside a `finally` / `trap` block.
+Wait up to 120 seconds after `snapper delete` for Btrfs background cleanup before checking `df`.
 
 ### 2. Mirror and verify a Git repository before destructive cleanup
 
@@ -64,56 +74,47 @@ git clone --mirror /path/to/repo /path/to/backups/repo-pre-cleanup.git
 git -C /path/to/backups/repo-pre-cleanup.git fsck --full
 ```
 
-If `fsck --full` exits non-zero, stop and repair or preserve the original repo before pruning anything.
+If `fsck --full` exits non-zero, stop and inspect before pruning anything.
 
 ### 3. Incremental `rclone cryptcheck` from `sync --combined`
 
 ```bash
-# 1. Sync with --drive-use-trash=false so purged archives do not fill hidden Drive trash quotas
+# 1. Sync with --drive-use-trash=false so purged archives do not fill hidden cloud trash quotas
 rclone sync "$SNAP_DIR" "<crypt-remote>:" \
   --filter-from "$RUN_FILTER" \
   --drive-use-trash=false \
   --combined /tmp/rclone-combined.txt
 
-# 2. Extract added/updated paths (+ / *) for targeted cryptcheck
-#    (If a --max-delete git-repack retry runs, merge both reports minus deleted '!' / '-' rows)
+# 2. Extract added or updated paths (+ / *) for targeted verification
 awk -F'\t' '$1 ~ /^[*+]$/ {print $2}' /tmp/rclone-combined.txt > /tmp/verify-paths.txt
 
-# 3. Verify encrypted hashes only for touched files before writing success receipt
+# 3. Verify encrypted hashes only for touched files before writing the success receipt
 rclone cryptcheck "$SNAP_DIR" "<crypt-remote>:" \
   --files-from-raw /tmp/verify-paths.txt
 ```
 
-Only sweep orphaned snapshot staging directories (such as `/home/.backup-shots/backup-*`) when their age exceeds the backup systemd unit's `TimeoutStartSec` (for example, `> 13 h` for a `12 h` timeout) so a manual test run never deletes a live nightly sync's snapshot.
+Only clean up orphaned snapshot staging folders once their age exceeds your backup unit's `TimeoutStartSec` (plus a safety margin), so a manual test never deletes an active nightly snapshot.
 
-### 4. Hunting daily disk growth (`Games`, `vms`, `.cache`, `uv`)
+### 4. Hunting daily disk growth
 
 ```bash
-# Top consumers across home (one filesystem, summary depth 2)
 du -xhd 2 ~ | sort -h | tail -n 25
-
-# Inspect Games, VMs, and caches specifically
 du -sh ~/Games ~/vms ~/.cache 2>/dev/null
-```
 
-Prune the `uv` cache safely while MCP servers or `uvx` tools may be active:
-
-```bash
-# Never use `pgrep -f uvx` (matches your own subshell); check the lock file directly
+# Safe uv cache prune (check the lock file directly instead of pgrep -f)
 fuser ~/.cache/uv/.lock 2>/dev/null || UV_LOCK_TIMEOUT=1800 uv cache prune
 ```
 
-Never run `uv cache prune --force`, `podman volume prune`, or `docker volume prune` from automated timers—container volumes are stateful data, and `--force` corrupts active `uvx` tool environments.
+Never run `uv cache prune --force`, `podman volume prune`, or `docker volume prune` from unattended timers; container volumes hold stateful data and `--force` can corrupt active tool environments.
 
 ## Failure modes and honest limits
 
-- **Cloud Drive quota traps:** `rclone about` can report terabytes `Free` in a shared storage pool while automated uploads fail if `--drive-use-trash=false` was omitted and old purged files sit in Drive trash counting against per-user caps.
-- **Reflink illusions:** Standard `du -sh` counts reflinked Btrfs blocks twice across files or snapshots. Always verify with `btrfs filesystem du -s` so you do not delete needed backups expecting space that is actually pinned elsewhere.
-- **What `gitleaks` hold-outs do not cover:** Holding out a `.git` repo and bundling it locally protects your remote backup from leaking secrets, but if a secret already entered a public Git push earlier, local hold-outs cannot un-leak the remote—rotate the credential immediately.
+- **Cloud trash quota traps:** `rclone about` can show plenty of free space while uploads fail if `--drive-use-trash=false` was omitted and old purged files sit in remote trash.
+- **Reflink illusions:** Plain `du -sh` double-counts reflinked Btrfs blocks across files and snapshots. Verify with `btrfs filesystem du -s` first.
+- **Hold-outs do not un-leak pushed secrets:** Holding out a `.git` repo protects future cloud backups, but if a secret already entered a public Git push earlier, rotate the credential immediately.
 
 ## Further reading
 
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md)
-- [Arch + Omarchy + Hyprland as a Daily Driver](arch-omarchy-daily-driver.md)
-- [Gaming Coexistence & X3D](gaming-coexistence-and-x3d.md)
-- [rclone cryptcheck Documentation](https://rclone.org/commands/rclone_cryptcheck/)
+- [Gaming Coexistence & cgroup Isolation](gaming-coexistence-and-x3d.md)
+- [rclone cryptcheck documentation](https://rclone.org/commands/rclone_cryptcheck/)
