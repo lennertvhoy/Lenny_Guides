@@ -1,10 +1,14 @@
+---
+description: ProjectState v6 field guide—4-file repo-native governance, host hooks, external SHA-bound journey receipts, real STATE.yaml snippets, and gate outputs.
+---
+
 # ProjectState v6
 
 A repo-native coordination workflow that keeps coding agents anchored to one human-owned outcome, one active slice, and one real user journey across sessions.
 
 ## Problem
 
-Coding agents forget conversation constraints as context windows fill and compact, and they routinely declare work "done" based on unit tests, linters, or clean `git status` while the actual product flow stays broken. In controlled handoff evaluations (`n=3` chains with 30 intervening prompts between the rule and the turn that needed it), static `AGENTS.md` prose retained **0/3** chat-only owner constraints on both smaller and mid-tier models, and agents operating on static contracts claimed "done" while a hidden check failed in **3/3** chains.
+Coding agents forget conversation constraints as context windows fill and compact, and they routinely declare work "done" based on unit tests, linters, or clean `git status` while the actual product flow stays broken. Without host hooks, static `AGENTS.md` prose decays over multi-turn sessions (see the [0/3 → 3/3 host-hook postmortem](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
 ## What actually works
 
@@ -34,6 +38,26 @@ Every file has one responsibility, and `README.md` stays product documentation r
 | `AGENTS.md` | One checksummed managed block (`projectstate:managed:start/end`) plus project-local rules and dated owner directives | Template updates managed block; project owns the rest |
 | `evidence/<slice-id>/summary.md` | Commands run, environment, observed outputs, artifacts, owner decision, and open limits | Agent records runs; tool appends human decision |
 
+#### Sample `STATE.yaml` (Anonymized Active Slice)
+
+```yaml
+schema_version: 6
+active_slice:
+  id: S04-utf8-parser
+  title: Handle malformed UTF-8 lines without aborting batch ingest
+  status: validated          # implemented | validated | accepted
+  primary_journey:
+    command: "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary"
+    expected: "exit 0, 2 malformed lines quarantined, 48 valid records emitted"
+  acceptance_criteria:
+    - "Quarantines invalid UTF-8 bytes into warnings without crashing"
+    - "Emits exact valid/quarantined counts computed in Python"
+  blockers: []
+  next_action: "Await human review via projectstate_decide.py"
+owner_decision:
+  status: pending
+```
+
 ### Precedence of truth
 
 Status follows a strict ladder where lower rungs never override higher ones:
@@ -48,6 +72,22 @@ Unit tests, repository validators, or clean Git trees can add blockers when they
 
 An agent typing `passed` into `STATE.yaml` is only a claim. Running `projectstate_verify.py --receipt --run` executes the recorded journey command inside a temporary clone of `HEAD` (leaving your working tree untouched) and writes a SHA-bound JSON receipt **outside** the repository (by default under `~/.local/state/projectstate/journeys/<repo>/<slice>.json`).
 
+#### Sample External Receipt JSON (`projectstate_verify.py --receipt --run`)
+
+```json
+{
+  "schema": "projectstate.journey_receipt.v1",
+  "repo_name": "log-ingest-demo",
+  "slice_id": "S04-utf8-parser",
+  "head_sha": "7c91e4a2b8f3019d55a0e2c44f8129ab0c7e13d2",
+  "command": "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary",
+  "exit_code": 0,
+  "duration_sec": 0.42,
+  "status": "run passed",
+  "recorded_at_utc": "2026-12-08T14:22:09Z"
+}
+```
+
 Fleet reports compare that external receipt against the repository record and label each slice honestly:
 
 - `run passed` / `run FAILED` — tool-observed run matching the recorded command and commit context.
@@ -55,15 +95,26 @@ Fleet reports compare that external receipt against the repository record and la
 - `receipt invalid` — the receipt metadata does not match the repository or slice.
 - `record only` — no external receipt exists; the repository's own text is the only proof.
 
-### Host hooks (`0/3 -> 3/3` constraint retention)
+### Host hooks & what the `Stop` gate catches
 
 Relying on an agent to remember a rule you gave in chat fails reliably. Installing ProjectState's host hooks (for Claude Code via `.claude/settings.json` and OpenCode via `.opencode/plugins/projectstate.js`) makes the host runtime enforce memory mechanically:
 
 1. **Verbatim prompt log:** Every owner prompt is appended to a git-ignored local log (`.projectstate/owner-log.md`) with best-effort secret redaction. Pasted blocks and scheduler charters are filtered out so noise does not pollute recall.
 2. **Bounded startup & post-compaction brief (`<= 6,000` chars):** Built fresh from files and git—covering durable constraints, the active slice, whether the journey has a real receipt or `record only`, any pending owner decision, unfiled standing instructions, and the last three owner requests.
-3. **Stop-hook gate & filing prompt:** When the owner gave a standing instruction during the session, the hook prompts once on exit to file it verbatim under `## Durable constraints` with a date, and runs the read-only gate so malformed records are caught immediately.
+3. **Stop-hook gate & filing prompt:** When the owner gave a standing instruction during the session, the hook prompts once on exit to file it verbatim under `## Durable constraints` with a date, and runs `projectstate_gate.py` so self-certified `validated` claims fail immediately:
 
-In controlled handoff evaluations (`n=3` chains, 30 distracting prompts), these hooks raised constraint retention and filing from **0/3** to **3/3** on both smaller and mid-tier models.
+```text
+# Before running external verification (agent edited STATE.yaml to `validated` after pytest only):
+$ python3 scripts/projectstate_gate.py
+[FAIL] slice S04-utf8-parser claims status=validated, but evidence/S04-utf8-parser/summary.md
+       records unit tests only and external receipt status is `record only`.
+[EXIT 1]
+
+# After running `projectstate_verify.py --receipt --run` and recording observed journey output:
+$ python3 scripts/projectstate_gate.py
+[OK] core files valid | active slice S04-utf8-parser | receipt=run passed (HEAD 7c91e4a)
+[EXIT 0]
+```
 
 ### Two-strike simplification & runtime independence
 
@@ -117,6 +168,7 @@ python3 scripts/projectstate_update.py --target /path/to/your-project --apply
 
 - Source template: [ProjectState_Template on GitHub](https://github.com/lennertvhoy/ProjectState_Template)
 - Plain-file learning workflow: [StudyState](studystate.md)
+- Deterministic cognitive-architecture runtime: [CognitionState](cognitionstate.md)
 - Coordinating multiple agents safely: [Wave Orchestration](wave-orchestration.md)
 - Copy-paste starter files: [Stealable Templates & Launch Checklists](templates-and-checklists.md)
 - Protecting secrets and public exports: [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md)

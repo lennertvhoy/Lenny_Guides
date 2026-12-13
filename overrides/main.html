@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {%- set site_base = (config.site_url or 'https://lennertvhoy.github.io/Lenny_Guides/').rstrip('/') -%}
+  {%- set locale = i18n_page_locale | default('en') -%}
+  {%- set raw_url = (page.url if page and page.url is defined and page.url else '') -%}
+  {%- set en_rel = raw_url[3:] if raw_url.startswith('nl/') else raw_url -%}
+  {%- set en_url = site_base ~ '/' ~ en_rel -%}
+  {%- set nl_url = site_base ~ '/nl/' ~ en_rel -%}
+  {%- set is_book = raw_url.startswith('book/') or raw_url.startswith('nl/book/') or raw_url == 'book' -%}
+  {%- set is_home = (page.is_homepage if page and page.is_homepage is defined else false) or raw_url in ['', 'nl/', 'index.html', 'nl/index.html'] -%}
+  {%- set src_path = (page.file.src_path if page and page.file is defined and page.file and page.file.src_path is defined else '') -%}
+  {%- set is_nl_fallback = (locale == 'nl') and (src_path != '') and (not src_path.endswith('.nl.md')) -%}
+  {%- set canonical_url = en_url if is_nl_fallback else (page.canonical_url if page and page.canonical_url else (nl_url if locale == 'nl' else en_url)) -%}
+  {%- set page_meta = (page.meta if page and page.meta is defined and page.meta else {}) -%}
+  {%- if is_home -%}
+    {%- set og_title = config.site_name or "Lenny Guides — Field Manual" -%}
+  {%- elif is_book and page and page.title -%}
+    {%- set og_title = page.title ~ " — The Last Light" -%}
+  {%- elif page and page.title -%}
+    {%- set og_title = page.title ~ " — " ~ (config.site_name or "Lenny Guides") -%}
+  {%- else -%}
+    {%- set og_title = config.site_name or "Lenny Guides — Field Manual" -%}
+  {%- endif -%}
+  {%- if page_meta.description -%}
+    {%- set og_description = page_meta.description -%}
+  {%- elif is_book -%}
+    {%- set og_description = "The Last Light: How to Stay Human When Everything Can Be Outsourced — a free 22-chapter open-source book on AI systems, cognitive debt, and human agency (CC BY-SA 4.0)." -%}
+  {%- elif locale == 'nl' and not is_nl_fallback -%}
+    {%- set og_description = "Praktisch veldhandboek voor AI-codeerworkflows, Linux-systemen, lokale AI, interactieve labs en onderwijs door Lennert Van Hoyweghen." -%}
+  {%- else -%}
+    {%- set og_description = config.site_description or "Practical field manual for AI coding workflows, Linux systems, local AI, teaching labs, and The Last Light." -%}
+  {%- endif -%}
+  {%- set og_type = "book" if is_book else ("website" if is_home else "article") -%}
+  {%- set og_image = (site_base ~ "/assets/images/og-last-light.png") if is_book else (site_base ~ "/assets/images/og-almanac.png") -%}
+  {%- set og_image_alt = "The Last Light — Free open-source book on human agency in the age of AI by Lennert Van Hoyweghen" if is_book else "Lenny Guides — Builder's Almanac: Field Notes, Playbooks and Interactive Labs" -%}
+  {%- set og_locale = "nl_BE" if (locale == 'nl' and not is_nl_fallback) else "en_US" -%}
+  {%- set jsonld_lang = "nl" if (locale == 'nl' and not is_nl_fallback) else "en" -%}
+  {% if is_nl_fallback %}
+  <meta name="robots" content="noindex, follow">
+  {% endif %}
+  {% if not (page and page.canonical_url and not is_nl_fallback) %}
+  <link rel="canonical" href="{{ canonical_url | e }}">
+  {% endif %}
+  <link rel="alternate" hreflang="en" href="{{ en_url | e }}">
+  <link rel="alternate" hreflang="nl" href="{{ nl_url | e }}">
+  <link rel="alternate" hreflang="x-default" href="{{ en_url | e }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ (config.site_name or 'Lenny Guides') | e }} — Feed" href="{{ site_base | e }}/feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Lennert Van Hoyweghen — Open Knowledge Base Feed" href="https://lennertvhoy.github.io/feed.xml">
+  <link rel="icon" href="https://lennertvhoy.github.io/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="https://lennertvhoy.github.io/apple-touch-icon.png" sizes="180x180">
+
+  <meta property="og:type" content="{{ og_type }}">
+  <meta property="og:site_name" content="{{ (config.site_name or 'Lenny Guides — Field Manual') | e }}">
+  <meta property="og:locale" content="{{ og_locale }}">
+  <meta property="og:title" content="{{ og_title | e }}">
+  <meta property="og:description" content="{{ og_description | e }}">
+  <meta property="og:url" content="{{ canonical_url | e }}">
+  <meta property="og:image" content="{{ og_image | e }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ og_image_alt | e }}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ og_title | e }}">
+  <meta name="twitter:description" content="{{ og_description | e }}">
+  <meta name="twitter:image" content="{{ og_image | e }}">
+  <meta name="twitter:image:alt" content="{{ og_image_alt | e }}">
+
+  {% if is_home %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": {{ (site_base ~ "/#website") | tojson }},
+    "name": {{ (config.site_name or "Lenny Guides — Field Manual") | tojson }},
+    "url": {{ (site_base ~ "/") | tojson }},
+    "description": {{ og_description | tojson }},
+    "inLanguage": ["en", "nl"],
+    "author": {
+      "@type": "Person",
+      "@id": "https://lennertvhoy.github.io/#person",
+      "name": "Lennert Van Hoyweghen",
+      "url": "https://lennertvhoy.github.io/"
+    }
+  }
+  </script>
+  {% elif is_book %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Book",
+    "@id": {{ (site_base ~ "/book/#book") | tojson }},
+    "name": "The Last Light: How to Stay Human When Everything Can Be Outsourced",
+    "headline": {{ og_title | tojson }},
+    "description": {{ og_description | tojson }},
+    "url": {{ canonical_url | tojson }},
+    "image": {{ og_image | tojson }},
+    "inLanguage": "en",
+    "bookFormat": "https://schema.org/EBook",
+    "isAccessibleForFree": true,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": {
+      "@type": "Person",
+      "@id": "https://lennertvhoy.github.io/#person",
+      "name": "Lennert Van Hoyweghen",
+      "url": "https://lennertvhoy.github.io/"
+    }
+  }
+  </script>
+  {% else %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": {{ (page.title if page and page.title else og_title) | tojson }},
+    "description": {{ og_description | tojson }},
+    "url": {{ canonical_url | tojson }},
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": {{ canonical_url | tojson }}
+    },
+    "image": {{ og_image | tojson }},
+    "inLanguage": {{ jsonld_lang | tojson }},
+    "isPartOf": {
+      "@type": "WebSite",
+      "@id": {{ (site_base ~ "/#website") | tojson }},
+      "name": {{ (config.site_name or "Lenny Guides — Field Manual") | tojson }},
+      "url": {{ (site_base ~ "/") | tojson }}
+    },
+    "author": {
+      "@type": "Person",
+      "@id": "https://lennertvhoy.github.io/#person",
+      "name": "Lennert Van Hoyweghen",
+      "url": "https://lennertvhoy.github.io/"
+    }
+  }
+  </script>
+  {% endif %}
+{% endblock %}

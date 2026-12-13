@@ -1,4 +1,13 @@
+---
+title: "StateDD (Legacy → ProjectState)"
+description: "Verouderde StateDD-handleiding (bewaard voor oude links). Gebruik voor actieve projecten het vernieuwde ProjectState v6."
+---
+
 # StateDD
+
+!!! warning "Verouderde gids — opgevolgd door ProjectState v6"
+    **StateDD is doorontwikkeld tot [ProjectState v6](../workflows/projectstate.md).**
+    De oudere StateDD-structuur met 8 bestanden hieronder blijft bewaard zodat bestaande bladwijzers geen 404 geven. Gebruik voor actieve projecten de compactere v6-kern met 4 bestanden, externe ontvangstbewijzen en host-hooks in [ProjectState v6](../workflows/projectstate.md) en [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template).
 
 ## Samenvatting in één zin
 
@@ -238,5 +247,6 @@ Behandel de telefoon als een statuschecker. Doe het belangrijkste plannen, valid
 
 ## Wat je verder kunt lezen
 
-- Lees de [StudyDD-handleiding](studydd.nl.md) om leeronderwerpen op dezelfde repo-first manier te beheren.
-- Lees de [Veiligheidsgrenzen-pagina](../safety/boundaries.nl.md) voor regels die jou en je gegevens beschermen terwijl je een AI-agent gebruikt.
+- Gebruik voor nieuwe projecten de actuele gids [ProjectState v6](../workflows/projectstate.md).
+- Lees de verouderde [StudyDD-handleiding](studydd.md) of ga meteen door naar [StudyState](../workflows/studystate.md) voor repo-first leren.
+- Lees de [Veiligheidsgrenzen-pagina](../safety/boundaries.md) voor regels die jou en je gegevens beschermen terwijl je een AI-agent gebruikt.

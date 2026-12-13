@@ -1,3 +1,7 @@
+---
+description: Building zero-dependency Python stdlib MCP servers over 0600 Unix domain sockets—covering JSON-RPC 2.0 wire frames, SHA-1 undo conflict guards, bubblewrap + Xvfb CI tests, and lean tool catalogs.
+---
+
 # Toolsmithing: Zero-Dependency Python MCP Servers
 
 How to bridge real GUI desktop applications—such as Krita 6 (Qt6/PyQt6)—over `0600` Unix domain sockets using Python's standard library alone, with bridge-side undo journals, SHA-1 pixel-diff checks, isolated `Xvfb` + `bubblewrap` integration tests, and lean tool schemas.
@@ -8,7 +12,7 @@ Most Model Context Protocol (MCP) tutorials wrap Node or Python SDKs with dozens
 
 1. **Fragile runtime trees & startup races:** Heavy virtual environments or `uvx` wrappers break across host Python updates, and shared temp files (like two MCP servers racing on a fixed `state.tmp` -> `state.json` rename) leave servers silently disconnected.
 2. **Broken application undo & unsafe defaults:** GUI plugin APIs often bypass the application's native undo stack (e.g., Krita's Python `Node.setPixelData`, `setOpacity`, and `Filter.apply` do not register with `Ctrl+Z`), while unrestricted scripts or TCP listeners widen the blast radius.
-3. **The 20% context-tax trap:** Attaching bloated global MCP schemas to every worker session pads every LLM turn with thousands of unused schema tokens. Measured across real worker calls, exposing unnecessary desktop-automation and notification MCP schemas raised baseline per-call overhead from **11.9k to 14.8k input tokens (~20% waste)** while giving cheap workers access to tools they never needed.
+3. **The 20% context-tax trap:** Attaching bloated global MCP schemas to every worker session pads every LLM turn with thousands of unused schema tokens and widens blast radius (see the [measured before/after MCP schema diff](../prompts/agent-failure-modes.md#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue)).
 
 ## What actually works
 
@@ -57,6 +61,21 @@ Minimal MCP client registration (`mcpServers` JSON):
     }
   }
 }
+```
+
+### Concrete JSON-RPC 2.0 Wire Exchange & SHA-1 Undo Guard
+
+Because `krita_mcp.py` speaks raw newline-delimited JSON-RPC 2.0 over `stdio` and forwards tool calls over `$XDG_RUNTIME_DIR/krita-mcp.sock`, every frame is directly inspectable:
+
+```json
+// 1. Client -> krita_mcp.py (stdio)
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"krita_draw_shapes","arguments":{"layer":"Ink","shapes":[{"type":"rect","x":120,"y":80,"w":240,"h":120,"stroke":"#d9a441"}]}}}
+
+// 2. krita_mcp.py -> Client (returns region SHA-1 snapshot ID)
+{"jsonrpc":"2.0","id":14,"result":{"content":[{"type":"text","text":"{\"ok\":true,\"undo_id\":\"u-0014\",\"region_sha1\":\"9f2c8e1a4b7d...\",\"bytes_saved\":115200}"}]}}
+
+// 3. If the human paints manually over that region before `krita_undo`, the SHA-1 guard refuses to clobber their brushstroke:
+{"jsonrpc":"2.0","id":15,"result":{"isError":true,"content":[{"type":"text","text":"UNDO_CONFLICT: region SHA-1 changed since u-0014 (expected 9f2c8e1a4b7d, found 41a0bc93e211). Refusing to overwrite manual edits."}]}}
 ```
 
 ### Headless `Xvfb` + `bubblewrap` CI integration tests

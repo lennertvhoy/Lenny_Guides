@@ -43,6 +43,8 @@ From *The Last Light* (Appendix D): *"The classroom should not be AI-free. It sh
 | **Three-Why Drill** | 3–5 min | Instructor asks *"Why?"* up to three times on a submitted choice until reasoning hits first principles. | Oral; **off** |
 | **Blank Paper Protocol** | 45–75 min | Periodic closed-book execution on core mechanics to detect cognitive debt early. | **Off** |
 
+For thirteen ready-to-run **5-minute AI-steering classroom drills** (paired with copy-paste moves and failure limits), see [Field Prompting Techniques](../prompts/field-prompting-techniques.md).
+
 ## Config and commands
 
 ### Pre-session lab readiness checklist
@@ -89,6 +91,7 @@ Before marking a lab module complete in a `StudyState` repo:
 
 ## Further reading
 
+- [Field Prompting Techniques](../prompts/field-prompting-techniques.md) — thirteen 5-minute classroom drills and live agent-steering moves mined from 129 real sessions.
 - [StudyState workflow](../workflows/studystate.md) — repo-first learning loop, FSRS-5 queue ordering, and evidence grading.
 - [ProjectState workflow](../workflows/projectstate.md) — repo-first execution and independent verification receipts.
 - [Student Setup](../getting-started/student-setup.md) — onboarding host tools, Tailscale, Termux, and Herdr.

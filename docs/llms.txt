@@ -1,0 +1,42 @@
+# Lenny Guides — Field Manual (A Builder's Almanac)
+
+> Open engineering knowledge base covering repo-native AI coding workflows, measured agent postmortems, Arch/Omarchy/Wayland/ROCm Linux systems, interactive browser labs, teaching checklists, and *The Last Light* (~134,300 words, CC BY-SA 4.0).
+
+- Canonical Site: https://lennertvhoy.github.io/Lenny_Guides/
+- Workshop Hub: https://lennertvhoy.github.io/
+- Source Repository: https://github.com/lennertvhoy/Lenny_Guides
+- Atom Feed: https://lennertvhoy.github.io/Lenny_Guides/feed.xml
+
+## Interactive Labs (Zero-Dependency Browser Tools)
+
+- [Context-Burn & Quota Simulator](https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/): Dual-curve simulator reproducing the 153.1M-token coordinator trap, 11-fork meltdowns, 15-minute telemetry lag, and 120-turn checkpoint guards.
+- [FSRS-5 Readiness Visualizer](https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/): Exact 19-parameter FSRS-5 memory decay curves, conservative mastery gates, and 400-day clock-offset time travel with live YAML preview.
+- [Delegation & Compute Router](https://lennertvhoy.github.io/Lenny_Guides/interactive/delegation-router/): Interactive Conscious Delegation decision tree generating scoped worker briefs.
+- [2022–2026 Builder Timeline](https://lennertvhoy.github.io/Lenny_Guides/interactive/timeline/): Filterable chronological archive of 30+ dated engineering milestones and code snippets.
+
+## Core Essays & Postmortems
+
+- [Conscious Delegation](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/): Core thesis on outsourcing labor while preserving human verification and judgment.
+- [Why Plain Files Win](https://lennertvhoy.github.io/Lenny_Guides/essays/why-plain-files-win/): Case for Git-tracked Markdown/YAML state over opaque SaaS memory layers.
+- [Agent Failure Modes (Postmortem Museum)](https://lennertvhoy.github.io/Lenny_Guides/prompts/agent-failure-modes/): Primary-source SQLite token audits, blind-verifier claim ledgers, and MCP schema diffs.
+- [Field Prompting Techniques](https://lennertvhoy.github.io/Lenny_Guides/prompts/field-prompting-techniques/): Thirteen surgical Turn-N steering moves mined from 129 real sessions (median 17 words) with 5-minute classroom drills.
+- [Prompt Patterns](https://lennertvhoy.github.io/Lenny_Guides/prompts/prompt-patterns/): Copyable agent briefs and before/after contract diffs.
+- [Decisions & Heuristics](https://lennertvhoy.github.io/Lenny_Guides/prompts/decisions-and-heuristics/): Four-lane compute routing ladder, Two-Strike Simplification, and hard limits vs. fake red tape.
+
+## Repo-Native AI Workflows
+
+- [ProjectState v6](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/): 4-file software delivery workflow, host hooks, and external SHA-bound journey receipts.
+- [StudyState](https://lennertvhoy.github.io/Lenny_Guides/workflows/studystate/): Repo-native study brain powered by FSRS-5 spaced repetition and conservative readiness gating.
+- [CognitionState](https://lennertvhoy.github.io/Lenny_Guides/workflows/cognitionstate/): Deterministic hexagonal Python runtime separating canonical cognitive YAML from transient JSONL traces.
+- [Wave Orchestration](https://lennertvhoy.github.io/Lenny_Guides/workflows/wave-orchestration/): Disjoint write worktrees and independent artifact-only verification.
+
+## Linux, Wayland & Local AI Systems
+
+- [Arch & Omarchy Daily Driver](https://lennertvhoy.github.io/Lenny_Guides/linux/arch-omarchy-daily-driver/): User-space overlays, Hyprland Lua configs, warm Catppuccin theming, and privilege boundaries.
+- [Wayland Raw Accel & Input](https://lennertvhoy.github.io/Lenny_Guides/linux/wayland-raw-accel-and-input/): Zero-dependency C `evdev` to `uinput` mouse acceleration daemon and 3D aim benchmark.
+- [ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/): Socket-activated AMD ROCm VoxCPM2 neural TTS with zero idle VRAM and Whisper WER benchmarks.
+- [Zero-Dep MCP Servers](https://lennertvhoy.github.io/Lenny_Guides/local-ai/building-zero-dep-mcp-servers/): Python stdlib JSON-RPC MCP bridge over `0600` Unix sockets with SHA-1 undo guards.
+
+## Open Book
+
+- [The Last Light Overview](https://lennertvhoy.github.io/Lenny_Guides/book/): 22 chapters, 7 appendices (~134,300 words, CC BY-SA 4.0) with curated reading tracks for engineers, educators, and executives.

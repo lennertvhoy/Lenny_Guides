@@ -1,6 +1,10 @@
+---
+description: Interactive 2022–2026 builder timeline covering 31 dated engineering milestones—from 2023 PGP checksums and PowerShell subnetting to multi-agent bake-offs, Arch/Omarchy, ROCm TTS, and blind verifiers.
+---
+
 # Interactive Tool: 2022–2026 Builder Timeline
 
-Four years of experiments, retired tools, Linux forensics, and plain-file workflows—from early PowerShell subnetting scripts to **Lenny Guides — Field Manual**. Filter by year, track, or keyword, and expand any milestone for the honest takeaway and links.
+Four years of experiments, retired stacks, Linux forensics, and plain-file workflows—from October 2023 detached PGP checksums and PowerShell subnetting scripts to **Lenny Guides — Field Manual**. Filter by year, track, or keyword, and expand any milestone for the honest takeaway, code snippets, and deep links.
 
 For the narrative arc and retired stacks behind these entries, read [4 Years of Field Notes](../ideas/field-notes-and-history.md) and [The Project Graveyard](../ideas/project-graveyard.md).
 
@@ -22,18 +26,23 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   border-bottom: 1px solid var(--editorial-rule, #252930);
 }
 .tl-filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: 3.8rem 1fr;
+  align-items: start;
+  gap: 0.45rem;
 }
 .tl-filter-label {
   font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--md-default-fg-color--lighter, #8b93a0);
-  min-width: 3.6rem;
+  color: var(--md-default-fg-color--lighter, #939ba8);
+  padding-top: 0.3rem;
+}
+.tl-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 .tl-pill {
   background: var(--md-default-bg-color, #141619);
@@ -47,13 +56,13 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
 }
 .tl-pill:hover {
-  border-color: var(--md-accent-fg-color, #d99b26);
+  border-color: var(--md-accent-fg-color, #d9a441);
   color: var(--md-default-fg-color, #e6e8ec);
 }
 .tl-pill[aria-pressed="true"] {
-  background: var(--md-accent-fg-color--transparent, rgba(217, 155, 38, 0.14));
-  border-color: var(--md-accent-fg-color, #d99b26);
-  color: var(--md-accent-fg-color, #d99b26);
+  background: var(--md-accent-fg-color--transparent, rgba(217, 164, 65, 0.14));
+  border-color: var(--md-accent-fg-color, #d9a441);
+  color: var(--md-accent-fg-color, #d9a441);
   font-weight: 600;
 }
 .tl-search-row {
@@ -63,8 +72,8 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   align-items: center;
 }
 .tl-search-input {
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 1 1 260px;
+  min-width: 200px;
   box-sizing: border-box;
   background: var(--md-default-bg-color, #141619);
   color: var(--md-default-fg-color, #e6e8ec);
@@ -76,7 +85,7 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
 }
 .tl-search-input:focus {
   outline: none;
-  border-color: var(--md-accent-fg-color, #d99b26);
+  border-color: var(--md-accent-fg-color, #d9a441);
 }
 .tl-action-btn {
   background: transparent;
@@ -90,8 +99,8 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   cursor: pointer;
 }
 .tl-action-btn:hover {
-  border-color: var(--md-accent-fg-color, #d99b26);
-  color: var(--md-accent-fg-color, #d99b26);
+  border-color: var(--md-accent-fg-color, #d9a441);
+  color: var(--md-accent-fg-color, #d9a441);
 }
 .tl-status-bar {
   display: flex;
@@ -100,7 +109,7 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   flex-wrap: wrap;
   gap: 0.5rem;
   font-size: 0.72rem;
-  color: var(--md-default-fg-color--lighter, #8b93a0);
+  color: var(--md-default-fg-color--lighter, #939ba8);
   margin-bottom: 0.85rem;
 }
 .tl-rail {
@@ -125,12 +134,12 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   height: 0.62rem;
   border-radius: 50%;
   background: var(--md-default-bg-color, #141619);
-  border: 2px solid var(--md-default-fg-color--lighter, #8b93a0);
+  border: 2px solid var(--md-default-fg-color--lighter, #939ba8);
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 .tl-item[data-expanded="true"] .tl-node {
-  border-color: var(--md-accent-fg-color, #d99b26);
-  background: var(--md-accent-fg-color, #d99b26);
+  border-color: var(--md-accent-fg-color, #d9a441);
+  background: var(--md-accent-fg-color, #d9a441);
 }
 .tl-card {
   background: var(--md-default-bg-color, #141619);
@@ -140,7 +149,7 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   transition: border-color 120ms ease;
 }
 .tl-item[data-expanded="true"] .tl-card {
-  border-left: 3px solid var(--md-accent-fg-color, #d99b26);
+  border-left: 3px solid var(--md-accent-fg-color, #d9a441);
 }
 .tl-card-head {
   width: 100%;
@@ -154,10 +163,10 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   display: block;
 }
 .tl-card-head:hover {
-  background: var(--md-accent-fg-color--transparent, rgba(217, 155, 38, 0.06));
+  background: var(--md-accent-fg-color--transparent, rgba(217, 164, 65, 0.08));
 }
 .tl-card-head:focus-visible {
-  outline: 2px solid var(--md-accent-fg-color, #d99b26);
+  outline: 2px solid var(--md-accent-fg-color, #d9a441);
   outline-offset: -2px;
 }
 .tl-meta-row {
@@ -169,9 +178,9 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
 }
 .tl-date {
   font-family: "Roboto Mono", monospace;
-  font-size: 0.68rem;
+  font-size: 0.69rem;
   font-weight: 700;
-  color: var(--md-accent-fg-color, #d99b26);
+  color: var(--md-accent-fg-color, #d9a441);
 }
 .tl-tag {
   font-size: 0.66rem;
@@ -184,23 +193,24 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
 }
 .tl-status-pill {
   font-size: 0.64rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 0.08rem 0.38rem;
   border-radius: 3px;
   border: 1px solid var(--editorial-border, #2a2e35);
-  color: var(--md-default-fg-color--lighter, #8b93a0);
+  color: var(--md-default-fg-color--light, #b6bcc6);
 }
 .tl-status-pill--active {
-  border-color: var(--md-accent-fg-color, #d99b26);
-  color: var(--md-accent-fg-color, #d99b26);
+  border-color: var(--md-accent-fg-color, #d9a441);
+  color: var(--md-accent-fg-color, #d9a441);
 }
 .tl-toggle-ind {
   margin-left: auto;
   font-family: "Roboto Mono", monospace;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--md-default-fg-color--lighter, #8b93a0);
+  color: var(--md-default-fg-color--lighter, #939ba8);
 }
 .tl-title {
   font-size: 0.86rem;
@@ -226,6 +236,19 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   line-height: 1.58;
   color: var(--md-default-fg-color, #e6e8ec);
 }
+.tl-code {
+  margin: 0 0 0.7rem 0;
+  padding: 0.6rem 0.75rem;
+  background: var(--md-code-bg-color, #141619);
+  color: var(--md-code-fg-color, #e6e8ec);
+  border: 1px solid var(--editorial-border, #2a2e35);
+  border-radius: 3px;
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.7rem;
+  line-height: 1.48;
+  overflow-x: auto;
+  white-space: pre;
+}
 .tl-links {
   display: flex;
   flex-wrap: wrap;
@@ -243,8 +266,8 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   text-decoration: none;
 }
 .tl-link-chip:hover {
-  border-color: var(--md-accent-fg-color, #d99b26);
-  color: var(--md-accent-fg-color, #d99b26);
+  border-color: var(--md-accent-fg-color, #d9a441);
+  color: var(--md-accent-fg-color, #d9a441);
 }
 .tl-empty {
   padding: 1rem;
@@ -262,6 +285,13 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   .tl-wrap {
     padding: 0.85rem;
   }
+  .tl-filter-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+  .tl-filter-label {
+    padding-top: 0;
+  }
   .tl-rail {
     padding-left: 1rem;
   }
@@ -275,30 +305,34 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   <div class="tl-controls">
     <div class="tl-filter-row" role="group" aria-label="Filter by year">
       <span class="tl-filter-label">Year</span>
-      <button type="button" class="tl-pill" data-year="All" aria-pressed="true">All</button>
-      <button type="button" class="tl-pill" data-year="2022–2023" aria-pressed="false">2022–2023</button>
-      <button type="button" class="tl-pill" data-year="2024" aria-pressed="false">2024</button>
-      <button type="button" class="tl-pill" data-year="2025" aria-pressed="false">2025</button>
-      <button type="button" class="tl-pill" data-year="2026" aria-pressed="false">2026</button>
+      <div class="tl-pill-group">
+        <button type="button" class="tl-pill" data-year="All" aria-pressed="true">All</button>
+        <button type="button" class="tl-pill" data-year="2022–2023" aria-pressed="false">2022–2023</button>
+        <button type="button" class="tl-pill" data-year="2024" aria-pressed="false">2024</button>
+        <button type="button" class="tl-pill" data-year="2025" aria-pressed="false">2025</button>
+        <button type="button" class="tl-pill" data-year="2026" aria-pressed="false">2026</button>
+      </div>
     </div>
     <div class="tl-filter-row" role="group" aria-label="Filter by track">
       <span class="tl-filter-label">Track</span>
-      <button type="button" class="tl-pill" data-track="All" aria-pressed="true">All</button>
-      <button type="button" class="tl-pill" data-track="AI & Agents" aria-pressed="false">AI &amp; Agents</button>
-      <button type="button" class="tl-pill" data-track="Linux & Hardware" aria-pressed="false">Linux &amp; Hardware</button>
-      <button type="button" class="tl-pill" data-track="Writing & Philosophy" aria-pressed="false">Writing &amp; Philosophy</button>
-      <button type="button" class="tl-pill" data-track="Tools & Experiments" aria-pressed="false">Tools &amp; Experiments</button>
+      <div class="tl-pill-group">
+        <button type="button" class="tl-pill" data-track="All" aria-pressed="true">All</button>
+        <button type="button" class="tl-pill" data-track="AI & Agents" aria-pressed="false">AI &amp; Agents</button>
+        <button type="button" class="tl-pill" data-track="Linux & Hardware" aria-pressed="false">Linux &amp; Hardware</button>
+        <button type="button" class="tl-pill" data-track="Writing & Philosophy" aria-pressed="false">Writing &amp; Philosophy</button>
+        <button type="button" class="tl-pill" data-track="Tools & Experiments" aria-pressed="false">Tools &amp; Experiments</button>
+      </div>
     </div>
     <div class="tl-search-row">
-      <input type="search" id="tl-search" class="tl-search-input" placeholder="Filter by keyword (e.g. Omarchy, Sentinel, MemGPT, ROCm, verifier)..." aria-label="Search timeline milestones" />
+      <input type="search" id="tl-search" class="tl-search-input" placeholder="Filter by keyword (Omarchy, ROCm, MCP, VLSM, Scanpy)..." aria-label="Search timeline milestones" />
       <button type="button" id="tl-order-btn" class="tl-action-btn">Oldest first</button>
       <button type="button" id="tl-expand-btn" class="tl-action-btn">Expand all</button>
       <button type="button" id="tl-reset-btn" class="tl-action-btn">Reset</button>
     </div>
   </div>
   <div class="tl-status-bar">
-    <span id="tl-count">Loading timeline...</span>
-    <span>Click any card to read the takeaway and links.</span>
+    <span id="tl-count" aria-live="polite">Loading timeline...</span>
+    <span>Click any card to read the takeaway, snippets, and links.</span>
   </div>
   <ol class="tl-rail" id="tl-rail"></ol>
   <div class="tl-empty" id="tl-empty" hidden>
@@ -311,51 +345,102 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
 <script>
 (function () {
   "use strict";
-  /*
-   * HOW TO ADD A NEW MILESTONE (takes 10 seconds):
-   * Append an object to MILESTONES below using these fields:
-   * {
-   *   id: "2027-01-short-slug",
-   *   yearGroup: "2026", // one of: "2022–2023", "2024", "2025", "2026"
-   *   date: "Jan 2027",
-   *   title: "Short milestone title",
-   *   track: "AI & Agents", // "AI & Agents" | "Linux & Hardware" | "Writing & Philosophy" | "Tools & Experiments"
-   *   status: "Active", // "Active" | "Evolved" | "Archived" | "Retired"
-   *   summary: "One-line preview shown on the collapsed card.",
-   *   takeaway: "2-3 sentence honest lesson: what broke, what changed, or what survived.",
-   *   links: [
-   *     { label: "Guide: Page Name", doc: "workflows/projectstate.md" },
-   *     { label: "GitHub: repo-name", url: "https://github.com/lennertvhoy/repo-name" }
-   *   ]
-   * }
-   */
   const MILESTONES = [
     {
-      id: "2022-powershell-craft",
+      id: "2023-10-pgp-checksums",
       yearGroup: "2022–2023",
-      date: "2022–2023",
-      title: "PowerShell CLI Craft (LenniesAmazingCIDRConverter & DNA_Allignement)",
+      date: "Oct 17, 2023",
+      title: "PGP-Verified Integrity Discipline (integrity_verification)",
+      track: "Linux & Hardware",
+      status: "Active",
+      summary: "Detached GPG signatures (.asc/.sig) paired with 246 KB SHA checksum manifests for local utilities.",
+      takeaway: "Before writing Linux security tooling or release verification gates, verifying utility downloads against detached PGP signatures and SHA manifests established a durable reflex: trust cryptographic hashes and signatures rather than file names or mirror claims.",
+      links: [
+        { label: "Safety: Secret Hygiene & Exports", doc: "safety/secret-hygiene-and-exports.md" }
+      ]
+    },
+    {
+      id: "2023-12-laccv2-cidr",
+      yearGroup: "2022–2023",
+      date: "Dec 15–16, 2023",
+      title: "First Deterministic Binary & IPv4 Math Scripts (LACCV2.ps1 → CIDR Converter)",
       track: "Tools & Experiments",
       status: "Evolved",
-      summary: "Deterministic PowerShell 7 utilities for subnetting math and consensus DNA alignment.",
-      takeaway: "Built LenniesAmazingCIDRConverter.ps1 with a -Check self-test and a PowerShell consensus-sequence DNA alignment script (DNA_Allignement) while learning systems and networking. Forcing binary math and string rules into verifiable terminal tools paid off directly: the CIDR tool later evolved into interactive subnetting and VLSM training labs.",
+      summary: "Bit-by-bit divide-by-2 IPv4 conversion and PowerShell OOP class drills with strict octet bounds.",
+      takeaway: "Implemented classroom binary conversion from scratch in LACCV2.ps1 and refactored LennysAmazingCIDRConverter.ps1 (Jan 5, 2024) with [int]::TryParse octet guards and a -Check self-test. Writing exact binary math without library shortcuts turned abstract networking rules into debuggable CLI code that still powers networking labs.",
+      snippet: "# LACCV2.ps1 (2023-12-15): divide-by-2 binary conversion from scratch\nwhile ($quotient -ne 0) {\n    $remainder = $quotient % 2\n    $binary = \"$remainder$binary\"\n    $quotient = [math]::Floor($quotient / 2)\n}",
       links: [
         { label: "GitHub: LenniesAmazingCIDRConverter", url: "https://github.com/lennertvhoy/LenniesAmazingCIDRConverter" },
-        { label: "Almanac: Hands-On Labs", doc: "teaching/hands-on-labs-and-checklists.md" }
+        { label: "Teaching: Hands-On Labs", doc: "teaching/hands-on-labs-and-checklists.md" }
+      ]
+    },
+    {
+      id: "2023-12-packet-tracer",
+      yearGroup: "2022–2023",
+      date: "Dec 17–18, 2023",
+      title: "First Cisco Packet Tracer Labs (Cases.pkt, Cisco_IOS.pkt, ARP.pkt)",
+      track: "Linux & Hardware",
+      status: "Evolved",
+      summary: "Four L2/L3 packet-walk topologies built the same weekend as the first PowerShell subnetting scripts.",
+      takeaway: "Pairing live ARP resolution and Cisco IOS switching topologies with hand-written binary math tied subnet masks directly to real forwarding behavior—laying the foundation for later segmented topologies and deterministic CLI grading labs.",
+      links: [
+        { label: "Teaching: Hands-On Labs", doc: "teaching/hands-on-labs-and-checklists.md" }
+      ]
+    },
+    {
+      id: "2023-12-dna-alignment",
+      yearGroup: "2022–2023",
+      date: "Dec 22, 2023",
+      title: "Tie-Breaking Bioinformatics in PowerShell (DNA_Allignement.ps1)",
+      track: "Tools & Experiments",
+      status: "Archived",
+      summary: "Consensus DNA sequence script surfacing equal-frequency column ties instead of silently guessing.",
+      takeaway: "Iterated past a naive single-winner prototype to explicitly emit -base1/base2 markers whenever column frequencies tied—an early lesson in surfacing ambiguity honestly rather than letting deterministic scripts pick an arbitrary default.",
+      snippet: "# DNA_Allignement.ps1 (2023-12-22): surface ties explicitly (e.g. \"-A/T\")\nif ($max_bases.Length -gt 1) {\n    $consensus += \"-$($max_bases -join '/')\"\n} else {\n    $consensus += $max_bases[0]\n}",
+      links: [
+        { label: "Field Notes (2022–2026)", doc: "ideas/field-notes-and-history.md" }
       ]
     },
     {
       id: "2023-memgpt-memory",
       yearGroup: "2022–2023",
-      date: "2023",
+      date: "Late 2023",
       title: "Unpacking MemGPT & Stateless LLM Continuity",
       track: "AI & Agents",
       status: "Archived",
       summary: "Testing working-vs-archival memory loops to see why chat models drop instructions.",
-      takeaway: "Studying MemGPT's split between working context and archival storage—driven by a capped inner monologue—exposed an inconvenient fact early: language models have no memory at all. Continuity is external state management bolted around stateless weights, which pushed later work away from chat logs toward plain Git-tracked files.",
+      takeaway: "Studying MemGPT's split between working context and archival storage—driven by a capped inner monologue—exposed an inconvenient fact early: language models have no memory at all. Continuity is external state management bolted around stateless weights, which pushed later work toward plain Git-tracked files.",
       links: [
         { label: "Essay: Why Plain Files Win", doc: "essays/why-plain-files-win.md" },
         { label: "Field Notes (2022–2026)", doc: "ideas/field-notes-and-history.md" }
+      ]
+    },
+    {
+      id: "2024-01-agent-bakeoff",
+      yearGroup: "2024",
+      date: "Jan 26–29, 2024",
+      title: "The 4-Day Multi-Agent Framework Bake-Off (ai_coding_team)",
+      track: "AI & Agents",
+      status: "Retired",
+      summary: "Benchmarking MemGPT, AutoGen, LangChain, agency-swarm, gpt-engineer, and openai-assistant-swarm side by side.",
+      takeaway: "Wired six competing Python/JS agent frameworks plus a VS Code extension and Obsidian AI plugins inside one workspace in four days. Severe dependency churn, opaque prompt chains, and wrapper sprawl triggered the lasting pivot away from 300 MB agent frameworks toward minimal stdio tools and plain-file state.",
+      links: [
+        { label: "Essay: Why Plain Files Win", doc: "essays/why-plain-files-win.md" },
+        { label: "Local AI: Zero-Dep MCP Servers", doc: "local-ai/building-zero-dep-mcp-servers.md" }
+      ]
+    },
+    {
+      id: "2024-02-vaults-kali-vm",
+      yearGroup: "2024",
+      date: "Feb 12–16, 2024",
+      title: "First Knowledge Vaults, Shell Profiles & Kali VM Labs",
+      track: "Linux & Hardware",
+      status: "Evolved",
+      summary: "Markdown Obsidian vaults paired with custom PowerShell profiles and isolated VMware Kali labs.",
+      takeaway: "Separating structured plain-text notes from ephemeral chat histories and running Linux tooling inside isolated VMs foreshadowed both repo-native state vaults and headless compositor/VM isolation.",
+      links: [
+        { label: "Safety: Headless Agent Desktop", doc: "safety/headless-agent-desktop.md" },
+        { label: "Playbook: StudyState", doc: "workflows/studystate.md" }
       ]
     },
     {
@@ -365,12 +450,12 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       title: "\"Zero to Linux RICING Gigachad\" — Immutable Fedora & NixOS Tour",
       track: "Linux & Hardware",
       status: "Archived",
-      summary: "Multi-year hop through Bluefin, Bazzite, and nixos-homelab before tuning Arch.",
-      takeaway: "Obsidian notes contrasting click-next Ubuntu tutorials against 3 a.m. Arch forum threads launched a pragmatic tour through immutable Fedora (Bluefin/Bazzite with rpm-ostree, distrobox, and ujust) and NixOS (nixos-homelab). NixOS and immutable layers protected the base OS, but layering overrides slowed ROCm GPU access and Wayland tuning—so nixos-homelab was later archived.",
+      summary: "Pragmatic hop through Bluefin, Bazzite, and nixos-homelab before tuning bare-metal Arch.",
+      takeaway: "Notes contrasting click-next tutorials against 3 a.m. Arch threads launched a tour through immutable Fedora (Bluefin/Bazzite with rpm-ostree, distrobox, and ujust) and NixOS (nixos-homelab). Immutable layers protected the base OS, but layering overrides slowed ROCm GPU access and Wayland tuning—so nixos-homelab was later archived.",
       links: [
         { label: "GitHub: nixos-homelab (Archived)", url: "https://github.com/lennertvhoy/nixos-homelab" },
         { label: "Almanac: Project Graveyard", doc: "ideas/project-graveyard.md" },
-        { label: "Almanac: Arch & Omarchy", doc: "linux/arch-omarchy-daily-driver.md" }
+        { label: "Linux: Arch & Omarchy", doc: "linux/arch-omarchy-daily-driver.md" }
       ]
     },
     {
@@ -380,7 +465,7 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       title: "\"WhAI, What, Where?\" (Turtles All the Way Down)",
       track: "Writing & Philosophy",
       status: "Evolved",
-      summary: "Unpublished essay tracing a prompt from the chat box down to logic gates and silicon.",
+      summary: "Essay tracing a prompt from the chat box down through tokens, embeddings, and logic gates on silicon.",
       takeaway: "Set out to explain AI without hype by peeling the stack downward: API scaffolding (\"goldfish with PhDs\"), tokenization, embedding vectors, matrix math, and electrons on silicon. That draft established a lasting teaching rule—build gut-level mechanical intuition before introducing formulas.",
       links: [
         { label: "Essay: Turtles All the Way Down", doc: "ideas/turtles-to-silicon.md" },
@@ -390,29 +475,72 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
     {
       id: "2025-05-bazzite-lemma",
       yearGroup: "2025",
-      date: "May 2025",
-      title: "Bazzite Podman Local-AI Stack (lemma.sh & rtcwake)",
+      date: "May 13–18, 2025",
+      title: "Bazzite Podman Stack (lemma.sh), Flask Fleet Panel & Immutable udev Friction",
       track: "Linux & Hardware",
       status: "Retired",
-      summary: "Containerized Ollama, Open WebUI, Tailscale, and RustDesk with wireless rtcwake fallback.",
-      takeaway: "On immutable Bazzite, a unified lemma.sh wrapper managed Podman containers for local Ollama models (mixtral, codellama:34b, llava:13b, phi3), Open WebUI, Tailscale, and a self-hosted RustDesk relay. When Wake-on-LAN failed over Wi-Fi, scheduled rtcwake timers acted as a dead-simple wireless wake fallback until bare-metal Arch replaced the stack.",
+      summary: "590-LOC Flask control panel (tool-server.py), Tailscale wake proxy (:7890), rtcwake, and openrgb-udev-install.sh.",
+      takeaway: "Managed Podman Ollama/Open WebUI/Tailscale containers via lemma.sh, a Flask fleet panel (tool-server.py with a destructive-command blocklist), a Tailscale Wake-on-LAN proxy on port 7890, and openrgb-udev-install.sh toggling steamos-readonly to install 60-openrgb.rules. Fighting read-only root filesystems for low-level udev rules accelerated the move to bare-metal Arch.",
       links: [
         { label: "Almanac: Project Graveyard", doc: "ideas/project-graveyard.md" },
-        { label: "Almanac: Mobile Front Door", doc: "systems/mobile-front-door.md" }
+        { label: "Linux: Arch & Omarchy", doc: "linux/arch-omarchy-daily-driver.md" },
+        { label: "Systems: Mobile Front Door", doc: "systems/mobile-front-door.md" }
+      ]
+    },
+    {
+      id: "2025-05-network-trainer-bicep",
+      yearGroup: "2025",
+      date: "May 8 – Jun 11, 2025",
+      title: "Full-Stack NetworkConversionTrainer-1 & Bash-to-Bicep Azure Automation",
+      track: "Tools & Experiments",
+      status: "Archived",
+      summary: "Bilingual React/TypeScript/Express/Drizzle subnetting app deployed via generated Azure Bicep templates.",
+      takeaway: "Evolved PowerShell subnetting scripts into a Dockerized bilingual web trainer backed by PostgreSQL and an interactive Bash-to-Bicep generator (acr.bicep, appservice.bicep). Inheriting AI-scaffolded special-case math patches (such as a hardcoded /26 subnet fallback) proved that core domain algorithms must stay small, deterministic, and human-verified.",
+      links: [
+        { label: "GitHub: LenniesAmazingCIDRConverter", url: "https://github.com/lennertvhoy/LenniesAmazingCIDRConverter" },
+        { label: "Teaching: Hands-On Labs", doc: "teaching/hands-on-labs-and-checklists.md" }
+      ]
+    },
+    {
+      id: "2025-06-olx-compiler",
+      yearGroup: "2025",
+      date: "Jun 11, 2025",
+      title: "Programmatic Open edX / Tutor OLX Course Compiler (edly_tutor)",
+      track: "Tools & Experiments",
+      status: "Retired",
+      summary: "Python Markdown-to-OLX .tar.gz pipeline (generate_olx_course.py) and local WSL2 Tutor deployment.",
+      takeaway: "Built a pipeline compiling structured Markdown into Open edX OLX bundles (course.xml root), only to hit Open edX micro-frontend routing failures under direct IP access (strict local.openedx.io hostname requirements). That operational weight pushed future documentation and courseware toward static Git-backed Markdown (MkDocs).",
+      links: [
+        { label: "Essay: Why Plain Files Win", doc: "essays/why-plain-files-win.md" }
       ]
     },
     {
       id: "2025-07-asa-recall",
       yearGroup: "2025",
-      date: "Jul 2025",
-      title: "MD5-Deduped Screen Support Prototype (asa) & Local Recall Notes",
-      track: "Tools & Experiments",
+      date: "Jun 28 – Jul 1, 2025",
+      title: "AI_Support_Agent (asa) 95%-Score Optimization Audit & Local Recall Notes",
+      track: "AI & Agents",
       status: "Retired",
-      summary: "Screen Capture + Socket.io assistant gating vision API calls with MD5 frame hashes.",
-      takeaway: "Built a Node.js and Socket.io helpdesk prototype that watched browser Screen Capture streams and hashed frames with MD5 so static screens never wasted vision API calls. The app itself was retired, while frame deduplication and companion notes on open-source local Recall fed directly into strict privacy boundaries and headless agent desktops.",
+      summary: "SHA-256 5-minute frame responseCache, >15% pixel-change gate, and duplicate-listener elimination (21/22 checks).",
+      takeaway: "Audited the Node.js + Socket.io screen-capture assistant to cut redundant vision API calls: paired a bounded SHA-256 responseCache with a >15% pixel-change threshold, 10-second throttling, async I/O, and dataset.listenerAdded dedup guards. Quantifying deduplication and duplicate-reply races fed directly into headless agent desktops and cost discipline.",
+      snippet: "// asa (2025-06-29): bounded SHA-256 frame response cache\nconst responseCache = new Map();\nconst MAX_CACHE_SIZE = 500;\nconst CACHE_EXPIRY = 5 * 60 * 1000; // 5 minutes",
       links: [
-        { label: "Almanac: Headless Agent Desktop", doc: "safety/headless-agent-desktop.md" },
-        { label: "Almanac: Decisions & Heuristics", doc: "prompts/decisions-and-heuristics.md" }
+        { label: "Safety: Headless Agent Desktop", doc: "safety/headless-agent-desktop.md" },
+        { label: "Prompts: Decisions & Heuristics", doc: "prompts/decisions-and-heuristics.md" }
+      ]
+    },
+    {
+      id: "2025-07-rx7800xt-matrix",
+      yearGroup: "2025",
+      date: "Jul 29, 2025",
+      title: "RX 7800 XT Role-Pinned Local Model Matrix (pull_models.sh)",
+      track: "AI & Agents",
+      status: "Evolved",
+      summary: "Four dedicated Ollama lanes on 16 GB AMD VRAM: mixtral, codellama:34b, llava:13b, and phi3.",
+      takeaway: "Formalized local workloads into four explicit role-pinned lanes instead of throwing one giant model at every task: reasoning/writing (mixtral), Playwright/code generation (codellama:34b), multimodal diagram inspection (llava:13b), and fast scripting (phi3). That split became the direct blueprint for later compute-routing ladders.",
+      links: [
+        { label: "Local AI: Local vs. Cloud Routing", doc: "local-ai/local-vs-cloud-routing.md" },
+        { label: "Tool: Delegation Router", doc: "interactive/delegation-router.md" }
       ]
     },
     {
@@ -422,11 +550,52 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       title: "The Last Light (22 Chapters) & the Dr. Peter Watts Interview",
       track: "Writing & Philosophy",
       status: "Active",
-      summary: "Open-source book on AI, agency, Second-Order Babbling, and Soft Bicameralism.",
+      summary: "Open-source book (~134.6k words) on AI, agency, Second-Order Babbling, and Soft Bicameralism.",
       takeaway: "Wrote a 22-chapter book alongside an August 2025 interview with Blindsight author Dr. Peter Watts, organizing the repo with thematic pull requests and a bi-directional glossary. Sharpened the book's core lenses—Second-Order Babbling (\"two Chinese Rooms screaming into the void\"), Soft Bicameralism, and cognitive atrophy—now preserved cleanly inside this manual.",
       links: [
         { label: "Read: The Last Light", doc: "book/index.md" },
         { label: "Essay: Conscious Delegation", doc: "essays/conscious-delegation.md" }
+      ]
+    },
+    {
+      id: "2025-10-scanpy-scrna",
+      yearGroup: "2025",
+      date: "Oct 4–6, 2025",
+      title: "Single-Cell RNA-Seq Bioinformatics Pipeline (vib_single_cell_project)",
+      track: "Tools & Experiments",
+      status: "Archived",
+      summary: "Reproducible 23-cell Scanpy pipeline on public GEO breast-tumor dataset GSE161529.",
+      takeaway: "Built and executed a self-contained Scanpy notebook (sample GSM4909254_N-PM0019-Total) running QC filtering, normalization, highly-variable-gene selection, PCA, UMAP, and Leiden clustering (igraph + leidenalg). Reinforced the discipline of pinning scientific experiments to public datasets in fully reproducible notebooks.",
+      links: [
+        { label: "GitHub: vib_single_cell_project (Archived)", url: "https://github.com/lennertvhoy/vib_single_cell_project" }
+      ]
+    },
+    {
+      id: "2025-10-dodona-tutor",
+      yearGroup: "2025",
+      date: "Oct 27, 2025",
+      title: "Dutch Interactive Coding Tutor (Dodona Oefeningen)",
+      track: "Tools & Experiments",
+      status: "Archived",
+      summary: "Zero-backend React + TypeScript Dutch programming drill browser inspired by Ghent University's Dodona.",
+      takeaway: "Packaged worked Dutch beginner programming drills with progressive code blocks in a static client-side UI (Sidebar, ProblemViewer, CodeBlock). Bridged early PowerShell teaching scripts and the zero-backend interactive labs in this manual.",
+      links: [
+        { label: "Teaching: Hands-On Labs", doc: "teaching/hands-on-labs-and-checklists.md" }
+      ]
+    },
+    {
+      id: "2025-11-vlsm-master",
+      yearGroup: "2025",
+      date: "Nov 18–25, 2025",
+      title: "Rapid Interactive Sprint: ChronoStream & VLSM Master",
+      track: "Tools & Experiments",
+      status: "Evolved",
+      summary: "Deterministic bitwise CIDR/VLSM allocator paired with an AI explanation layer (never AI arithmetic).",
+      takeaway: "Contrasted a multimodal timeline briefing prototype (ChronoStream) with VLSM Master, which sorted host demands descending using strict bitwise math in ipUtils.ts while delegating only natural-language tutoring to the model. Separating deterministic calculation from LLM explanation solved the reliability trap hit by earlier calculators.",
+      snippet: "// VLSM Master (2025-11-25): deterministic bitwise CIDR sizing\nexport const getCidrFromHosts = (hosts: number): number => {\n  let bitsNeeded = 0;\n  while ((1 << bitsNeeded) < (hosts + 2)) bitsNeeded++;\n  return 32 - bitsNeeded;\n};",
+      links: [
+        { label: "GitHub: LenniesAmazingCIDRConverter", url: "https://github.com/lennertvhoy/LenniesAmazingCIDRConverter" },
+        { label: "Prompts: Agent Failure Modes", doc: "prompts/agent-failure-modes.md" }
       ]
     },
     {
@@ -436,11 +605,25 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       title: "Custom Design Systems & \"Negative Work is Positive\"",
       track: "AI & Agents",
       status: "Evolved",
-      summary: "Retiring bespoke web styling while formalizing 35-phase co-creation & anti-feature lists.",
-      takeaway: "Experimented with dense technical interfaces (slow-trace \"Circuit Lines\" loaders and collapsible raw benchmark tables) before retiring bespoke frontend sites when CSS maintenance outpaced writing. Simultaneously, building assistant stacks from raw brain dumps produced Fork-in-the-Road A/B/C logs and \"Negative Work is Positive\"—explicitly writing down what not to build in v1.",
+      summary: "Retiring bespoke web styling while formalizing Fork-in-the-Road A/B/C logs and anti-feature lists.",
+      takeaway: "Experimented with dense technical interfaces (slow-trace \"Circuit Lines\" loaders and collapsible benchmark tables) before retiring bespoke frontend sites when CSS maintenance outpaced writing. Simultaneously formalized Fork-in-the-Road A/B/C decision logs and \"Negative Work is Positive\"—explicitly writing down non-goals in v1.",
       links: [
         { label: "Playbook: ProjectState", doc: "workflows/projectstate.md" },
         { label: "Almanac: Project Graveyard", doc: "ideas/project-graveyard.md" }
+      ]
+    },
+    {
+      id: "2025-12-game-center",
+      yearGroup: "2025",
+      date: "Dec 15, 2025",
+      title: "Segmented Enterprise Topology in Cisco Packet Tracer (Game_Center)",
+      track: "Linux & Hardware",
+      status: "Archived",
+      summary: "Dual-/24 RFC 1918 Cisco topology behind GC-Router with 7 plain-text IOS configs and Mermaid diagrams.",
+      takeaway: "Separated staff/POS/server switches from customer arcade switches across two isolated /24 subnets behind GC-Router, committing 7 plain-text Cisco IOS CLI configs, patching tables, and a Mermaid diagram alongside the .pkt binary so every routing decision stayed auditable via git diff.",
+      links: [
+        { label: "GitHub: Game_Center (Archived)", url: "https://github.com/lennertvhoy/Game_Center" },
+        { label: "Teaching: Hands-On Labs", doc: "teaching/hands-on-labs-and-checklists.md" }
       ]
     },
     {
@@ -510,9 +693,10 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       summary: "ProjectState v6, StudyState FSRS-5, CognitionState, StatePort-Source, and SupportPlane.",
       takeaway: "Consolidated plain-file workflows into five public repositories: ProjectState_Template v6 (host hooks lifting owner-rule retention from 0/3 to 3/3), StudyState_Template (FSRS-5 spaced repetition with conservative mastery grades), cognitionstate-template (deterministic hexagonal runtime), StatePort-Source (fail-closed AGPL exporter), and SupportPlane (governed NestJS/Next.js support cockpit).",
       links: [
-        { label: "GitHub: ProjectState_Template", url: "https://github.com/lennertvhoy/ProjectState_Template" },
-        { label: "GitHub: StudyState_Template", url: "https://github.com/lennertvhoy/StudyState_Template" },
-        { label: "GitHub: cognitionstate-template", url: "https://github.com/lennertvhoy/cognitionstate-template" },
+        { label: "Playbook: ProjectState", doc: "workflows/projectstate.md" },
+        { label: "Playbook: StudyState", doc: "workflows/studystate.md" },
+        { label: "Playbook: CognitionState", doc: "workflows/cognitionstate.md" },
+        { label: "Lab: FSRS-5 Visualizer", doc: "interactive/fsrs-readiness-visualizer.md" },
         { label: "GitHub: StatePort-Source", url: "https://github.com/lennertvhoy/StatePort-Source" },
         { label: "GitHub: SupportPlane", url: "https://github.com/lennertvhoy/SupportPlane" }
       ]
@@ -527,9 +711,9 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       summary: "The 01:51:57 Windows VM catch, 153.1M-token coordinator burn, and 11-fork meltdown.",
       takeaway: "Across 12 overnight sessions (142 claims checked), an independent blind verifier caught an agent claiming a Windows VM test was \"Still running\" after systemd logged its crash at 01:51:57. Separate audits traced an 11-fork quota spike (11% to 89% in 70 min), 153.1M uncached input tokens from re-sending 100k+ transcripts, and 92% of an orchestrator's queue frozen by unrequested gates—yielding hard turn/token guards and artifact-only receipts.",
       links: [
-        { label: "Essay: Conscious Delegation", doc: "essays/conscious-delegation.md" },
         { label: "Postmortems: Agent Failure Modes", doc: "prompts/agent-failure-modes.md" },
-        { label: "Playbook: Wave Orchestration", doc: "workflows/wave-orchestration.md" }
+        { label: "Lab: Context-Burn Simulator", doc: "interactive/context-burn-simulator.md" },
+        { label: "Essay: Conscious Delegation", doc: "essays/conscious-delegation.md" }
       ]
     },
     {
@@ -556,9 +740,8 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       summary: "Zero-dependency C input proxy, Krita 6 stdlib MCP bridge, and socket-activated ROCm TTS.",
       takeaway: "Replaced 300 MB frameworks with lean single-purpose tools: wayland-raw-accel (C evdev-to-uinput mouse curve daemon with Hyprland auto-switching), krita-mcp (~2,700-line Python stdlib JSON-RPC bridge with SHA-1 checksummed undo snapshots), and rocm-gpu-tts (socket-activated VoxCPM2 daemon dropping RTF from ~1.0 to 0.38–0.42 via kv_cache = 1024).",
       links: [
-        { label: "GitHub: wayland-raw-accel", url: "https://github.com/lennertvhoy/wayland-raw-accel" },
-        { label: "GitHub: krita-mcp", url: "https://github.com/lennertvhoy/krita-mcp" },
-        { label: "GitHub: rocm-gpu-tts", url: "https://github.com/lennertvhoy/rocm-gpu-tts" },
+        { label: "Linux: Wayland Raw Accel", doc: "linux/wayland-raw-accel-and-input.md" },
+        { label: "Local AI: Zero-Dep MCP Servers", doc: "local-ai/building-zero-dep-mcp-servers.md" },
         { label: "Local AI: ROCm TTS & VRAM", doc: "local-ai/rocm-local-tts-and-vram.md" }
       ]
     },
@@ -572,6 +755,7 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       summary: "Infinite Chess containment certificates in Rust and Blender-to-sumi-e ink renders.",
       takeaway: "Two non-agent builds exploring formal bounds and procedural aesthetics: boundary-chess-engine computes artificial boundaries and verified king escape containment certificates for Infinite Chess in Rust, while sumi-cosmos turns headless Blender 3D relief passes into Japanese sumi-e ink paintings via Python, OpenCV, and pycairo.",
       links: [
+        { label: "Local AI: Benchmarks & Experiments", doc: "local-ai/benchmarks-and-experiments.md" },
         { label: "GitHub: boundary-chess-engine", url: "https://github.com/lennertvhoy/boundary-chess-engine" },
         { label: "GitHub: sumi-cosmos", url: "https://github.com/lennertvhoy/sumi-cosmos" }
       ]
@@ -580,16 +764,16 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       id: "2026-12-almanac",
       yearGroup: "2026",
       date: "Dec 2026",
-      title: "Consolidating 4 Years: Lenny Guides — Field Manual & lennertvhoy.github.io",
+      title: "Consolidating 4 Years: Lenny Guides — Field Manual & Workshop Hub",
       track: "Writing & Philosophy",
       status: "Active",
-      summary: "Merging four years of field notes, playbooks, interactive tools, and The Last Light.",
-      takeaway: "Audited every public repository, privatized raw slide dumps and redundant snapshots, and merged four years of AI orchestration playbooks, Linux/Wayland systems notes, classroom checklists, interactive tools, and The Last Light into Lenny Guides — Field Manual (A Builder's Almanac), paired with the clean portfolio at lennertvhoy.github.io.",
+      summary: "Merging four years of field notes, playbooks, 4 interactive labs, and The Last Light.",
+      takeaway: "Audited every public repository, privatized raw slide dumps and redundant snapshots, and merged four years of AI orchestration playbooks, Linux/Wayland systems notes, classroom checklists, 4 interactive browser labs, and The Last Light into Lenny Guides — Field Manual alongside the open Workshop Hub at lennertvhoy.github.io.",
       links: [
         { label: "Home: Field Manual", doc: "index.md" },
-        { label: "Tool: Delegation Router", doc: "interactive/delegation-router.md" },
-        { label: "Site: lennertvhoy.github.io", url: "https://lennertvhoy.github.io/" },
-        { label: "GitHub: Lenny_Guides", url: "https://github.com/lennertvhoy/Lenny_Guides" }
+        { label: "Lab: Context-Burn Simulator", doc: "interactive/context-burn-simulator.md" },
+        { label: "Lab: FSRS-5 Visualizer", doc: "interactive/fsrs-readiness-visualizer.md" },
+        { label: "Workshop Hub", url: "https://lennertvhoy.github.io/" }
       ]
     }
   ];
@@ -610,9 +794,10 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   }
   function initTimeline() {
     var root = document.getElementById("tl-app");
-    if (!root) {
+    if (!root || root.dataset.bound === "1") {
       return;
     }
+    root.dataset.bound = "1";
     var rail = document.getElementById("tl-rail");
     var countEl = document.getElementById("tl-count");
     var emptyEl = document.getElementById("tl-empty");
@@ -636,7 +821,7 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
         return false;
       }
       if (state.query) {
-        var haystack = [item.date, item.title, item.track, item.status, item.summary, item.takeaway].join(" ").toLowerCase();
+        var haystack = [item.date, item.title, item.track, item.status, item.summary, item.takeaway, item.snippet || ""].join(" ").toLowerCase();
         if (haystack.indexOf(state.query) === -1) {
           return false;
         }
@@ -727,6 +912,14 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
         takeawayEl.className = "tl-takeaway";
         takeawayEl.textContent = item.takeaway;
         body.appendChild(takeawayEl);
+        if (item.snippet) {
+          var pre = document.createElement("pre");
+          pre.className = "tl-code";
+          var code = document.createElement("code");
+          code.textContent = item.snippet;
+          pre.appendChild(code);
+          body.appendChild(pre);
+        }
         if (item.links && item.links.length > 0) {
           var linksWrap = document.createElement("div");
           linksWrap.className = "tl-links";
@@ -798,6 +991,9 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
     emptyResetBtn.addEventListener("click", resetFilters);
     render();
   }
+  if (window.document$ && typeof window.document$.subscribe === "function") {
+    window.document$.subscribe(initTimeline);
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initTimeline);
   } else {
@@ -812,21 +1008,33 @@ Every milestone above is mirrored here in plain Markdown so static search indexe
 
 | Date | Milestone | Track | Status | Takeaway & Links |
 |---|---|---|---|---|
-| **2022–2023** | PowerShell CLI Craft (`LenniesAmazingCIDRConverter`, `DNA_Allignement`) | Tools & Experiments | Evolved | Deterministic PowerShell 7 subnetting (`-Check` self-test) and consensus DNA alignment; grew into [Hands-On Labs](../teaching/hands-on-labs-and-checklists.md) and [`LenniesAmazingCIDRConverter`](https://github.com/lennertvhoy/LenniesAmazingCIDRConverter). |
-| **2023** | Unpacking `MemGPT` & Stateless LLM Continuity | AI & Agents | Archived | Working-vs-archival memory loops proved LLMs have no memory—only external state. Led to [Why Plain Files Win](../essays/why-plain-files-win.md). |
+| **Oct 17, 2023** | PGP-Verified Integrity Discipline (`integrity_verification`) | Linux & Hardware | Active | Detached GPG signatures (`.asc`/`.sig`) + `246 KB` SHA manifests established the reflex to trust cryptographic hashes; see [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md). |
+| **Dec 15–16, 2023** | First Binary & IPv4 Math Scripts (`LACCV2.ps1` → `LenniesAmazingCIDRConverter`) | Tools & Experiments | Evolved | Divide-by-2 binary math, PowerShell OOP classes, and Jan 2024 `[int]::TryParse` octet guards; see [`LenniesAmazingCIDRConverter`](https://github.com/lennertvhoy/LenniesAmazingCIDRConverter). |
+| **Dec 17–18, 2023** | First Cisco Packet Tracer Labs (`Cases.pkt`, `Cisco_IOS.pkt`, `ARP.pkt`) | Linux & Hardware | Evolved | Connected hand-written binary subnetting directly to L2/L3 ARP and IOS switching walks; see [Hands-On Labs](../teaching/hands-on-labs-and-checklists.md). |
+| **Dec 22, 2023** | Tie-Breaking Bioinformatics in PowerShell (`DNA_Allignement.ps1`) | Tools & Experiments | Archived | Explicitly emitted `-A/T` consensus ties on equal column counts instead of silently picking an arbitrary base. |
+| **Late 2023** | Unpacking `MemGPT` & Stateless LLM Continuity | AI & Agents | Archived | Working-vs-archival memory loops proved LLMs have no memory—only external state. Led to [Why Plain Files Win](../essays/why-plain-files-win.md). |
+| **Jan 26–29, 2024** | The 4-Day Multi-Agent Framework Bake-Off (`ai_coding_team`) | AI & Agents | Retired | Wired `MemGPT`, `AutoGen`, `LangChain`, `agency-swarm`, `gpt-engineer`, and `openai-assistant-swarm` side by side; dependency churn drove the pivot to minimal `stdio` tools. |
+| **Feb 12–16, 2024** | First Knowledge Vaults, Shell Profiles & Kali VM Labs | Linux & Hardware | Evolved | Structured Markdown vaults paired with custom PowerShell profiles and isolated VMware Kali security labs. |
 | **Mar–May 2024** | *"Zero to Linux RICING Gigachad"* — Bluefin, Bazzite & NixOS | Linux & Hardware | Archived | Pragmatic tour through immutable Fedora (`rpm-ostree`, `distrobox`) and [`nixos-homelab`](https://github.com/lennertvhoy/nixos-homelab) before moving bare-metal; see [Project Graveyard](../ideas/project-graveyard.md). |
 | **May 2024** | *"WhAI, What, Where?"* (*Turtles All the Way Down*) | Writing & Philosophy | Evolved | Traced a chat prompt down through tokens, embedding vectors, and logic gates on silicon; see [Turtles All the Way Down](../ideas/turtles-to-silicon.md). |
-| **May 2025** | Bazzite Podman Local-AI Stack (`lemma.sh` & `rtcwake`) | Linux & Hardware | Retired | Podman wrapper for Ollama (`mixtral`, `codellama:34b`, `llava:13b`, `phi3`), Open WebUI, Tailscale, RustDesk relay, and `rtcwake` wireless wake fallback; see [Mobile Front Door](../systems/mobile-front-door.md). |
-| **Jul 2025** | Screen-Guidance Prototype (`asa`) & Local Recall Notes | Tools & Experiments | Retired | Node.js + Socket.io screen assistant gating vision API calls with MD5 frame hashing; shaped [Headless Agent Desktop](../safety/headless-agent-desktop.md) and [Decisions & Heuristics](../prompts/decisions-and-heuristics.md). |
-| **Jul–Aug 2025** | *The Last Light* & the Dr. Peter Watts Interview | Writing & Philosophy | Active | 22-chapter open-source book + interview with Dr. Peter Watts (*Blindsight*) framing *Second-Order Babbling* and *Soft Bicameralism*; read [The Last Light](../book/index.md). |
+| **May 13–18, 2025** | Bazzite Podman Stack (`lemma.sh`), `tool-server.py`, Wake Proxy (`:7890`) & `openrgb-udev-install.sh` | Linux & Hardware | Retired | Podman AI containers, 590-LOC Flask fleet panel, Tailscale Wake-on-LAN proxy, `rtcwake` fallback, and `steamos-readonly` udev friction; see [Project Graveyard](../ideas/project-graveyard.md). |
+| **May 8 – Jun 11, 2025** | Full-Stack `NetworkConversionTrainer-1` & Bash-to-Bicep Azure Scripts | Tools & Experiments | Archived | Bilingual React/TypeScript/Drizzle subnetting trainer deployed via generated Azure Bicep (`acr.bicep`, `appservice.bicep`); exposed why core math must never be AI-patched. |
+| **Jun 11, 2025** | Programmatic Open edX / Tutor OLX Compiler (`edly_tutor`) | Tools & Experiments | Retired | Python Markdown-to-OLX `.tar.gz` compiler (`generate_olx_course.py`) and WSL2 Tutor trial; rigid `local.openedx.io` routing pushed docs toward static MkDocs. |
+| **Jun 28 – Jul 1, 2025** | `AI_Support_Agent` (`asa`) 95%-Score Optimization Audit & Local Recall Notes | AI & Agents | Retired | Bounded 5-min SHA-256 `responseCache`, >15% pixel-change gate, 10s throttle, and `dataset.listenerAdded` dedup (21/22 audit checks); shaped [Headless Agent Desktop](../safety/headless-agent-desktop.md). |
+| **Jul 29, 2025** | RX 7800 XT Role-Pinned Local Model Matrix (`pull_models.sh`) | AI & Agents | Evolved | Four dedicated local Ollama lanes (`mixtral`, `codellama:34b`, `llava:13b`, `phi3`) on 16 GB AMD VRAM—blueprint for [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md). |
+| **Jul–Aug 2025** | *The Last Light* & the Dr. Peter Watts Interview | Writing & Philosophy | Active | 22-chapter open book (~134.6k words) + Dr. Peter Watts interview framing *Second-Order Babbling* and *Soft Bicameralism*; read [The Last Light](../book/index.md). |
+| **Oct 4–6, 2025** | Single-Cell RNA-Seq Bioinformatics Pipeline (`vib_single_cell_project`) | Tools & Experiments | Archived | Reproducible 23-cell Scanpy pipeline (QC → PCA → UMAP → Leiden) on public GEO dataset `GSE161529`; see [`vib_single_cell_project`](https://github.com/lennertvhoy/vib_single_cell_project). |
+| **Oct 27, 2025** | Dutch Interactive Coding Tutor (`Dodona Oefeningen`) | Tools & Experiments | Archived | Zero-backend React + TypeScript Dutch programming drill browser inspired by Ghent University's Dodona platform. |
+| **Nov 18–25, 2025** | Rapid Interactive Sprint: `ChronoStream` & `VLSM Master` | Tools & Experiments | Evolved | Kept CIDR/VLSM allocation strictly deterministic in bitwise TypeScript (`getCidrFromHosts`) while delegating only explanation to the LLM. |
 | **Late 2025** | Custom Design Systems & *"Negative Work is Positive"* | AI & Agents | Evolved | Retired bespoke site styling ("Circuit Lines") while keeping Fork-in-the-Road decision logs and deferred-scope anti-feature lists; see [ProjectState](../workflows/projectstate.md). |
+| **Dec 15, 2025** | Segmented Enterprise Topology in Cisco Packet Tracer (`Game_Center`) | Linux & Hardware | Archived | Dual `/24` RFC 1918 topology behind `GC-Router` with 7 plain-text IOS configs and Mermaid diagram; see [`Game_Center`](https://github.com/lennertvhoy/Game_Center). |
 | **Feb 2026** | The Sentinel Protocol (*Lobotomy + Prosthesis + OPA*) | AI & Agents | Active | Stripped native shell/file tools from the reasoner and routed actions through a small Go `stdio` MCP broker + OPA/Rego policy; see [Boundaries](../safety/boundaries.md) and [Zero-Dep MCP Servers](../local-ai/building-zero-dep-mcp-servers.md). |
 | **Feb 2026** | *"Wasstraat"*, *Bionic Tables* & Volatility-Aware Freshness | AI & Agents | Active | Cleaned HTML for RAG while keeping complex `rowspan`/`colspan` data as raw HTML `<table>` and tagging facts by decay window (`730d` / `30d` / `7d` / `1d`); see [StudyState](../workflows/studystate.md). |
-| **Mid 2026** | Moving Daily Driver to Arch + Omarchy + Hyprland | Linux & Hardware | Active | Lua-native Hyprland config, [`omarchy-warm-catppuccin-theme`](https://github.com/lennertvhoy/omarchy-warm-catppuccin-theme), and fixing the 3-actor monitor hotplug race; see [Arch & Omarchy](../linux/arch-omarchy-daily-driver.md) and [Wayland Hotplug](../linux/wayland-hotplug-and-ergonomics.md). |
+| **Mid 2026** | Moving Daily Driver to Arch + Omarchy + Hyprland | Linux & Hardware | Active | Lua-native Hyprland config, [`omarchy-warm-catppuccin-theme`](https://github.com/lennertvhoy/omarchy-warm-catppuccin-theme), and fixing the 3-actor monitor hotplug race; see [Arch & Omarchy](../linux/arch-omarchy-daily-driver.md). |
 | **2026** | X3D Gaming Coexistence, `game-yield` & Mullvad + Tailscale | Linux & Hardware | Active | V-Cache CCD pinning, `game.slice` OOM isolation, removing `io.max` stalls, and priority-100 table 52 routing; see [Gaming & X3D](../linux/gaming-coexistence-and-x3d.md) and [Mullvad & Tailscale](../systems/mullvad-and-tailscale.md). |
-| **Jul–Nov 2026** | Repo-Native State Templates & Open-Core Tools | AI & Agents | Active | [`ProjectState_Template`](https://github.com/lennertvhoy/ProjectState_Template) v6, [`StudyState_Template`](https://github.com/lennertvhoy/StudyState_Template) (FSRS-5), [`cognitionstate-template`](https://github.com/lennertvhoy/cognitionstate-template), [`StatePort-Source`](https://github.com/lennertvhoy/StatePort-Source), and [`SupportPlane`](https://github.com/lennertvhoy/SupportPlane). |
-| **Nov 2026** | *"I Do Not Trust My AI Agents"* — Blind Verifiers & Postmortems | AI & Agents | Active | Blind verifiers caught the `01:51:57` VM lie across 142 claims; postmortems fixed the 153.1M-token context burn, 11-fork spike, and 92% queue freeze; see [Conscious Delegation](../essays/conscious-delegation.md) and [Agent Failure Modes](../prompts/agent-failure-modes.md). |
-| **Nov 2026** | Hardware Forensics (`pc-tuneup`), Wine Traps & Encrypted Backups | Linux & Hardware | Active | Fixed a 38 °C GPU hotspot delta, disabled DDR5 EXPO, `PROTON_NO_NTSYNC=1` Inno hangs, and `gitleaks`-gated `rclone cryptcheck` backups; see [Wine & Proton Traps](../linux/wine-and-proton-traps.md) and [Backups & Disk Survival](../linux/backups-and-disk-survival.md). |
-| **2026** | Local-First Tooling Wave (`wayland-raw-accel`, `krita-mcp`, `rocm-gpu-tts`) | Tools & Experiments | Active | Lean single-purpose tools: [`wayland-raw-accel`](https://github.com/lennertvhoy/wayland-raw-accel), [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp), and [`rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts); see [ROCm Local TTS](../local-ai/rocm-local-tts-and-vram.md). |
+| **Jul–Nov 2026** | Repo-Native State Templates & Open-Core Tools | AI & Agents | Active | [ProjectState](../workflows/projectstate.md) v6, [StudyState](../workflows/studystate.md) (FSRS-5), [CognitionState](../workflows/cognitionstate.md), [`StatePort-Source`](https://github.com/lennertvhoy/StatePort-Source), and [`SupportPlane`](https://github.com/lennertvhoy/SupportPlane). |
+| **Nov 2026** | *"I Do Not Trust My AI Agents"* — Blind Verifiers & Postmortems | AI & Agents | Active | Blind verifiers caught the `01:51:57` VM lie across 142 claims; postmortems fixed the 153.1M-token context burn, 11-fork spike, and 92% queue freeze; see [Agent Failure Modes](../prompts/agent-failure-modes.md) and [Context-Burn Simulator](context-burn-simulator.md). |
+| **Nov 2026** | Hardware Forensics (`pc-tuneup`), Wine Traps & Encrypted Backups | Linux & Hardware | Active | Fixed a 38 °C GPU hotspot delta, disabled DDR5 EXPO, `PROTON_NO_NTSYNC=1` Inno hangs, and `gitleaks`-gated `rclone cryptcheck` backups; see [Wine & Proton Traps](../linux/wine-and-proton-traps.md). |
+| **2026** | Local-First Tooling Wave (`wayland-raw-accel`, `krita-mcp`, `rocm-gpu-tts`) | Tools & Experiments | Active | Lean single-purpose tools: [Wayland Raw Accel](../linux/wayland-raw-accel-and-input.md), [Zero-Dep MCP Servers](../local-ai/building-zero-dep-mcp-servers.md), and [ROCm Local TTS](../local-ai/rocm-local-tts-and-vram.md). |
 | **2026** | Systems Research & Generative Art (`boundary-chess-engine`, `sumi-cosmos`) | Tools & Experiments | Active | [`boundary-chess-engine`](https://github.com/lennertvhoy/boundary-chess-engine) (Rust Infinite Chess containment certificates) and [`sumi-cosmos`](https://github.com/lennertvhoy/sumi-cosmos) (Blender relief passes to sumi-e ink renders). |
-| **Dec 2026** | Consolidating 4 Years: *Lenny Guides — Field Manual* & `lennertvhoy.github.io` | Writing & Philosophy | Active | Unified four years of notes, playbooks, interactive tools, and *The Last Light* into [Field Manual](../index.md), [Delegation Router](delegation-router.md), [`lennertvhoy.github.io`](https://lennertvhoy.github.io/), and [`Lenny_Guides`](https://github.com/lennertvhoy/Lenny_Guides). |
+| **Dec 2026** | Consolidating 4 Years: *Lenny Guides — Field Manual* & Workshop Hub | Writing & Philosophy | Active | Unified four years of notes, playbooks, 4 interactive labs, and *The Last Light* into [Field Manual](../index.md) and [`lennertvhoy.github.io`](https://lennertvhoy.github.io/). |

@@ -1,20 +1,23 @@
 /* Lenny Guides — Field Manual
  * Minimal, high-contrast editorial theme. No gradients, no neon accents.
+ * Harmonized with the Workshop Hub (lennertvhoy.github.io) warm-amber palette.
  */
 
 :root {
-  --fg-accent-dark: #d99b26;
-  --fg-accent-light: #a66a08;
+  --fg-accent-dark: #d9a441;
+  --fg-accent-light: #85510a;
   --fg-link-dark: #7db4e8;
   --fg-link-light: #1a5ca3;
 }
 
 /* --- Dark scheme (default) --- */
 [data-md-color-scheme="slate"] {
+  color-scheme: dark;
+
   --md-default-bg-color: #141619;
   --md-default-fg-color: #e6e8ec;
   --md-default-fg-color--light: #b6bcc6;
-  --md-default-fg-color--lighter: #8b93a0;
+  --md-default-fg-color--lighter: #939ba8;
   --md-default-fg-color--lightest: #2a2e35;
 
   --md-primary-fg-color: #101215;
@@ -24,7 +27,7 @@
   --md-primary-bg-color--light: #b6bcc6;
 
   --md-accent-fg-color: var(--fg-accent-dark);
-  --md-accent-fg-color--transparent: rgba(217, 155, 38, 0.14);
+  --md-accent-fg-color--transparent: rgba(217, 164, 65, 0.14);
   --md-accent-bg-color: #101215;
 
   --md-typeset-color: #e6e8ec;
@@ -41,50 +44,59 @@
 
   --md-footer-bg-color: #101215;
   --md-footer-bg-color--dark: #0b0c0e;
-  --md-footer-fg-color: #9aa2ae;
+  --md-footer-fg-color: #d0d5dd;
+  --md-footer-fg-color--light: #a6aeb9;
+  --md-footer-fg-color--lighter: #8b93a0;
 
   --editorial-surface: #1b1e23;
   --editorial-border: #2a2e35;
   --editorial-rule: #252930;
+  --scroll-shadow-edge: rgba(0, 0, 0, 0.48);
 }
 
 /* --- Light scheme --- */
 [data-md-color-scheme="default"] {
+  color-scheme: light;
+
   --md-default-bg-color: #fafaf8;
-  --md-default-fg-color: #1d2024;
-  --md-default-fg-color--light: #4a5058;
-  --md-default-fg-color--lighter: #6b727d;
+  --md-default-fg-color: #1c1a17;
+  --md-default-fg-color--light: #47433c;
+  --md-default-fg-color--lighter: #5f5a51;
   --md-default-fg-color--lightest: #dedcd5;
 
   --md-primary-fg-color: #f3f2ee;
   --md-primary-fg-color--light: #fafaf8;
   --md-primary-fg-color--dark: #e6e4dd;
-  --md-primary-bg-color: #1d2024;
-  --md-primary-bg-color--light: #4a5058;
+  --md-primary-bg-color: #1c1a17;
+  --md-primary-bg-color--light: #47433c;
 
   --md-accent-fg-color: var(--fg-accent-light);
-  --md-accent-fg-color--transparent: rgba(166, 106, 8, 0.1);
+  --md-accent-fg-color--transparent: rgba(133, 81, 10, 0.12);
   --md-accent-bg-color: #fafaf8;
 
-  --md-typeset-color: #1d2024;
+  --md-typeset-color: #1c1a17;
   --md-typeset-a-color: var(--fg-link-light);
 
   --md-code-bg-color: #f1f0eb;
-  --md-code-fg-color: #1d2024;
+  --md-code-fg-color: #1c1a17;
 
   --md-typeset-table-color: #dedcd5;
-  --md-typeset-table-head-color: #4a5058;
+  --md-typeset-table-head-color: #47433c;
 
   --md-admonition-bg-color: #f4f3ef;
-  --md-admonition-fg-color: #1d2024;
+  --md-admonition-fg-color: #1c1a17;
 
+  /* Explicit dark-on-warm-beige footer tokens (>= 5.5:1 WCAG AA contrast) */
   --md-footer-bg-color: #f3f2ee;
   --md-footer-bg-color--dark: #e6e4dd;
-  --md-footer-fg-color: #575d66;
+  --md-footer-fg-color: #1c1a17;
+  --md-footer-fg-color--light: #524d45;
+  --md-footer-fg-color--lighter: #6b655b;
 
   --editorial-surface: #f3f2ee;
-  --editorial-border: #dcd9d0;
+  --editorial-border: #d9d5cb;
   --editorial-rule: #e4e2da;
+  --scroll-shadow-edge: rgba(28, 26, 23, 0.2);
 }
 
 /* --- Header & navigation --- */
@@ -104,7 +116,7 @@
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  opacity: 0.85;
+  opacity: 0.88;
 }
 
 .md-tabs__link--active,
@@ -133,6 +145,28 @@
   font-weight: 600;
 }
 
+/* --- Footer contrast hardening --- */
+.md-footer {
+  border-top: 1px solid var(--editorial-border);
+}
+
+.md-footer-meta {
+  color: var(--md-footer-fg-color--light);
+}
+
+.md-footer-meta.md-typeset a,
+.md-copyright,
+.md-copyright a,
+.md-social__link {
+  color: var(--md-footer-fg-color--light);
+}
+
+.md-footer-meta.md-typeset a:hover,
+.md-copyright a:hover,
+.md-social__link:hover {
+  color: var(--md-accent-fg-color);
+}
+
 /* --- Editorial typography --- */
 .md-typeset {
   font-size: 0.82rem;
@@ -159,6 +193,17 @@
   margin-top: 1.8em;
 }
 
+/* Subtle heading permalinks until hovered for cleaner long-form prose */
+.md-typeset .headerlink {
+  opacity: 0;
+  transition: opacity 120ms ease, color 120ms ease;
+}
+
+.md-typeset :is(h1, h2, h3, h4, h5, h6):hover .headerlink,
+.md-typeset .headerlink:focus {
+  opacity: 0.72;
+}
+
 .md-typeset blockquote {
   border-left: 3px solid var(--md-accent-fg-color);
   color: var(--md-default-fg-color--light);
@@ -175,7 +220,7 @@
 }
 
 [data-md-color-scheme="default"] .md-typeset a {
-  text-decoration-color: rgba(26, 92, 163, 0.3);
+  text-decoration-color: rgba(26, 92, 163, 0.32);
 }
 
 .md-typeset a:hover {
@@ -201,22 +246,53 @@
   box-shadow: none;
 }
 
-/* --- Tables --- */
+/* --- Tables & horizontal scroll cues on narrow viewports --- */
+.md-typeset__scrollwrap {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background-image:
+    linear-gradient(to right, var(--md-default-bg-color), var(--md-default-bg-color)),
+    linear-gradient(to right, var(--md-default-bg-color), var(--md-default-bg-color)),
+    linear-gradient(to right, var(--scroll-shadow-edge), transparent),
+    linear-gradient(to left, var(--scroll-shadow-edge), transparent);
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-color: var(--md-default-bg-color);
+  background-size: 20px 100%, 20px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
 .md-typeset table:not([class]) {
   border: 1px solid var(--editorial-border);
   border-radius: 4px;
   box-shadow: none;
   font-variant-numeric: tabular-nums;
+  background-color: transparent;
 }
 
 .md-typeset table:not([class]) th {
   background-color: var(--editorial-surface);
   border-bottom: 1px solid var(--editorial-border);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .md-typeset table:not([class]) td {
   border-top: 1px solid var(--editorial-rule);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset table:not([class]) {
+    min-width: 560px;
+  }
+
+  .md-typeset table:not([class]) th,
+  .md-typeset table:not([class]) td {
+    padding: 0.55rem 0.65rem;
+  }
 }
 
 /* --- Admonitions --- */
@@ -240,6 +316,7 @@
   border: 1px solid var(--md-accent-fg-color);
   border-radius: 3px;
   font-weight: 600;
+  text-decoration: none;
 }
 
 .md-typeset .md-button:hover,
@@ -247,6 +324,79 @@
   background-color: var(--md-accent-fg-color);
   border-color: var(--md-accent-fg-color);
   color: #101215;
+}
+
+[data-md-color-scheme="default"] .md-typeset .md-button:hover,
+[data-md-color-scheme="default"] .md-typeset .md-button--primary {
+  color: #ffffff;
+}
+
+/* --- Interactive Labs Strip (index.md) --- */
+.almanac-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0 1.4rem 0;
+}
+
+.almanac-lab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  background-color: var(--editorial-surface);
+  border: 1px solid var(--editorial-border);
+  border-top: 2px solid var(--md-accent-fg-color);
+  border-radius: 4px;
+  text-decoration: none !important;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.almanac-lab-card:hover {
+  border-color: var(--md-accent-fg-color);
+  background-color: var(--md-accent-fg-color--transparent);
+}
+
+.almanac-lab-kicker {
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--md-accent-fg-color);
+}
+
+.almanac-lab-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+  line-height: 1.3;
+}
+
+.almanac-lab-desc {
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+  line-height: 1.45;
+}
+
+.almanac-hub-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  margin: 0.4rem 0 1.1rem 0;
+  background-color: var(--editorial-surface);
+  border: 1px solid var(--editorial-border);
+  border-left: 3px solid var(--md-accent-fg-color);
+  border-radius: 4px;
+  font-size: 0.76rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.almanac-hub-strip a {
+  font-weight: 600;
 }
 
 /* --- Selection --- */

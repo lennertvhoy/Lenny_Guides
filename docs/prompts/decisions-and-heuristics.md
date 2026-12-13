@@ -1,6 +1,13 @@
+---
+description: Operational decision rules for AI engineering—the 4-lane routing ladder, Two-Strike Simplification, real hard limits vs. fake red tape, and a compact anti-patterns index.
+---
+
 # Mental Models, Anti-Patterns & Decision Trees
 
 Operational heuristics for deciding when to script, when to delegate to cheap workers, when to stop patching, and where real safety boundaries sit.
+
+!!! tip "Use the interactive router"
+    Want to score a concrete task against these rules and copy a scoped brief immediately? Open the **[Delegation & Compute Router](../interactive/delegation-router.md)**.
 
 ## Problem
 
@@ -33,7 +40,7 @@ flowchart TD
 **Lane rules:**
 
 1. **Deterministic Scripts First (Zero Tokens):** File inventories, sorting, counting, regex scans, YAML/JSON validation, and SQLite FTS5 searches (`~60 ms` across 6,200 chunks) belong in Python, Bash, or `ripgrep`. Never spend LLM tokens to count lines or sum dictionaries.
-2. **Cheap Bulk Worker Lane:** Mechanical refactors, per-item labeling, log triage, and test execution run on fast worker tiers (`bulk=low`, `standard=high` effort) with closed `stdin` (`< /dev/null`), desktop/GUI MCPs stripped out (saving ~20% input tokens), and prompts carrying only names, paths, and counts.
+2. **Cheap Bulk Worker Lane:** Mechanical refactors, per-item labeling, log triage, and test execution run on fast worker tiers (`bulk=low`, `standard=high` effort) with closed `stdin` (`< /dev/null`), unused desktop MCPs stripped out, and prompts carrying only names, paths, and counts.
 3. **Capability-Matched Frontier Lane:** Reserve flagship reasoning and creative models (`hard=max`) for architecture, causal diagnosis, pedagogy, and UI craft—never routine sweeps or automation glue.
 4. **Independent Verifier (Artifacts Only):** A separate verifier checks `git diff`, files on disk, and real command outputs without reading the builder's narrative summary.
 
@@ -42,6 +49,8 @@ flowchart TD
 - `< 60%` rolling window: normal operation.
 - `>= 60%`: caution—avoid speculative parallel fan-outs.
 - `>= 90%`: hard hold—start no new forks or batches on that provider; let running agents wrap up safely and fall back to local deterministic paths.
+
+To trigger this split mid-session without writing a policy doc, see [Live Usage-Budget & Capability-Split Steering](./field-prompting-techniques.md#12-live-budget-steering).
 
 ---
 
@@ -53,7 +62,7 @@ When fixing a flaky integration, compositor rule, or deployment boundary:
 2. **Strike 2:** If the **same delivery boundary** fails again after a second patch, **stop layering workarounds**.
 3. **Simplify:** Write down the assumption that proved false, remove or bypass one moving part (an extra wrapper, background daemon, cache layer, or indirection), and rerun the smallest end-to-end journey directly.
 
-Adding a third fallback on top of two failed patches almost always turns one bug into an opaque state machine.
+Adding a third fallback on top of two failed patches almost always turns one bug into an opaque state machine. For the live conversational triggers that break loops and shrink scope mid-flight, see [Fresh-Eyes Escalation](./field-prompting-techniques.md#6-fresh-eyes-escalation), [The Anti-Brittleness Pass](./field-prompting-techniques.md#8-anti-brittleness-pass), and [Blast-Radius Snapback](./field-prompting-techniques.md#9-blast-radius-snapback).
 
 ---
 
@@ -70,7 +79,7 @@ Agents routinely confuse *doing nothing* with *being safe*. Separate unrequested
 | No-network sandboxes blocking local tools the user's own shell can run | **5. Concurrent Session Hygiene:** Never discard dirty edits from sibling agents; re-read shared logs before appending and stage only your own files. |
 | Stretching external safety rules to block local, reversible file edits | **6. Live Workload Priority:** Never run heavy test suites, disk scans, or GPU jobs while the operator is in a latency-sensitive full-screen session or live presentation. |
 
-Policy rule: **Safe and doing nothing is failed work.** Deliver requested tools switched on and verified against real requests.
+Policy rule: **Safe and doing nothing is failed work.** Deliver requested tools switched on and verified against real requests (see the [92% queue-freeze postmortem](./agent-failure-modes.md#3-safety-theater-freezing-92-of-an-autonomous-queue) and the one-sentence [Authority Flip](./field-prompting-techniques.md#5-authority-flip)).
 
 ---
 
@@ -82,22 +91,24 @@ Unit tests with fakes are fast and useful for checking pure logic, but they prov
 2. **Validated:** The named **primary user journey** executed against the real runtime and passed.
 3. **Accepted:** An explicit human decision is recorded.
 
-Passing unit tests, linters, or a clean `git status` **cannot** turn an unrun or failing user journey green. In hexagonal runtimes (`domain/`, `ports/`, `application/`, `adapters/`), deterministic mocks (`FakeModel` + `DeterministicClock`) prove bit-identical state transitions *before* attaching an LLM—and an independent verifier then proves the live journey in a clean temporary clone of `HEAD`, writing a SHA-bound receipt **outside** the repository so tool-observed runs (`run passed` / `run FAILED` / `receipt stale`) cannot be confused with self-typed claims (`record only`).
+Passing unit tests, linters, or a clean `git status` **cannot** turn an unrun or failing user journey green. In hexagonal runtimes (see [CognitionState](../workflows/cognitionstate.md)), deterministic mocks (`FakeModel` + `DeterministicClock`) prove bit-identical state transitions *before* attaching an LLM—and an independent verifier then proves the live journey in a clean temporary clone of `HEAD`, writing a SHA-bound receipt **outside** the repository so tool-observed runs (`run passed` / `run FAILED` / `receipt stale`) cannot be confused with self-typed claims (`record only`).
 
 ---
 
-### 5. Anti-Patterns Table
+### 5. Anti-Patterns Index
 
-| What looks smart | What actually breaks |
+Each row links directly to the primary-source audit and raw trace in [Agent Failure Modes](./agent-failure-modes.md) or the relevant Linux guide:
+
+| What looks smart | Why it breaks (and primary receipt) |
 |---|---|
-| Keeping one long-lived coordinator chat so it "remembers everything" | Re-sending 100k+ tokens every turn hits **408:1** input/output ratios (`153.1M` fresh input tokens over `623` turns), draining subscriptions even on cheap tiers. |
-| Downgrading reasoning effort from `max` to `high` to save quota | Thinking tokens are only **6–25%** of burn; you get worse architectural judgment while still paying ~`600k` fresh input tokens per `1%` weekly quota. |
-| Letting sub-agents inherit the parent session's flagship model | Eleven parallel forks can jump a 5-hour quota window from **11% to 89% in 70 minutes**. |
-| Giving every worker every global MCP tool "just in case" | Unused desktop/notification schemas add **~20% input token overhead** (`14.8k` vs `11.9k`) per call and hand GUI control to low-tier workers. |
-| Asking an LLM worker to classify items and also return summary `counts` | Workers produce `31/31` exact per-item labels yet miscount their own totals inside the same JSON payload. |
-| Putting strict behavioral rules in `AGENTS.md` prose alone | Over `30` distracting turns, static rules retain **0/3** owner constraints unless reinforced by host hooks and compact post-compaction briefs. |
-| Inferring remaining quota from local logs or defaulting missing gauges to `0%` | Local logs miss concurrent sessions and cache hits; unverified/stale (`>30 min`) gauges must print `unknown` or `STALE`, never a fake `0%`. |
-| Applying `io.max` bandwidth limits to keep background jobs polite | Holding Btrfs log/commit locks under an `io.max` cap stalls uncapped apps for up to **37 seconds** while NVMe `%util` looks idle; use `AllowedCPUs` and service freezing instead. |
+| Keeping one long-lived coordinator chat so it "remembers everything" | Re-sending huge transcripts drives extreme input/output ratios and drains flat-rate plans — see [Context-Resending Postmortem](./agent-failure-modes.md#1-the-1531m-token-context-resending-trap) & [Simulator](../interactive/context-burn-simulator.md). |
+| Downgrading reasoning effort (`max → high`) instead of resetting sessions | Thinking tokens are a minor fraction of burn; shorten sessions mechanically instead of dulling judgment — see [Postmortem #1](./agent-failure-modes.md#1-the-1531m-token-context-resending-trap). |
+| Letting parallel sub-agents inherit the parent flagship model | Multiplies burn across forks and overshoots lagged provider meters — see [11-Fork Postmortem](./agent-failure-modes.md#2-the-11-fork-70-minute-quota-burn). |
+| Giving every worker every global MCP tool "just in case" | Pads every prompt with unused schema tokens and expands blast radius — see [MCP Schema Diff](./agent-failure-modes.md#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue). |
+| Asking an LLM worker to label items *and* sum summary counts | Models classify accurately yet miscount their own JSON arrays — see [Lying Worker Totals](./agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total). |
+| Relying on `AGENTS.md` prose alone for multi-hour rules | Static prose decays over long runs without host hooks and compaction briefs — see [Host-Hook Postmortem](./agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks). |
+| Defaulting missing or stale quota gauges to `0%` | Masks dead telemetry; enforce two-timestamp freshness and print `STALE`/`unknown` — see [Stale Gauges](./agent-failure-modes.md#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue). |
+| Capping background jobs with Btrfs `io.max` | Holding Btrfs commit locks stalls uncapped foreground apps for tens of seconds; use `AllowedCPUs` and freezing instead — see [Gaming & X3D](../linux/gaming-coexistence-and-x3d.md). |
 
 ## Config and commands
 
@@ -121,7 +132,7 @@ Scripts resolve the active worker dynamically (`fleet get model` or `"@workers.m
 For independent journey verification, run the verifier against a clean temporary clone of `HEAD` and store the receipt outside the repo:
 
 ```bash
-# Example independent journey receipt check (runs against clean HEAD clone)
+# Independent journey receipt check (runs against clean HEAD clone)
 python3 scripts/projectstate_verify.py --receipt --run
 ```
 
@@ -133,9 +144,10 @@ python3 scripts/projectstate_verify.py --receipt --run
 
 ## Further reading
 
-- [The Prompt Armory](./prompt-patterns.md) — concrete copyable prompts implementing these rules
-- [Agent Failure Modes](./agent-failure-modes.md) — full postmortem numbers behind the anti-patterns table
+- [Delegation & Compute Router](../interactive/delegation-router.md) — live interactive decision tree + brief builder
+- [Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md) — live simulation of session guards and parallel waves
+- [Field Prompting Techniques](./field-prompting-techniques.md) — 13 short mid-session steering moves applying these heuristics live
+- [The Prompt Armory](./prompt-patterns.md) — copyable prompts and before/after diffs implementing these rules
+- [Agent Failure Modes](./agent-failure-modes.md) — primary-source audits behind the anti-patterns index
 - [No-BS Glossary & Theses](./no-bs-glossary.md) — sharp definitions and 8 lessons from 4 years of building
 - [Conscious Delegation](../essays/conscious-delegation.md) — why human judgment and automation boundaries belong together
-- [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md) — practical model tiering and fallback setups
-- [Gaming Coexistence & X3D](../linux/gaming-coexistence-and-x3d.md) — why `AllowedCPUs` + service freezing beats `io.max`

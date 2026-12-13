@@ -1,4 +1,13 @@
+---
+title: "StudyDD (Legacy → StudyState)"
+description: "Verouderde StudyDD-handleiding (bewaard voor oude links). Gebruik voor actieve leerrepo's StudyState met FSRS-5 spaced review."
+---
+
 # StudyDD
+
+!!! warning "Verouderde gids — opgevolgd door StudyState"
+    **StudyDD is doorontwikkeld tot [StudyState](../workflows/studystate.md).**
+    Deze pagina blijft bewaard zodat bestaande bladwijzers geen 404 geven. Volg voor actieve leerrepo's met FSRS-5 spaced review, conservatieve beheersingsbeoordeling en 400-dagen-CI-verificatie de nieuwe gids [StudyState](../workflows/studystate.md) en [StudyState_Template](https://github.com/lennertvhoy/StudyState_Template).
 
 ## Samenvatting in één zin
 
@@ -242,5 +251,6 @@ Behandel de telefoon als een herhalingspartner. Doe het belangrijkste leren, het
 
 ## Wat je verder kunt lezen
 
-- Lees de [StateDD-handleiding](statedd.nl.md) om op dezelfde repo-first manier hele projecten te beheren.
-- Lees de [Veiligheidsgrenzen-pagina](../safety/boundaries.nl.md) voor regels die jou en je gegevens beschermen terwijl je een AI-agent gebruikt.
+- Gebruik voor nieuwe leerrepo's de actuele gids [StudyState](../workflows/studystate.md).
+- Lees de verouderde [StateDD-handleiding](statedd.md) of ga meteen door naar [ProjectState v6](../workflows/projectstate.md) voor repo-first projectwerk.
+- Lees de [Veiligheidsgrenzen-pagina](../safety/boundaries.md) voor regels die jou en je gegevens beschermen terwijl je een AI-agent gebruikt.

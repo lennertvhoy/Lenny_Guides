@@ -1,3 +1,8 @@
+---
+title: "Studentenopstelling"
+description: "Bouw een veilige, mobielvriendelijke werkruimte met SSH, Tailscale, Herdr, Termux, StudyState en ProjectState."
+---
+
 # Studentenopstelling
 
 Bouw een veilige, mobielvriendelijke werkruimte om te leren en te bouwen met AI-codingagents.
@@ -8,7 +13,7 @@ Bouw een veilige, mobielvriendelijke werkruimte om te leren en te bouwen met AI-
 - Een privé Tailscale-netwerk, zodat je telefoon je host kan bereiken zonder publieke port forwarding.
 - Herdr als blijvende terminalwerkruimte voor codingagents.
 - Termux op Android als mobiele SSH-client.
-- StudyDD- en StateDD-workflows om leren en projectstatus in de repo te houden.
+- StudyState- en ProjectState-workflows om leren en projectstatus in de repo te houden.
 
 ## Voordat je begint
 
@@ -187,7 +192,7 @@ Je ziet nu dezelfde Herdr-werkruimte als op je laptop.
 !!! tip "Gebruik je telefoon alleen voor korte taken"
     Handig om te controleren of een agent vastzit, een snelle goedkeuring te geven of een handoff te lezen. Grote diffs, merges en beveiligingsbeslissingen horen op een laptop.
 
-## 8. Voeg StudyDD en StateDD toe aan je repo
+## 8. Voeg StudyState en ProjectState toe aan je repo
 
 Maak de minimale bestandsset in je projectroot:
 
@@ -220,7 +225,10 @@ Bewijs dat je een agentworkflow veilig kan starten en afsluiten:
 
 ## Wat nu?
 
-- Lees de gidsen over [Herdr](../guides/herdr.nl.md), [Tailscale](../guides/tailscale.nl.md) en [Termux](../guides/termux.nl.md) voor meer installatiehulp.
-- Lees [StudyDD](../guides/studydd.nl.md) voor repo-first leren.
-- Lees [StateDD](../guides/statedd.nl.md) voor repo-first projectwerk.
-- Lees [Veiligheidsgrenzen](../safety/boundaries.nl.md) voordat je een agent aan echte code laat werken.
+- Lees de gidsen over [Herdr](../guides/herdr.md), [Tailscale](../guides/tailscale.md) en [Termux](../guides/termux.md) voor diepere installatiehulp.
+- Lees [StudyState](../workflows/studystate.md) voor repo-first leren.
+- Lees [ProjectState](../workflows/projectstate.md) voor repo-first projectwerk.
+- Lees [The Mobile Front Door (Engels)](../systems/mobile-front-door.md) om loopback- en Herdr-sessies veilig vanaf je telefoon aan te sturen.
+- Lees [Mullvad VPN and Tailscale (Engels)](../systems/mullvad-and-tailscale.md) als je een commerciële VPN naast Tailscale draait.
+- Lees [Classroom Labs & Checklists (Engels)](../teaching/hands-on-labs-and-checklists.md) voor offline-first labo-checklists en FSRS-5 spaced review.
+- Lees [Veiligheidsgrenzen](../safety/boundaries.md) voordat je een agent aan echte code laat werken.

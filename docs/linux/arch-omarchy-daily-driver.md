@@ -1,3 +1,7 @@
+---
+description: Daily-driver workstation architecture for Arch Linux, Omarchy, and Hyprland 0.55+ Lua configs—covering user-space overlays, warm Catppuccin theming, privilege traps, and reversible udev rules.
+---
+
 # Arch + Omarchy + Hyprland as a Daily Driver
 
 Workstation architecture for running Arch Linux with Omarchy and Hyprland (0.55+ Lua config) without losing your customizations to distro updates or breaking privilege boundaries.
@@ -28,7 +32,7 @@ The reliable middle ground is **opinionated base + strict user-space overlay**: 
 Four years of hopping across Windows, NixOS, immutable Fedora (`rpm-ostree` + `distrobox` + Flatpaks + Podman), and Arch converged on one rule: **keep the base reversible and inspectable, not frozen behind an abstraction you have to fight at 3 a.m.**
 
 - **From Windows:** Never store local workstation state only inside GUI settings panels. Keep configs as plain files you can diff, roll back with Btrfs snapshots, and validate from a terminal.
-- **From NixOS / `rpm-ostree`:** Declarative rollbacks are genuinely valuable, but Btrfs root/home snapshots paired with explicit user overlays in `~/.config/` give you the same safety net without forcing every one-off C daemon, `udev` rule, or Proton tweak through a custom derivation or `rpm-ostree` layering rebuild.
+- **From NixOS / `rpm-ostree`:** Declarative rollbacks are genuinely valuable (see the archived [`nixos-homelab`](https://github.com/lennertvhoy/nixos-homelab) tour), but Btrfs root/home snapshots paired with explicit user overlays in `~/.config/` give you the same safety net without forcing every one-off C daemon, `udev` rule, or Proton tweak through a custom derivation or `rpm-ostree` layering rebuild.
 - **From manual Arch ricing:** Start from a maintained baseline (Omarchy) so fonts, portals, lockscreen, and UWSM session plumbing work out of the box, then override only the deltas you actually care about.
 
 ### The privilege trap: Quickshell plugins, hooks, and the `docker` group
@@ -87,6 +91,25 @@ sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=bl
 cat /sys/block/nvme0n1/queue/scheduler
 ```
 
+### 5. Synchronized warm theming (`omarchy-warm-catppuccin-theme`)
+
+Custom themes drop cleanly into `~/.config/omarchy/themes/<name>/` with a single `colors.toml` source of truth that updates Hyprland borders, bar widgets, Neovim, and terminals together. [`omarchy-warm-catppuccin-theme`](https://github.com/lennertvhoy/omarchy-warm-catppuccin-theme) shifts standard Catppuccin Mocha onto warm charcoal and restrained amber accents:
+
+```bash
+# Install and apply the warm Catppuccin user theme overlay
+git clone https://github.com/lennertvhoy/omarchy-warm-catppuccin-theme.git \
+  ~/.config/omarchy/themes/warm-catppuccin
+omarchy-theme-set warm-catppuccin
+```
+
+```toml
+# Core palette anchors in colors.toml (warm charcoal + amber, zero neon)
+accent     = "#d9a441"   # restrained warm amber
+background = "#181715"   # warm charcoal base
+foreground = "#e6e0d6"   # soft paper ink
+selection  = "#2d2a25"   # subtle elevated surface
+```
+
 ## Failure modes and honest limits
 
 - **Hyprland Lua event breaks across minor releases:** In Hyprland 0.56 to 0.57 (PR `#16221`), `workspace.created` was renamed to `workspace.created_early`, shifting `workspace.created` to fire later. Upgrading Hyprland ahead of shell Lua reconcilers breaks workspace tracking and scratchpads. Gate major compositor bumps by testing your `~/.config/hypr/*.lua` files inside a nested headless Hyprland session before rebooting your main desktop.
@@ -99,4 +122,6 @@ cat /sys/block/nvme0n1/queue/scheduler
 - [Gaming Coexistence & X3D](gaming-coexistence-and-x3d.md)
 - [Encrypted Backups, Btrfs Traps & Disk-Creep Survival](backups-and-disk-survival.md)
 - [Headless Agent Desktop](../safety/headless-agent-desktop.md)
+- [`omarchy-warm-catppuccin-theme` on GitHub](https://github.com/lennertvhoy/omarchy-warm-catppuccin-theme) — warm Catppuccin Mocha palette for Omarchy
+- [`nixos-homelab` (Archived)](https://github.com/lennertvhoy/nixos-homelab) — earlier declarative Linux experiment
 - [Hyprland Lua Config Wiki](https://wiki.hypr.land/)

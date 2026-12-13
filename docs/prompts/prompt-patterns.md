@@ -1,14 +1,65 @@
+---
+description: Copy-pasteable prompt patterns and concrete before/after prompt diffs for coding agents—preventing sycophancy, scope drift, and unverified done claims across CLI tools.
+---
+
 # The Prompt Armory: Copy-Pasteable Patterns That Hold Under Pressure
 
-Prompt templates for repo-first coding agents, built to prevent sycophancy, scope drift, and unverified "done" claims across CLI and chat workflows.
+Prompt templates and concrete **before/after diffs** for repo-first coding agents, built to prevent sycophancy, scope drift, and unverified "done" claims across CLI and chat workflows.
+
+!!! tip "Looking for live mid-session steering moves?"
+    This page is your **Turn-0 formal blueprint library**. For short 10–35 word **Turn-N cockpit moves** mined from 129 real sessions (median 17 words), see **[Field Prompting Techniques](./field-prompting-techniques.md)**.
 
 ## Problem
 
 Open-ended prompts ("fix the auth bug and clean up anything else you see") fail predictably. Without explicit boundaries, agents guess missing architecture, rewrite unrelated files, echo your assumptions back to you, and declare victory after running a narrow unit test while the real application remains broken or unbuilt.
 
-In controlled handoff evaluations (`n=3` chains across 30 distracting prompts), smaller models following generic instructions claimed tasks were complete while hidden checks still failed in **3 of 3 chains**. Good prompts fix this by locking scope, forcing negative evidence discipline, and separating the builder from the reviewer.
+For the measured failure data behind these guards (including `0/3 → 3/3` constraint retention with host hooks and overnight blind-verifier catches), see [Agent Failure Modes](./agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks).
 
-## What actually works
+## Three Concrete Before / After Prompt Diffs
+
+### Diff 1 — Bounded Refactor (Stopping Scope Drift & Unverified Claims)
+
+```diff
+- Clean up scripts/parse_logs.py and improve error handling while you're in there.
+- Make sure tests pass.
++ Task: Fix malformed-UTF8 handling in scripts/parse_logs.py.
++ Scope: Edit ONLY scripts/parse_logs.py and tests/test_parse_logs.py.
++ Non-goals: Do NOT reformat unrelated functions, rename public symbols, or touch CI configs.
++ Verification: Run `pytest -v tests/test_parse_logs.py` after final edit and paste raw stdout + exit code.
++ Report: Changed file list, 1-line root cause, and verbatim test summary (<150 words).
+```
+
+*Observed difference:* The vague prompt invites a 9-file cleanup diff and a polite `"tests look good"`; the contract-pinned prompt keeps the diff to 2 files and produces an auditable command output.
+
+### Diff 2 — Regression Triage (Proving Runtime Identity Before Patching)
+
+```diff
+- My local MCP daemon stopped responding after the last commit. Fix it.
++ Investigate the unresponsive MCP daemon in READ-ONLY mode. Do NOT edit files yet.
++ 1. Prove runtime identity: exact repo path, `git rev-parse --short HEAD`, running PID, and listening socket path.
++ 2. Confirm whether the running process was restarted after the latest commit.
++ 3. Capture verbatim error lines from the socket check (`krita-mcp --check` or `journalctl --user -n 40`).
++ Stop after listing up to 3 candidate root causes ranked by evidence (label guesses `not proven`).
+```
+
+*Observed difference:* Stops agents from blindly rewriting working Python code when the actual cause is a stale pre-commit daemon PID or a lingering socket file.
+
+### Diff 3 — Slice Closure (Replacing Self-Certification With an Artifact Ledger)
+
+```diff
+- Review my branch and tell me if it's ready to ship.
++ Independent verification only (ignore prior summaries).
++ 1. Run `git status` and `git diff --stat origin/main...HEAD`.
++ 2. Execute `python3 scripts/projectstate_verify.py --receipt --run` on a clean HEAD clone.
++ 3. Return a claim ledger: `<criterion> -> <exact command/file observed> -> PASS | FAIL | NOT PROVEN`.
++ Final status must be `validated` or `failed` (never `accepted`; a human decides acceptance).
+```
+
+*Observed difference:* Eliminates sycophantic `"LGTM!"` replies and forces every single claim to point at a concrete command or file on disk.
+
+---
+
+## Copy-Paste Pattern Library
 
 Each pattern below is ready to copy into a fresh session. Pick the one matching the boundary you need to enforce.
 
@@ -219,32 +270,41 @@ For every finding, cite `file:line` or exact command output. If a check could no
 
 **Why it works:** General review prompts look for syntax bugs and style nits. Naming the concrete failure classes—unrequested gates, open-stdin hangs, lying totals, and stale gauges—directs attention straight to the operational bugs that survive unit tests.
 
-## Config and commands
+## Config and commands (Adapting Across Agent CLIs)
 
-When invoking a headless CLI worker with one of the briefs above, close standard input and restrict tool schemas so the subprocess does not hang on EOF or waste context on desktop/GUI tools:
+Every headless CLI runner needs closed standard input (`< /dev/null`) so subprocesses never hang waiting for EOF (see [Open-Stdin Subprocess Hangs](./agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)):
 
 ```bash
-# Always close stdin (< /dev/null) on non-interactive agent runs
+# OpenCode (bulk worker lane with scoped MCP profile)
 opencode run "$(cat brief.txt)" --agent flash-bulk --auto --format json < /dev/null > worker-raw.json
+
+# Claude Code (non-interactive print mode with explicit cheap model)
+claude -p "$(cat brief.txt)" --model sonnet --output-format json < /dev/null > worker-raw.json
+
+# Codex CLI (non-interactive exec mode)
+codex exec "$(cat brief.txt)" < /dev/null > worker-raw.txt
+
+# Local Ollama (offline zero-quota draft or classification)
+ollama run phi3 < brief.txt > worker-raw.txt
 ```
 
-If you store these patterns in a repo under `prompts/` or a shared skill folder, verify that no stale model IDs or unquoted YAML colons crept into skill metadata before automating them:
+Quick check to catch unclosed non-interactive runs in shell scripts:
 
 ```bash
-# Quick check for hardcoded model names or unclosed subprocess invocations in scripts
-rg -n 'opencode run' scripts/ | grep -v '/dev/null' || echo "All non-interactive runs close stdin"
+rg -n '(opencode run|claude -p|codex exec)' scripts/ | grep -v '/dev/null' || echo "All non-interactive runs close stdin"
 ```
 
 ## Failure modes and honest limits
 
-- **Static prompts decay over long chats:** In controlled tests across 30 intervening prompts, static `AGENTS.md` instructions alone dropped to **0/3** retention on chat-only owner constraints on both `haiku` and `sonnet`. Keep prompt rules paired with host hooks (startup/post-compaction briefs and pre-stop checks) and short sessions.
-- **Prompts cannot fix runtime bugs:** A well-written verification prompt still produces garbage if the worker counts items in prose instead of Python, or if a daemon crashes silently on a `tmp` file race. Put counting, sorting, and validation in deterministic scripts.
+- **Static prompts decay over long chats:** Static `AGENTS.md` instructions alone decay across long sessions without mechanical reinforcement (see the [0/3 → 3/3 hook postmortem](./agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)). Pair these patterns with host hooks and short sessions.
+- **Prompts cannot fix runtime bugs:** A strict verification prompt still fails if the worker computes arithmetic in prose instead of Python, or if a daemon races on fixed temp files.
 - **Prompts are not acceptance:** Even the strictest verifier prompt only establishes `validated` state. Whether a feature actually solves the human's problem remains a human decision.
 
 ## Further reading
 
-- [Agent Failure Modes](./agent-failure-modes.md) — measured postmortems behind each guard in these prompts
+- [Field Prompting Techniques](./field-prompting-techniques.md) — 13 surgical Turn-N steering moves mined from 129 real sessions (median 17 words)
+- [Agent Failure Modes](./agent-failure-modes.md) — primary-source audits and postmortems behind each guard
+- [Delegation & Compute Router](../interactive/delegation-router.md) — interactive tool generating scoped briefs automatically
 - [Decisions & Heuristics](./decisions-and-heuristics.md) — routing ladder, Two-Strike Simplification, and hard limits vs. red tape
 - [ProjectState](../workflows/projectstate.md) — repo-first governance files (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `evidence/`)
 - [Wave Orchestration](../workflows/wave-orchestration.md) — coordinating parallel read-only and disjoint write agents
-- [Boundaries](../safety/boundaries.md) — baseline repo, secret, and command hygiene

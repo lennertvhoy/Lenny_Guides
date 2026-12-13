@@ -2,9 +2,17 @@
 
 Practical field manual for AI coding workflows, prompts and failure postmortems, Arch/Wayland Linux systems, local AI infrastructure, teaching labs, and *The Last Light*.
 
-**Live site:** https://lennertvhoy.github.io/Lenny_Guides/
+**Live Field Manual:** [lennertvhoy.github.io/Lenny_Guides](https://lennertvhoy.github.io/Lenny_Guides/) · **Open Engineering Workshop:** [lennertvhoy.github.io](https://lennertvhoy.github.io/) · ***The Last Light* (Book):** [lennertvhoy.github.io/Lenny_Guides/book](https://lennertvhoy.github.io/Lenny_Guides/book/)
 
-> Consolidates the original `Lenny_Guides` repository, four years of hands-on AI/Linux/systems notes, and *The Last Light* into a single bilingual publication.
+> Consolidates the original `Lenny_Guides` repository, four years of hands-on AI/Linux/systems notes, four interactive browser labs, and *The Last Light* into a single bilingual open engineering knowledge base.
+
+## Interactive Labs & *The Last Light*
+
+- **[Context-Burn & Quota Simulator](https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/)** — interactive model of coordinator token burn, multi-fork meltdowns, telemetry lag, and checkpoint guards.
+- **[FSRS-5 Readiness Visualizer](https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/)** — explore 19-parameter FSRS-5 memory decay, conservative readiness gates, and 400-day clock offsets.
+- **[Delegation & Compute Router](https://lennertvhoy.github.io/Lenny_Guides/interactive/delegation-router/)** — decision tool for choosing the cheapest safe execution lane and generating scoped worker briefs.
+- **[2022–2026 Builder Timeline](https://lennertvhoy.github.io/Lenny_Guides/interactive/timeline/)** — filterable archive of dated milestones, experiments, and receipts across four years of tooling.
+- ***[The Last Light](https://lennertvhoy.github.io/Lenny_Guides/book/)*** — open 22-chapter book (~134k words + 7 appendices) on cognitive debt, verification, and conscious delegation.
 
 ## Structure
 

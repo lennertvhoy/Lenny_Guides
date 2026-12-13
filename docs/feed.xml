@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Lenny Guides — Field Manual</title>
+  <subtitle>Practical field manual for repo-native AI coding workflows, Linux systems, local AI, interactive labs, and The Last Light.</subtitle>
+  <link href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml" rel="self" type="application/atom+xml" />
+  <link href="https://lennertvhoy.github.io/Lenny_Guides/" rel="alternate" type="text/html" />
+  <id>https://lennertvhoy.github.io/Lenny_Guides/</id>
+  <updated>2026-12-08T18:00:00Z</updated>
+  <author>
+    <name>Lennert Van Hoyweghen</name>
+    <uri>https://lennertvhoy.github.io/</uri>
+  </author>
+
+  <entry>
+    <title>Interactive Lab: Context-Burn &amp; Quota-Trap Simulator</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/</id>
+    <updated>2026-12-08T18:00:00Z</updated>
+    <summary>Reproduce the 153.1M-token coordinator context-resending trap, 11-fork flagship inheritance meltdowns, and 15-minute quota telemetry lag—and test mechanical 120-turn checkpoint guards live.</summary>
+  </entry>
+
+  <entry>
+    <title>Interactive Lab: FSRS-5 Memory Decay &amp; StudyState Readiness Visualizer</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/</id>
+    <updated>2026-12-08T18:00:00Z</updated>
+    <summary>Exact 19-parameter FSRS-5 forgetting curve visualizer ported from StudyState_Template with conservative mastery gating, 400-day clock-offset time travel, and live inspectable YAML state.</summary>
+  </entry>
+
+  <entry>
+    <title>CognitionState: Deterministic Hexagonal Runtime for Cognitive-Architecture Research</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/workflows/cognitionstate/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/workflows/cognitionstate/</id>
+    <updated>2026-12-08T17:30:00Z</updated>
+    <summary>Field guide to cognitionstate-template covering canonical cognition/ vs. git-ignored runtime/current/ boundaries, untrusted-percept quarantine, default-deny action gates, and bit-identical FakeModel traces.</summary>
+  </entry>
+
+  <entry>
+    <title>The Postmortem Museum: Primary-Source SQLite Audits, Blind-Verifier Ledgers &amp; MCP Diffs</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/prompts/agent-failure-modes/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/prompts/agent-failure-modes/</id>
+    <updated>2026-12-08T17:00:00Z</updated>
+    <summary>Anonymized primary-source artifacts behind measured AI coding failures: SQLite token-audit queries, 0/3 to 3/3 host-hook evaluations, the 01:51:57 blind-verifier catch, and before/after MCP schema diffs.</summary>
+  </entry>
+
+  <entry>
+    <title>2022–2026 Builder Timeline: 30+ Dated Engineering Milestones</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/interactive/timeline/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/interactive/timeline/</id>
+    <updated>2026-12-08T16:30:00Z</updated>
+    <summary>Enriched four-year chronological archive spanning 2023 PGP checksums and PowerShell CIDR scripts, 2024 multi-agent bake-offs, 2025 ROCm/Scanpy/VLSM milestones, and 2026 Arch/Omarchy local-first tools.</summary>
+  </entry>
+
+  <entry>
+    <title>The Last Light: Curated Reading Tracks &amp; Almanac Bridges</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/book/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/book/</id>
+    <updated>2026-12-08T16:00:00Z</updated>
+    <summary>Full 22-chapter open book (~134,300 words, CC BY-SA 4.0) with word counts, reading times, three curated entry tracks (Executive Spine, Engineer's Track, Educator's Track), and links to live labs.</summary>
+  </entry>
+
+  <entry>
+    <title>Sub-Compositor Raw Accel on Wayland (evdev to uinput)</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/linux/wayland-raw-accel-and-input/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/linux/wayland-raw-accel-and-input/</id>
+    <updated>2026-12-08T15:30:00Z</updated>
+    <summary>Zero-dependency C userspace mouse acceleration daemon for Wayland and XWayland with uaccess udev rules, Hyprland auto-switching, sub-ms hop latency stats, and a playable 3D aim benchmark.</summary>
+  </entry>
+
+  <entry>
+    <title>Local Neural TTS on AMD ROCm (Zero Cloud, Zero Idle VRAM)</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/</id>
+    <updated>2026-12-08T15:00:00Z</updated>
+    <summary>Socket-activated AMD ROCm VoxCPM2 neural TTS daemon with kv_cache=1024 speedups (RTF 0.38–0.42), 16 GiB VRAM admission guard, SpeechML normalization, and Whisper WER benchmarks.</summary>
+  </entry>
+</feed>

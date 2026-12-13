@@ -1,6 +1,10 @@
+---
+description: Interactive Conscious Delegation and compute-lane router. Toggle stakes, reversibility, privacy, repetitiveness, and your verification Map to get an instant lane verdict and copyable narrow brief.
+---
+
 # Interactive Tool: Conscious Delegation & Compute Router
 
-Use this decision router before starting a task with AI. Toggle stakes, reversibility, privacy sensitivity, repetitiveness, and your ability to verify the result to get a **Conscious Delegation** verdict, an **optimal compute lane**, and a copyable narrow-brief prompt template.
+Use this decision router before starting a task with AI. Toggle stakes, reversibility, privacy sensitivity, repetitiveness, and your ability to verify the result to get a **Conscious Delegation** verdict, an **optimal compute lane**, and a copyable narrow-brief prompt template—updating live alongside the controls.
 
 For the underlying framework, read [Appendix A: Conscious Delegation Decision Tree](../book/appendix-a-decision-tree.md) and [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md).
 
@@ -14,21 +18,26 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
   color: var(--md-default-fg-color, #e6e8ec);
 }
 .dr-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 0.65rem;
+  align-items: start;
+  margin-bottom: 0.9rem;
   padding-bottom: 0.85rem;
   border-bottom: 1px solid var(--editorial-rule, #252930);
 }
 .dr-presets-label {
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--md-default-fg-color--lighter, #8b93a0);
-  align-self: center;
-  margin-right: 0.25rem;
+  letter-spacing: 0.05em;
+  color: var(--md-default-fg-color--lighter, #939ba8);
+  padding-top: 0.32rem;
+}
+.dr-presets-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
 }
 .dr-preset-btn {
   background: var(--md-default-bg-color, #141619);
@@ -37,21 +46,82 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
   border-radius: 3px;
   padding: 0.28rem 0.6rem;
   font-size: 0.72rem;
+  font-weight: 600;
   cursor: pointer;
   font-family: inherit;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
 }
-.dr-preset-btn:hover {
-  border-color: var(--md-accent-fg-color, #d99b26);
-  color: var(--md-accent-fg-color, #d99b26);
+.dr-preset-btn:hover,
+.dr-preset-btn[aria-pressed="true"] {
+  border-color: var(--md-accent-fg-color, #d9a441);
+  color: var(--md-accent-fg-color, #d9a441);
+  background: var(--md-accent-fg-color--transparent, rgba(217, 164, 65, 0.14));
 }
-.dr-task-row {
-  margin-bottom: 1rem;
+.dr-mobile-bar {
+  display: none;
+  margin-bottom: 0.85rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--md-default-bg-color, #141619);
+  border: 1px solid var(--editorial-border, #2a2e35);
+  border-left: 3px solid var(--md-accent-fg-color, #d9a441);
+  border-radius: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.dr-mobile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.dr-mobile-k {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--md-default-fg-color--lighter, #939ba8);
+}
+.dr-mobile-v {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--md-accent-fg-color, #d9a441);
+  line-height: 1.3;
+}
+.dr-mobile-lane {
+  font-size: 0.71rem;
+  color: var(--md-default-fg-color--light, #b6bcc6);
+}
+.dr-jump-link {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--md-accent-fg-color, #d9a441) !important;
+  text-decoration: none !important;
+  border: 1px solid var(--md-accent-fg-color, #d9a441);
+  border-radius: 3px;
+  padding: 0.22rem 0.55rem;
+  white-space: nowrap;
+}
+.dr-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+  gap: 1rem;
+  align-items: start;
+}
+.dr-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.dr-right {
+  position: sticky;
+  top: 4.5rem;
 }
 .dr-task-label {
   display: block;
   font-size: 0.74rem;
   font-weight: 600;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.32rem;
   color: var(--md-default-fg-color--light, #b6bcc6);
 }
 .dr-task-input {
@@ -62,41 +132,45 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
   border: 1px solid var(--editorial-border, #2a2e35);
   border-radius: 3px;
   padding: 0.48rem 0.65rem;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-family: inherit;
 }
 .dr-task-input:focus {
   outline: none;
-  border-color: var(--md-accent-fg-color, #d99b26);
+  border-color: var(--md-accent-fg-color, #d9a441);
 }
 .dr-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 0.85rem;
-  margin-bottom: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 .dr-group {
   background: var(--md-default-bg-color, #141619);
   border: 1px solid var(--editorial-border, #2a2e35);
   border-radius: 4px;
-  padding: 0.75rem;
+  padding: 0.68rem 0.75rem;
+}
+.dr-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.45rem;
 }
 .dr-group-title {
   font-size: 0.75rem;
   font-weight: 700;
-  margin-bottom: 0.15rem;
   color: var(--md-default-fg-color, #e6e8ec);
 }
 .dr-group-sub {
   font-size: 0.68rem;
-  color: var(--md-default-fg-color--lighter, #8b93a0);
-  margin-bottom: 0.55rem;
-  line-height: 1.35;
+  color: var(--md-default-fg-color--lighter, #939ba8);
 }
 .dr-opts {
   display: flex;
   flex-direction: column;
-  gap: 0.32rem;
+  gap: 0.28rem;
 }
 .dr-opt-btn {
   text-align: left;
@@ -104,57 +178,61 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
   color: var(--md-default-fg-color--light, #b6bcc6);
   border: 1px solid var(--editorial-border, #2a2e35);
   border-radius: 3px;
-  padding: 0.38rem 0.55rem;
-  font-size: 0.74rem;
+  padding: 0.34rem 0.52rem;
+  font-size: 0.73rem;
   cursor: pointer;
   font-family: inherit;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 .dr-opt-btn:hover {
-  border-color: var(--md-accent-fg-color, #d99b26);
+  border-color: var(--md-accent-fg-color, #d9a441);
 }
 .dr-opt-btn[aria-pressed="true"] {
-  background: var(--md-accent-fg-color--transparent, rgba(217, 155, 38, 0.14));
-  border-color: var(--md-accent-fg-color, #d99b26);
+  background: var(--md-accent-fg-color--transparent, rgba(217, 164, 65, 0.14));
+  border-color: var(--md-accent-fg-color, #d9a441);
   color: var(--md-default-fg-color, #e6e8ec);
   font-weight: 600;
 }
 .dr-result {
   background: var(--md-default-bg-color, #141619);
   border: 1px solid var(--editorial-border, #2a2e35);
-  border-left: 3px solid var(--md-accent-fg-color, #d99b26);
+  border-left: 3px solid var(--md-accent-fg-color, #d9a441);
   border-radius: 4px;
-  padding: 0.95rem 1rem;
+  padding: 0.9rem 0.95rem;
+  scroll-margin-top: 5rem;
 }
 .dr-badges {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-bottom: 0.75rem;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 0.72rem;
 }
 .dr-badge {
   border: 1px solid var(--editorial-border, #2a2e35);
   background: var(--editorial-surface, #1b1e23);
   border-radius: 3px;
-  padding: 0.35rem 0.65rem;
+  padding: 0.42rem 0.65rem;
 }
 .dr-badge-k {
   display: block;
   font-size: 0.64rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--md-default-fg-color--lighter, #8b93a0);
+  color: var(--md-default-fg-color--lighter, #939ba8);
 }
 .dr-badge-v {
   display: block;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: var(--md-accent-fg-color, #d99b26);
+  color: var(--md-accent-fg-color, #d9a441);
+  line-height: 1.3;
+  margin-top: 0.1rem;
 }
 .dr-reasons {
-  margin: 0.45rem 0 0.9rem 1.15rem;
+  margin: 0.45rem 0 0.85rem 1.15rem;
   padding: 0;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--md-default-fg-color--light, #b6bcc6);
 }
 .dr-reasons li {
@@ -164,126 +242,195 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   margin-bottom: 0.4rem;
 }
 .dr-brief-title {
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 700;
   color: var(--md-default-fg-color, #e6e8ec);
 }
 .dr-copy-btn {
   background: transparent;
-  color: var(--md-accent-fg-color, #d99b26);
-  border: 1px solid var(--md-accent-fg-color, #d99b26);
+  color: var(--md-accent-fg-color, #d9a441);
+  border: 1px solid var(--md-accent-fg-color, #d9a441);
   border-radius: 3px;
   padding: 0.24rem 0.65rem;
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .dr-copy-btn:hover {
-  background: var(--md-accent-fg-color, #d99b26);
-  color: var(--md-default-bg-color, #141619);
+  background: var(--md-accent-fg-color, #d9a441);
+  color: #101215;
+}
+[data-md-color-scheme="default"] .dr-copy-btn:hover {
+  color: #ffffff;
 }
 .dr-brief-box {
   width: 100%;
   box-sizing: border-box;
-  min-height: 175px;
+  min-height: 185px;
   background: var(--md-code-bg-color, #1b1e23);
   color: var(--md-code-fg-color, #e6e8ec);
   border: 1px solid var(--editorial-border, #2a2e35);
   border-radius: 3px;
   padding: 0.65rem;
   font-family: "Roboto Mono", monospace;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   line-height: 1.5;
   resize: vertical;
+}
+.dr-noscript {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px dashed var(--editorial-border, #2a2e35);
+  border-radius: 3px;
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light, #b6bcc6);
+}
+@media (max-width: 960px) {
+  .dr-split {
+    grid-template-columns: 1fr;
+  }
+  .dr-right {
+    position: static;
+  }
+  .dr-mobile-bar {
+    display: flex;
+  }
+}
+@media (max-width: 600px) {
+  .dr-wrap {
+    padding: 0.85rem;
+  }
+  .dr-presets {
+    grid-template-columns: 1fr;
+  }
+  .dr-presets-label {
+    padding-top: 0;
+  }
 }
 </style>
 
 <div class="dr-wrap" id="dr-app">
   <div class="dr-presets">
-    <span class="dr-presets-label">Examples:</span>
-    <button type="button" class="dr-preset-btn" data-preset="rename">Rename 300 logs</button>
-    <button type="button" class="dr-preset-btn" data-preset="tests">Draft unit tests</button>
-    <button type="button" class="dr-preset-btn" data-preset="kernel">Debug routing drop</button>
-    <button type="button" class="dr-preset-btn" data-preset="secrets">Audit .env / PII</button>
-    <button type="button" class="dr-preset-btn" data-preset="outbound">Send external reply</button>
-  </div>
-  <div class="dr-task-row">
-    <label class="dr-task-label" for="dr-task-text">Task summary (inserted into the brief template)</label>
-    <input class="dr-task-input" id="dr-task-text" type="text" value="Refactor the log parser in scripts/parse_logs.py and add unit tests" />
-  </div>
-  <div class="dr-grid">
-    <div class="dr-group" data-dim="stakes">
-      <div class="dr-group-title">1. Task Stakes</div>
-      <div class="dr-group-sub">Blast radius if the output is subtly wrong.</div>
-      <div class="dr-opts">
-        <button type="button" class="dr-opt-btn" data-val="low" aria-pressed="false">Low — local draft, formatting, non-critical</button>
-        <button type="button" class="dr-opt-btn" data-val="medium" aria-pressed="true">Medium — real codebase, config, or study asset</button>
-        <button type="button" class="dr-opt-btn" data-val="high" aria-pressed="false">High — production, security, money, safety, grading</button>
-      </div>
-    </div>
-    <div class="dr-group" data-dim="reversibility">
-      <div class="dr-group-title">2. Reversibility</div>
-      <div class="dr-group-sub">Cost of rolling back a mistake.</div>
-      <div class="dr-opts">
-        <button type="button" class="dr-opt-btn" data-val="reversible" aria-pressed="true">Easy undo — git branch, VM snapshot, local files</button>
-        <button type="button" class="dr-opt-btn" data-val="costly" aria-pressed="false">Costly undo — schema migration, long rebuild</button>
-        <button type="button" class="dr-opt-btn" data-val="irreversible" aria-pressed="false">Irreversible — outbound send, publish, pay, wipe</button>
-      </div>
-    </div>
-    <div class="dr-group" data-dim="privacy">
-      <div class="dr-group-title">3. Privacy Sensitivity</div>
-      <div class="dr-group-sub">What data the task touches.</div>
-      <div class="dr-opts">
-        <button type="button" class="dr-opt-btn" data-val="public" aria-pressed="false">Public / synthetic — safe to share anywhere</button>
-        <button type="button" class="dr-opt-btn" data-val="internal" aria-pressed="true">Internal code/docs — no secrets or PII</button>
-        <button type="button" class="dr-opt-btn" data-val="restricted" aria-pressed="false">Restricted — secrets, tokens, PII, employer data</button>
-      </div>
-    </div>
-    <div class="dr-group" data-dim="repetitiveness">
-      <div class="dr-group-title">4. Repetitiveness &amp; Shape</div>
-      <div class="dr-group-sub">Can rules express it, or does it need judgment?</div>
-      <div class="dr-opts">
-        <button type="button" class="dr-opt-btn" data-val="deterministic" aria-pressed="false">Deterministic — exact rules, counts, renames</button>
-        <button type="button" class="dr-opt-btn" data-val="repeatable" aria-pressed="true">Repeatable — structured boilerplate or checks</button>
-        <button type="button" class="dr-opt-btn" data-val="novel" aria-pressed="false">Novel / diagnostic — causal root-cause, design</button>
-      </div>
-    </div>
-    <div class="dr-group" data-dim="map">
-      <div class="dr-group-title">5. Your Map (Verification)</div>
-      <div class="dr-group-sub">Can you spot errors without trusting the AI?</div>
-      <div class="dr-opts">
-        <button type="button" class="dr-opt-btn" data-val="fast" aria-pressed="true">Yes — can verify faster than doing it manually</button>
-        <button type="button" class="dr-opt-btn" data-val="slow" aria-pressed="false">Partial — verifying takes as long as doing it</button>
-        <button type="button" class="dr-opt-btn" data-val="none" aria-pressed="false">No Map — learning from scratch / cannot verify</button>
-      </div>
+    <span class="dr-presets-label">Examples</span>
+    <div class="dr-presets-list" role="group" aria-label="Task presets">
+      <button type="button" class="dr-preset-btn" data-preset="rename" aria-pressed="false">Rename 300 logs</button>
+      <button type="button" class="dr-preset-btn" data-preset="tests" aria-pressed="false">Draft unit tests</button>
+      <button type="button" class="dr-preset-btn" data-preset="kernel" aria-pressed="false">Debug routing drop</button>
+      <button type="button" class="dr-preset-btn" data-preset="secrets" aria-pressed="false">Audit .env / PII</button>
+      <button type="button" class="dr-preset-btn" data-preset="outbound" aria-pressed="false">Send external reply</button>
     </div>
   </div>
-  <div class="dr-result" aria-live="polite">
-    <div class="dr-badges">
-      <div class="dr-badge">
-        <span class="dr-badge-k">Conscious Delegation Verdict</span>
-        <span class="dr-badge-v" id="dr-verdict">—</span>
-      </div>
-      <div class="dr-badge">
-        <span class="dr-badge-k">Optimal Compute Lane</span>
-        <span class="dr-badge-v" id="dr-lane">—</span>
-      </div>
+
+  <div class="dr-mobile-bar" aria-live="polite">
+    <div class="dr-mobile-meta">
+      <span class="dr-mobile-k">Live Verdict</span>
+      <span class="dr-mobile-v" id="dr-mobile-verdict">—</span>
+      <span class="dr-mobile-lane" id="dr-mobile-lane">—</span>
     </div>
-    <ul class="dr-reasons" id="dr-reasons"></ul>
-    <div class="dr-brief-head">
-      <span class="dr-brief-title">Copyable Narrow-Brief Prompt / Action Template</span>
-      <button type="button" class="dr-copy-btn" id="dr-copy">Copy brief</button>
-    </div>
-    <textarea class="dr-brief-box" id="dr-brief" readonly></textarea>
+    <a class="dr-jump-link" href="#dr-result-card">Brief ↓</a>
   </div>
+
+  <div class="dr-split">
+    <div class="dr-left">
+      <div class="dr-task-row">
+        <label class="dr-task-label" for="dr-task-text">Task summary (inserted into the brief template)</label>
+        <input class="dr-task-input" id="dr-task-text" type="text" value="Refactor the log parser in scripts/parse_logs.py and add unit tests" />
+      </div>
+      <div class="dr-grid">
+        <div class="dr-group" data-dim="stakes">
+          <div class="dr-group-head">
+            <span class="dr-group-title">1. Task Stakes</span>
+            <span class="dr-group-sub">Blast radius if subtly wrong</span>
+          </div>
+          <div class="dr-opts">
+            <button type="button" class="dr-opt-btn" data-val="low" aria-pressed="false">Low — local draft, formatting, non-critical</button>
+            <button type="button" class="dr-opt-btn" data-val="medium" aria-pressed="true">Medium — real codebase, config, or study asset</button>
+            <button type="button" class="dr-opt-btn" data-val="high" aria-pressed="false">High — production, security, money, safety, grading</button>
+          </div>
+        </div>
+        <div class="dr-group" data-dim="reversibility">
+          <div class="dr-group-head">
+            <span class="dr-group-title">2. Reversibility</span>
+            <span class="dr-group-sub">Cost of rolling back a mistake</span>
+          </div>
+          <div class="dr-opts">
+            <button type="button" class="dr-opt-btn" data-val="reversible" aria-pressed="true">Easy undo — git branch, VM snapshot, local files</button>
+            <button type="button" class="dr-opt-btn" data-val="costly" aria-pressed="false">Costly undo — schema migration, long rebuild</button>
+            <button type="button" class="dr-opt-btn" data-val="irreversible" aria-pressed="false">Irreversible — outbound send, publish, pay, wipe</button>
+          </div>
+        </div>
+        <div class="dr-group" data-dim="privacy">
+          <div class="dr-group-head">
+            <span class="dr-group-title">3. Privacy Sensitivity</span>
+            <span class="dr-group-sub">What data the task touches</span>
+          </div>
+          <div class="dr-opts">
+            <button type="button" class="dr-opt-btn" data-val="public" aria-pressed="false">Public / synthetic — safe to share anywhere</button>
+            <button type="button" class="dr-opt-btn" data-val="internal" aria-pressed="true">Internal code/docs — no secrets or PII</button>
+            <button type="button" class="dr-opt-btn" data-val="restricted" aria-pressed="false">Restricted — secrets, tokens, PII, regulated data</button>
+          </div>
+        </div>
+        <div class="dr-group" data-dim="repetitiveness">
+          <div class="dr-group-head">
+            <span class="dr-group-title">4. Repetitiveness &amp; Shape</span>
+            <span class="dr-group-sub">Rules vs. judgment</span>
+          </div>
+          <div class="dr-opts">
+            <button type="button" class="dr-opt-btn" data-val="deterministic" aria-pressed="false">Deterministic — exact rules, counts, renames</button>
+            <button type="button" class="dr-opt-btn" data-val="repeatable" aria-pressed="true">Repeatable — structured boilerplate or checks</button>
+            <button type="button" class="dr-opt-btn" data-val="novel" aria-pressed="false">Novel / diagnostic — causal root-cause, design</button>
+          </div>
+        </div>
+        <div class="dr-group" data-dim="map">
+          <div class="dr-group-head">
+            <span class="dr-group-title">5. Your Map (Verification)</span>
+            <span class="dr-group-sub">Can you catch errors manually?</span>
+          </div>
+          <div class="dr-opts">
+            <button type="button" class="dr-opt-btn" data-val="fast" aria-pressed="true">Yes — can verify faster than doing it manually</button>
+            <button type="button" class="dr-opt-btn" data-val="slow" aria-pressed="false">Partial — verifying takes as long as doing it</button>
+            <button type="button" class="dr-opt-btn" data-val="none" aria-pressed="false">No Map — learning from scratch / cannot verify</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dr-right">
+      <div class="dr-result" id="dr-result-card" aria-live="polite">
+        <div class="dr-badges">
+          <div class="dr-badge">
+            <span class="dr-badge-k">Conscious Delegation Verdict</span>
+            <span class="dr-badge-v" id="dr-verdict">—</span>
+          </div>
+          <div class="dr-badge">
+            <span class="dr-badge-k">Optimal Compute Lane</span>
+            <span class="dr-badge-v" id="dr-lane">—</span>
+          </div>
+        </div>
+        <ul class="dr-reasons" id="dr-reasons"></ul>
+        <div class="dr-brief-head">
+          <span class="dr-brief-title">Copyable Narrow-Brief Prompt / Action Template</span>
+          <button type="button" class="dr-copy-btn" id="dr-copy">Copy brief</button>
+        </div>
+        <textarea class="dr-brief-box" id="dr-brief" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="dr-noscript">JavaScript is disabled. Use the static routing rules and lookup table directly below.</div>
+  </noscript>
 </div>
 
 <script>
 (function () {
+  "use strict";
   function initRouter() {
     var root = document.getElementById("dr-app");
     if (!root || root.dataset.bound === "1") return;
@@ -293,7 +440,8 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
       reversibility: "reversible",
       privacy: "internal",
       repetitiveness: "repeatable",
-      map: "fast"
+      map: "fast",
+      activePreset: ""
     };
     var presets = {
       rename: {
@@ -309,7 +457,7 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
         stakes: "high", reversibility: "costly", privacy: "internal", repetitiveness: "novel", map: "slow"
       },
       secrets: {
-        task: "Inspect .env secrets and student/customer PII export before backup",
+        task: "Inspect .env secrets and customer PII export before backup",
         stakes: "high", reversibility: "reversible", privacy: "restricted", repetitiveness: "repeatable", map: "fast"
       },
       outbound: {
@@ -320,6 +468,8 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
     var taskInput = document.getElementById("dr-task-text");
     var verdictEl = document.getElementById("dr-verdict");
     var laneEl = document.getElementById("dr-lane");
+    var mobileVerdictEl = document.getElementById("dr-mobile-verdict");
+    var mobileLaneEl = document.getElementById("dr-mobile-lane");
     var reasonsEl = document.getElementById("dr-reasons");
     var briefEl = document.getElementById("dr-brief");
     var copyBtn = document.getElementById("dr-copy");
@@ -333,7 +483,7 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
         lane = "Human-Only (AI may draft locally only if sanitized)";
         reasons.push("Irreversible external actions (sending, publishing, paying, deleting unique data) require explicit human execution.");
         if (s.privacy === "restricted") {
-          reasons.push("Restricted data (secrets, PII, employer records) must stay off external models.");
+          reasons.push("Restricted data (secrets, PII, regulated records) must stay off external models.");
         }
         return { verdict: verdict, lane: lane, reasons: reasons, brief: buildBrief("human", t, s) };
       }
@@ -371,7 +521,7 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
       reasons.push("Keep the prompt narrow, include only relevant file paths, and verify with a test or git diff.");
       return { verdict: verdict, lane: lane, reasons: reasons, brief: buildBrief("bulk", t, s) };
     }
-    function buildBrief(mode, task, s) {
+    function buildBrief(mode, task) {
       if (mode === "human") {
         return [
           "LANE: Human-Only Gate (do NOT execute automatically)",
@@ -440,9 +590,15 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
           btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-val") === state[dim] ? "true" : "false");
         }
       }
+      var presetBtns = root.querySelectorAll(".dr-preset-btn");
+      for (var p = 0; p < presetBtns.length; p++) {
+        presetBtns[p].setAttribute("aria-pressed", presetBtns[p].getAttribute("data-preset") === state.activePreset ? "true" : "false");
+      }
       var res = evaluate(state, taskInput.value);
       verdictEl.textContent = res.verdict;
       laneEl.textContent = res.lane;
+      if (mobileVerdictEl) mobileVerdictEl.textContent = res.verdict;
+      if (mobileLaneEl) mobileLaneEl.textContent = res.lane;
       reasonsEl.innerHTML = "";
       for (var k = 0; k < res.reasons.length; k++) {
         var li = document.createElement("li");
@@ -456,12 +612,14 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
       if (opt) {
         var group = opt.closest(".dr-group");
         state[group.getAttribute("data-dim")] = opt.getAttribute("data-val");
+        state.activePreset = "";
         render();
         return;
       }
       var presetBtn = ev.target.closest(".dr-preset-btn");
       if (presetBtn) {
-        var p = presets[presetBtn.getAttribute("data-preset")];
+        var key = presetBtn.getAttribute("data-preset");
+        var p = presets[key];
         if (p) {
           taskInput.value = p.task;
           state.stakes = p.stakes;
@@ -469,11 +627,15 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
           state.privacy = p.privacy;
           state.repetitiveness = p.repetitiveness;
           state.map = p.map;
+          state.activePreset = key;
           render();
         }
       }
     });
-    taskInput.addEventListener("input", render);
+    taskInput.addEventListener("input", function () {
+      state.activePreset = "";
+      render();
+    });
     copyBtn.addEventListener("click", function () {
       var text = briefEl.value;
       function markCopied() {
@@ -494,6 +656,9 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
     });
     render();
   }
+  if (window.document$ && typeof window.document$.subscribe === "function") {
+    window.document$.subscribe(initRouter);
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initRouter);
   } else {
@@ -502,7 +667,16 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
 })();
 </script>
 
-## How the router decides
+## How the router decides (Static Reference)
+
+| Priority | Trigger condition | Verdict | Compute lane |
+| ---: | :--- | :--- | :--- |
+| 1 | `reversibility == irreversible` | **Refuse Autonomous Execution** | Human-Only Gate (sanitized local draft max) |
+| 2 | `privacy == restricted` | **Refuse Cloud Delegation** | Local deterministic script or offline human-only |
+| 3 | `repetitiveness == deterministic` and `stakes != high` | **Delegate — Verify (No LLM)** | Deterministic Python / Bash / Makefile script |
+| 4 | `map == none` | **DIY (Build the Map First)** | Human-Only (AI as concept tutor only) |
+| 5 | `stakes == high` or `costly` or `novel` or `map == slow` | **Co-Do (Human Drives)** | Frontier Judgment Lane + Independent Verifier |
+| 6 | Reversible, repeatable, fast to verify | **Delegate — Supervise** | Cheap Bulk Lane with scoped brief & diff check |
 
 1. **Irreversible external actions always stop at a human gate.** Sending emails, publishing releases, paying, or deleting unique data never run autonomously regardless of model strength.
 2. **Restricted data stays local.** Secrets, tokens, PII, and regulated work data never enter external LLM prompts—use a local script or strip sensitive fields first.

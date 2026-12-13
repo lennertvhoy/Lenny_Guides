@@ -1,3 +1,7 @@
+---
+description: Socket-activated AMD ROCm local neural TTS with VoxCPM2—covering kv_cache=1024 speedups, RX 7800 XT 16 GiB VRAM budgets, SpeechML normalization, and Whisper WER benchmarks.
+---
+
 # Local Neural TTS on AMD ROCm (Zero Cloud, Zero Idle VRAM)
 
 A socket-activated neural text-to-speech pipeline on Linux and AMD ROCm (`gfx1101`, RX 7800 XT 16 GB) using OpenBMB VoxCPM2, a ~20 ms stdlib client, SpeechML chaptered rendering, and deterministic RAM/VRAM admission guards.
@@ -31,6 +35,31 @@ Four design choices make this reliable on a desktop GPU:
 2. **DRM sysfs + RAM admission guards:** Before starting or serving GPU synthesis, `guard.py` checks for a manual hold file (`gpu-tts hold`), runs an optional `busy_command` hook (JSON `{"busy": true}` or non-zero exit status for gaming/LLM yield), reads `/proc/meminfo` (`MemAvailable >= 3.0 GiB`), and inspects `/sys/class/drm/card*/device/mem_info_vram_{total,used}` (`>= 10.0 GiB` free VRAM). When blocked, the client falls back transparently along `gpu -> edge -> piper`.
 3. **Interactive pre-emption:** While `tts-render` runs a long batch job (e.g., a 31-minute document), live `say` requests pre-empt at chunk boundaries (`0.12–0.17 s` to first audio) and the batch job resumes cleanly afterwards.
 4. **SpeechML and hot-reloaded lexicons:** Plain text, Markdown cleanup, Dutch/English number/unit/currency normalization, an SSML subset (`<speak>`, `<break>`, `<sub>`, `<say-as>`, `<lang>`, `<voice>`, `<prosody>`, `<mark>`), plain-text shorthands (`[pause 800ms]`, `[chapter Title]`), and a hot-reloaded `lexicon.tsv` all run in pure Python before hitting the model.
+
+### RX 7800 XT (16 GiB) VRAM Budget Breakdown
+
+| Daemon state | VRAM used (`mem_info_vram_used`) | System RAM (RSS) | Notes |
+|---|---:|---:|---|
+| Idle (`rocm-gpu-tts.socket` listening only) | **0.0 GiB** | **0 MB** | Exits cleanly after 20 min idle; zero contention with games or LLMs |
+| Admission guard floor (`min_free_vram_gib`) | requires `>= 10.0 GiB` free | requires `>= 3.0 GiB` avail | Checked via `/sys/class/drm` + `/proc/meminfo` before starting daemon |
+| Loaded VoxCPM2 (`bf16`, `kv_cache=1024`) | **~8.2 GiB** | **~3.6 GiB** | `MemoryHigh=infinity`, hard `MemoryMax=12G` |
+| Active synthesis peak (`6` steps, 48 kHz WAV) | **~9.4–10.0 GiB** | **~4.1 GiB** | Live `say` pre-empts batch jobs in `0.12–0.17 s` |
+
+### SpeechML Input → Normalized Output Example
+
+Before hitting VoxCPM2, the pure-Python SpeechML normalizer expands currency, units, abbreviations, chapter markers, and explicit pauses:
+
+```text
+# Input (SpeechML / plain shorthand):
+[chapter Quota Guards]
+Na 623 beurten kostte dat €14,80 per sessie. [pause 600ms]
+Zie <sub alias="R O C m">ROCm</sub> 7.2 (<say-as interpret-as="characters">VRAM</say-as>: 16 GiB).
+
+# Normalized text chunks sent to VoxCPM2 (chapter metadata stripped into ffmpeg):
+Chunk 1 [chapter="Quota Guards"]: "Na zeshonderddrieëntwintig beurten kostte dat veertien euro tachtig per sessie."
+Pause  : 600 ms silence inserted
+Chunk 2: "Zie R O C m zeven punt twee (V R A M: zestien gibibyte)."
+```
 
 ### Whisper WER benchmark methodology
 

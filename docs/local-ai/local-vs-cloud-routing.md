@@ -41,6 +41,16 @@ flowchart TD
 - **High-craft UI, slides, & pedagogy:** Tasks requiring nuanced visual hierarchy, narrative clarity, or learner mental-model alignment.
 - **Independent artifact verification:** Running a separate high-reasoning verifier that reads **only** diffs, files, and command outputs—never trusting the producer's narrative summary.
 
+### The Zero-Tool Frontier Consultant Pattern { #the-zero-tool-frontier-consultant-pattern }
+
+When you need frontier-grade architectural judgment without paying the tool-loop and MCP schema tax, split the consultation into three clean stages (**Pre-Digest → Isolate → Verify**):
+
+1. **Pre-digest locally:** Use a deterministic script or cheap Lane 3 worker to compress structure, measured metrics, constraints, and open trade-offs into one tight, strictly sanitized brief (zero secrets, PII, internal paths, or private repo names).
+2. **Isolate in a zero-tool empty directory:** Invoke your max-reasoning CLI as a single read-only, ephemeral call inside a fresh `mktemp -d` directory with user configs and git checks disabled (`--ignore-user-config --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR"`).
+3. **Verify against real code locally:** Hand the consultant's recommendations back to your local coding agent to sanity-check every assumption, symbol, and constraint against the actual repository before applying any change.
+
+In measured runs, **3 full architectural consultations cost ~1% of a 5-hour window and ~1% of a weekly window combined (~8.5–9k tokens per call)** with **zero repo, MCP, or user-config exposure**—compared to burning **15–30%** of a rolling window when a max-reasoning model runs live tool loops inside a repository with MCP schemas attached. For the copy-paste mid-session steering move and classroom drill, see [Field Prompting Techniques #13](../prompts/field-prompting-techniques.md#13-zero-tool-consultant).
+
 ### Rules that keep the router honest
 
 | Control | Measured Failure Prevented |
@@ -51,6 +61,7 @@ flowchart TD
 | **Single-source-of-truth `agents.yaml` (`"@workers.model"`)** | Eliminates hardcoded model IDs across scripts (prevented `110` `ModelUnavailableError` failures/day). |
 | **Two-timestamp quota freshness + 60%/90% gates** | Uses `min(limitsFetchedAt, updatedAt)`; readings `>30 min` old report `STALE`/`unknown`, never a fake `0%`. |
 | **Deterministic counting in code** | Workers assign labels; Python/Bash computes every sum, sort, and total. |
+| **Zero-tool isolated frontier consult (`-s read-only -C "$EMPTY_DIR"`)** | Cuts max-reasoning architectural reviews from **15–30%** of a rolling window down to **~8.5–9k tokens/call** (**3 calls ≈ ~1% 5h + ~1% weekly**) with zero repo/MCP/config exposure. |
 
 ## Config and commands
 
@@ -94,6 +105,26 @@ Quota freshness and wave-cap check pattern:
 fleet models check
 ```
 
+Zero-tool, isolated max-reasoning architectural consultation pattern (pre-digested brief in, zero repo/MCP exposure, automatic cleanup):
+
+```bash
+# Run a single isolated architectural consultation from an empty temp directory
+EMPTY_DIR=$(mktemp -d)
+trap 'rm -rf "$EMPTY_DIR"' EXIT
+
+codex exec \
+  --ignore-user-config \
+  --ephemeral \
+  --skip-git-repo-check \
+  -s read-only \
+  -C "$EMPTY_DIR" \
+  -c model_reasoning_effort=max \
+  "$(cat ./tmp/sanitized-architecture-brief.md)" < /dev/null > ./tmp/consult-advice.md
+
+# Next: hand ./tmp/consult-advice.md back to your local coding agent to verify
+# every recommendation against the real files and tests before editing anything.
+```
+
 ## Failure modes and honest limits
 
 - **Telemetry lag:** Vendor quota counters can lag **~15 minutes** behind real spend. Checking quota once before spawning a large batch still risks overshooting from 12% to 98%; always cap wave size (`<= 3` concurrent workers) and re-check between waves.
@@ -107,4 +138,5 @@ fleet models check
 - Avoiding the 20% MCP schema tax: [Toolsmithing: Zero-Dependency Python MCP Servers](building-zero-dep-mcp-servers.md)
 - Wave execution & independent verifiers: [Wave Orchestration](../workflows/wave-orchestration.md)
 - Operational rules & quota postmortems: [Decisions & Heuristics](../prompts/decisions-and-heuristics.md)
+- Copy-paste steering move & classroom drill: [Field Prompting Techniques (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant)
 - Measured token & runtime ledger: [Benchmarks & Creative Engineering Experiments](benchmarks-and-experiments.md)

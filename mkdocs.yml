@@ -1,11 +1,13 @@
-site_name: Lenny Guides — Field Manual
-site_description: Practical field manual for AI coding workflows, Linux systems, local AI, teaching labs, and The Last Light.
+site_name: Lenny Guides
+site_description: Practical field manual for AI coding workflows, Linux systems, local AI, interactive labs, teaching checklists, and The Last Light.
 site_url: https://lennertvhoy.github.io/Lenny_Guides/
-repo_url: https://github.com/lennertvhoy/Lenny_Guides
-edit_uri: edit/main/docs/
+# repo_url is intentionally omitted so MkDocs Material does not fire
+# unauthenticated GET /releases/latest XHR calls (404 console noise when
+# no GitHub Release is published). GitHub is linked in extra.social and nav.
 
 theme:
   name: material
+  custom_dir: overrides
   palette:
     - scheme: slate
       primary: custom
@@ -32,6 +34,7 @@ theme:
 
 markdown_extensions:
   - admonition
+  - attr_list
   - footnotes
   - pymdownx.details
   - pymdownx.tabbed:
@@ -49,6 +52,12 @@ markdown_extensions:
 
 extra_css:
   - assets/css/extra.css
+  - assets/css/context-burn-simulator.css
+  - assets/css/fsrs-readiness-visualizer.css
+
+extra_javascript:
+  - assets/js/context-burn-simulator.js
+  - assets/js/fsrs-readiness-visualizer.js
 
 plugins:
   - search
@@ -63,6 +72,8 @@ plugins:
         - locale: nl
           name: Nederlands
           build: true
+          nav_translations:
+            Field Prompting Techniques: Veldtechnieken voor Prompting
 
 nav:
   - Home:
@@ -70,9 +81,11 @@ nav:
       - Essays:
           - Conscious Delegation: essays/conscious-delegation.md
           - Why Plain Files Win: essays/why-plain-files-win.md
-      - Interactive Tools:
-          - 2022–2026 Builder Timeline: interactive/timeline.md
+      - Interactive Labs:
+          - Context-Burn & Quota Simulator: interactive/context-burn-simulator.md
+          - FSRS-5 Readiness Visualizer: interactive/fsrs-readiness-visualizer.md
           - Delegation & Compute Router: interactive/delegation-router.md
+          - 2022–2026 Builder Timeline: interactive/timeline.md
   - Ideas & Archive:
       - Ideas & Open Problems: ideas/ideas-and-open-problems.md
       - 4 Years of Field Notes: ideas/field-notes-and-history.md
@@ -82,6 +95,7 @@ nav:
       - Workflows:
           - ProjectState: workflows/projectstate.md
           - StudyState: workflows/studystate.md
+          - CognitionState: workflows/cognitionstate.md
           - Wave Orchestration: workflows/wave-orchestration.md
           - Reusable Skills: workflows/reusable-skills.md
           - Templates & Checklists: workflows/templates-and-checklists.md
@@ -90,6 +104,7 @@ nav:
           - Secret Hygiene & Exports: safety/secret-hygiene-and-exports.md
           - Headless Agent Desktop: safety/headless-agent-desktop.md
   - Prompts & Postmortems:
+      - Field Prompting Techniques: prompts/field-prompting-techniques.md
       - Prompt Patterns: prompts/prompt-patterns.md
       - Agent Failure Modes: prompts/agent-failure-modes.md
       - Decisions & Heuristics: prompts/decisions-and-heuristics.md
@@ -138,8 +153,16 @@ nav:
           - "Appendix E: Professional Guides": book/appendix-e-professional-guides.md
           - "Appendix F: Governance Starter Kit": book/appendix-f-governance-starter-kit.md
           - "Appendix G: Sources & Further Reading": book/appendix-g-sources.md
+  - Workshop Hub: https://lennertvhoy.github.io/
 
 extra:
   social:
+    - icon: fontawesome/solid/house
+      link: https://lennertvhoy.github.io/
+      name: Workshop Hub (lennertvhoy.github.io)
     - icon: fontawesome/brands/github
       link: https://github.com/lennertvhoy/Lenny_Guides
+      name: Source on GitHub
+    - icon: fontawesome/solid/rss
+      link: https://lennertvhoy.github.io/Lenny_Guides/feed.xml
+      name: Atom Feed

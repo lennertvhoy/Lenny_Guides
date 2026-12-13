@@ -1,0 +1,239 @@
+---
+title: Context-Burn & Quota-Trap Simulator
+description: Interactive token, I/O ratio, rolling 5-hour quota, and telemetry-lag simulator calibrated against measured flat-rate coding agent postmortems.
+---
+
+# Interactive Lab: Context-Burn & Quota-Trap Simulator
+
+Drag the sliders—or load one of four measured production incidents—to see why **transcript length** (`408:1` input-to-output) and **inheriting frontier sub-agents** (`11` parallel forks) drain flat-rate coding quotas far faster than reasoning effort, and why mechanical **120-turn / 6M-token** plain-file checkpoints plus cheap-lane offloading collapse the curve.
+
+For the underlying postmortems and routing rules, read [Agent Failure Modes](../prompts/agent-failure-modes.md) and [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md).
+
+<link rel="stylesheet" href="../../assets/css/context-burn-simulator.css">
+
+<div class="cb-wrap" id="cb-app" role="region" aria-label="Context-Burn and Quota-Trap Simulator">
+
+  <div class="cb-presets-head">
+    <span class="cb-section-eyebrow">Calibrated Real-World Presets</span>
+    <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Preset: 153.1M Monolith</span>
+  </div>
+
+  <div class="cb-presets" role="group" aria-label="Calibrated incident presets">
+    <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
+      <span class="cb-preset-title">153.1M Monolith</span>
+      <span class="cb-preset-sub">623 turns · 408:1 I/O · no checkpoints</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
+      <span class="cb-preset-title">11-Fork 70-Min Burn</span>
+      <span class="cb-preset-sub">11 frontier forks · 11% → 89% 5h window</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
+      <span class="cb-preset-title">9-Fork Quota-Lag Overshoot</span>
+      <span class="cb-preset-sub">15m stale gauge · blind past 90% hold</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
+      <span class="cb-preset-title">Plain-File + Cheap-Lane Split</span>
+      <span class="cb-preset-sub">120t / 6M guard · 75% bulk offload</span>
+    </button>
+  </div>
+
+  <div class="cb-kpis" aria-live="polite">
+    <div class="cb-kpi" id="cb-kpi-tokens" data-tone="danger">
+      <span class="cb-kpi-label">Total Input Tokens</span>
+      <span class="cb-kpi-val" id="cb-kpi-tokens-val">153.1M</span>
+      <span class="cb-kpi-sub" id="cb-kpi-tokens-sub">vs guarded split lane</span>
+    </div>
+    <div class="cb-kpi" id="cb-kpi-io" data-tone="danger">
+      <span class="cb-kpi-label">Input : Output Ratio</span>
+      <span class="cb-kpi-val" id="cb-kpi-io-val">408 : 1</span>
+      <span class="cb-kpi-sub" id="cb-kpi-io-sub">avg per turn · peak ctx</span>
+    </div>
+    <div class="cb-kpi" id="cb-kpi-quota" data-tone="danger">
+      <span class="cb-kpi-label">Quota Burn %</span>
+      <span class="cb-kpi-val" id="cb-kpi-quota-val">255.1% wk</span>
+      <span class="cb-kpi-sub" id="cb-kpi-quota-sub">600k = 1% weekly</span>
+    </div>
+    <div class="cb-kpi" id="cb-kpi-mult" data-tone="danger">
+      <span class="cb-kpi-label">Effective Cost Multiplier</span>
+      <span class="cb-kpi-val" id="cb-kpi-mult-val">—</span>
+      <span class="cb-kpi-sub" id="cb-kpi-mult-sub">vs Plain-File + Split Lane</span>
+    </div>
+  </div>
+
+  <div class="cb-diagnosis" id="cb-diagnosis" data-tone="danger" aria-live="polite">
+    <span class="cb-diagnosis-tag">CHECKPOINT NOW</span>
+    Enable JavaScript to inspect turn-by-turn burn curves, or use the calibrated comparison table below.
+  </div>
+
+  <div class="cb-chart-card">
+    <div class="cb-chart-bar">
+      <div class="cb-tabs" role="tablist" aria-label="Simulation chart mode">
+        <button type="button" class="cb-tab-btn" role="tab" data-view="cumulative" aria-selected="true">Cumulative Burn &amp; Weekly %</button>
+        <button type="button" class="cb-tab-btn" role="tab" data-view="fiveh" aria-selected="false">5h Window &amp; Telemetry Lag</button>
+      </div>
+      <div class="cb-legend" id="cb-legend"></div>
+    </div>
+
+    <div class="cb-svg-shell">
+      <svg id="cb-svg" class="cb-svg" viewBox="0 0 680 270" role="img" aria-label="Dual-curve comparison of unbounded monolith token burn versus guarded plain-file checkpoint and split-lane burn"></svg>
+      <div class="cb-tooltip" id="cb-tooltip" data-visible="false" aria-hidden="true"></div>
+    </div>
+
+    <div class="cb-chart-foot" id="cb-chart-foot">
+      Calibrated to ~600k fresh uncached input = 1% weekly window.
+    </div>
+  </div>
+
+  <div class="cb-controls-head">
+    <span class="cb-section-eyebrow">Workload &amp; Guard Parameters</span>
+    <button type="button" class="cb-reset-btn" id="cb-reset-btn">Reset to Monolith</button>
+  </div>
+
+  <div class="cb-controls-grid">
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-turns">Turns</label>
+        <span class="cb-ctrl-val" id="cb-val-turns">623 turns</span>
+      </div>
+      <input class="cb-range" id="cb-in-turns" type="range" min="10" max="650" step="1" value="623">
+      <span class="cb-ctrl-hint">Total turns per active session or fork. Quadratic burn scales as N&sup2;.</span>
+    </div>
+
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-base">Base System + Tool Schema</label>
+        <span class="cb-ctrl-val" id="cb-val-base">14.5k tok</span>
+      </div>
+      <input class="cb-range" id="cb-in-base" type="range" min="5000" max="60000" step="500" value="14500">
+      <span class="cb-ctrl-hint">System prompt, repo instructions, and core tool declarations resent every turn.</span>
+    </div>
+
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-mcp">MCP Servers Active</label>
+        <span class="cb-ctrl-val" id="cb-val-mcp">3 (+13.5k)</span>
+      </div>
+      <input class="cb-range" id="cb-in-mcp" type="range" min="0" max="8" step="1" value="3">
+      <span class="cb-ctrl-hint">Models ~4.5k schema tokens per active server (~20%+ bloat on lean prompts).</span>
+    </div>
+
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-growth">Context Growth / Turn</label>
+        <span class="cb-ctrl-val" id="cb-val-growth">0.70k / turn</span>
+      </div>
+      <input class="cb-range" id="cb-in-growth" type="range" min="300" max="2500" step="50" value="700">
+      <span class="cb-ctrl-hint">Average user message + file reads + tool outputs appended to history each turn.</span>
+    </div>
+
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-thinking">Reasoning / Thinking Overhead</label>
+        <span class="cb-ctrl-val" id="cb-val-thinking">20% (max)</span>
+      </div>
+      <input class="cb-range" id="cb-in-thinking" type="range" min="6" max="25" step="1" value="20">
+      <span class="cb-ctrl-hint">6% low · 12% high · 20% max. Notice how small this lever is vs context replay.</span>
+    </div>
+
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-forks">Parallel Frontier Forks</label>
+        <span class="cb-ctrl-val" id="cb-val-forks">1 session</span>
+      </div>
+      <input class="cb-range" id="cb-in-forks" type="range" min="1" max="16" step="1" value="1">
+      <span class="cb-ctrl-hint">Sub-agents inheriting the flagship model multiply 5h window burn linearly.</span>
+    </div>
+
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-offload">Cheap-Lane Offload</label>
+        <span class="cb-ctrl-val" id="cb-val-offload">0% bulk</span>
+      </div>
+      <input class="cb-range" id="cb-in-offload" type="range" min="0" max="85" step="5" value="0">
+      <span class="cb-ctrl-hint">Share of mechanical/bulk turns routed to a cheap lane (~0.12&times; frontier quota weight).</span>
+    </div>
+
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-lag">Telemetry Meter Lag</label>
+        <span class="cb-ctrl-val" id="cb-val-lag">0 min</span>
+      </div>
+      <input class="cb-range" id="cb-in-lag" type="range" min="0" max="20" step="1" value="0">
+      <span class="cb-ctrl-hint">Delay before the vendor's rolling 5h gauge reflects active parallel burn (15m = blind).</span>
+    </div>
+
+    <div class="cb-ctrl">
+      <div class="cb-ctrl-top">
+        <label class="cb-ctrl-label" for="cb-in-cache">Prompt Cache Hit Rate</label>
+        <span class="cb-ctrl-val" id="cb-val-cache">0% cached</span>
+      </div>
+      <input class="cb-range" id="cb-in-cache" type="range" min="0" max="90" step="5" value="0">
+      <span class="cb-ctrl-hint">0% reproduces the measured fresh-uncached baseline; slide up to test cache sensitivity.</span>
+    </div>
+
+    <div class="cb-ctrl cb-ctrl--wide">
+      <div class="cb-ctrl-top">
+        <span class="cb-ctrl-label">Checkpoint Cadence (Mechanical Session Reset to <code>STATE.yaml</code> + <code>HANDOFF.md</code>)</span>
+        <span class="cb-ctrl-hint">Carries ~1.5k-token (~6,000-char) handoff brief</span>
+      </div>
+      <div class="cb-seg-group" role="group" aria-label="Checkpoint cadence">
+        <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Off (Unbounded)</button>
+        <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 turns</button>
+        <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6M input tokens</button>
+        <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">120 turns / 6M guard</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cb-config-box">
+    <div class="cb-config-head">
+      <span class="cb-config-title">Copyable Mechanical Guard Policy</span>
+      <button type="button" class="cb-copy-btn" id="cb-copy-btn">Copy guard config</button>
+    </div>
+    <pre class="cb-config-pre" id="cb-config-pre"></pre>
+  </div>
+
+</div>
+
+<noscript>
+<div class="admonition info">
+<p class="admonition-title">Static Calibration Table (JavaScript Disabled)</p>
+<p>The interactive SVG simulator requires JavaScript, but the four measured production scenarios and their exact calibrated outcomes are summarized below.</p>
+</div>
+
+| Scenario | Workload Shape | Fresh Input Burn | I/O Ratio | Quota Impact | Structural Takeaway |
+|---|---|---:|---:|---:|---|
+| **153.1M Monolith** | 623 turns, 14.5k base + 3 MCP (+13.5k), 0.70k/turn growth, no checkpoints | `153.1M` | `408 : 1` | `255.1%` weekly | Quadratic history replay dominates; cutting reasoning `max → high` saves only ~8% |
+| **11-Fork 70-Min Burn** | 11 inheriting frontier forks, 46 turns/fork, 2 MCP servers, 70 min burst | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` turns fan-out into an 11&times; multiplier; split lane keeps same burst under 35% |
+| **9-Fork Quota-Lag Overshoot** | 9 frontier forks, 50 turns/fork, 3 MCP servers, 15-min stale gauge (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Crosses 90% Hard Hold at 19m while 15m lagged gauge still reads 25.4% |
+| **Plain-File + Cheap-Lane Split** | 623 turns, lean 12k base, 0 idle MCP, `120t / 6M` guard + 75% cheap-lane offload | `10.8M` eq. | `29 : 1` | `18.0%` weekly | **92.4% burn reduction** (~13.2&times; leaner) while keeping reasoning effort at `max` |
+</noscript>
+
+<script src="../../assets/js/context-burn-simulator.js" defer></script>
+
+---
+
+## Model Equations & Calibration Notes
+
+The simulator runs one deterministic equation set across both views—no hidden fudge factors per preset:
+
+1. **Per-turn active context** on turn $k \in \{1 \dots N\}$:
+   $$B_{\text{eff}} = B_{\text{base}} + 4{,}500 \cdot N_{\text{MCP}}$$
+   $$C_k = B_{\text{eff}} + (k_{\text{session}} - 1) \cdot g$$
+   Whenever a mechanical checkpoint fires (`turns_since_reset >= 120` or `session_fresh_input >= 6,000,000`), history resets to $B_{\text{eff}} + 1{,}500$ tokens (the ~6,000-character `STATE.yaml` + `HANDOFF.md` brief).
+2. **Frontier-equivalent fresh input** with prompt-cache hit rate $c$, parallel forks $M$, and cheap-lane offload fraction $u$ (cheap lane weighted at $0.12\times$ frontier quota):
+   $$F_k = C_k \cdot (1 - c) \cdot M \cdot \bigl((1 - u) + 0.12 u\bigr)$$
+3. **Quota conversion** calibrated to measured flat-rate subscription telemetry:
+   - **Weekly window:** `600,000` fresh uncached input tokens $\approx 1\%$ weekly quota, modulated by reasoning effort factor $1 + (r - 20)/100$ (so stepping `max` $20\% \to$ `high` $12\%$ saves $\approx 8\%$, matching the postmortem).
+   - **Rolling 5-hour window:** `240,000` fresh uncached input tokens $\approx 1\%$ of the 5h window, with a dashed **90% Hard Hold Gate** where new forks must stop and active workers wrap up.
+   - **Telemetry lag:** The displayed gauge at minute $t$ reads the true cumulative burn from $\max(0, t - L)$ minutes earlier, exposing the exact blind-overshoot window.
+
+!!! note "Honest calibration scope"
+    The `600k = 1% weekly` and `240k = 1% 5h` exchange rates reflect observed flat-rate coding subscriptions under fresh uncached input. Pay-per-token APIs and high prompt-cache hit ratios change the dollar slope—use the **Prompt Cache Hit Rate** slider to stress-test cached behavior directly.
+
+## Further Reading
+
+- [The Postmortem Museum: Agent Failure Modes](../prompts/agent-failure-modes.md) — raw measurements behind the 153.1M monolith, 11-fork burn, and 20% MCP schema bloat
+- [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md) — four-lane compute routing and 90% rolling window hold rules
+- [ProjectState](../workflows/projectstate.md) — plain-file `STATE.yaml` + host-hook handoffs that survive session resets
+- [Delegation & Compute Router](./delegation-router.md) — decide which lane owns a task before spawning any session

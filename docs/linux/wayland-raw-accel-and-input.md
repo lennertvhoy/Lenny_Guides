@@ -1,3 +1,7 @@
+---
+description: Sub-compositor mouse acceleration on Wayland and XWayland using a zero-dependency C evdev-to-uinput proxy (wayland-raw-accel), uaccess udev rules, Hyprland auto-switching, and a playable 3D aim benchmark.
+---
+
 # Sub-Compositor Raw Accel on Wayland (`evdev` → `uinput`)
 
 Custom mouse acceleration curves for Wayland and XWayland games using a zero-dependency C userspace daemon (`wayland-raw-accel`), unprivileged `uaccess` udev rules, and per-window Hyprland switching.
@@ -102,6 +106,33 @@ Validate the config and inspect the curve without grabbing any hardware:
 ./accel-proxy --config ~/.config/finals-mouse-accel/config --check
 ./accel-proxy --config ~/.config/finals-mouse-accel/config --print-curve --dpi 1600
 ```
+
+Sample `--print-curve` table for the `sync` config above (`base = 1.0`, `sync_cm_s = 35`, `motivity = 1.4`, `dpi = 1600`):
+
+```text
+# speed (cm/s)   counts/ms (@1600 DPI)   effective gain   180-deg feel
+    5.0           0.31                    0.742            micro-tracking (slow zone)
+   15.0           0.94                    0.834            smooth target tracking
+   35.0           2.20                    1.000            sync pivot (1:1 base)
+   60.0           3.78                    1.186            flick acceleration
+  100.0           6.30                    1.348            fast 180-deg snap
+  150.0           9.45                    1.394            asymptotic cap (1.40)
+```
+
+Verify sub-millisecond userspace hop overhead on a live session with `--stats`:
+
+```text
+$ finals-accel stats
+device: Example Gaming Mouse (1600 DPI, 1000 Hz) | mode: auto (active: steam_app_2073850)
+events forwarded: 148,920 | sub-count carry drops: 0
+hop latency histogram (evdev read -> uinput write):
+  < 0.10 ms : 94.2%
+  0.10–0.25 ms :  5.4%
+  0.25–0.50 ms :  0.4%
+  > 1.00 ms :  0.0%  (p99: 0.18 ms)
+```
+
+Pair curve edits with blind A/B tracking rounds in the standalone **[3D Canvas Aim Benchmark](https://lennertvhoy.github.io/wayland-raw-accel/)** (desktop mouse + Pointer Lock) or locally via `finals-accel tracktest`.
 
 Measure true sensor DPI (for example across the 29.7 cm long edge of an A4 sheet) and install the systemd user unit:
 
