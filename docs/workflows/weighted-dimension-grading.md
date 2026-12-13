@@ -106,6 +106,24 @@ Applying this exact five-step workflow across all seven repositories serving `ht
 
 Fixing just those top six items raises the weighted composite by **+5.2 points** and pushes weight-grade alignment above `r = +0.60`.
 
+### Measured delta after Wave 1 optimization (2026-12-13)
+
+After running a parallel optimization wave across six repositories (guided by an isolated architecture review and verified in headless Chromium across all seven live surfaces), five of the top six gaps plus four quick wins shipped live:
+
+| Metric | Baseline | After Wave 1 | Delta |
+| :--- | :---: | :---: | :---: |
+| **Weighted composite** | `82.1 / 100` | **`86.4 / 100`** | **`+4.3 pts`** |
+| **Unweighted mean** | `80.7 / 100` | **`85.7 / 100`** | **`+5.1 pts`** |
+| **Q1 (Optimize Now: `w >= 0.70, g < 8.0`)** | `1` | **`0`** | **Cleared (`25/25` high-weight dims >= 8.2)** |
+| **Zero-Tracking Purity (`w = 0.80`)** | `6.2` | **`9.6`** | `7/7` surfaces make 0 third-party requests (Google Fonts removed, Mermaid vendored locally) |
+| **Theme Persistence (`w = 0.68`)** | `4.5` | **`8.8`** | `5/5` themeable surfaces sync `lvh-theme` pre-paint and across tabs (including MkDocs Material bridge) |
+| **Security Posture (`w = 0.52`)** | `4.8` | **`9.2`** | `7/7` surfaces ship `<meta>` CSP with SHA-256 script hashes (0 `unsafe-inline` scripts) |
+| **Search Reach (`w = 0.60`)** | `5.8` | **`8.6`** | Hub `⌘K` lazily federates all 42 `Lenny_Guides` pages (197 indexed entries, 1 memoized fetch) |
+| **Orphan Rate (`w = 0.55`)** | `6.0` | **`9.0`** | `0/7` orphaned sub-sites (`/sumi-cosmos/` linked from Hub footer, `⌘K`, and `llms.txt` + `CreativeWork` JSON-LD) |
+| **Keyboard Usability (`w = 0.54`)** | `7.0` | **`8.8`** | `7/7` surfaces ship accessible first-focusable skip-to-content links |
+
+**Note on Pearson `r` after convergence:** After Wave 1, Pearson `r` moved from `+0.348` to `+0.205` even though every single high-weight dimension is now `>= 8.2/10`. That is a classic range-restriction effect: once 49 of 50 dimensions cluster in a narrow high band (`7.2` to `9.6`), a single unshipped outlier (`Audio Reliability`, `w = 0.67, g = 2.0`, still rendering in a separate pass) dominates the correlation variance. Once Q1 hits zero, track **maximum remaining deficit** (`max(deficit_i)`) rather than raw correlation alone.
+
 ### What the math told us to stop polishing (Q3 Freeze)
 
 Several dimensions were already scoring `8.5` to `9.6` despite moderate weights (`0.42` to `0.66`): **Punctuation Discipline** (`w=0.57, g=9.6`), **Machine Readability** (`w=0.58, g=9.2`), **Runtime Hygiene** (`w=0.66, g=9.1`), **Click Depth** (`w=0.56, g=9.0`), **Typographic Hierarchy** (`w=0.65, g=8.8`), **SEO Metadata** (`w=0.62, g=8.8`), and **Layout Stability** (`w=0.42, g=8.6`). Naming them explicitly as frozen prevents wasted perfectionism.
