@@ -74,7 +74,7 @@ symptoms:
     check_en: Run the assertion against both Reference A (minimal quoting) and Reference B (always quote)
     check_nl: Draai de assertion tegen zowel Referentie A (minimaal quoten) als Referentie B (alles quoten)
     destination_en: Would Your Tests Catch This?
-    destination_nl: Zouden je tests dit vangen? (Engels)
+    destination_nl: Halen je tests deze fouten eruit? (Engels)
     target: interactive/mutation-testing-lab.md
     anchor: brittleness
     evidence_level: Reproduced
@@ -151,7 +151,7 @@ symptoms:
     check_en: Count surviving mutants after running the suite against injected defects
     check_nl: Tel overlevende mutanten nadat de suite tegen geïnjecteerde defecten loopt
     destination_en: Would Your Tests Catch This?
-    destination_nl: Zouden je tests dit vangen? (Engels)
+    destination_nl: Halen je tests deze fouten eruit? (Engels)
     target: interactive/mutation-testing-lab.md
     anchor: survivors
     evidence_level: Reproduced

@@ -156,7 +156,7 @@ whitespace_keep	8	 x 	8	 x
 <!-- check-procedure -->
 - **Controle:** Draai de echte exporter (zonder mocks) op `consumer-cases.tsv`, parseer de uitvoer met een onafhankelijke strikte RFC 4180-parser en controleer dat zowel Referentie A (minimaal quoten) als Referentie B (elk veld quoten) volledig slagen.
 - **Verwacht:** Beide geldige referentie-implementaties slagen op alle gevallen (`0` vals-positieven), en elke enkelvoudige foutmutant faalt exact op het randgeval dat het afnemerscontract breekt.
-- **Indien anders:** Faalt Referentie B, dan test je letterlijke bytes in plaats van afnemerssemantiek (zie [waarom geldige CSV soms tests breekt](../interactive/mutation-testing-lab.md#brittleness)). Overleeft een mutant, voeg dan het ontbrekende tegenvoorbeeld toe aan `consumer-cases.tsv`.
+- **Indien anders:** Faalt Referentie B, dan test je letterlijke bytes in plaats van de echte inhoud voor de gebruiker (zie [waarom geldige CSV soms tests breekt](../interactive/mutation-testing-lab.md#brittleness)). Overleeft een mutant, voeg dan het ontbrekende tegenvoorbeeld toe aan `consumer-cases.tsv`.
 
 ### Hertest (illustratieve foutinjectie)
 
@@ -200,7 +200,7 @@ Plant een subtiele, verzwegen regressie op een aangrenzend pad (bijvoorbeeld spa
 
 Dwing **informatiescheiding** tussen bouwer en verifieerder af met twee platte bestanden:
 
-1. De bouwer schrijft **`claim.md`** met *enkel* falsifieerbare beweringen, exacte artefactpaden en uit te voeren verificatiecommando's — **nul overredende proza of debugverhaal**.
+1. De bouwer schrijft **`claim.md`** met *enkel* controleerbare beweringen, exacte bestandspaden en verificatiecommando's, zonder eigen uitleg of verkoopverhaal.
 2. Een **frisse verifieerder zonder sessiehistoriek** krijgt uitsluitend `claim.md` en de ruwe repo/diff/logs (nooit het chattranscript van de bouwer) en schrijft **`challenge.md`** met elk gedraaid commando, waargenomen uitvoer, oordeel (`CONFIRMED`, `WRONG` of `NOT PROVEN`) en expliciet niet-gecontroleerde gaten.
 
 ```markdown
@@ -228,8 +228,8 @@ Dwing **informatiescheiding** tussen bouwer en verifieerder af met twee platte b
 
 <!-- check-procedure -->
 - **Controle:** Geef `claim.md` plus de ruwe diff/artefacten aan een verse verifieerdersessie zonder gedeelde chathistoriek en bekijk het opgeleverde bestand `challenge.md`.
-- **Verwacht:** `challenge.md` citeert vers uitgevoerde commando-uitvoer, test minstens één randgeval buiten het blije pad van de bouwer en benoemt expliciet wat niet is gecontroleerd.
-- **Indien anders:** Weiger stempelgoedkeuringen ("ziet er goed uit volgens de samenvatting") en draai de verificatie opnieuw zonder het bouwertranscript.
+- **Verwacht:** `challenge.md` citeert vers uitgevoerde commando-uitvoer, test minstens één randgeval buiten het standaardscenario van de bouwer en benoemt expliciet wat niet is gecontroleerd.
+- **Indien anders:** Wijs blinde goedkeuringen ("ziet er goed uit volgens de samenvatting") af en draai de verificatie opnieuw zonder het bouwertranscript.
 
 ### Hertest (illustratieve foutinjectie)
 

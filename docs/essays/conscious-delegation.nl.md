@@ -78,7 +78,7 @@ Eén autonome taakorkestrator op een lokaal werkstation liep drie keer vast omda
 Die agents verwarden *niets doen* met *veilig zijn*. Dat incident dwong een permanente scheiding af tussen onnodige rompslomp en echte grenzen:
 
 - **Schrap ongevraagde frictie.** Geen standaard dry-run-modus, geen verzonnen daglimieten en geen `"Zal ik het aanzetten?"`-terugkoppeling nadat je vroeg om iets te bouwen. Veilig zijn door niets te doen is gefaald werk.
-- **Houd zes echte limieten niet-onderhandelbaar.** Geheimhygiëne, automatisering weghouden van je fysieke bureaublad ([Headless Agent Desktop](../safety/headless-agent-desktop.md)), expliciet akkoord vóór onomkeerbare externe acties, strikte scheiding van werk-, persoons- en MFA-gegevens, respect voor wijzigingen van parallelle agents, en zware jobs pauzeren tijdens latentiegevoelig werk op de voorgrond ([Grenzen](../safety/boundaries.md)).
+- **Houd zes echte limieten niet-onderhandelbaar.** Veilig omgaan met sleutels en tokens, automatisering weghouden van je fysieke bureaublad ([Headless Agent Desktop](../safety/headless-agent-desktop.md)), expliciet akkoord vóór onomkeerbare externe acties, strikte scheiding van werk-, persoons- en MFA-gegevens, respect voor wijzigingen van parallelle agents, en zware jobs pauzeren tijdens latentiegevoelig werk op de voorgrond ([Grenzen](../safety/boundaries.md)).
 
 Kostenlimieten lezen echte, voortschrijdende quotatelemetrie uit — nooit verzonnen dagtellers. Toen elf parallelle sub-agent-forks standaard een vlaggenschipmodel erfden en een 5-uursquotavenster in **70 minuten van 11% naar 89%** joegen, was de oplossing geen willekeurige taaklimiet; het was workers standaard op goedkope modellen zetten en een **harde 90%-stop** op het echte quotavenster afdwingen.
 

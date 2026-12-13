@@ -28,7 +28,7 @@ Elke ingang draagt een eigen ISO-gedateerde bewijsbadge (`Measured`, `Reproduced
 | Symptoom | Eerste controle | Bestemming | Bewijs |
 |---|---|---|---|
 | **Lokaal groen, op remote stuk of vervuild** | Controleer de remote commit-SHA en vergelijk release-manifest.tsv met een verse clone | [Het gecorreleerde-verificatieprobleem](../prompts/correlated-verifier-problem.md#delivery) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Geldige CSV-uitvoer laat tests falen** | Draai de assertion tegen zowel Referentie A (minimaal quoten) als Referentie B (alles quoten) | [Zouden je tests dit vangen? (Engels)](../interactive/mutation-testing-lab.md#brittleness) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **Geldige CSV-uitvoer laat tests falen** | Draai de assertion tegen zowel Referentie A (minimaal quoten) als Referentie B (alles quoten) | [Halen je tests deze fouten eruit? (Engels)](../interactive/mutation-testing-lab.md#brittleness) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 | **Twee reviewers missen exact hetzelfde defect** | Ga na of beide reviewers hetzelfde verhaal of dezelfde fixture lazen in plaats van onafhankelijke artefacten | [Het gecorreleerde-verificatieprobleem](../prompts/correlated-verifier-problem.md#anchoring) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
 
 ## Lokale systemen { #local-systems }
@@ -43,7 +43,7 @@ Elke ingang draagt een eigen ISO-gedateerde bewijsbadge (`Measured`, `Reproduced
 
 | Symptoom | Eerste controle | Bestemming | Bewijs |
 |---|---|---|---|
-| **Studenten stellen groene tests gelijk aan juistheid** | Tel overlevende mutanten nadat de suite tegen geïnjecteerde defecten loopt | [Zouden je tests dit vangen? (Engels)](../interactive/mutation-testing-lab.md#survivors) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **Studenten stellen groene tests gelijk aan juistheid** | Tel overlevende mutanten nadat de suite tegen geïnjecteerde defecten loopt | [Halen je tests deze fouten eruit? (Engels)](../interactive/mutation-testing-lab.md#survivors) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 | **Demo faalt op het toestel van een student** | Speel het volledige werkblad opnieuw af vanuit een lege werkmap of verse offline VM-snapshot | [Hands-On Labs & Checklists (Engels)](../teaching/hands-on-labs-and-checklists.md#preflight) | <span class="ev-badge ev-heuristic">Heuristic · 2026-12-13</span> |
 
 ---

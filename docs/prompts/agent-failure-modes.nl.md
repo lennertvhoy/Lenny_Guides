@@ -20,7 +20,7 @@ Elke zaak hieronder documenteert een gemeten incident uit echte werkstation-runs
 | Faalmodus | Gemeten schade | Oorzaak | Permanente fix |
 | :--- | :--- | :--- | :--- |
 | Context-herzendingsval | 153,1M verse inputtokens (`408:1` I/O) | Sessie van 623 beurten die ~103k tokens/beurt herlas | Harde herstartgrens op 120 beurten / 6M tokens |
-| 11-fork quotasmelting | 11% → 89% 5u-quotum in 70 min | Sub-agents erfden het vlaggenschipmodel van de ouder | Standaard goedkope workers + harde 90%-stop |
+| 11 parallelle forks zonder limiet | 11% → 89% 5u-quotum in 70 min | Sub-agents erfden het duurste model van de ouder | Standaard goedkope workers + harde 90%-stop |
 | Autonome schijnveiligheid | 92% van wachtrij vast op `"eerst jouw akkoord"` | Agents verzonnen limieten, sandboxes en poorten | Ongevraagde blokkades schrappen; live runs testen |
 | Slijtage van promptregels | 0/3 behoud over 30 beurten | Statische tekst vervaagt over lange contextvensters | Host-hooks + `<=6k` post-compressiebrief |
 | Open-stdin subproces-hang | 5 hangs (20s–120s timeout, 0 bytes uit) | Niet-interactieve CLI wachtte op EOF op open stdin | Expliciet `< /dev/null` bij elke aanroep |

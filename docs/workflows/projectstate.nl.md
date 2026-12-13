@@ -1,6 +1,6 @@
 ---
 title: "ProjectState v6"
-description: "Een repo-first coördinatieworkflow van vier bestanden met host-hooks, externe gebruikersreis-ontvangstbewijzen en strikte waarheidsrangorde."
+description: "Een repo-first workflow in vier platte bestanden met host-hooks en vastgelegde teststappen voor echte gebruikers."
 ---
 
 # ProjectState v6

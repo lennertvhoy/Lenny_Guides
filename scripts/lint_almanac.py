@@ -405,6 +405,42 @@ def check_book_integrity(errors: list[str]) -> None:
                             )
 
 
+HUMAN_PROSE_BANNED: list[tuple[str, re.Pattern[str]]] = [
+    ("self-inflation", re.compile(
+        r"\b(?:Masterclass|Four-Year Empirical Distillate|engineering distillate|"
+        r"Foundational Tenet|Constitutional Rule|Flagship Proof|Measured Field Evidence|"
+        r"Closing Operator Mantra|Three huge superpowers|Patterns worth stealing)\b",
+        re.IGNORECASE,
+    )),
+    ("internal-backlog-id", re.compile(r"\bBL-\d{2,4}\b")),
+    ("dutch-calque", re.compile(
+        r"\b(?:afhankelijkheidsvrij\w*|gebruikersreis-ontvangstbewij\w*|quotasmelting\w*|"
+        r"beheersingspoort\w*|geheimhygi[eë]ne|golf-orkestratie|afnemerssemantiek|"
+        r"blije\s+pad|overredende\s+proza|stempelgoedkeuring\w*|propere\s+werkmap|"
+        r"hostnamen\s+(?:konden\s+)?oplossen|eens\s+over\s+de\s+poort|"
+        r"zouden\s+je\s+tests\s+dit\s+vangen|verificatie-Kaart)\b",
+        re.IGNORECASE,
+    )),
+]
+
+
+def check_human_prose_hygiene(md_files: list[Path], errors: list[str]) -> None:
+    """Enforce owner's 2026-12-13 human-readable writing standard on non-book guides."""
+    for path in md_files:
+        rel = path.relative_to(REPO_ROOT)
+        if "book" in rel.parts:
+            continue
+        text = path.read_text(encoding="utf-8")
+        for line_no, line in strip_fenced_code_lines(text):
+            cleaned = INLINE_CODE_RE.sub("", line)
+            for rule_name, rx in HUMAN_PROSE_BANNED:
+                m = rx.search(cleaned)
+                if m:
+                    errors.append(
+                        f"[human-prose] {rel}:{line_no}: banned {rule_name} phrase '{m.group(0)}'"
+                    )
+
+
 def main() -> int:
     md_files = sorted(DOCS_DIR.rglob("*.md"))
     errors: list[str] = []
@@ -415,6 +451,7 @@ def main() -> int:
     check_nl_parity(md_files, errors)
     check_marked_procedures(md_files, errors)
     check_book_integrity(errors)
+    check_human_prose_hygiene(md_files, errors)
 
     if errors:
         print(f"Almanac editorial lint FAILED with {len(errors)} error(s):", file=sys.stderr)
