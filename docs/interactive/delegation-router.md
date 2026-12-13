@@ -291,6 +291,58 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
   font-size: 0.75rem;
   color: var(--md-default-fg-color--light, #b6bcc6);
 }
+.dr-diag {
+  margin: 0.7rem 0 0.85rem;
+  padding: 0.65rem 0.72rem;
+  background: var(--editorial-surface, #1b1e23);
+  border: 1px solid var(--editorial-border, #2a2e35);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+}
+.dr-diag-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--md-accent-fg-color, #d9a441);
+}
+.dr-diag-row {
+  color: var(--md-default-fg-color--light, #b6bcc6);
+  line-height: 1.45;
+}
+.dr-diag-row strong {
+  color: var(--md-default-fg-color, #e6e8ec);
+}
+.dr-flips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+.dr-flip-btn {
+  background: var(--md-default-bg-color, #141619);
+  color: var(--md-default-fg-color--light, #b6bcc6);
+  border: 1px solid var(--editorial-border, #2a2e35);
+  border-radius: 3px;
+  padding: 0.22rem 0.5rem;
+  font-size: 0.68rem;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.dr-flip-btn:hover {
+  border-color: var(--md-accent-fg-color, #d9a441);
+  color: var(--md-accent-fg-color, #d9a441);
+}
+.dr-brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
 @media (max-width: 960px) {
   .dr-split {
     grid-template-columns: 1fr;
@@ -316,6 +368,17 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
 </style>
 
 <div class="dr-wrap" id="dr-app">
+  <div class="li-toolbar" role="toolbar" aria-label="Router sharing and reset">
+    <div class="li-toolbar-group">
+      <span class="li-toolbar-label">Lab Instrument</span>
+      <button type="button" class="li-btn li-btn--primary" id="dr-share-btn">Copy Shareable Link</button>
+      <button type="button" class="li-btn" id="dr-reset-btn">Reset Defaults</button>
+    </div>
+    <div class="li-toolbar-group">
+      <button type="button" class="li-btn" id="dr-copy-md">Copy Delegation Brief (Markdown)</button>
+      <span class="li-status" id="dr-toolbar-status" aria-live="polite"></span>
+    </div>
+  </div>
   <div class="dr-presets">
     <span class="dr-presets-label">Examples</span>
     <div class="dr-presets-list" role="group" aria-label="Task presets">
@@ -414,9 +477,21 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
           </div>
         </div>
         <ul class="dr-reasons" id="dr-reasons"></ul>
+        <div class="dr-diag" id="dr-diag">
+          <span class="dr-diag-title">Why This Lane &amp; What Would Flip It</span>
+          <div class="dr-diag-row"><strong>Decisive answers:</strong> <span id="dr-diag-decisive">—</span></div>
+          <div class="dr-diag-row"><strong>Rejected lanes:</strong> <span id="dr-diag-rejected">—</span></div>
+          <div class="dr-diag-row"><strong>Human boundary:</strong> <span id="dr-diag-boundary">—</span></div>
+          <div class="dr-diag-row">
+            <strong>Smallest flip (1 change → different lane):</strong>
+            <div class="dr-flips" id="dr-diag-flips"></div>
+          </div>
+        </div>
         <div class="dr-brief-head">
           <span class="dr-brief-title">Copyable Narrow-Brief Prompt / Action Template</span>
-          <button type="button" class="dr-copy-btn" id="dr-copy">Copy brief</button>
+          <div class="dr-brief-actions">
+            <button type="button" class="dr-copy-btn" id="dr-copy">Copy brief</button>
+          </div>
         </div>
         <textarea class="dr-brief-box" id="dr-brief" readonly></textarea>
       </div>
@@ -435,6 +510,7 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
     var root = document.getElementById("dr-app");
     if (!root || root.dataset.bound === "1") return;
     root.dataset.bound = "1";
+    var DEFAULT_TASK = "Refactor the log parser in scripts/parse_logs.py and add unit tests";
     var state = {
       stakes: "medium",
       reversibility: "reversible",
@@ -442,6 +518,13 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
       repetitiveness: "repeatable",
       map: "fast",
       activePreset: ""
+    };
+    var DIMS = {
+      stakes: { label: "Stakes", values: ["low", "medium", "high"] },
+      reversibility: { label: "Reversibility", values: ["reversible", "costly", "irreversible"] },
+      privacy: { label: "Privacy", values: ["public", "internal", "restricted"] },
+      repetitiveness: { label: "Shape", values: ["deterministic", "repeatable", "novel"] },
+      map: { label: "Your Map", values: ["fast", "slow", "none"] }
     };
     var presets = {
       rename: {
@@ -473,6 +556,91 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
     var reasonsEl = document.getElementById("dr-reasons");
     var briefEl = document.getElementById("dr-brief");
     var copyBtn = document.getElementById("dr-copy");
+    var diagDecisiveEl = document.getElementById("dr-diag-decisive");
+    var diagRejectedEl = document.getElementById("dr-diag-rejected");
+    var diagBoundaryEl = document.getElementById("dr-diag-boundary");
+    var diagFlipsEl = document.getElementById("dr-diag-flips");
+    var shareBtn = document.getElementById("dr-share-btn");
+    var resetBtn = document.getElementById("dr-reset-btn");
+    var copyMdBtn = document.getElementById("dr-copy-md");
+    var toolbarStatus = document.getElementById("dr-toolbar-status");
+
+    function hydrateFromHash() {
+      var li = window.LabInstrument;
+      if (!li || typeof li.loadHash !== "function") return;
+      var restored = li.loadHash("delegation-router");
+      if (!restored) return;
+      ["stakes", "reversibility", "privacy", "repetitiveness", "map"].forEach(function (k) {
+        if (typeof restored[k] === "string" && DIMS[k].values.indexOf(restored[k]) !== -1) {
+          state[k] = restored[k];
+        }
+      });
+      if (typeof restored.task === "string" && restored.task.trim()) {
+        taskInput.value = restored.task;
+      }
+      state.activePreset = "";
+    }
+    hydrateFromHash();
+
+    function diagnose(s, res) {
+      var decisive = [];
+      var rejected = [];
+      var boundary = "";
+      if (s.reversibility === "irreversible") {
+        decisive.push("Reversibility = irreversible (Priority 1 gate)");
+        if (s.privacy === "restricted") decisive.push("Privacy = restricted");
+        rejected.push("All autonomous AI lanes (blocked by irreversible external blast radius)");
+        boundary = "Human executes final send/publish/pay/delete; AI restricted to sanitized local draft.";
+      } else if (s.privacy === "restricted") {
+        decisive.push("Privacy = restricted (Priority 2 gate)");
+        decisive.push("Shape = " + s.repetitiveness);
+        rejected.push("Cloud Bulk & Cloud Frontier lanes (secrets/PII cannot leave local machine)");
+        boundary = "Human owns secret/PII handling or runs audited local script; verify via gitleaks/diff.";
+      } else if (s.repetitiveness === "deterministic" && s.stakes !== "high") {
+        decisive.push("Shape = deterministic", "Stakes = " + s.stakes + " (not high)");
+        rejected.push("Bulk & Frontier LLMs (non-deterministic token spend on an exact rule)");
+        boundary = "Human inspects script diff and exact change counts before committing.";
+      } else if (s.map === "none") {
+        decisive.push("Your Map = none (Priority 4 gate)");
+        rejected.push("Autonomous Bulk/Frontier execution (cannot verify output without a working mental model)");
+        boundary = "Human performs the task manually; AI restricted to diagnostic tutoring questions.";
+      } else if (s.stakes === "high" || s.reversibility === "costly" || s.repetitiveness === "novel" || s.map === "slow") {
+        if (s.stakes === "high") decisive.push("Stakes = high");
+        if (s.reversibility === "costly") decisive.push("Reversibility = costly");
+        if (s.repetitiveness === "novel") decisive.push("Shape = novel/diagnostic");
+        if (s.map === "slow") decisive.push("Your Map = slow verification");
+        rejected.push("Cheap Bulk Lane (insufficient judgment margin)", "Deterministic Script (requires root-cause judgment)");
+        boundary = "Human drives architecture & reviews every diff; independent verifier closes the claim.";
+      } else {
+        decisive.push("Stakes = " + s.stakes, "Reversibility = easy undo", "Shape = repeatable", "Your Map = fast");
+        rejected.push("Frontier Lane (overkill for reversible boilerplate)", "Human-Only Gate (no irreversible or privacy blocker)");
+        boundary = "Human scopes exact target files and verifies output via tests or git diff.";
+      }
+
+      // Compute smallest single-dimension flips that select a different lane
+      var flips = [];
+      var dimKeys = Object.keys(DIMS);
+      for (var i = 0; i < dimKeys.length; i++) {
+        var dk = dimKeys[i];
+        var vals = DIMS[dk].values;
+        for (var j = 0; j < vals.length; j++) {
+          var v = vals[j];
+          if (v === s[dk]) continue;
+          var copy = Object.assign({}, s);
+          copy[dk] = v;
+          var alt = evaluate(copy, taskInput.value);
+          if (alt.lane !== res.lane) {
+            flips.push({
+              dim: dk,
+              dimLabel: DIMS[dk].label,
+              toVal: v,
+              targetLane: alt.lane
+            });
+          }
+        }
+      }
+      return { decisive: decisive, rejected: rejected, boundary: boundary, flips: flips.slice(0, 4) };
+    }
     function evaluate(s, taskText) {
       var reasons = [];
       var verdict = "";
@@ -606,8 +774,38 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
         reasonsEl.appendChild(li);
       }
       briefEl.value = res.brief;
+      var diag = diagnose(state, res);
+      if (diagDecisiveEl) diagDecisiveEl.textContent = diag.decisive.join(" · ");
+      if (diagRejectedEl) diagRejectedEl.textContent = diag.rejected.join("; ");
+      if (diagBoundaryEl) diagBoundaryEl.textContent = diag.boundary;
+      if (diagFlipsEl) {
+        diagFlipsEl.innerHTML = "";
+        if (diag.flips.length === 0) {
+          var noneSpan = document.createElement("span");
+          noneSpan.textContent = "Multiple conditions lock this lane simultaneously.";
+          diagFlipsEl.appendChild(noneSpan);
+        } else {
+          for (var f = 0; f < diag.flips.length; f++) {
+            var fl = diag.flips[f];
+            var fb = document.createElement("button");
+            fb.type = "button";
+            fb.className = "dr-flip-btn";
+            fb.setAttribute("data-flip-dim", fl.dim);
+            fb.setAttribute("data-flip-val", fl.toVal);
+            fb.textContent = fl.dimLabel + " → " + fl.toVal + " ⇒ " + fl.targetLane.split("(")[0].trim();
+            diagFlipsEl.appendChild(fb);
+          }
+        }
+      }
     }
     root.addEventListener("click", function (ev) {
+      var flipBtn = ev.target.closest(".dr-flip-btn");
+      if (flipBtn) {
+        state[flipBtn.getAttribute("data-flip-dim")] = flipBtn.getAttribute("data-flip-val");
+        state.activePreset = "";
+        render();
+        return;
+      }
       var opt = ev.target.closest(".dr-opt-btn");
       if (opt) {
         var group = opt.closest(".dr-group");
@@ -654,6 +852,72 @@ For the underlying framework, read [Appendix A: Conscious Delegation Decision Tr
         markCopied();
       }
     });
+
+    function getShareableState() {
+      return {
+        stakes: state.stakes,
+        reversibility: state.reversibility,
+        privacy: state.privacy,
+        repetitiveness: state.repetitiveness,
+        map: state.map,
+        task: taskInput.value
+      };
+    }
+
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        if (window.LabInstrument) {
+          window.LabInstrument.copyShareLink("delegation-router", getShareableState(), shareBtn, toolbarStatus);
+        }
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        taskInput.value = DEFAULT_TASK;
+        state.stakes = "medium";
+        state.reversibility = "reversible";
+        state.privacy = "internal";
+        state.repetitiveness = "repeatable";
+        state.map = "fast";
+        state.activePreset = "";
+        if (window.LabInstrument) {
+          window.LabInstrument.clearStateHash();
+          window.LabInstrument.flashFeedback(resetBtn, toolbarStatus, "Reset", "Restored default router inputs.");
+        }
+        render();
+      });
+    }
+    if (copyMdBtn) {
+      copyMdBtn.addEventListener("click", function () {
+        var res = evaluate(state, taskInput.value);
+        var diag = diagnose(state, res);
+        var url = window.LabInstrument
+          ? window.LabInstrument.saveHash("delegation-router", getShareableState(), { updateUrl: false })
+          : "";
+        var md = [
+          "## Conscious Delegation Brief",
+          "",
+          "- **Task:** " + taskInput.value.trim(),
+          "- **Verdict:** " + res.verdict,
+          "- **Optimal Lane:** " + res.lane,
+          "- **Decisive Answers:** " + diag.decisive.join(" · "),
+          "- **Rejected Lanes:** " + diag.rejected.join("; "),
+          "- **Human Boundary:** " + diag.boundary,
+          url ? "- **Permalink:** " + url : "",
+          "",
+          "```text",
+          res.brief,
+          "```"
+        ].filter(Boolean).join("\n");
+        if (window.LabInstrument) {
+          window.LabInstrument.copyMarkdown(md, copyMdBtn, toolbarStatus);
+        }
+      });
+    }
+    window.addEventListener("lab-instrument:ready", function () {
+      hydrateFromHash();
+      render();
+    }, { once: true });
     render();
   }
   if (window.document$ && typeof window.document$.subscribe === "function") {

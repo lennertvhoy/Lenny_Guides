@@ -35,6 +35,10 @@ Elke zaak hieronder documenteert een gemeten incident uit echte werkstation-runs
 
 **Gemeten cijfers:** Een audit van de lokale SQLite-berichtendatabase bewees dat niet de modelprijs, maar de transcriptlengte de boosdoener was:
 
+#### Controle: herverzonden vs. nieuwe tokens { #resends }
+
+*Diagnosecheck (`Kleine aanpassing vreet enorme context`):* Vergelijk herverzonden (ongecachete) inputtokens met nieuwe outputtokens in het sessielog voordat je modelniveaus of redeneerinspanning verlaagt. Zodra de verhouding voorbij `100:1` schiet terwijl antwoorden kort blijven, is sessielengte — niet modelkeuze — de oorzaak.
+
 - Eén langlopende coördinatorsessie draaide **623 beurten** verspreid over meerdere dagen en verbruikte **153,1M verse (ongecachete) inputtokens** — een **408:1** input-op-outputverhouding (gemiddeld **102.817 verse inputtokens per beurt**).
 - **79%** van de coördinatorbeurten stootte minder dan 300 outputtokens uit, maar slokte **69%** van alle verse inputtokens op (bijvoorbeeld ~38k inputtokens opnieuw meesturen om een antwoord van 121 tokens te geven).
 - Kortlevende codingworkers zaten gemiddeld op **6.217–25.377** inputtokens per beurt — tot **16x zuiniger** dan de coördinator.
@@ -87,6 +91,10 @@ Elke zaak hieronder documenteert een gemeten incident uit echte werkstation-runs
 - Statische prozaregels in `AGENTS.md` alleen behielden **0 van de 3** enkel-in-chat gegeven restricties over 30 beurten op zowel `haiku` als `sonnet`.
 
 **Fix:** Vervang herhaald aandringen in prompts door lichtgewicht host-hooks:
+
+#### Herhaalcheck: schakel host-hooks aan en uit { #hooks }
+
+*Diagnosecheck (`Regels verdwijnen midden in een sessie`):* Speel dezelfde meerstapsopdracht één keer opnieuw met host-hooks **uit** (alleen statische `AGENTS.md`-tekst) en één keer met host-hooks **aan**, en controleer daarna het bewijs op schijf in plaats van het verhaal van de agent.
 
 1. Log gebruikersprompts woordelijk naar een door Git genegeerd promptlog in de lokale statusmap van de repo.
 2. Injecteer een opstart- en post-compressiebrief van `<=6.000` tekens zodat regels contextcompressie overleven.

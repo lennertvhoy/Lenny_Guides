@@ -33,8 +33,13 @@ Zero-dependency browser tools grounded in the exact math and postmortem measurem
     <span class="almanac-lab-title">Delegation &amp; Compute Router</span>
     <span class="almanac-lab-desc">Toggle stakes, reversibility, privacy, and your verification Map to pick the cheapest safe lane and copy a scoped worker brief.</span>
   </a>
+  <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
+    <span class="almanac-lab-kicker">Lab 04 · Mutation Testing</span>
+    <span class="almanac-lab-title">Would Your Tests Catch This?</span>
+    <span class="almanac-lab-desc">Pick assertions against 8 injected CSV exporter defects, predict surviving mutants, and spot brittle exact-byte false positives live.</span>
+  </a>
   <a class="almanac-lab-card" href="interactive/timeline/">
-    <span class="almanac-lab-kicker">Lab 04 · 2022–2026 Archive</span>
+    <span class="almanac-lab-kicker">Lab 05 · 2022–2026 Archive</span>
     <span class="almanac-lab-title">Builder Timeline &amp; Receipts</span>
     <span class="almanac-lab-desc">Filter 30+ dated milestones from 2023 PowerShell subnetting and multi-agent bake-offs through Arch/Omarchy, blind verifiers, and local ROCm tools.</span>
   </a>
@@ -46,7 +51,8 @@ Zero-dependency browser tools grounded in the exact math and postmortem measurem
 
 Pick the doorway that matches what broke—or what you want to build next.
 
-- **An agent is burning quota, drifting, or lying about green tests.** Read [Agent Failure Modes](prompts/agent-failure-modes.md) for raw SQLite audits and blind-verifier ledgers, run the [Context-Burn Simulator](interactive/context-burn-simulator.md), then steal Turn-0 briefs from [Prompt Patterns](prompts/prompt-patterns.md) and live 17-word steering moves from [Field Prompting Techniques](prompts/field-prompting-techniques.md).
+- **Something broke right now and you want the first deterministic check.** Open **[Diagnose a Problem](diagnostics/index.md)** to jump from 11 concrete symptoms straight to the exact check and anchor.
+- **An agent is burning quota, drifting, or passing correlated checks.** Read [Agent Failure Modes](prompts/agent-failure-modes.md) and [The Correlated Verifier Problem](prompts/correlated-verifier-problem.md), test your assertions in [Would Your Tests Catch This?](interactive/mutation-testing-lab.md) or the [Context-Burn Simulator](interactive/context-burn-simulator.md), then steal Turn-0 briefs from [Prompt Patterns](prompts/prompt-patterns.md) and live 17-word steering moves from [Field Prompting Techniques](prompts/field-prompting-techniques.md).
 - **You want agents to keep durable state without SaaS lock-in.** Start with [Why Plain Files Win](essays/why-plain-files-win.md), then pick the matching runtime: [ProjectState](workflows/projectstate.md) for software delivery, [StudyState](workflows/studystate.md) for spaced-repetition learning, or [CognitionState](workflows/cognitionstate.md) for deterministic cognitive-architecture research.
 - **You broke Wayland input, monitors, Mullvad, or AMD ROCm VRAM.** Jump straight to [Wayland Raw Accel & Input](linux/wayland-raw-accel-and-input.md), [Wayland Hotplug & Ergonomics](linux/wayland-hotplug-and-ergonomics.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md), or [Mullvad & Tailscale](systems/mullvad-and-tailscale.md).
 - **You want lean local tooling instead of 300 MB frameworks.** Read [Zero-Dep MCP Servers](local-ai/building-zero-dep-mcp-servers.md), [Arch & Omarchy Daily Driver](linux/arch-omarchy-daily-driver.md), and [Mobile Front Door](systems/mobile-front-door.md).
@@ -69,7 +75,7 @@ Every essay, config, postmortem, and lab in this manual maps to one of 25 entry 
 | 3 | **Workflows** | Repo-first delivery, FSRS-5 learning, deterministic cognitive loops, multi-agent waves | [ProjectState](workflows/projectstate.md) · [StudyState](workflows/studystate.md) · [CognitionState](workflows/cognitionstate.md) · [Wave Orchestration](workflows/wave-orchestration.md) |
 | 4 | **Setups** | Student workspace onboarding, Arch/Omarchy daily driver, persistent panes | [Student Setup](getting-started/student-setup.md) · [Arch & Omarchy](linux/arch-omarchy-daily-driver.md) · [Herdr](guides/herdr.md) |
 | 5 | **Configs** | Split tunneling, Termux SSH, nested headless Hyprland isolation | [Mullvad & Tailscale](systems/mullvad-and-tailscale.md) · [Termux](guides/termux.md) · [Headless Agent Desktop](safety/headless-agent-desktop.md) |
-| 6 | **Postmortems** | SQLite token audits, blind-verifier ledgers, MCP schema diffs, queue freezes | [Agent Failure Modes](prompts/agent-failure-modes.md) · [Context-Burn Simulator](interactive/context-burn-simulator.md) |
+| 6 | **Postmortems** | SQLite token audits, correlated verifiers, blind-verifier ledgers, MCP schema diffs | [Agent Failure Modes](prompts/agent-failure-modes.md) · [Correlated Verifier Problem](prompts/correlated-verifier-problem.md) · [Diagnose a Problem](diagnostics/index.md) |
 | 7 | **Mental Models** | *The Map*, Cognitive Debt, Upward Migration, Turtles All the Way Down | [Conscious Delegation](essays/conscious-delegation.md) · [Turtles to Silicon](ideas/turtles-to-silicon.md) · [Part II: Inside the Mind](book/part-2-the-mind.md) |
 | 8 | **Anti-Patterns** | Unrequested approval gates, static-prose-only rules, rubber-stamp checks | [Decisions & Heuristics](prompts/decisions-and-heuristics.md) · [Delegation Router](interactive/delegation-router.md) |
 | 9 | **Templates** | `PROJECT.md`, `STATE.yaml`, `AGENTS.md`, slice contracts, `SKILL.md` modules | [Templates & Checklists](workflows/templates-and-checklists.md) · [Reusable Skills](workflows/reusable-skills.md) |

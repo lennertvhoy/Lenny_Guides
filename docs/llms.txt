@@ -7,11 +7,13 @@
 - Source Repository: https://github.com/lennertvhoy/Lenny_Guides
 - Atom Feed: https://lennertvhoy.github.io/Lenny_Guides/feed.xml
 
-## Interactive Labs (Zero-Dependency Browser Tools)
+## Diagnostic Index & Interactive Labs (Zero-Dependency Browser Tools)
 
+- [Diagnose a Problem](https://lennertvhoy.github.io/Lenny_Guides/diagnostics/): Symptom-first diagnostic index mapping 11 concrete agent, verification, Linux/ROCm, and teaching failures to their first deterministic check and exact field-manual anchor (EN + NL parity).
 - [Context-Burn & Quota Simulator](https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/): Dual-curve simulator reproducing the 153.1M-token coordinator trap, 11-fork meltdowns, 15-minute telemetry lag, and 120-turn checkpoint guards.
 - [FSRS-5 Readiness Visualizer](https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/): Exact 19-parameter FSRS-5 memory decay curves, conservative mastery gates, and 400-day clock-offset time travel with live YAML preview.
 - [Delegation & Compute Router](https://lennertvhoy.github.io/Lenny_Guides/interactive/delegation-router/): Interactive Conscious Delegation decision tree generating scoped worker briefs.
+- [Would Your Tests Catch This?](https://lennertvhoy.github.io/Lenny_Guides/interactive/mutation-testing-lab/): Interactive CSV exporter mutation-testing lab with 8 injected defects, dual reference checks, surviving-mutant scoring, and brittle exact-byte false-positive detection.
 - [2022–2026 Builder Timeline](https://lennertvhoy.github.io/Lenny_Guides/interactive/timeline/): Filterable chronological archive of 30+ dated engineering milestones and code snippets.
 
 ## Core Essays & Postmortems
@@ -19,6 +21,7 @@
 - [Conscious Delegation](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/): Core thesis on outsourcing labor while preserving human verification and judgment.
 - [Why Plain Files Win](https://lennertvhoy.github.io/Lenny_Guides/essays/why-plain-files-win/): Case for Git-tracked Markdown/YAML state over opaque SaaS memory layers.
 - [Agent Failure Modes (Postmortem Museum)](https://lennertvhoy.github.io/Lenny_Guides/prompts/agent-failure-modes/): Primary-source SQLite token audits, blind-verifier claim ledgers, and MCP schema diffs.
+- [The Correlated Verifier Problem](https://lennertvhoy.github.io/Lenny_Guides/prompts/correlated-verifier-problem/): Evidence-first postmortem covering local-vs-delivered release drift (`release-manifest.tsv`), shared mock assumptions (`consumer-cases.tsv`), and same-session narrative anchoring (`claim.md` / `challenge.md`).
 - [Field Prompting Techniques](https://lennertvhoy.github.io/Lenny_Guides/prompts/field-prompting-techniques/): Thirteen surgical Turn-N steering moves mined from 129 real sessions (median 17 words) with 5-minute classroom drills.
 - [Prompt Patterns](https://lennertvhoy.github.io/Lenny_Guides/prompts/prompt-patterns/): Copyable agent briefs and before/after contract diffs.
 - [Decisions & Heuristics](https://lennertvhoy.github.io/Lenny_Guides/prompts/decisions-and-heuristics/): Four-lane compute routing ladder, Two-Strike Simplification, and hard limits vs. fake red tape.

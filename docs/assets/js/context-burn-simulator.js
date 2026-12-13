@@ -34,10 +34,12 @@
       cacheHitPct: 0,
       startFiveH: 11,
       windowMin: 70,
+      consultCalls: 2,
+      consultBrief: 10000,
       view: "cumulative"
     },
     forks11: {
-      label: "11-Fork 70-Min Burn",
+      label: "11-Fork Meltdown Replay",
       turns: 46,
       basePrompt: 14500,
       mcpServers: 2,
@@ -50,6 +52,8 @@
       cacheHitPct: 0,
       startFiveH: 11,
       windowMin: 70,
+      consultCalls: 2,
+      consultBrief: 10000,
       view: "fiveh"
     },
     lag9: {
@@ -66,10 +70,30 @@
       cacheHitPct: 0,
       startFiveH: 12,
       windowMin: 20,
+      consultCalls: 2,
+      consultBrief: 10000,
       view: "fiveh"
     },
+    consultant: {
+      label: "Zero-Tool Consultant vs Live Loop",
+      turns: 160,
+      basePrompt: 14500,
+      mcpServers: 3,
+      growthPerTurn: 700,
+      thinkingPct: 20,
+      forks: 1,
+      checkpoint: "off",
+      cheapOffload: 0,
+      lagMin: 0,
+      cacheHitPct: 0,
+      startFiveH: 11,
+      windowMin: 70,
+      consultCalls: 2,
+      consultBrief: 10000,
+      view: "head2head"
+    },
     split: {
-      label: "Plain-File + Cheap-Lane Split",
+      label: "Clean Guarded Run",
       turns: 623,
       basePrompt: 12000,
       mcpServers: 0,
@@ -82,6 +106,8 @@
       cacheHitPct: 0,
       startFiveH: 11,
       windowMin: 70,
+      consultCalls: 2,
+      consultBrief: 10000,
       view: "cumulative"
     }
   };
@@ -200,6 +226,68 @@
     };
   }
 
+  function runConsultantCurve(params) {
+    // Curve B: Pre-digested brief + isolated zero-tool frontier consultant calls
+    // + local cheap-lane execution & deterministic verification.
+    var turns = Math.max(1, Math.round(params.turns));
+    var forks = Math.max(1, Math.round(params.forks));
+    var consultCalls = Math.max(1, Math.round(params.consultCalls || 2));
+    var consultBrief = Math.max(2000, Math.round(params.consultBrief || 10000));
+    var cacheMult = 1 - (params.cacheHitPct || 0) / 100;
+    var thinkingMult = 1 + ((params.thinkingPct || 20) - 20) / 100;
+
+    // Schedule consultant calls evenly across the task (Turn 1, midpoints, near-end)
+    var callTurns = {};
+    for (var c = 0; c < consultCalls; c++) {
+      var ct = c === 0 ? 1 : Math.min(turns, Math.max(2, Math.round(((c) / consultCalls) * turns)));
+      callTurns[ct] = (callTurns[ct] || 0) + 1;
+    }
+
+    // Upfront local pre-digest cost (repo read + brief synthesis on cheap lane)
+    var preDigestFrontierEq = 45000 * CHEAP_LANE_WEIGHT;
+    var localBase = Math.min(10000, Math.round(params.basePrompt || 12000));
+    var localCtx = localBase;
+    var sessionTurns = 0;
+    var cumWeighted = preDigestFrontierEq;
+    var points = [];
+
+    for (var t = 1; t <= turns; t++) {
+      // Zero-tool consultant call(s) on this turn: brief + reply, zero MCP/tool schema replay
+      if (callTurns[t]) {
+        cumWeighted += callTurns[t] * consultBrief;
+      }
+      // Local cheap-lane edit/test execution + deterministic verification
+      var localStep = localCtx * cacheMult * Math.min(forks, 3) * CHEAP_LANE_WEIGHT;
+      cumWeighted += localStep;
+      sessionTurns += 1;
+
+      var weeklyPct = (cumWeighted / WEEKLY_TOKENS_PER_PCT) * thinkingMult;
+      points.push({
+        turn: t,
+        ctx: localCtx,
+        cumWeighted: cumWeighted,
+        weeklyPct: weeklyPct,
+        hadConsult: Boolean(callTurns[t])
+      });
+
+      if (sessionTurns >= 60) {
+        localCtx = localBase + HANDOFF_TOKENS;
+        sessionTurns = 0;
+      } else {
+        localCtx = Math.min(localBase + 22000, localCtx + Math.round((params.growthPerTurn || 700) * 0.55));
+      }
+    }
+
+    var finalPt = points[points.length - 1];
+    return {
+      points: points,
+      totalWeighted: cumWeighted,
+      weeklyPct: finalPt ? finalPt.weeklyPct : 0,
+      consultCalls: consultCalls,
+      consultBrief: consultBrief
+    };
+  }
+
   function simulateAll(state) {
     var hasUserGuards = state.checkpoint !== "off" || state.cheapOffload > 0;
 
@@ -311,11 +399,14 @@
       ? monolith.totalWeighted / guarded.totalWeighted
       : 1;
 
+    var consultant = runConsultantCurve(state);
+
     return {
       hasUserGuards: hasUserGuards,
       monolith: monolith,
       guarded: guarded,
       active: active,
+      consultant: consultant,
       savingsPct: savingsPct,
       costMultiplier: costMultiplier,
       fiveH: {
@@ -973,6 +1064,204 @@
     };
   }
 
+  function renderHeadToHeadChart(svg, curveA, curveB, state, pinnedLabel) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var W = 680;
+    var H = 270;
+    var pad = { top: 20, right: 56, bottom: 34, left: 56 };
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
+
+    var len = Math.max(curveA.points.length, curveB.points.length);
+    var maxWeekly = Math.max(25, curveA.weeklyPct * 1.1, curveB.weeklyPct * 1.15);
+    var niceStep = maxWeekly > 220 ? 50 : (maxWeekly > 100 ? 25 : (maxWeekly > 40 ? 10 : 5));
+    var yMaxPct = Math.ceil(maxWeekly / niceStep) * niceStep;
+
+    function xForIdx(idx) {
+      if (len <= 1) return pad.left;
+      return pad.left + (idx / (len - 1)) * plotW;
+    }
+
+    function yForPct(pct) {
+      return pad.top + plotH - (Math.min(pct, yMaxPct) / yMaxPct) * plotH;
+    }
+
+    // Find exact crossover turn where Curve A exceeds Curve B
+    var crossoverIdx = null;
+    var minLen = Math.min(curveA.points.length, curveB.points.length);
+    for (var ci = 0; ci < minLen; ci++) {
+      if (curveA.points[ci].cumWeighted > curveB.points[ci].cumWeighted) {
+        crossoverIdx = ci;
+        break;
+      }
+    }
+
+    // Horizontal grid lines + dual Y-axis labels
+    var ticks = 4;
+    for (var g = 0; g <= ticks; g++) {
+      var pctVal = (yMaxPct / ticks) * g;
+      var yPos = yForPct(pctVal);
+      svg.appendChild(svgEl("line", {
+        x1: pad.left, y1: yPos.toFixed(1), x2: pad.left + plotW, y2: yPos.toFixed(1),
+        stroke: "var(--cb-grid)", "stroke-width": 1
+      }));
+      svg.appendChild(svgEl("text", {
+        x: pad.left - 8, y: (yPos + 3.5).toFixed(1), "text-anchor": "end",
+        "font-size": 10, fill: "var(--cb-axis)"
+      }, fmtCompactTokens(pctVal * WEEKLY_TOKENS_PER_PCT)));
+      svg.appendChild(svgEl("text", {
+        x: pad.left + plotW + 8, y: (yPos + 3.5).toFixed(1), "text-anchor": "start",
+        "font-size": 10, fill: "var(--cb-axis)"
+      }, Math.round(pctVal) + "%"));
+    }
+
+    // X-axis ticks
+    var xTicks = 5;
+    for (var xi = 0; xi <= xTicks; xi++) {
+      var tVal = Math.max(1, Math.round(1 + ((len - 1) * xi) / xTicks));
+      var xPos = xForIdx(tVal - 1);
+      svg.appendChild(svgEl("line", {
+        x1: xPos.toFixed(1), y1: pad.top + plotH, x2: xPos.toFixed(1), y2: pad.top + plotH + 4,
+        stroke: "var(--cb-axis)", "stroke-width": 1
+      }));
+      svg.appendChild(svgEl("text", {
+        x: xPos.toFixed(1), y: pad.top + plotH + 17, "text-anchor": "middle",
+        "font-size": 10, fill: "var(--cb-axis)"
+      }, "T" + tVal));
+    }
+
+    svg.appendChild(svgEl("text", {
+      x: pad.left, y: 12, "text-anchor": "start", "font-size": 9.5, "font-weight": 700, fill: "var(--cb-axis)"
+    }, pinnedLabel ? "HEAD-TO-HEAD (CURVE A PINNED)" : "HEAD-TO-HEAD: LIVE LOOP VS ZERO-TOOL"));
+
+    svg.appendChild(svgEl("text", {
+      x: pad.left + plotW, y: 12, "text-anchor": "end", "font-size": 9.5, "font-weight": 700, fill: "var(--cb-axis)"
+    }, "WEEKLY QUOTA EQ."));
+
+    svg.appendChild(svgEl("text", {
+      x: pad.left + plotW / 2, y: H - 3, "text-anchor": "middle", "font-size": 9.5, fill: "var(--cb-axis)"
+    }, "Turn Index (hover to compare Curve A vs Curve B)"));
+
+    if (HARD_HOLD_PCT < yMaxPct) {
+      var yGate = yForPct(HARD_HOLD_PCT);
+      svg.appendChild(svgEl("line", {
+        x1: pad.left, y1: yGate.toFixed(1), x2: pad.left + plotW, y2: yGate.toFixed(1),
+        stroke: "var(--cb-accent)", "stroke-width": 1.3, "stroke-dasharray": "6 4"
+      }));
+    }
+
+    var idxsA = sampleIndices(curveA.points.length, 140);
+    var idxsB = sampleIndices(curveB.points.length, 140);
+    var coordsA = idxsA.map(function (idx) { return [xForIdx(idx), yForPct(curveA.points[idx].weeklyPct)]; });
+    var coordsB = idxsB.map(function (idx) { return [xForIdx(idx), yForPct(curveB.points[idx].weeklyPct)]; });
+
+    // Curve A (Live Tool Loop in Repo)
+    svg.appendChild(svgEl("path", {
+      d: buildPolylinePath(coordsA),
+      fill: "none",
+      stroke: "var(--cb-danger)",
+      "stroke-width": 2.6
+    }));
+
+    // Curve B (Zero-Tool Frontier Consultant)
+    svg.appendChild(svgEl("path", {
+      d: buildPolylinePath(coordsB),
+      fill: "none",
+      stroke: "#7db4e8",
+      "stroke-width": 2.6
+    }));
+
+    // Consultant call diamonds along Curve B
+    for (var bi = 0; bi < curveB.points.length; bi++) {
+      if (curveB.points[bi].hadConsult) {
+        var bx = xForIdx(bi);
+        var by = yForPct(curveB.points[bi].weeklyPct);
+        svg.appendChild(svgEl("circle", {
+          cx: bx.toFixed(1), cy: by.toFixed(1), r: 3.4,
+          fill: "#7db4e8", stroke: "var(--cb-bg)", "stroke-width": 1.2
+        }));
+      }
+    }
+
+    // Crossover vertical cue
+    if (crossoverIdx !== null) {
+      var crossX = xForIdx(crossoverIdx);
+      var crossY = yForPct(curveB.points[crossoverIdx].weeklyPct);
+      svg.appendChild(svgEl("line", {
+        x1: crossX.toFixed(1), y1: pad.top, x2: crossX.toFixed(1), y2: pad.top + plotH,
+        stroke: "var(--cb-good)", "stroke-width": 1.2, "stroke-dasharray": "3 3"
+      }));
+      svg.appendChild(svgEl("circle", {
+        cx: crossX.toFixed(1), cy: crossY.toFixed(1), r: 4.2,
+        fill: "var(--cb-good)", stroke: "var(--cb-bg)", "stroke-width": 1.4
+      }));
+      var labelAnchor = crossX > pad.left + plotW * 0.65 ? "end" : "start";
+      var labelDx = labelAnchor === "end" ? -6 : 6;
+      svg.appendChild(svgEl("text", {
+        x: (crossX + labelDx).toFixed(1),
+        y: (pad.top + 13).toFixed(1),
+        "text-anchor": labelAnchor,
+        "font-size": 9.5,
+        "font-weight": 700,
+        fill: "var(--cb-good)"
+      }, "Crossover T" + (crossoverIdx + 1)));
+    }
+
+    var hoverLine = svgEl("line", {
+      x1: pad.left, y1: pad.top, x2: pad.left, y2: pad.top + plotH,
+      stroke: "var(--cb-fg-muted)", "stroke-width": 1, "stroke-dasharray": "2 2", visibility: "hidden"
+    });
+    var hoverDotA = svgEl("circle", { r: 4.5, fill: "var(--cb-danger)", stroke: "var(--cb-bg)", "stroke-width": 1.5, visibility: "hidden" });
+    var hoverDotB = svgEl("circle", { r: 4.5, fill: "#7db4e8", stroke: "var(--cb-bg)", "stroke-width": 1.5, visibility: "hidden" });
+    svg.appendChild(hoverLine);
+    svg.appendChild(hoverDotA);
+    svg.appendChild(hoverDotB);
+
+    svg.appendChild(svgEl("line", {
+      x1: pad.left, y1: pad.top + plotH, x2: pad.left + plotW, y2: pad.top + plotH,
+      stroke: "var(--cb-border)", "stroke-width": 1.2
+    }));
+
+    return {
+      pad: pad,
+      plotW: plotW,
+      plotH: plotH,
+      W: W,
+      crossoverTurn: crossoverIdx !== null ? crossoverIdx + 1 : null,
+      inspectAtNorm: function (norm) {
+        var idx = Math.max(0, Math.min(len - 1, Math.round(norm * (len - 1))));
+        var pa = curveA.points[Math.min(idx, curveA.points.length - 1)];
+        var pb = curveB.points[Math.min(idx, curveB.points.length - 1)];
+        var x = xForIdx(idx);
+        hoverLine.setAttribute("x1", x.toFixed(1));
+        hoverLine.setAttribute("x2", x.toFixed(1));
+        hoverLine.setAttribute("visibility", "visible");
+        hoverDotA.setAttribute("cx", x.toFixed(1));
+        hoverDotA.setAttribute("cy", yForPct(pa.weeklyPct).toFixed(1));
+        hoverDotA.setAttribute("visibility", "visible");
+        hoverDotB.setAttribute("cx", x.toFixed(1));
+        hoverDotB.setAttribute("cy", yForPct(pb.weeklyPct).toFixed(1));
+        hoverDotB.setAttribute("visibility", "visible");
+        var delta = pa.cumWeighted - pb.cumWeighted;
+        return {
+          xNorm: norm,
+          lines: [
+            "Turn " + (idx + 1) + " of " + len,
+            "Curve A (Live Loop): " + fmtTokens(pa.cumWeighted) + " (" + pa.weeklyPct.toFixed(1) + "% wk)",
+            "Curve B (Zero-Tool): " + fmtTokens(pb.cumWeighted) + " (" + pb.weeklyPct.toFixed(1) + "% wk)",
+            delta >= 0 ? "Curve B saves " + fmtTokens(delta) + " here" : "Upfront brief delta: +" + fmtTokens(-delta)
+          ]
+        };
+      },
+      clearInspect: function () {
+        hoverLine.setAttribute("visibility", "hidden");
+        hoverDotA.setAttribute("visibility", "hidden");
+        hoverDotB.setAttribute("visibility", "hidden");
+      }
+    };
+  }
+
   function buildDiagnosis(sim, state) {
     var active = sim.active;
     var fh = sim.fiveH;
@@ -1079,6 +1368,28 @@
     var activePresetKey = "monolith";
     var animFrame = null;
     var activeChartHandle = null;
+    var pinnedCurveA = null;
+    var lastSim = null;
+
+    function hydrateFromHash() {
+      var li = window.LabInstrument;
+      if (!li || typeof li.loadHash !== "function") return;
+      var restored = li.loadHash("context-burn");
+      if (!restored) return;
+      var numKeys = ["turns", "basePrompt", "mcpServers", "growthPerTurn", "thinkingPct", "forks", "cheapOffload", "lagMin", "cacheHitPct", "consultCalls", "consultBrief"];
+      for (var i = 0; i < numKeys.length; i++) {
+        var nk = numKeys[i];
+        if (typeof restored[nk] === "number" && isFinite(restored[nk])) {
+          state[nk] = restored[nk];
+        }
+      }
+      if (typeof restored.checkpoint === "string") state.checkpoint = restored.checkpoint;
+      if (restored.view === "cumulative" || restored.view === "fiveh" || restored.view === "head2head") {
+        state.view = restored.view;
+      }
+      activePresetKey = null;
+    }
+    hydrateFromHash();
 
     var el = {
       presetStatus: root.querySelector("#cb-preset-status"),
@@ -1086,6 +1397,22 @@
       tabBtns: root.querySelectorAll(".cb-tab-btn"),
       segBtns: root.querySelectorAll(".cb-seg-btn"),
       resetBtn: root.querySelector("#cb-reset-btn"),
+      shareBtn: root.querySelector("#cb-share-btn"),
+      toolbarReset: root.querySelector("#cb-toolbar-reset"),
+      exportMdBtn: root.querySelector("#cb-export-md"),
+      exportJsonBtn: root.querySelector("#cb-export-json"),
+      exportCsvBtn: root.querySelector("#cb-export-csv"),
+      toolbarStatus: root.querySelector("#cb-toolbar-status"),
+      h2hBar: root.querySelector("#cb-h2h-bar"),
+      h2hPinBtn: root.querySelector("#cb-pin-a"),
+      h2hA: root.querySelector("#cb-h2h-a"),
+      h2hB: root.querySelector("#cb-h2h-b"),
+      h2hSave: root.querySelector("#cb-h2h-save"),
+      h2hCross: root.querySelector("#cb-h2h-cross"),
+      inConsultCalls: root.querySelector("#cb-in-consult-calls"),
+      valConsultCalls: root.querySelector("#cb-val-consult-calls"),
+      inConsultBrief: root.querySelector("#cb-in-consult-brief"),
+      valConsultBrief: root.querySelector("#cb-val-consult-brief"),
       svg: root.querySelector("#cb-svg"),
       tooltip: root.querySelector("#cb-tooltip"),
       legend: root.querySelector("#cb-legend"),
@@ -1164,6 +1491,15 @@
       el.presetStatus.textContent = activePresetKey && PRESETS[activePresetKey]
         ? "Preset: " + PRESETS[activePresetKey].label
         : "Custom scenario";
+
+      if (el.inConsultCalls) el.inConsultCalls.value = String(Math.round(state.consultCalls || 2));
+      if (el.valConsultCalls) el.valConsultCalls.textContent = Math.round(state.consultCalls || 2) + " call" + (Math.round(state.consultCalls || 2) === 1 ? "" : "s");
+      if (el.inConsultBrief) el.inConsultBrief.value = String(Math.round(state.consultBrief || 10000));
+      if (el.valConsultBrief) el.valConsultBrief.textContent = ((state.consultBrief || 10000) / 1000).toFixed(1) + "k tok";
+      if (el.h2hPinBtn) {
+        el.h2hPinBtn.setAttribute("aria-pressed", pinnedCurveA ? "true" : "false");
+        el.h2hPinBtn.textContent = pinnedCurveA ? "Unpin Curve A" : "Pin Curve A";
+      }
     }
 
     function renderLegend(sim) {
@@ -1176,6 +1512,13 @@
           '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--gate"></span>90% Hold Gate</span>';
         el.chartFoot.textContent =
           "Calibrated to ~600k fresh uncached input = 1% weekly window · Guarded curve carries a 1.5k-token STATE.yaml + HANDOFF.md brief across resets.";
+      } else if (state.view === "head2head") {
+        el.legend.innerHTML =
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--danger"></span>Curve A: Live Tool Loop' + (pinnedCurveA ? " (Pinned)" : "") + "</span>" +
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--consult"></span>Curve B: Zero-Tool Consultant + Local Exec</span>' +
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--good"></span>Crossover Turn</span>';
+        el.chartFoot.textContent =
+          "Curve B accounts for upfront local pre-digest (45k raw @ 0.12x), isolated zero-tool consultant calls (no MCP/tool schemas), and local cheap-lane verification.";
       } else {
         el.legend.innerHTML =
           '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--danger"></span>Actual 5h Quota %</span>' +
@@ -1190,6 +1533,7 @@
     function render() {
       syncControlsFromState();
       var sim = simulateAll(state);
+      lastSim = sim;
       var active = sim.active;
       var fh = sim.fiveH;
 
@@ -1237,8 +1581,19 @@
       // Render active SVG chart
       renderLegend(sim);
       el.tooltip.setAttribute("data-visible", "false");
+      if (el.h2hBar) el.h2hBar.hidden = state.view !== "head2head";
       if (state.view === "cumulative") {
         activeChartHandle = renderCumulativeChart(el.svg, sim, state);
+      } else if (state.view === "head2head") {
+        var curveA = pinnedCurveA || sim.active;
+        var curveB = sim.consultant;
+        activeChartHandle = renderHeadToHeadChart(el.svg, curveA, curveB, state, Boolean(pinnedCurveA));
+        var h2hSavings = curveA.totalWeighted > 0 ? ((1 - curveB.totalWeighted / curveA.totalWeighted) * 100) : 0;
+        var h2hMult = curveB.totalWeighted > 0 ? (curveA.totalWeighted / curveB.totalWeighted) : 1;
+        if (el.h2hA) el.h2hA.textContent = fmtTokens(curveA.totalWeighted) + " (" + curveA.weeklyPct.toFixed(1) + "% wk)";
+        if (el.h2hB) el.h2hB.textContent = fmtTokens(curveB.totalWeighted) + " (" + curveB.weeklyPct.toFixed(1) + "% wk)";
+        if (el.h2hSave) el.h2hSave.textContent = (h2hSavings >= 0 ? h2hSavings.toFixed(1) + "% saved" : "+" + (-h2hSavings).toFixed(1) + "%") + " · " + h2hMult.toFixed(1) + "x";
+        if (el.h2hCross) el.h2hCross.textContent = activeChartHandle.crossoverTurn ? "Turn " + activeChartHandle.crossoverTurn : "No crossover";
       } else {
         activeChartHandle = renderFiveHourChart(el.svg, sim, state);
       }
@@ -1255,6 +1610,8 @@
       state.view = target.view;
       state.startFiveH = target.startFiveH;
       state.windowMin = target.windowMin;
+      state.consultCalls = target.consultCalls || 2;
+      state.consultBrief = target.consultBrief || 10000;
 
       if (animFrame) {
         cancelAnimationFrame(animFrame);
@@ -1348,9 +1705,141 @@
 
     if (el.resetBtn) {
       el.resetBtn.addEventListener("click", function () {
+        pinnedCurveA = null;
         applyPreset("monolith");
       });
     }
+
+    if (el.inConsultCalls) {
+      el.inConsultCalls.addEventListener("input", function () {
+        state.consultCalls = Number(el.inConsultCalls.value);
+        activePresetKey = null;
+        render();
+      });
+    }
+    if (el.inConsultBrief) {
+      el.inConsultBrief.addEventListener("input", function () {
+        state.consultBrief = Number(el.inConsultBrief.value);
+        activePresetKey = null;
+        render();
+      });
+    }
+    if (el.h2hPinBtn) {
+      el.h2hPinBtn.addEventListener("click", function () {
+        if (pinnedCurveA) {
+          pinnedCurveA = null;
+        } else if (lastSim) {
+          pinnedCurveA = lastSim.active;
+        }
+        render();
+      });
+    }
+
+    function getShareableState() {
+      return {
+        turns: Math.round(state.turns),
+        basePrompt: Math.round(state.basePrompt),
+        mcpServers: Math.round(state.mcpServers),
+        growthPerTurn: Math.round(state.growthPerTurn),
+        thinkingPct: Math.round(state.thinkingPct),
+        forks: Math.round(state.forks),
+        checkpoint: state.checkpoint,
+        cheapOffload: Math.round(state.cheapOffload),
+        lagMin: Math.round(state.lagMin),
+        cacheHitPct: Math.round(state.cacheHitPct),
+        consultCalls: Math.round(state.consultCalls || 2),
+        consultBrief: Math.round(state.consultBrief || 10000),
+        view: state.view
+      };
+    }
+
+    if (el.shareBtn) {
+      el.shareBtn.addEventListener("click", function () {
+        if (window.LabInstrument) {
+          window.LabInstrument.copyShareLink("context-burn", getShareableState(), el.shareBtn, el.toolbarStatus);
+        }
+      });
+    }
+    if (el.toolbarReset) {
+      el.toolbarReset.addEventListener("click", function () {
+        pinnedCurveA = null;
+        applyPreset("monolith");
+        if (window.LabInstrument) {
+          window.LabInstrument.clearStateHash();
+          window.LabInstrument.flashFeedback(el.toolbarReset, el.toolbarStatus, "Reset", "Restored 153.1M Monolith defaults.");
+        }
+      });
+    }
+    if (el.exportMdBtn) {
+      el.exportMdBtn.addEventListener("click", function () {
+        var li = window.LabInstrument;
+        if (!li || !lastSim) return;
+        var url = li.saveHash("context-burn", getShareableState(), { updateUrl: false });
+        var curveA = pinnedCurveA || lastSim.active;
+        var curveB = lastSim.consultant;
+        var h2hMult = curveB.totalWeighted > 0 ? (curveA.totalWeighted / curveB.totalWeighted) : 1;
+        var md = [
+          "## Context-Burn Simulator Evidence Snapshot",
+          "",
+          "- **Scenario:** " + (activePresetKey && PRESETS[activePresetKey] ? PRESETS[activePresetKey].label : "Custom"),
+          "- **Workload:** " + Math.round(state.turns) + " turns · " + Math.round(state.forks) + " fork(s) · " + Math.round(state.mcpServers) + " MCP server(s) · checkpoint=" + state.checkpoint + " · cheapOffload=" + Math.round(state.cheapOffload) + "%",
+          "- **Active Burn:** " + fmtTokens(lastSim.active.totalWeighted) + " (" + lastSim.active.weeklyPct.toFixed(1) + "% weekly · " + Math.round(lastSim.active.ioRatio) + ":1 I/O)",
+          "- **Guarded Reference:** " + fmtTokens(lastSim.guarded.totalWeighted) + " (" + lastSim.savingsPct.toFixed(1) + "% reducible)",
+          "- **Zero-Tool Consultant Curve B:** " + fmtTokens(curveB.totalWeighted) + " (" + curveB.weeklyPct.toFixed(1) + "% weekly · " + h2hMult.toFixed(1) + "x vs Curve A)",
+          "- **Permalink:** " + url
+        ].join("\n");
+        li.copyMarkdown(md, el.exportMdBtn, el.toolbarStatus);
+      });
+    }
+    if (el.exportJsonBtn) {
+      el.exportJsonBtn.addEventListener("click", function () {
+        var li = window.LabInstrument;
+        if (!li || !lastSim) return;
+        var payload = {
+          lab: "context-burn-simulator",
+          version: "2.1.0",
+          calibration: { weeklyTokensPerPct: WEEKLY_TOKENS_PER_PCT, fiveHTokensPerPct: FIVE_H_TOKENS_PER_PCT },
+          inputs: getShareableState(),
+          results: {
+            activeTokens: Math.round(lastSim.active.totalWeighted),
+            activeWeeklyPct: Number(lastSim.active.weeklyPct.toFixed(2)),
+            ioRatio: Number(lastSim.active.ioRatio.toFixed(1)),
+            guardedTokens: Math.round(lastSim.guarded.totalWeighted),
+            consultantTokens: Math.round(lastSim.consultant.totalWeighted),
+            savingsPct: Number(lastSim.savingsPct.toFixed(2))
+          }
+        };
+        li.downloadText("context-burn-experiment.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+        li.flashFeedback(el.exportJsonBtn, el.toolbarStatus, "JSON Saved", "Downloaded context-burn-experiment.json.");
+      });
+    }
+    if (el.exportCsvBtn) {
+      el.exportCsvBtn.addEventListener("click", function () {
+        var li = window.LabInstrument;
+        if (!li || !lastSim) return;
+        var headers = ["turn", "monolith_tokens", "monolith_weekly_pct", "guarded_tokens", "guarded_weekly_pct", "consultant_tokens", "consultant_weekly_pct"];
+        var rows = lastSim.monolith.points.map(function (mp, i) {
+          var gp = lastSim.guarded.points[i];
+          var cp = lastSim.consultant.points[i];
+          return [
+            mp.turn,
+            Math.round(mp.cumWeighted),
+            mp.weeklyPct.toFixed(2),
+            gp ? Math.round(gp.cumWeighted) : "",
+            gp ? gp.weeklyPct.toFixed(2) : "",
+            cp ? Math.round(cp.cumWeighted) : "",
+            cp ? cp.weeklyPct.toFixed(2) : ""
+          ];
+        });
+        li.downloadText("context-burn-curves.csv", li.toCsv(headers, rows), "text/csv;charset=utf-8");
+        li.flashFeedback(el.exportCsvBtn, el.toolbarStatus, "CSV Saved", "Downloaded context-burn-curves.csv.");
+      });
+    }
+
+    window.addEventListener("lab-instrument:ready", function () {
+      hydrateFromHash();
+      render();
+    }, { once: true });
 
     if (el.copyBtn) {
       el.copyBtn.addEventListener("click", function () {

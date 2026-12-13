@@ -9,9 +9,95 @@ Explore how **FSRS-5** (`fsrs-rs` v2.0.0, 19-parameter power-law forgetting mode
 
 Every calculation below runs the exact 19-weight equations ported 1:1 from [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) in vanilla JavaScript with zero external libraries.
 
-<link rel="stylesheet" href="../../assets/css/fsrs-readiness-visualizer.css">
 
 <div class="fs-lab" id="fs-app">
+  <!-- 0. Lab Instrument Toolbar -->
+  <div class="li-toolbar" role="toolbar" aria-label="Experiment sharing and evidence export">
+    <div class="li-toolbar-group">
+      <span class="li-toolbar-label">Lab Instrument</span>
+      <button type="button" class="li-btn li-btn--primary" id="fs-share-btn">Copy Shareable Link</button>
+      <button type="button" class="li-btn" id="fs-toolbar-reset">Reset Defaults</button>
+    </div>
+    <div class="li-toolbar-group">
+      <button type="button" class="li-btn" id="fs-export-md">Copy Markdown</button>
+      <button type="button" class="li-btn" id="fs-export-json">Export JSON</button>
+      <span class="li-status" id="fs-toolbar-status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <!-- Mode Switcher: Single Timeline vs Exam-Day Schedule Duel -->
+  <div class="fs-mode-tabs" role="tablist" aria-label="FSRS visualizer mode">
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-selected="true">Single Timeline &amp; Readiness Gate</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-selected="false">Exam-Day Schedule Duel (Cramming vs Spaced)</button>
+  </div>
+
+  <!-- Exam-Day Schedule Duel Panel (hidden until Duel tab selected) -->
+  <div class="fs-duel-panel" id="fs-duel-panel" hidden>
+    <div class="fs-panel-head">
+      <span class="fs-panel-title">Exam-Day Schedule Duel: Identical Memory Start, Review Count &amp; Ratings</span>
+      <span class="fs-panel-sub">Exact 19-weight FSRS-5 engine (<code>fsrs-rs</code> v2.0.0)</span>
+    </div>
+
+    <div class="fs-duel-controls">
+      <div class="fs-duel-ctrl">
+        <div class="fs-slider-row">
+          <label class="fs-slider-label" for="fs-duel-count">Identical Review Count</label>
+          <span class="fs-slider-val" id="fs-duel-count-val">5 reviews</span>
+        </div>
+        <input class="fs-range" id="fs-duel-count" type="range" min="3" max="8" step="1" value="5">
+      </div>
+      <div class="fs-duel-ctrl">
+        <div class="fs-slider-row">
+          <label class="fs-slider-label" for="fs-duel-exam">Exam Day</label>
+          <span class="fs-slider-val" id="fs-duel-exam-val">Day 45</span>
+        </div>
+        <input class="fs-range" id="fs-duel-exam" type="range" min="14" max="120" step="1" value="45">
+      </div>
+      <div class="fs-duel-ctrl">
+        <label class="fs-slider-label" for="fs-duel-profile">Assumed Rating Profile</label>
+        <select class="fs-select" id="fs-duel-profile">
+          <option value="good">All Good (correct · medium)</option>
+          <option value="hard_start">Hard start → Good (realistic climb)</option>
+          <option value="mixed">Good + Easy mix (strong recall)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fs-duel-kpis" aria-live="polite">
+      <div class="fs-duel-kpi">
+        <span class="fs-duel-kpi-k">Exam-Day R(exam)</span>
+        <span class="fs-duel-kpi-v" id="fs-duel-exam-r">—</span>
+        <span class="fs-duel-kpi-sub" id="fs-duel-exam-sub">—</span>
+      </div>
+      <div class="fs-duel-kpi">
+        <span class="fs-duel-kpi-k">Minimum R(t) in Window</span>
+        <span class="fs-duel-kpi-v" id="fs-duel-min-r">—</span>
+        <span class="fs-duel-kpi-sub" id="fs-duel-min-sub">—</span>
+      </div>
+      <div class="fs-duel-kpi">
+        <span class="fs-duel-kpi-k">Final Stability S</span>
+        <span class="fs-duel-kpi-v" id="fs-duel-stab">—</span>
+        <span class="fs-duel-kpi-sub" id="fs-duel-stab-sub">—</span>
+      </div>
+      <div class="fs-duel-kpi">
+        <span class="fs-duel-kpi-k">Total Workload &amp; Gate</span>
+        <span class="fs-duel-kpi-v" id="fs-duel-work">—</span>
+        <span class="fs-duel-kpi-sub" id="fs-duel-work-sub">—</span>
+      </div>
+    </div>
+
+    <div class="fs-svg-wrap">
+      <svg class="fs-chart-svg" id="fs-duel-svg" viewBox="0 0 760 280" role="img" aria-label="Overlay comparing Cramming versus Spaced Practice forgetting curves up to Exam Day"></svg>
+    </div>
+    <div class="fs-chart-legend" aria-hidden="true">
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Spaced Practice (FSRS-guided)</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Cramming (0.5d intervals)</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Target retention</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Exam Day marker</span>
+    </div>
+    <p class="fs-duel-note" id="fs-duel-note" aria-live="polite"></p>
+  </div>
+
   <!-- 1. Realistic Learner Presets -->
   <div class="fs-presets-bar" role="group" aria-label="Realistic learner presets">
     <span class="fs-eyebrow">Presets:</span>
@@ -210,7 +296,6 @@ Every calculation below runs the exact 19-weight equations ported 1:1 from [`Stu
   </div>
 </div>
 
-<script src="../../assets/js/fsrs-readiness-visualizer.js" defer></script>
 
 <noscript>
 <div class="admonition note">

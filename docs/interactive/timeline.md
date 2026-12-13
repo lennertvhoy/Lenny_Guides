@@ -281,6 +281,94 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+.tl-trace-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.85rem;
+  background: var(--md-accent-fg-color--transparent, rgba(217, 164, 65, 0.14));
+  border: 1px solid var(--md-accent-fg-color, #d9a441);
+  border-radius: 4px;
+  font-size: 0.73rem;
+  color: var(--md-default-fg-color, #e6e8ec);
+}
+.tl-trace-strip[hidden] {
+  display: none;
+}
+.tl-trace-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tl-trace-badge {
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.08rem 0.4rem;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+.tl-trace-badge--selected {
+  background: var(--md-accent-fg-color--transparent, rgba(217, 164, 65, 0.16));
+  border-color: var(--md-accent-fg-color, #d9a441);
+  color: var(--md-accent-fg-color, #d9a441);
+}
+.tl-trace-badge--prereq {
+  background: rgba(125, 180, 232, 0.15);
+  border-color: #7db4e8;
+  color: #7db4e8;
+}
+.tl-trace-badge--downstream {
+  background: rgba(78, 201, 148, 0.15);
+  border-color: #4ec994;
+  color: #4ec994;
+}
+[data-md-color-scheme="default"] .tl-trace-badge--prereq {
+  background: rgba(22, 85, 153, 0.1);
+  border-color: #165599;
+  color: #165599;
+}
+[data-md-color-scheme="default"] .tl-trace-badge--downstream {
+  background: rgba(15, 107, 71, 0.1);
+  border-color: #0f6b47;
+  color: #0f6b47;
+}
+.tl-item[data-trace="dim"] {
+  opacity: 0.42;
+}
+.tl-item[data-trace="selected"] .tl-card {
+  border-color: var(--md-accent-fg-color, #d9a441);
+  border-left: 3px solid var(--md-accent-fg-color, #d9a441);
+}
+.tl-item[data-trace="prereq"] .tl-card {
+  border-color: #7db4e8;
+  border-left: 3px solid #7db4e8;
+}
+.tl-item[data-trace="downstream"] .tl-card {
+  border-color: #4ec994;
+  border-left: 3px solid #4ec994;
+}
+[data-md-color-scheme="default"] .tl-item[data-trace="prereq"] .tl-card {
+  border-color: #165599;
+  border-left-color: #165599;
+}
+[data-md-color-scheme="default"] .tl-item[data-trace="downstream"] .tl-card {
+  border-color: #0f6b47;
+  border-left-color: #0f6b47;
+}
+.tl-item[data-trace="prereq"] .tl-node {
+  border-color: #7db4e8;
+  background: #7db4e8;
+}
+.tl-item[data-trace="downstream"] .tl-node {
+  border-color: #4ec994;
+  background: #4ec994;
+}
 @media (max-width: 600px) {
   .tl-wrap {
     padding: 0.85rem;
@@ -302,6 +390,16 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
 </style>
 
 <div class="tl-wrap" id="tl-app">
+  <div class="li-toolbar" role="toolbar" aria-label="Timeline sharing and reset">
+    <div class="li-toolbar-group">
+      <span class="li-toolbar-label">Lab Instrument</span>
+      <button type="button" class="li-btn li-btn--primary" id="tl-share-btn">Copy Shareable Link</button>
+      <button type="button" class="li-btn" id="tl-clear-trace-top">Clear Trace</button>
+    </div>
+    <div class="li-toolbar-group">
+      <span class="li-status" id="tl-toolbar-status" aria-live="polite"></span>
+    </div>
+  </div>
   <div class="tl-controls">
     <div class="tl-filter-row" role="group" aria-label="Filter by year">
       <span class="tl-filter-label">Year</span>
@@ -332,7 +430,14 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
   </div>
   <div class="tl-status-bar">
     <span id="tl-count" aria-live="polite">Loading timeline...</span>
-    <span>Click any card to read the takeaway, snippets, and links.</span>
+    <span>Click any milestone to expand &amp; highlight its prerequisite and downstream dependency chain.</span>
+  </div>
+  <div class="tl-trace-strip" id="tl-trace-strip" hidden aria-live="polite">
+    <span id="tl-trace-text">Showing dependency chain</span>
+    <div class="tl-trace-actions">
+      <button type="button" id="tl-trace-showall" class="tl-action-btn" hidden>Show full chain</button>
+      <button type="button" id="tl-trace-clear" class="tl-action-btn">Clear</button>
+    </div>
   </div>
   <ol class="tl-rail" id="tl-rail"></ol>
   <div class="tl-empty" id="tl-empty" hidden>
@@ -345,6 +450,72 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
 <script>
 (function () {
   "use strict";
+  const DEPS = {
+    "2023-10-pgp-checksums": [],
+    "2023-12-laccv2-cidr": [],
+    "2023-12-packet-tracer": ["2023-12-laccv2-cidr"],
+    "2023-12-dna-alignment": ["2023-12-laccv2-cidr"],
+    "2023-memgpt-memory": [],
+    "2024-01-agent-bakeoff": ["2023-memgpt-memory"],
+    "2024-02-vaults-kali-vm": ["2023-10-pgp-checksums"],
+    "2024-linux-ricing-tour": ["2024-02-vaults-kali-vm"],
+    "2024-05-whai-turtles": ["2023-memgpt-memory"],
+    "2025-05-bazzite-lemma": ["2024-linux-ricing-tour"],
+    "2025-05-network-trainer-bicep": ["2023-12-laccv2-cidr", "2023-12-packet-tracer"],
+    "2025-06-olx-compiler": ["2024-02-vaults-kali-vm"],
+    "2025-07-asa-recall": ["2024-01-agent-bakeoff"],
+    "2025-07-rx7800xt-matrix": ["2024-01-agent-bakeoff", "2025-05-bazzite-lemma"],
+    "2025-08-last-light": ["2024-05-whai-turtles"],
+    "2025-10-scanpy-scrna": ["2023-12-dna-alignment"],
+    "2025-10-dodona-tutor": ["2025-05-network-trainer-bicep"],
+    "2025-11-vlsm-master": ["2023-12-laccv2-cidr", "2025-05-network-trainer-bicep"],
+    "2025-11-negative-work": ["2024-01-agent-bakeoff", "2025-06-olx-compiler"],
+    "2025-12-game-center": ["2023-12-packet-tracer", "2025-11-vlsm-master"],
+    "2026-02-sentinel": ["2024-01-agent-bakeoff", "2025-07-asa-recall"],
+    "2026-02-bionic-tables": ["2024-02-vaults-kali-vm", "2025-06-olx-compiler"],
+    "2026-06-arch-omarchy": ["2024-linux-ricing-tour", "2025-05-bazzite-lemma"],
+    "2026-08-gaming-mullvad": ["2026-06-arch-omarchy"],
+    "2026-10-state-suite": ["2023-memgpt-memory", "2024-02-vaults-kali-vm", "2025-11-negative-work", "2026-02-bionic-tables"],
+    "2026-11-blind-verifiers": ["2023-10-pgp-checksums", "2025-07-rx7800xt-matrix", "2026-02-sentinel", "2026-10-state-suite"],
+    "2026-11-forensics-backups": ["2023-10-pgp-checksums", "2026-06-arch-omarchy", "2026-08-gaming-mullvad"],
+    "2026-11-local-tools": ["2025-07-rx7800xt-matrix", "2026-02-sentinel", "2026-06-arch-omarchy"],
+    "2026-11-research-art": ["2025-10-scanpy-scrna"],
+    "2026-12-almanac": ["2025-08-last-light", "2025-10-dodona-tutor", "2026-10-state-suite", "2026-11-blind-verifiers", "2026-11-local-tools"]
+  };
+  function computeDependencyChain(targetId) {
+    if (!targetId) return { prereqs: {}, downstream: {} };
+    var prereqs = {};
+    var pStack = (DEPS[targetId] || []).slice();
+    while (pStack.length) {
+      var cur = pStack.pop();
+      if (!prereqs[cur] && cur !== targetId) {
+        prereqs[cur] = true;
+        var parents = DEPS[cur] || [];
+        for (var i = 0; i < parents.length; i++) pStack.push(parents[i]);
+      }
+    }
+    var childrenMap = {};
+    var allKeys = Object.keys(DEPS);
+    for (var k = 0; k < allKeys.length; k++) {
+      var cid = allKeys[k];
+      var ps = DEPS[cid] || [];
+      for (var j = 0; j < ps.length; j++) {
+        if (!childrenMap[ps[j]]) childrenMap[ps[j]] = [];
+        childrenMap[ps[j]].push(cid);
+      }
+    }
+    var downstream = {};
+    var dStack = (childrenMap[targetId] || []).slice();
+    while (dStack.length) {
+      var dCur = dStack.pop();
+      if (!downstream[dCur] && dCur !== targetId) {
+        downstream[dCur] = true;
+        var kids = childrenMap[dCur] || [];
+        for (var m = 0; m < kids.length; m++) dStack.push(kids[m]);
+      }
+    }
+    return { prereqs: prereqs, downstream: downstream };
+  }
   const MILESTONES = [
     {
       id: "2023-10-pgp-checksums",
@@ -806,13 +977,39 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
     var expandBtn = document.getElementById("tl-expand-btn");
     var resetBtn = document.getElementById("tl-reset-btn");
     var emptyResetBtn = document.getElementById("tl-empty-reset");
+    var traceStrip = document.getElementById("tl-trace-strip");
+    var traceText = document.getElementById("tl-trace-text");
+    var traceClearBtn = document.getElementById("tl-trace-clear");
+    var traceShowAllBtn = document.getElementById("tl-trace-showall");
+    var shareBtn = document.getElementById("tl-share-btn");
+    var clearTraceTopBtn = document.getElementById("tl-clear-trace-top");
+    var toolbarStatus = document.getElementById("tl-toolbar-status");
     var state = {
       year: "All",
       track: "All",
       query: "",
       newestFirst: false,
+      traceId: null,
       expanded: { "2026-12-almanac": true }
     };
+    function hydrateFromHash() {
+      var li = window.LabInstrument;
+      if (!li || typeof li.loadHash !== "function") return;
+      var restored = li.loadHash("timeline");
+      if (!restored) return;
+      if (typeof restored.year === "string") state.year = restored.year;
+      if (typeof restored.track === "string") state.track = restored.track;
+      if (typeof restored.query === "string") {
+        state.query = restored.query;
+        searchInput.value = restored.query;
+      }
+      if (typeof restored.newestFirst === "boolean") state.newestFirst = restored.newestFirst;
+      if (typeof restored.traceId === "string" && DEPS[restored.traceId]) {
+        state.traceId = restored.traceId;
+        state.expanded[restored.traceId] = true;
+      }
+    }
+    hydrateFromHash();
     function matchesFilters(item) {
       if (state.year !== "All" && item.yearGroup !== state.year) {
         return false;
@@ -848,6 +1045,29 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       var allExpanded = list.length > 0 && list.every(function (item) { return Boolean(state.expanded[item.id]); });
       expandBtn.textContent = allExpanded ? "Collapse all" : "Expand all";
       countEl.textContent = "Showing " + list.length + " of " + MILESTONES.length + " milestones";
+
+      var chain = computeDependencyChain(state.traceId);
+      var prereqCount = Object.keys(chain.prereqs).length;
+      var downCount = Object.keys(chain.downstream).length;
+      if (state.traceId && traceStrip && traceText) {
+        var selItem = MILESTONES.find(function (m) { return m.id === state.traceId; });
+        var visibleIds = {};
+        for (var vi = 0; vi < list.length; vi++) visibleIds[list[vi].id] = true;
+        var hiddenInChain = 0;
+        Object.keys(chain.prereqs).concat(Object.keys(chain.downstream)).forEach(function (cid) {
+          if (!visibleIds[cid]) hiddenInChain += 1;
+        });
+        traceStrip.hidden = false;
+        traceText.textContent =
+          "Showing dependency chain: " + (selItem ? selItem.title : state.traceId) +
+          " (" + prereqCount + " prerequisite" + (prereqCount === 1 ? "" : "s") +
+          " · " + downCount + " downstream" +
+          (hiddenInChain > 0 ? " · " + hiddenInChain + " hidden by filters" : "") + ")";
+        if (traceShowAllBtn) traceShowAllBtn.hidden = hiddenInChain === 0;
+      } else if (traceStrip) {
+        traceStrip.hidden = true;
+      }
+
       rail.innerHTML = "";
       if (list.length === 0) {
         rail.hidden = true;
@@ -863,6 +1083,14 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
         li.className = "tl-item";
         li.setAttribute("data-id", item.id);
         li.setAttribute("data-expanded", isExpanded ? "true" : "false");
+        var traceRole = "";
+        if (state.traceId) {
+          if (item.id === state.traceId) traceRole = "selected";
+          else if (chain.prereqs[item.id]) traceRole = "prereq";
+          else if (chain.downstream[item.id]) traceRole = "downstream";
+          else traceRole = "dim";
+          li.setAttribute("data-trace", traceRole);
+        }
         var node = document.createElement("span");
         node.className = "tl-node";
         node.setAttribute("aria-hidden", "true");
@@ -889,6 +1117,12 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
           statusEl.className = "tl-status-pill" + (item.status === "Active" ? " tl-status-pill--active" : "");
           statusEl.textContent = item.status;
           meta.appendChild(statusEl);
+        }
+        if (traceRole === "selected" || traceRole === "prereq" || traceRole === "downstream") {
+          var tb = document.createElement("span");
+          tb.className = "tl-trace-badge tl-trace-badge--" + traceRole;
+          tb.textContent = traceRole === "selected" ? "Selected" : (traceRole === "prereq" ? "Prerequisite" : "Downstream");
+          meta.appendChild(tb);
         }
         var toggleInd = document.createElement("span");
         toggleInd.className = "tl-toggle-ind";
@@ -948,7 +1182,9 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       state.year = "All";
       state.track = "All";
       state.query = "";
+      state.traceId = null;
       searchInput.value = "";
+      if (window.LabInstrument) window.LabInstrument.clearStateHash();
       render();
     }
     root.addEventListener("click", function (ev) {
@@ -968,9 +1204,48 @@ For the narrative arc and retired stacks behind these entries, read [4 Years of 
       if (headBtn) {
         var id = headBtn.getAttribute("data-toggle-id");
         state.expanded[id] = !state.expanded[id];
+        state.traceId = state.traceId === id && !state.expanded[id] ? null : id;
         render();
       }
     });
+    if (traceClearBtn) {
+      traceClearBtn.addEventListener("click", function () {
+        state.traceId = null;
+        render();
+      });
+    }
+    if (clearTraceTopBtn) {
+      clearTraceTopBtn.addEventListener("click", function () {
+        state.traceId = null;
+        render();
+      });
+    }
+    if (traceShowAllBtn) {
+      traceShowAllBtn.addEventListener("click", function () {
+        state.year = "All";
+        state.track = "All";
+        state.query = "";
+        searchInput.value = "";
+        render();
+      });
+    }
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        if (window.LabInstrument) {
+          window.LabInstrument.copyShareLink("timeline", {
+            year: state.year,
+            track: state.track,
+            query: state.query,
+            newestFirst: state.newestFirst,
+            traceId: state.traceId || undefined
+          }, shareBtn, toolbarStatus);
+        }
+      });
+    }
+    window.addEventListener("lab-instrument:ready", function () {
+      hydrateFromHash();
+      render();
+    }, { once: true });
     searchInput.addEventListener("input", function () {
       state.query = searchInput.value.trim().toLowerCase();
       render();

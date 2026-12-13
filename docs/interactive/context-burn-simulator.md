@@ -9,30 +9,47 @@ Drag the sliders—or load one of four measured production incidents—to see wh
 
 For the underlying postmortems and routing rules, read [Agent Failure Modes](../prompts/agent-failure-modes.md) and [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md).
 
-<link rel="stylesheet" href="../../assets/css/context-burn-simulator.css">
 
 <div class="cb-wrap" id="cb-app" role="region" aria-label="Context-Burn and Quota-Trap Simulator">
 
+  <div class="li-toolbar" role="toolbar" aria-label="Experiment sharing and evidence export">
+    <div class="li-toolbar-group">
+      <span class="li-toolbar-label">Lab Instrument</span>
+      <button type="button" class="li-btn li-btn--primary" id="cb-share-btn">Copy Shareable Link</button>
+      <button type="button" class="li-btn" id="cb-toolbar-reset">Reset Defaults</button>
+    </div>
+    <div class="li-toolbar-group">
+      <button type="button" class="li-btn" id="cb-export-md">Copy Markdown</button>
+      <button type="button" class="li-btn" id="cb-export-json">Export JSON</button>
+      <button type="button" class="li-btn" id="cb-export-csv">Export CSV</button>
+      <span class="li-status" id="cb-toolbar-status" aria-live="polite"></span>
+    </div>
+  </div>
+
   <div class="cb-presets-head">
-    <span class="cb-section-eyebrow">Calibrated Real-World Presets</span>
+    <span class="cb-section-eyebrow">Scenario Presets (Measured Incidents &amp; Counterfactuals)</span>
     <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Preset: 153.1M Monolith</span>
   </div>
 
-  <div class="cb-presets" role="group" aria-label="Calibrated incident presets">
+  <div class="cb-presets" role="group" aria-label="Scenario presets">
     <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
       <span class="cb-preset-title">153.1M Monolith</span>
-      <span class="cb-preset-sub">623 turns · 408:1 I/O · no checkpoints</span>
+      <span class="cb-preset-sub">623 turns · 408:1 I/O · measured baseline</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11-Fork 70-Min Burn</span>
-      <span class="cb-preset-sub">11 frontier forks · 11% → 89% 5h window</span>
+      <span class="cb-preset-title">11-Fork Meltdown Replay</span>
+      <span class="cb-preset-sub">11 frontier forks · 11% → 89% in 70m</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
       <span class="cb-preset-title">9-Fork Quota-Lag Overshoot</span>
       <span class="cb-preset-sub">15m stale gauge · blind past 90% hold</span>
     </button>
+    <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
+      <span class="cb-preset-title">Zero-Tool Consultant vs Live Loop</span>
+      <span class="cb-preset-sub">Head-to-head: brief + isolated call vs repo loop</span>
+    </button>
     <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
-      <span class="cb-preset-title">Plain-File + Cheap-Lane Split</span>
+      <span class="cb-preset-title">Clean Guarded Run</span>
       <span class="cb-preset-sub">120t / 6M guard · 75% bulk offload</span>
     </button>
   </div>
@@ -70,6 +87,7 @@ For the underlying postmortems and routing rules, read [Agent Failure Modes](../
       <div class="cb-tabs" role="tablist" aria-label="Simulation chart mode">
         <button type="button" class="cb-tab-btn" role="tab" data-view="cumulative" aria-selected="true">Cumulative Burn &amp; Weekly %</button>
         <button type="button" class="cb-tab-btn" role="tab" data-view="fiveh" aria-selected="false">5h Window &amp; Telemetry Lag</button>
+        <button type="button" class="cb-tab-btn" role="tab" data-view="head2head" aria-selected="false">Head-to-Head: Zero-Tool Consultant</button>
       </div>
       <div class="cb-legend" id="cb-legend"></div>
     </div>
@@ -77,6 +95,41 @@ For the underlying postmortems and routing rules, read [Agent Failure Modes](../
     <div class="cb-svg-shell">
       <svg id="cb-svg" class="cb-svg" viewBox="0 0 680 270" role="img" aria-label="Dual-curve comparison of unbounded monolith token burn versus guarded plain-file checkpoint and split-lane burn"></svg>
       <div class="cb-tooltip" id="cb-tooltip" data-visible="false" aria-hidden="true"></div>
+    </div>
+
+    <div class="cb-h2h-bar" id="cb-h2h-bar" hidden>
+      <div class="cb-h2h-top">
+        <span class="cb-h2h-title">Head-to-Head: Curve A (Live Tool Loop in Repo) vs Curve B (Pre-Digested Brief + Zero-Tool Consultant + Local Verification)</span>
+        <button type="button" class="cb-pin-btn" id="cb-pin-a" aria-pressed="false">Pin Curve A</button>
+      </div>
+      <div class="cb-h2h-metrics" aria-live="polite">
+        <div class="cb-h2h-stat">
+          <span class="cb-h2h-k">Curve A · Live Loop</span>
+          <span class="cb-h2h-v" id="cb-h2h-a">—</span>
+        </div>
+        <div class="cb-h2h-stat">
+          <span class="cb-h2h-k">Curve B · Zero-Tool</span>
+          <span class="cb-h2h-v" id="cb-h2h-b">—</span>
+        </div>
+        <div class="cb-h2h-stat">
+          <span class="cb-h2h-k">Token Savings / Mult</span>
+          <span class="cb-h2h-v" id="cb-h2h-save">—</span>
+        </div>
+        <div class="cb-h2h-stat">
+          <span class="cb-h2h-k">Crossover Turn</span>
+          <span class="cb-h2h-v" id="cb-h2h-cross">—</span>
+        </div>
+      </div>
+      <div class="cb-h2h-ctrls">
+        <label class="cb-h2h-ctrl">
+          <span class="cb-h2h-ctrl-top"><span>Zero-Tool Consultant Calls</span><span id="cb-val-consult-calls">2 calls</span></span>
+          <input class="cb-range" id="cb-in-consult-calls" type="range" min="1" max="6" step="1" value="2">
+        </label>
+        <label class="cb-h2h-ctrl">
+          <span class="cb-h2h-ctrl-top"><span>Sanitized Brief + Reply / Call</span><span id="cb-val-consult-brief">10.0k tok</span></span>
+          <input class="cb-range" id="cb-in-consult-brief" type="range" min="4000" max="20000" step="1000" value="10000">
+        </label>
+      </div>
     </div>
 
     <div class="cb-chart-foot" id="cb-chart-foot">
@@ -209,7 +262,6 @@ For the underlying postmortems and routing rules, read [Agent Failure Modes](../
 | **Plain-File + Cheap-Lane Split** | 623 turns, lean 12k base, 0 idle MCP, `120t / 6M` guard + 75% cheap-lane offload | `10.8M` eq. | `29 : 1` | `18.0%` weekly | **92.4% burn reduction** (~13.2&times; leaner) while keeping reasoning effort at `max` |
 </noscript>
 
-<script src="../../assets/js/context-burn-simulator.js" defer></script>
 
 ---
 

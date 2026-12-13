@@ -169,6 +169,15 @@ tts-render script.txt -o talk.mp3 --title "Workshop Notes"
 python3 -B -m unittest discover -s tests -v
 ```
 
+### GPU Discovery & Admission Guard Check { #discovery }
+
+When speech synthesis falls back to CPU/cloud or the GPU stays at `0%` utilization, inspect ROCm agent visibility and admission-guard thresholds before debugging PyTorch:
+
+<!-- check-procedure -->
+- **Check:** Run `rocminfo | grep -E 'Name:|Marketing Name:|Device Type:'` and `gpu-tts status` to verify the GPU agent is visible to your user (`render`/`video` groups) and passes the `/sys/class/drm` VRAM headroom floor (`>= 10.0 GiB` free).
+- **Expected:** `rocminfo` lists your discrete GPU agent (e.g., `gfx1101`) alongside CPU agents, and `gpu-tts status` shows free VRAM above `min_free_vram_gib` with no active hold file.
+- **If different:** If `rocminfo` prints only CPU agents or permission errors, verify `/dev/kfd` and `/dev/dri/renderD*` group membership (`id -nG`). If `rocminfo` sees the GPU but synthesis stays off-GPU, check for an active `gpu-tts hold`, a failing `busy_command`, or another process occupying VRAM below the 10 GiB admission guard.
+
 ## Failure modes and honest limits
 
 - **Cold-start latency:** First activation after idle unload takes `36–62 s` on an RX 7800 XT while weights load and MIOpen initializes. While warming, either let the client fall back to `edge`/`piper` or pre-warm with `gpu-tts warm`.

@@ -1,0 +1,173 @@
+# Single source of truth for the bilingual Symptom-First Diagnostic Index.
+# Regenerate docs/diagnostics/index.md and docs/diagnostics/index.nl.md with:
+#   python3 scripts/gen_diagnostics.py
+
+symptoms:
+  # --- Coding Agents ---
+  - id: rules-disappear-mid-session
+    group_id: coding-agents
+    group_en: Coding Agents
+    group_nl: Codingagents
+    symptom_en: Rules disappear mid-session
+    symptom_nl: Regels verdwijnen midden in een sessie
+    check_en: Replay the same task with host hooks toggled off vs. on
+    check_nl: Speel dezelfde taak opnieuw met host-hooks uit vs. aan
+    destination_en: Agent Failure Modes
+    destination_nl: Het Postmortem-museum
+    target: prompts/agent-failure-modes.md
+    anchor: hooks
+    evidence_level: Measured
+    evidence_date: "2026-12-13"
+
+  - id: tiny-edit-huge-context
+    group_id: coding-agents
+    group_en: Coding Agents
+    group_nl: Codingagents
+    symptom_en: Tiny edit consumes huge context
+    symptom_nl: Kleine aanpassing vreet enorme context
+    check_en: Compare resent (uncached) input tokens against new output tokens
+    check_nl: Vergelijk herverzonden (ongecachete) inputtokens met nieuwe outputtokens
+    destination_en: Agent Failure Modes
+    destination_nl: Het Postmortem-museum
+    target: prompts/agent-failure-modes.md
+    anchor: resends
+    evidence_level: Measured
+    evidence_date: "2026-12-13"
+
+  - id: consultant-demands-repo
+    group_id: coding-agents
+    group_en: Coding Agents
+    group_nl: Codingagents
+    symptom_en: Consultant demands repository access
+    symptom_nl: Consultant vraagt toegang tot de hele repository
+    check_en: Inspect the evidence supplied in your sanitized pre-digest brief
+    check_nl: Controleer welk bewijs in je geschoonde voorverteerde brief zat
+    destination_en: Local vs. Cloud Routing
+    destination_nl: Local vs. Cloud Routing (Engels)
+    target: local-ai/local-vs-cloud-routing.md
+    anchor: zero-tool
+    evidence_level: Measured
+    evidence_date: "2026-12-13"
+
+  # --- Verification & Shipping ---
+  - id: green-locally-broken-remotely
+    group_id: verification-shipping
+    group_en: Verification & Shipping
+    group_nl: Verificatie & oplevering
+    symptom_en: Green locally, broken remotely
+    symptom_nl: Lokaal groen, op remote stuk of vervuild
+    check_en: Verify the remote commit SHA and diff release-manifest.tsv against a fresh clone
+    check_nl: Controleer de remote commit-SHA en vergelijk release-manifest.tsv met een verse clone
+    destination_en: The Correlated Verifier Problem
+    destination_nl: Het gecorreleerde-verificatieprobleem
+    target: prompts/correlated-verifier-problem.md
+    anchor: delivery
+    evidence_level: Reproduced
+    evidence_date: "2026-12-13"
+
+  - id: valid-csv-fails-tests
+    group_id: verification-shipping
+    group_en: Verification & Shipping
+    group_nl: Verificatie & oplevering
+    symptom_en: Valid CSV output fails tests
+    symptom_nl: Geldige CSV-uitvoer laat tests falen
+    check_en: Run the assertion against both Reference A (minimal quoting) and Reference B (always quote)
+    check_nl: Draai de assertion tegen zowel Referentie A (minimaal quoten) als Referentie B (alles quoten)
+    destination_en: Would Your Tests Catch This?
+    destination_nl: Zouden je tests dit vangen? (Engels)
+    target: interactive/mutation-testing-lab.md
+    anchor: brittleness
+    evidence_level: Reproduced
+    evidence_date: "2026-12-13"
+
+  - id: two-reviewers-miss-defect
+    group_id: verification-shipping
+    group_en: Verification & Shipping
+    group_nl: Verificatie & oplevering
+    symptom_en: Two reviewers miss the identical defect
+    symptom_nl: Twee reviewers missen exact hetzelfde defect
+    check_en: Compare whether both reviewers read the same narrative or fixture instead of independent artifacts
+    check_nl: Ga na of beide reviewers hetzelfde verhaal of dezelfde fixture lazen in plaats van onafhankelijke artefacten
+    destination_en: The Correlated Verifier Problem
+    destination_nl: Het gecorreleerde-verificatieprobleem
+    target: prompts/correlated-verifier-problem.md
+    anchor: anchoring
+    evidence_level: Measured
+    evidence_date: "2026-12-13"
+
+  # --- Local Systems ---
+  - id: gui-launches-invisibly
+    group_id: local-systems
+    group_en: Local Systems
+    group_nl: Lokale systemen
+    symptom_en: GUI launches invisibly
+    symptom_nl: GUI start onzichtbaar op
+    check_en: Compare WAYLAND_DISPLAY and inspect active vs. HEADLESS monitor assignments
+    check_nl: Vergelijk WAYLAND_DISPLAY en bekijk actieve vs. HEADLESS-monitoren
+    destination_en: Wayland Hotplug & Ergonomics
+    destination_nl: Wayland Hotplug & Ergonomics (Engels)
+    target: linux/wayland-hotplug-and-ergonomics.md
+    anchor: display
+    evidence_level: Reproduced
+    evidence_date: "2026-12-13"
+
+  - id: gpu-remains-idle
+    group_id: local-systems
+    group_en: Local Systems
+    group_nl: Lokale systemen
+    symptom_en: GPU remains idle
+    symptom_nl: GPU blijft ongebruikt
+    check_en: Inspect rocminfo GPU agents and DRM VRAM admission-guard headroom
+    check_nl: Controleer GPU-agents in rocminfo en de DRM-VRAM-toelatingsgrens
+    destination_en: ROCm Local TTS & VRAM
+    destination_nl: ROCm Local TTS & VRAM (Engels)
+    target: local-ai/rocm-local-tts-and-vram.md
+    anchor: discovery
+    evidence_level: Measured
+    evidence_date: "2026-12-13"
+
+  - id: mcp-interactive-only
+    group_id: local-systems
+    group_en: Local Systems
+    group_nl: Lokale systemen
+    symptom_en: MCP works only interactively
+    symptom_nl: MCP werkt alleen in een interactieve shell
+    check_en: Compare the non-interactive launcher PATH and XDG_RUNTIME_DIR against your shell
+    check_nl: Vergelijk PATH en XDG_RUNTIME_DIR van de niet-interactieve launcher met je shell
+    destination_en: Zero-Dep MCP Servers
+    destination_nl: Zero-Dep MCP Servers (Engels)
+    target: local-ai/building-zero-dep-mcp-servers.md
+    anchor: environment
+    evidence_level: Reproduced
+    evidence_date: "2026-12-13"
+
+  # --- Teaching ---
+  - id: students-equate-green-correctness
+    group_id: teaching
+    group_en: Teaching
+    group_nl: Onderwijs
+    symptom_en: Students equate green tests with correctness
+    symptom_nl: Studenten stellen groene tests gelijk aan juistheid
+    check_en: Count surviving mutants after running the suite against injected defects
+    check_nl: Tel overlevende mutanten nadat de suite tegen geïnjecteerde defecten loopt
+    destination_en: Would Your Tests Catch This?
+    destination_nl: Zouden je tests dit vangen? (Engels)
+    target: interactive/mutation-testing-lab.md
+    anchor: survivors
+    evidence_level: Reproduced
+    evidence_date: "2026-12-13"
+
+  - id: demo-fails-student-machine
+    group_id: teaching
+    group_en: Teaching
+    group_nl: Onderwijs
+    symptom_en: Demo fails on a student machine
+    symptom_nl: Demo faalt op het toestel van een student
+    check_en: Replay the full worksheet from an empty workspace or fresh offline VM snapshot
+    check_nl: Speel het volledige werkblad opnieuw af vanuit een lege werkmap of verse offline VM-snapshot
+    destination_en: Hands-On Labs & Checklists
+    destination_nl: Hands-On Labs & Checklists (Engels)
+    target: teaching/hands-on-labs-and-checklists.md
+    anchor: preflight
+    evidence_level: Heuristic
+    evidence_date: "2026-12-13"

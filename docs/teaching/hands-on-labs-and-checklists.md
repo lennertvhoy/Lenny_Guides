@@ -47,9 +47,14 @@ For thirteen ready-to-run **5-minute AI-steering classroom drills** (paired with
 
 ## Config and commands
 
-### Pre-session lab readiness checklist
+### Pre-session lab readiness checklist { #preflight }
 
-Run this check before teaching a hands-on session:
+Run this check before teaching a hands-on session—and replay the full demo once from an **empty workspace or fresh offline VM snapshot** so hidden instructor-machine configs cannot mask missing dependencies:
+
+<!-- check-procedure -->
+- **Check:** Boot the clean student VM snapshot (or empty temp workspace) with Wi-Fi disabled and execute the exact worksheet commands from step 1 to finish.
+- **Expected:** Every command, local converter, fixture, and rollback completes within the planned classroom window without fetching uncached packages or reading personal dotfiles.
+- **If different:** Vendor the missing binary/fixture into the base snapshot or local lab bundle, re-snapshot, and rerun the clean replay before class starts.
 
 ```text
 [ ] Base VM snapshot created and rollback tested (< 30 s restore)

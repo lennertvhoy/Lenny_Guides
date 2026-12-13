@@ -540,6 +540,215 @@
   }
 
   // =========================================================================
+  // 2B. Exam-Day Schedule Duel (Cramming vs Spaced Practice — Same 19-Weight Engine)
+  // =========================================================================
+
+  function buildDuelRatings(count, profile) {
+    var n = Math.max(2, Math.min(10, Math.round(count || 5)));
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      if (profile === "hard_start") {
+        out.push(i === 0 ? RATING_HARD : RATING_GOOD);
+      } else if (profile === "mixed") {
+        out.push(i >= 2 && i % 2 === 0 ? RATING_EASY : RATING_GOOD);
+      } else {
+        out.push(RATING_GOOD);
+      }
+    }
+    return out;
+  }
+
+  function computeMinRetrievability(sim, examDay) {
+    if (!sim || !sim.snapshots.length) return 0;
+    var minR = 1.0;
+    var snaps = sim.snapshots;
+    // Check right before each subsequent review (exact local minima)
+    for (var i = 1; i < snaps.length; i++) {
+      if (snaps[i].day <= examDay + 1e-9) {
+        var preR = fsrsRetrievability(snaps[i].day - snaps[i - 1].day, snaps[i - 1].stability);
+        if (preR < minR) minR = preR;
+      }
+    }
+    // Check exam day itself
+    var rExam = sim.retrievabilityAt(examDay);
+    if (rExam < minR) minR = rExam;
+    return minR;
+  }
+
+  function runScheduleDuel(opts) {
+    var count = Math.max(2, Math.min(10, Math.round((opts && opts.reviewCount) || 5)));
+    var examDay = Math.max(10, Math.min(180, Math.round((opts && opts.examDay) || 45)));
+    var desiredRetention = (opts && opts.desiredRetention) || DEFAULT_DESIRED_RETENTION;
+    var profile = (opts && opts.ratingProfile) || "good";
+    var ratings = buildDuelRatings(count, profile);
+
+    // Schedule A: Cramming (identical starting state, all N reviews packed in 0.5d steps)
+    var cramReviews = ratings.map(function (rating, idx) {
+      return { day: idx * 0.5, rating: rating, mode: "recall" };
+    });
+
+    // Schedule B: Spaced Practice (FSRS-5 expanding intervals distributed cleanly inside [0, examDay - 2])
+    var targetSpan = Math.max(count, examDay - 2);
+    var spacedReviews = [{ day: 0, rating: ratings[0], mode: REVIEW_MODES[0] }];
+    // First pass: generate raw FSRS-5 optimal schedule
+    var rawDays = [0];
+    var probe = simulateHistory([spacedReviews[0]], { desiredRetention: desiredRetention, maxIntervalDays: 365 });
+    for (var i = 1; i < ratings.length; i++) {
+      var optGap = Math.max(1, probe.latest.uncapped_interval_days);
+      var nextRaw = rawDays[i - 1] + optGap;
+      rawDays.push(nextRaw);
+      probe = simulateHistory(
+        rawDays.map(function (d, idx) { return { day: d, rating: ratings[idx], mode: REVIEW_MODES[idx % REVIEW_MODES.length] }; }),
+        { desiredRetention: desiredRetention, maxIntervalDays: 365 }
+      );
+    }
+    var rawSpan = rawDays[rawDays.length - 1] || 1;
+    var scale = rawSpan > 0 ? Math.min(1.0, targetSpan / rawSpan) : 1.0;
+    spacedReviews = [];
+    for (var j = 0; j < ratings.length; j++) {
+      var scaledDay = j === 0 ? 0 : Math.max(spacedReviews[j - 1].day + 1, Math.round(rawDays[j] * scale * 10) / 10);
+      if (scaledDay > examDay - 1) scaledDay = Math.max(spacedReviews[j - 1].day + 1, examDay - 1);
+      spacedReviews.push({
+        day: scaledDay,
+        rating: ratings[j],
+        mode: REVIEW_MODES[j % REVIEW_MODES.length]
+      });
+    }
+
+    var cramSim = simulateHistory(cramReviews, { desiredRetention: desiredRetention, maxIntervalDays: DEFAULT_MAX_INTERVAL_DAYS });
+    var spacedSim = simulateHistory(spacedReviews, { desiredRetention: desiredRetention, maxIntervalDays: DEFAULT_MAX_INTERVAL_DAYS });
+
+    var cramEval = evaluateReadiness(cramSim, {
+      clockOffsetDays: examDay,
+      examDay: examDay,
+      desiredRetention: desiredRetention,
+      overrideCount: 0,
+      singleModeOnly: true
+    });
+    var spacedEval = evaluateReadiness(spacedSim, {
+      clockOffsetDays: examDay,
+      examDay: examDay,
+      desiredRetention: desiredRetention,
+      overrideCount: 0,
+      singleModeOnly: false
+    });
+
+    return {
+      reviewCount: count,
+      examDay: examDay,
+      desiredRetention: desiredRetention,
+      profile: profile,
+      cram: {
+        sim: cramSim,
+        eval: cramEval,
+        examR: cramSim.retrievabilityAt(examDay),
+        minR: computeMinRetrievability(cramSim, examDay),
+        stability: cramSim.latest.stability
+      },
+      spaced: {
+        sim: spacedSim,
+        eval: spacedEval,
+        examR: spacedSim.retrievabilityAt(examDay),
+        minR: computeMinRetrievability(spacedSim, examDay),
+        stability: spacedSim.latest.stability
+      }
+    };
+  }
+
+  function renderDuelSvg(svg, duel) {
+    if (!svg || !duel) return;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var W = 760;
+    var H = 280;
+    var padL = 48;
+    var padR = 24;
+    var padT = 34;
+    var padB = 34;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var horizon = Math.max(duel.examDay + 10, 20);
+
+    function xOf(day) { return padL + (Math.max(0, Math.min(horizon, day)) / horizon) * plotW; }
+    function yOf(ret) { return padT + (1 - Math.max(0, Math.min(1, ret))) * plotH; }
+
+    var yTicks = [0, 0.25, 0.5, 0.75, 1.0];
+    for (var yi = 0; yi < yTicks.length; yi++) {
+      var rv = yTicks[yi];
+      var yy = yOf(rv);
+      svg.appendChild(svgEl("line", { x1: padL, y1: yy, x2: W - padR, y2: yy, class: "fs-svg-grid" }));
+      svg.appendChild(svgEl("text", { x: padL - 8, y: yy + 3.5, "text-anchor": "end", class: "fs-svg-axis-label" }, Math.round(rv * 100) + "%"));
+    }
+
+    var xStep = horizon > 90 ? 20 : (horizon > 45 ? 10 : 5);
+    for (var d = 0; d <= horizon; d += xStep) {
+      var xx = xOf(d);
+      svg.appendChild(svgEl("line", { x1: xx, y1: padT, x2: xx, y2: padT + plotH, class: "fs-svg-grid", "stroke-opacity": "0.45" }));
+      svg.appendChild(svgEl("text", { x: xx, y: padT + plotH + 17, "text-anchor": "middle", class: "fs-svg-axis-label" }, "D" + d));
+    }
+
+    // Target retention line
+    var yTarget = yOf(duel.desiredRetention);
+    svg.appendChild(svgEl("line", { x1: padL, y1: yTarget, x2: W - padR, y2: yTarget, class: "fs-svg-target-line" }));
+
+    function drawSimCurve(sim, pathClass, dotColor) {
+      var snaps = sim.snapshots;
+      for (var i = 0; i < snaps.length; i++) {
+        var curr = snaps[i];
+        var nextDay = i + 1 < snaps.length ? snaps[i + 1].day : horizon;
+        var seg = [];
+        var steps = 32;
+        for (var s = 0; s <= steps; s++) {
+          var t = curr.day + ((nextDay - curr.day) * s) / steps;
+          var r = fsrsRetrievability(t - curr.day, curr.stability);
+          seg.push((s === 0 ? "M" : "L") + xOf(t).toFixed(2) + "," + yOf(r).toFixed(2));
+        }
+        svg.appendChild(svgEl("path", { d: seg.join(" "), class: pathClass }));
+        if (i + 1 < snaps.length) {
+          var preR = fsrsRetrievability(snaps[i + 1].day - curr.day, curr.stability);
+          svg.appendChild(svgEl("line", {
+            x1: xOf(snaps[i + 1].day), y1: yOf(preR),
+            x2: xOf(snaps[i + 1].day), y2: yOf(1.0),
+            stroke: dotColor, "stroke-width": 1.2, "stroke-dasharray": "2 2", opacity: 0.65
+          }));
+        }
+      }
+      for (var n = 0; n < snaps.length; n++) {
+        var dot = svgEl("circle", {
+          cx: xOf(snaps[n].day), cy: yOf(1.0), r: 4,
+          fill: dotColor, stroke: "var(--fs-bg)", "stroke-width": 1.3
+        });
+        dot.appendChild(svgEl("title", null, "Review #" + (n + 1) + " Day " + formatDay(snaps[n].day) + " · S=" + snaps[n].stability.toFixed(1) + "d"));
+        svg.appendChild(dot);
+      }
+    }
+
+    drawSimCurve(duel.cram.sim, "fs-svg-duel-cram", "var(--fs-red)");
+    drawSimCurve(duel.spaced.sim, "fs-svg-duel-spaced", "var(--fs-green)");
+
+    // Exam Day vertical line & end markers
+    var ex = xOf(duel.examDay);
+    svg.appendChild(svgEl("line", { x1: ex, y1: padT, x2: ex, y2: padT + plotH, class: "fs-svg-exam-line" }));
+
+    var spacedY = yOf(duel.spaced.examR);
+    var cramY = yOf(duel.cram.examR);
+    svg.appendChild(svgEl("circle", { cx: ex, cy: spacedY, r: 5, fill: "var(--fs-green)", stroke: "var(--fs-bg)", "stroke-width": 1.8 }));
+    svg.appendChild(svgEl("circle", { cx: ex, cy: cramY, r: 5, fill: "var(--fs-red)", stroke: "var(--fs-bg)", "stroke-width": 1.8 }));
+
+    var pillText = "EXAM D" + duel.examDay + " · Spaced " + Math.round(duel.spaced.examR * 100) + "% vs Cram " + Math.round(duel.cram.examR * 100) + "%";
+    var pillW = Math.min(plotW, pillText.length * 6.4 + 18);
+    var pillX = Math.max(padL, Math.min(W - padR - pillW, ex - pillW / 2));
+    svg.appendChild(svgEl("rect", { x: pillX, y: 7, width: pillW, height: 18, rx: 3, class: "fs-svg-pill-exam-bg" }));
+    svg.appendChild(svgEl("text", { x: pillX + pillW / 2, y: 19.5, "text-anchor": "middle", class: "fs-svg-pill-text fs-svg-pill-text--blue" }, pillText));
+
+    svg.setAttribute(
+      "aria-label",
+      "Exam-Day Schedule Duel over " + duel.reviewCount + " reviews to Day " + duel.examDay +
+      ": Spaced Practice reaches " + formatPct(duel.spaced.examR) + " vs Cramming at " + formatPct(duel.cram.examR) + "."
+    );
+  }
+
+  // =========================================================================
   // 3. Realistic Learner Presets
   // =========================================================================
 
@@ -1056,6 +1265,7 @@
     root.dataset.bound = "1";
 
     var state = {
+      viewMode: "single",
       activePreset: "steady",
       reviews: cloneReviews(PRESETS.steady.reviews),
       gapDays: 7,
@@ -1065,11 +1275,58 @@
       conservativeGate: true,
       singleModeOnly: PRESETS.steady.singleModeOnly,
       overrideCount: 0,
-      yamlTab: "review"
+      yamlTab: "review",
+      duelCount: 5,
+      duelExamDay: 45,
+      duelProfile: "good"
     };
+
+    function hydrateFromHash() {
+      var li = global.LabInstrument;
+      if (!li || typeof li.loadHash !== "function") return;
+      var restored = li.loadHash("fsrs-visualizer");
+      if (!restored) return;
+      if (restored.viewMode === "single" || restored.viewMode === "duel") state.viewMode = restored.viewMode;
+      if (Array.isArray(restored.reviews)) {
+        state.reviews = restored.reviews.filter(function (r) {
+          return r && typeof r.day === "number" && typeof r.rating === "number";
+        });
+        state.activePreset = null;
+      }
+      if (typeof restored.clockOffsetDays === "number") state.clockOffsetDays = restored.clockOffsetDays;
+      if (typeof restored.examDay === "number") state.examDay = restored.examDay;
+      if (typeof restored.desiredRetention === "number") state.desiredRetention = restored.desiredRetention;
+      if (typeof restored.conservativeGate === "boolean") state.conservativeGate = restored.conservativeGate;
+      if (typeof restored.singleModeOnly === "boolean") state.singleModeOnly = restored.singleModeOnly;
+      if (typeof restored.duelCount === "number") state.duelCount = restored.duelCount;
+      if (typeof restored.duelExamDay === "number") state.duelExamDay = restored.duelExamDay;
+      if (typeof restored.duelProfile === "string") state.duelProfile = restored.duelProfile;
+    }
+    hydrateFromHash();
 
     // Element cache
     var els = {
+      shareBtn: root.querySelector("#fs-share-btn"),
+      toolbarReset: root.querySelector("#fs-toolbar-reset"),
+      exportMdBtn: root.querySelector("#fs-export-md"),
+      exportJsonBtn: root.querySelector("#fs-export-json"),
+      toolbarStatus: root.querySelector("#fs-toolbar-status"),
+      duelPanel: root.querySelector("#fs-duel-panel"),
+      duelCount: root.querySelector("#fs-duel-count"),
+      duelCountVal: root.querySelector("#fs-duel-count-val"),
+      duelExam: root.querySelector("#fs-duel-exam"),
+      duelExamVal: root.querySelector("#fs-duel-exam-val"),
+      duelProfile: root.querySelector("#fs-duel-profile"),
+      duelSvg: root.querySelector("#fs-duel-svg"),
+      duelExamR: root.querySelector("#fs-duel-exam-r"),
+      duelExamSub: root.querySelector("#fs-duel-exam-sub"),
+      duelMinR: root.querySelector("#fs-duel-min-r"),
+      duelMinSub: root.querySelector("#fs-duel-min-sub"),
+      duelStab: root.querySelector("#fs-duel-stab"),
+      duelStabSub: root.querySelector("#fs-duel-stab-sub"),
+      duelWork: root.querySelector("#fs-duel-work"),
+      duelWorkSub: root.querySelector("#fs-duel-work-sub"),
+      duelNote: root.querySelector("#fs-duel-note"),
       presetCaption: root.querySelector("#fs-preset-caption"),
       kpiRNow: root.querySelector("#fs-kpi-rnow"),
       kpiRNowSub: root.querySelector("#fs-kpi-rnow-sub"),
@@ -1107,6 +1364,8 @@
     };
 
     var latestSim = null;
+    var latestEval = null;
+    var latestDuel = null;
 
     function applyPreset(presetId) {
       var p = PRESETS[presetId];
@@ -1154,6 +1413,56 @@
         overrideCount: state.overrideCount,
         singleModeOnly: state.singleModeOnly
       });
+      latestEval = evalRes;
+
+      // 0. Mode tabs + Exam-Day Schedule Duel panel
+      var modeTabs = root.querySelectorAll(".fs-mode-tab");
+      for (var mt = 0; mt < modeTabs.length; mt++) {
+        modeTabs[mt].setAttribute("aria-selected", modeTabs[mt].getAttribute("data-mode") === state.viewMode ? "true" : "false");
+      }
+      if (els.duelPanel) {
+        els.duelPanel.hidden = state.viewMode !== "duel";
+        var duel = runScheduleDuel({
+          reviewCount: state.duelCount,
+          examDay: state.duelExamDay,
+          desiredRetention: state.desiredRetention,
+          ratingProfile: state.duelProfile
+        });
+        latestDuel = duel;
+        if (els.duelCount) els.duelCount.value = String(duel.reviewCount);
+        if (els.duelCountVal) els.duelCountVal.textContent = duel.reviewCount + " reviews";
+        if (els.duelExam) els.duelExam.value = String(duel.examDay);
+        if (els.duelExamVal) els.duelExamVal.textContent = "Day " + duel.examDay;
+        if (els.duelProfile) els.duelProfile.value = duel.profile;
+        if (els.duelExamR) {
+          els.duelExamR.textContent = formatPct(duel.spaced.examR) + " vs " + formatPct(duel.cram.examR);
+          var diffPts = ((duel.spaced.examR - duel.cram.examR) * 100).toFixed(1);
+          els.duelExamSub.textContent = "Spaced +" + diffPts + " pts on Exam Day " + duel.examDay;
+        }
+        if (els.duelMinR) {
+          els.duelMinR.textContent = formatPct(duel.spaced.minR) + " vs " + formatPct(duel.cram.minR);
+          els.duelMinSub.textContent = "Lowest R(t) before exam (Spaced vs Cram)";
+        }
+        if (els.duelStab) {
+          els.duelStab.textContent = duel.spaced.stability.toFixed(1) + "d vs " + duel.cram.stability.toFixed(1) + "d";
+          var sRatio = duel.cram.stability > 0 ? (duel.spaced.stability / duel.cram.stability).toFixed(1) : "—";
+          els.duelStabSub.textContent = sRatio + "x longer 90% memory half-window";
+        }
+        if (els.duelWork) {
+          els.duelWork.textContent = duel.reviewCount + " = " + duel.reviewCount + " reviews";
+          els.duelWorkSub.textContent = "Gate: Spaced " + duel.spaced.eval.studyState.tier + " · Cram " + duel.cram.eval.studyState.tier;
+        }
+        if (els.duelNote) {
+          els.duelNote.textContent =
+            "Identical workload (" + duel.reviewCount + " reviews, same ratings, same unseen start). " +
+            "Spaced practice grows stability to " + duel.spaced.stability.toFixed(1) + "d (" + formatPct(duel.spaced.examR) + " on Day " + duel.examDay + "), " +
+            "whereas same-day cramming triggers FSRS-5 short-term damping (S = " + duel.cram.stability.toFixed(1) + "d, " + formatPct(duel.cram.examR) + " on Exam Day). " +
+            "StudyState keeps readiness evidence distinct from predicted recall: Cramming stays '" + duel.cram.eval.studyState.tier + "' (" + duel.cram.eval.studyState.score + "/100).";
+        }
+        if (state.viewMode === "duel") {
+          renderDuelSvg(els.duelSvg, duel);
+        }
+      }
 
       // 1. Preset button active states + caption
       var presetBtns = root.querySelectorAll(".fs-preset-btn");
@@ -1358,8 +1667,123 @@
       if (yamlTab) {
         state.yamlTab = yamlTab.getAttribute("data-tab");
         render();
+        return;
+      }
+
+      var modeTab = ev.target.closest(".fs-mode-tab");
+      if (modeTab) {
+        state.viewMode = modeTab.getAttribute("data-mode");
+        render();
       }
     });
+
+    if (els.duelCount) {
+      els.duelCount.addEventListener("input", function () {
+        state.duelCount = Number(els.duelCount.value);
+        render();
+      });
+    }
+    if (els.duelExam) {
+      els.duelExam.addEventListener("input", function () {
+        state.duelExamDay = Number(els.duelExam.value);
+        render();
+      });
+    }
+    if (els.duelProfile) {
+      els.duelProfile.addEventListener("change", function () {
+        state.duelProfile = els.duelProfile.value;
+        render();
+      });
+    }
+
+    function getShareableState() {
+      return {
+        viewMode: state.viewMode,
+        reviews: state.reviews,
+        clockOffsetDays: state.clockOffsetDays,
+        examDay: state.examDay,
+        desiredRetention: state.desiredRetention,
+        conservativeGate: state.conservativeGate,
+        singleModeOnly: state.singleModeOnly,
+        duelCount: state.duelCount,
+        duelExamDay: state.duelExamDay,
+        duelProfile: state.duelProfile
+      };
+    }
+
+    if (els.shareBtn) {
+      els.shareBtn.addEventListener("click", function () {
+        if (global.LabInstrument) {
+          global.LabInstrument.copyShareLink("fsrs-visualizer", getShareableState(), els.shareBtn, els.toolbarStatus);
+        }
+      });
+    }
+    if (els.toolbarReset) {
+      els.toolbarReset.addEventListener("click", function () {
+        state.viewMode = "single";
+        state.duelCount = 5;
+        state.duelExamDay = 45;
+        state.duelProfile = "good";
+        applyPreset("steady");
+        if (global.LabInstrument) {
+          global.LabInstrument.clearStateHash();
+          global.LabInstrument.flashFeedback(els.toolbarReset, els.toolbarStatus, "Reset", "Restored Steady FSRS Spacing defaults.");
+        }
+      });
+    }
+    if (els.exportMdBtn) {
+      els.exportMdBtn.addEventListener("click", function () {
+        var li = global.LabInstrument;
+        if (!li || !latestSim || !latestEval) return;
+        var url = li.saveHash("fsrs-visualizer", getShareableState(), { updateUrl: false });
+        var md = [
+          "## FSRS-5 Memory Decay & Schedule Duel Snapshot",
+          "",
+          "- **Engine:** `fsrs-rs` v2.0.0 (19-weight power-law forgetting model)",
+          "- **Active Mode:** " + (state.viewMode === "duel" ? "Exam-Day Schedule Duel" : "Single Timeline & Readiness Gate"),
+          "- **Single Timeline:** " + latestSim.snapshots.length + " review(s) · S=" + (latestSim.latest ? latestSim.latest.stability.toFixed(2) + "d" : "—") + " · R(now D" + formatDay(state.clockOffsetDays) + ")=" + formatPct(latestEval.rNow) + " · R(exam D" + formatDay(state.examDay) + ")=" + formatPct(latestEval.rExam) + " · StudyState Gate=" + latestEval.studyState.tier + " (" + latestEval.studyState.score + "/100)",
+          latestDuel
+            ? "- **Exam-Day Duel (" + latestDuel.reviewCount + " reviews to Day " + latestDuel.examDay + "):** Spaced R(exam)=" + formatPct(latestDuel.spaced.examR) + " (S=" + latestDuel.spaced.stability.toFixed(1) + "d, min R=" + formatPct(latestDuel.spaced.minR) + ") vs Cramming R(exam)=" + formatPct(latestDuel.cram.examR) + " (S=" + latestDuel.cram.stability.toFixed(1) + "d, min R=" + formatPct(latestDuel.cram.minR) + ")"
+            : "",
+          "- **Permalink:** " + url
+        ].filter(Boolean).join("\n");
+        li.copyMarkdown(md, els.exportMdBtn, els.toolbarStatus);
+      });
+    }
+    if (els.exportJsonBtn) {
+      els.exportJsonBtn.addEventListener("click", function () {
+        var li = global.LabInstrument;
+        if (!li || !latestSim || !latestEval) return;
+        var payload = {
+          lab: "fsrs-readiness-visualizer",
+          engine: "fsrs-rs v2.0.0 (19-weight)",
+          state: getShareableState(),
+          singleTimeline: {
+            rNow: Number(latestEval.rNow.toFixed(4)),
+            rExam: Number(latestEval.rExam.toFixed(4)),
+            stability: latestSim.latest ? latestSim.latest.stability : null,
+            difficulty: latestSim.latest ? latestSim.latest.difficulty : null,
+            studyStateVerdict: latestEval.studyState,
+            naiveVerdict: latestEval.naive
+          },
+          scheduleDuel: latestDuel ? {
+            reviewCount: latestDuel.reviewCount,
+            examDay: latestDuel.examDay,
+            spaced: { examR: Number(latestDuel.spaced.examR.toFixed(4)), minR: Number(latestDuel.spaced.minR.toFixed(4)), stability: latestDuel.spaced.stability, gate: latestDuel.spaced.eval.studyState.tier },
+            cramming: { examR: Number(latestDuel.cram.examR.toFixed(4)), minR: Number(latestDuel.cram.minR.toFixed(4)), stability: latestDuel.cram.stability, gate: latestDuel.cram.eval.studyState.tier }
+          } : null
+        };
+        li.downloadText("fsrs-experiment.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+        li.flashFeedback(els.exportJsonBtn, els.toolbarStatus, "JSON Saved", "Downloaded fsrs-experiment.json.");
+      });
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("lab-instrument:ready", function () {
+        hydrateFromHash();
+        render();
+      }, { once: true });
+    }
 
     els.customGap.addEventListener("input", function () {
       var val = parseFloat(els.customGap.value);
@@ -1525,6 +1949,7 @@
       simulateHistory: simulateHistory,
       classifyDue: classifyDue,
       evaluateReadiness: evaluateReadiness,
+      runScheduleDuel: runScheduleDuel,
       PRESETS: PRESETS
     };
   }

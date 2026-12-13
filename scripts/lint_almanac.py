@@ -1,0 +1,332 @@
+#!/usr/bin/env python3
+"""Deterministic editorial linter for Lenny Guides (runs before `mkdocs build --strict`).
+
+Checks enforced:
+1. Diagnostic index parity: docs/diagnostics/diagnostics.yml -> index.md & index.nl.md
+   have zero drift, valid evidence levels/ISO dates, and every target file + #anchor
+   (including localized .nl.md destinations when present) exists.
+2. Evidence badges: every evidence badge (`Measured · YYYY-MM-DD`, `Reproduced · YYYY-MM-DD`,
+   `Heuristic · YYYY-MM-DD`, `Hypothesis · YYYY-MM-DD`, or `<span class="ev-badge ...">...</span>`)
+   carries a valid calendar ISO date (YYYY-MM-DD).
+3. Unresolved template placeholders: zero `TODO:`, `FIXME`, `TBD`, or `LOREM IPSUM` /
+   `Lorem ipsum dolor sit amet` placeholders in Markdown prose across docs/.
+4. Bilingual flagship parity: every `*.nl.md` file has a matching English `*.md` base file,
+   and matching `translation_key` frontmatter when declared.
+5. Marked observable-success procedures: blocks marked with `<!-- check-procedure -->`
+   must contain non-empty Check / Expected / If different (or NL Controle / Verwacht / Indien anders).
+"""
+
+from __future__ import annotations
+
+import datetime
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+import yaml
+
+# Allow importing gen_diagnostics from scripts/
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import gen_diagnostics  # noqa: E402
+
+REPO_ROOT = SCRIPTS_DIR.parent
+DOCS_DIR = REPO_ROOT / "docs"
+
+VALID_EVIDENCE_LEVELS = {"Measured", "Reproduced", "Heuristic", "Hypothesis"}
+
+# Patterns for stripping fenced code blocks and inline code when checking prose
+FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
+INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+
+# Heading extraction & explicit attr_list `{ #id }`
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+EXPLICIT_ID_RE = re.compile(r"\{[^}]*#([A-Za-z0-9_-]+)[^}]*\}\s*$")
+HTML_ID_RE = re.compile(r"""\bid\s*=\s*["']([A-Za-z0-9_-]+)["']""")
+
+# Evidence badge patterns:
+# 1) HTML span badges: <span class="ev-badge ...">Measured · 2026-12-13</span>
+HTML_BADGE_RE = re.compile(
+    r"""<span\b[^>]*\bclass\s*=\s*["'][^"']*\bev-badge\b[^"']*["'][^>]*>(.*?)</span>""",
+    re.IGNORECASE | re.DOTALL,
+)
+# 2) Markdown inline-code badges: `Measured · 2026-12-13` or `Evidence: Measured · 2026-12-13`
+MD_BADGE_RE = re.compile(
+    r"`(?:Evidence:\s*)?(Measured|Reproduced|Heuristic|Hypothesis)\s*([·|•:\-]\s*[^`]+)`"
+)
+# 3) Undated explicit badge attempt like `Evidence: Measured` or `[Measured]`
+UNDATED_BADGE_RE = re.compile(
+    r"`Evidence:\s*(Measured|Reproduced|Heuristic|Hypothesis)\s*`"
+)
+ISO_DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+
+# Unresolved placeholder patterns (applied to prose outside fenced & inline code)
+PLACEHOLDER_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("TODO:", re.compile(r"\bTODO\s*:")),
+    ("FIXME", re.compile(r"\bFIXME\b:?")),
+    ("TBD", re.compile(r"\bTBD\b")),
+    ("LOREM IPSUM", re.compile(r"\bLOREM IPSUM\b|Lorem ipsum dolor sit amet")),
+]
+
+
+def is_valid_iso_date(date_str: str) -> bool:
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
+        return False
+    try:
+        datetime.date.fromisoformat(date_str)
+    except ValueError:
+        return False
+    return True
+
+
+def strip_fenced_code_lines(text: str) -> list[tuple[int, str]]:
+    """Return list of (1-based line_no, line) outside fenced code blocks."""
+    result: list[tuple[int, str]] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    for idx, line in enumerate(text.splitlines(), start=1):
+        m = FENCE_RE.match(line)
+        if m:
+            marker = m.group(1)
+            if not in_fence:
+                in_fence = True
+                fence_char = marker[0]
+                fence_len = len(marker)
+                continue
+            if marker[0] == fence_char and len(marker) >= fence_len and line.strip() == marker:
+                in_fence = False
+                continue
+        if not in_fence:
+            result.append((idx, line))
+    return result
+
+
+def parse_frontmatter(text: str) -> dict:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}
+    end_idx = None
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            end_idx = idx
+            break
+    if end_idx is None:
+        return {}
+    raw = "\n".join(lines[1:end_idx])
+    parsed = yaml.safe_load(raw)
+    return parsed if isinstance(parsed, dict) else {}
+
+
+def slugify_heading(title: str) -> str:
+    """Approximate Python-Markdown toc slugify for fallback heading matching."""
+    cleaned = re.sub(r"`([^`]+)`", r"\1", title)
+    cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
+    cleaned = unicodedata.normalize("NFKD", cleaned).encode("ascii", "ignore").decode("ascii")
+    cleaned = re.sub(r"[^\w\s-]", "", cleaned).strip().lower()
+    return re.sub(r"[-\s]+", "-", cleaned)
+
+
+def extract_anchors(path: Path) -> set[str]:
+    anchors: set[str] = set()
+    text = path.read_text(encoding="utf-8")
+    for _, line in strip_fenced_code_lines(text):
+        for html_id in HTML_ID_RE.findall(line):
+            anchors.add(html_id)
+        hm = HEADING_RE.match(line)
+        if hm:
+            heading_text = hm.group(2)
+            em = EXPLICIT_ID_RE.search(heading_text)
+            if em:
+                anchors.add(em.group(1))
+            else:
+                anchors.add(slugify_heading(heading_text))
+    return anchors
+
+
+def check_diagnostics(errors: list[str]) -> None:
+    try:
+        entries = gen_diagnostics.load_diagnostics()
+    except Exception as exc:
+        errors.append(f"[diagnostics] failed to load diagnostics.yml: {exc}")
+        return
+
+    # 1a. Verify zero drift between diagnostics.yml and generated EN/NL pages
+    for lang, out_path in (("en", gen_diagnostics.OUT_EN), ("nl", gen_diagnostics.OUT_NL)):
+        expected = gen_diagnostics.render_markdown(entries, lang)
+        rel = out_path.relative_to(REPO_ROOT)
+        if not out_path.exists():
+            errors.append(f"[diagnostics] missing generated file: {rel} (run scripts/gen_diagnostics.py)")
+        elif out_path.read_text(encoding="utf-8") != expected:
+            errors.append(f"[diagnostics] drift detected in {rel} (run scripts/gen_diagnostics.py)")
+
+    # 1b. Validate each entry's evidence metadata and destination target + anchor
+    anchor_cache: dict[Path, set[str]] = {}
+    for item in entries:
+        entry_id = str(item["id"]).strip()
+        ev_level = str(item["evidence_level"]).strip()
+        ev_date = str(item["evidence_date"]).strip()
+        if ev_level not in VALID_EVIDENCE_LEVELS:
+            errors.append(
+                f"[diagnostics:{entry_id}] invalid evidence_level '{ev_level}' "
+                f"(allowed: {sorted(VALID_EVIDENCE_LEVELS)})"
+            )
+        if not is_valid_iso_date(ev_date):
+            errors.append(f"[diagnostics:{entry_id}] invalid ISO evidence_date '{ev_date}'")
+
+        target = str(item["target"]).strip().lstrip("/")
+        anchor = str(item["anchor"]).strip().lstrip("#")
+        target_path = DOCS_DIR / target
+        if not target_path.exists():
+            errors.append(f"[diagnostics:{entry_id}] target file does not exist: docs/{target}")
+            continue
+
+        if target_path not in anchor_cache:
+            anchor_cache[target_path] = extract_anchors(target_path)
+        if anchor not in anchor_cache[target_path]:
+            errors.append(
+                f"[diagnostics:{entry_id}] missing anchor '#{anchor}' in docs/{target}"
+            )
+
+        # If a localized Dutch version exists, verify it also defines `#anchor`
+        if target.endswith(".md") and not target.endswith(".nl.md"):
+            nl_target = target[:-3] + ".nl.md"
+            nl_path = DOCS_DIR / nl_target
+            if nl_path.exists():
+                if nl_path not in anchor_cache:
+                    anchor_cache[nl_path] = extract_anchors(nl_path)
+                if anchor not in anchor_cache[nl_path]:
+                    errors.append(
+                        f"[diagnostics:{entry_id}] localized file docs/{nl_target} missing anchor '#{anchor}'"
+                    )
+
+
+def check_evidence_badges(md_files: list[Path], errors: list[str]) -> None:
+    for path in md_files:
+        rel = path.relative_to(REPO_ROOT)
+        text = path.read_text(encoding="utf-8")
+        for line_no, line in strip_fenced_code_lines(text):
+            # Check HTML span badges
+            for match in HTML_BADGE_RE.finditer(line):
+                inner = re.sub(r"\s+", " ", match.group(1)).strip()
+                has_level = any(re.search(rf"\b{lvl}\b", inner) for lvl in VALID_EVIDENCE_LEVELS)
+                date_match = ISO_DATE_RE.search(inner)
+                if not has_level:
+                    errors.append(f"[badge] {rel}:{line_no}: ev-badge missing valid level: '{inner}'")
+                elif not date_match or not is_valid_iso_date(date_match.group(1)):
+                    errors.append(
+                        f"[badge] {rel}:{line_no}: ev-badge missing valid ISO date (YYYY-MM-DD): '{inner}'"
+                    )
+
+            # Check Markdown inline-code badges (skip schema docs explaining YYYY-MM-DD literal)
+            for match in MD_BADGE_RE.finditer(line):
+                full_badge = match.group(0)
+                tail = match.group(2)
+                if "YYYY-MM-DD" in tail:
+                    continue
+                date_match = ISO_DATE_RE.search(tail)
+                if not date_match or not is_valid_iso_date(date_match.group(1)):
+                    errors.append(
+                        f"[badge] {rel}:{line_no}: evidence badge missing valid ISO date: {full_badge}"
+                    )
+
+            for match in UNDATED_BADGE_RE.finditer(line):
+                errors.append(
+                    f"[badge] {rel}:{line_no}: undated evidence badge: {match.group(0)}"
+                )
+
+
+def check_placeholders(md_files: list[Path], errors: list[str]) -> None:
+    for path in md_files:
+        rel = path.relative_to(REPO_ROOT)
+        text = path.read_text(encoding="utf-8")
+        for line_no, line in strip_fenced_code_lines(text):
+            prose = INLINE_CODE_RE.sub("", line)
+            for label, pat in PLACEHOLDER_PATTERNS:
+                if pat.search(prose):
+                    errors.append(f"[placeholder] {rel}:{line_no}: unresolved '{label}' marker")
+
+
+def check_nl_parity(md_files: list[Path], errors: list[str]) -> None:
+    for path in md_files:
+        if not path.name.endswith(".nl.md"):
+            continue
+        rel_nl = path.relative_to(REPO_ROOT)
+        en_path = path.with_name(path.name[: -len(".nl.md")] + ".md")
+        if not en_path.exists():
+            errors.append(
+                f"[i18n] {rel_nl}: missing matching English base file {en_path.relative_to(REPO_ROOT)}"
+            )
+            continue
+        nl_fm = parse_frontmatter(path.read_text(encoding="utf-8"))
+        en_fm = parse_frontmatter(en_path.read_text(encoding="utf-8"))
+        nl_key = nl_fm.get("translation_key")
+        en_key = en_fm.get("translation_key")
+        if (nl_key or en_key) and nl_key != en_key:
+            errors.append(
+                f"[i18n] translation_key mismatch between {en_path.relative_to(REPO_ROOT)} "
+                f"({en_key!r}) and {rel_nl} ({nl_key!r})"
+            )
+
+
+def check_marked_procedures(md_files: list[Path], errors: list[str]) -> None:
+    en_markers = ("**Check:**", "**Expected:**", "**If different:**")
+    nl_markers = ("**Controle:**", "**Verwacht:**", "**Indien anders:**")
+    for path in md_files:
+        rel = path.relative_to(REPO_ROOT)
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for idx, line in enumerate(lines):
+            if "<!-- check-procedure -->" not in line:
+                continue
+            # Inspect the contiguous block following the marker until blank line or heading
+            block_lines: list[str] = []
+            for next_line in lines[idx + 1 :]:
+                stripped = next_line.strip()
+                if not stripped:
+                    if block_lines:
+                        break
+                    continue
+                if stripped.startswith("#"):
+                    break
+                block_lines.append(stripped)
+            block = "\n".join(block_lines)
+            markers = nl_markers if path.name.endswith(".nl.md") else en_markers
+            for marker in markers:
+                if marker not in block:
+                    errors.append(
+                        f"[procedure] {rel}:{idx + 1}: marked procedure missing '{marker}'"
+                    )
+                else:
+                    # Ensure marker line is not empty after the label
+                    after = block.split(marker, 1)[1].splitlines()[0].strip()
+                    if not after:
+                        errors.append(
+                            f"[procedure] {rel}:{idx + 1}: empty body after '{marker}'"
+                        )
+
+
+def main() -> int:
+    md_files = sorted(DOCS_DIR.rglob("*.md"))
+    errors: list[str] = []
+
+    check_diagnostics(errors)
+    check_evidence_badges(md_files, errors)
+    check_placeholders(md_files, errors)
+    check_nl_parity(md_files, errors)
+    check_marked_procedures(md_files, errors)
+
+    if errors:
+        print(f"Almanac editorial lint FAILED with {len(errors)} error(s):", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    print(f"OK: Almanac editorial lint passed ({len(md_files)} Markdown files checked).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

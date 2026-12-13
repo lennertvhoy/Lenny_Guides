@@ -52,12 +52,16 @@ markdown_extensions:
 
 extra_css:
   - assets/css/extra.css
+  - assets/css/lab-instrument.css
   - assets/css/context-burn-simulator.css
   - assets/css/fsrs-readiness-visualizer.css
+  - assets/css/mutation-testing-lab.css
 
 extra_javascript:
+  - assets/js/lab-instrument.js
   - assets/js/context-burn-simulator.js
   - assets/js/fsrs-readiness-visualizer.js
+  - assets/js/mutation-testing-lab.js
 
 plugins:
   - search
@@ -73,7 +77,10 @@ plugins:
           name: Nederlands
           build: true
           nav_translations:
+            Diagnose a Problem: Probleem diagnosticeren
             Field Prompting Techniques: Veldtechnieken voor Prompting
+            The Correlated Verifier Problem: Het gecorreleerde-verificatieprobleem
+            Would Your Tests Catch This?: Zouden je tests dit vangen?
 
 nav:
   - Home:
@@ -85,7 +92,9 @@ nav:
           - Context-Burn & Quota Simulator: interactive/context-burn-simulator.md
           - FSRS-5 Readiness Visualizer: interactive/fsrs-readiness-visualizer.md
           - Delegation & Compute Router: interactive/delegation-router.md
+          - Would Your Tests Catch This?: interactive/mutation-testing-lab.md
           - 2022–2026 Builder Timeline: interactive/timeline.md
+  - Diagnose a Problem: diagnostics/index.md
   - Ideas & Archive:
       - Ideas & Open Problems: ideas/ideas-and-open-problems.md
       - 4 Years of Field Notes: ideas/field-notes-and-history.md
@@ -107,6 +116,7 @@ nav:
       - Field Prompting Techniques: prompts/field-prompting-techniques.md
       - Prompt Patterns: prompts/prompt-patterns.md
       - Agent Failure Modes: prompts/agent-failure-modes.md
+      - The Correlated Verifier Problem: prompts/correlated-verifier-problem.md
       - Decisions & Heuristics: prompts/decisions-and-heuristics.md
       - No-BS Glossary & Theses: prompts/no-bs-glossary.md
   - Linux & Local AI:

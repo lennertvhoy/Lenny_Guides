@@ -404,3 +404,82 @@
   background-color: var(--md-accent-fg-color--transparent);
   color: var(--md-default-fg-color);
 }
+
+/* --- Evidence Badges (Measured / Reproduced / Heuristic / Hypothesis) --- */
+.ev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid var(--editorial-border);
+  background-color: var(--editorial-surface);
+  color: var(--md-default-fg-color);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+[data-md-color-scheme="slate"] .ev-measured,
+:root .ev-measured {
+  color: #58d19a;
+  background-color: rgba(88, 209, 154, 0.13);
+  border-color: rgba(88, 209, 154, 0.45);
+}
+
+[data-md-color-scheme="slate"] .ev-reproduced,
+:root .ev-reproduced {
+  color: #7db4e8;
+  background-color: rgba(125, 180, 232, 0.14);
+  border-color: rgba(125, 180, 232, 0.45);
+}
+
+[data-md-color-scheme="slate"] .ev-heuristic,
+:root .ev-heuristic {
+  color: #ebb044;
+  background-color: rgba(235, 176, 68, 0.14);
+  border-color: rgba(235, 176, 68, 0.45);
+}
+
+[data-md-color-scheme="slate"] .ev-hypothesis,
+:root .ev-hypothesis {
+  color: #c9a4f5;
+  background-color: rgba(201, 164, 245, 0.14);
+  border-color: rgba(201, 164, 245, 0.45);
+}
+
+[data-md-color-scheme="default"] .ev-measured {
+  color: #0f6b47;
+  background-color: rgba(15, 107, 71, 0.1);
+  border-color: rgba(15, 107, 71, 0.4);
+}
+
+[data-md-color-scheme="default"] .ev-reproduced {
+  color: #165599;
+  background-color: rgba(22, 85, 153, 0.1);
+  border-color: rgba(22, 85, 153, 0.4);
+}
+
+[data-md-color-scheme="default"] .ev-heuristic {
+  color: #8c5204;
+  background-color: rgba(140, 82, 4, 0.11);
+  border-color: rgba(140, 82, 4, 0.4);
+}
+
+[data-md-color-scheme="default"] .ev-hypothesis {
+  color: #663399;
+  background-color: rgba(102, 51, 153, 0.1);
+  border-color: rgba(102, 51, 153, 0.38);
+}
+
+@media print {
+  .ev-badge {
+    border: 1px solid #444444 !important;
+    color: #111111 !important;
+    background-color: #f4f4f4 !important;
+  }
+}

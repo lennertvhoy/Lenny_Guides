@@ -34,8 +34,13 @@ Afhankelijkheidsvrije browsertools gebouwd op exact dezelfde wiskunde en postmor
     <span class="almanac-lab-title">Delegation &amp; Compute Router</span>
     <span class="almanac-lab-desc">Stel inzet, omkeerbaarheid, privacy en je verificatie-Kaart in om de goedkoopste veilige lane te kiezen en meteen een strakke worker-brief te kopiëren.</span>
   </a>
+  <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
+    <span class="almanac-lab-kicker">Lab 04 · Mutatietesten</span>
+    <span class="almanac-lab-title">Would Your Tests Catch This?</span>
+    <span class="almanac-lab-desc">Kies assertions tegen 8 geïnjecteerde CSV-defecten, voorspel overlevende mutanten en ontmasker broze exacte-byte-checks live.</span>
+  </a>
   <a class="almanac-lab-card" href="interactive/timeline/">
-    <span class="almanac-lab-kicker">Lab 04 · Archief 2022–2026</span>
+    <span class="almanac-lab-kicker">Lab 05 · Archief 2022–2026</span>
     <span class="almanac-lab-title">Builder Timeline &amp; Receipts</span>
     <span class="almanac-lab-desc">Filter 30+ gedateerde mijlpalen van PowerShell-subnetting en multi-agent-tests tot Arch/Omarchy, blinde verifieerders en lokale ROCm-tools.</span>
   </a>
@@ -45,7 +50,8 @@ Afhankelijkheidsvrije browsertools gebouwd op exact dezelfde wiskunde en postmor
 
 ## Snel kiezen op basis van je vraag
 
-- **Een agent stookt quotum op, dwaalt af of liegt over groene tests.** Lees [Het Postmortem-museum](prompts/agent-failure-modes.md), test het mechanisme in de [Context-Burn Simulator](interactive/context-burn-simulator.md) en gebruik zowel de startcontracten uit [De Prompt-wapenkamer](prompts/prompt-patterns.md) als de 13 korte stuuringrepen uit [Veldtechnieken voor Prompting](prompts/field-prompting-techniques.md).
+- **Er loopt nu iets mis en je wilt meteen de eerste controle.** Open **[Probleem diagnosticeren](diagnostics/index.md)** om vanuit 11 concrete symptomen rechtstreeks naar het juiste anker te springen.
+- **Een agent stookt quotum op, dwaalt af of slaagt op gecorreleerde tests.** Lees [Het Postmortem-museum](prompts/agent-failure-modes.md) en [Het gecorreleerde-verificatieprobleem](prompts/correlated-verifier-problem.md), test je assertions in [Zouden je tests dit vangen?](interactive/mutation-testing-lab.md) of de [Context-Burn Simulator](interactive/context-burn-simulator.md) en gebruik zowel de startcontracten uit [De Prompt-wapenkamer](prompts/prompt-patterns.md) als de 13 korte stuuringrepen uit [Veldtechnieken voor Prompting](prompts/field-prompting-techniques.md).
 - **Je wilt dat agents status bijhouden zonder SaaS-lock-in.** Begin met [Waarom platte bestanden winnen](essays/why-plain-files-win.md) en kies daarna [ProjectState v6](workflows/projectstate.md) voor projectwerk of [StudyState](workflows/studystate.md) (plus de [FSRS-5 Readiness Visualizer](interactive/fsrs-readiness-visualizer.md)) om te leren.
 - **Je wilt eerst scherp bepalen wat je wel of niet delegeert.** Lees [Bewust delegeren](essays/conscious-delegation.md), doorloop de [Delegation & Compute Router](interactive/delegation-router.md) en leg je basisregels vast met [Grenzen](safety/boundaries.md).
 - **Wayland, muisinvoer, ROCm of Mullvad werkt tegen.** Ga rechtstreeks naar [Wayland Raw Accel & Input](linux/wayland-raw-accel-and-input.md), [Wayland Hotplug & Ergonomics](linux/wayland-hotplug-and-ergonomics.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md) of [Mullvad & Tailscale](systems/mullvad-and-tailscale.md).
@@ -53,36 +59,38 @@ Afhankelijkheidsvrije browsertools gebouwd op exact dezelfde wiskunde en postmor
 
 ---
 
-## Alle 15 Nederlandstalige pagina's
+## Alle 17 Nederlandstalige pagina's
 
-Vijftien kernpagina's van dit handboek zijn volledig in het Nederlands geschreven (deze startpagina plus de 14 gidsen, essays en playbooks hieronder). Alle termen volgen de vaste [vertaallijst](TRANSLATION_GLOSSARY.md) zodat begrippen zoals `repo first`, `tailnet`, `shell`, `MagicDNS`, `spaced review` en `handoff` overal gelijk blijven.
+Zeventien kernpagina's van dit handboek zijn volledig in het Nederlands geschreven (deze startpagina, de symptoomgerichte diagnose-index en de 15 gidsen, essays en postmortems hieronder). Alle termen volgen de vaste [vertaallijst](TRANSLATION_GLOSSARY.md) zodat begrippen zoals `repo first`, `tailnet`, `shell`, `MagicDNS`, `spaced review` en `handoff` overal gelijk blijven.
 
-### Startpagina & kernessays (3)
+### Startpagina, diagnose & kernessays (4)
 
-1. **[Startpagina (deze pagina)](index.md)** — Overzicht van de Nederlandstalige dekking, de 4 interactieve labs en het Engelstalige vervolg.
-2. **[Bewust delegeren](essays/conscious-delegation.md)** — Waarom je AI-agents niet blind vertrouwt, hoe de Kaart en blinde verificatie werken en waarom schijnveiligheid faalt.
-3. **[Waarom platte bestanden winnen](essays/why-plain-files-win.md)** — Waarom versiebeheerde Markdown en YAML onder Git elke propriëtaire chatthread overleven.
+1. **[Startpagina (deze pagina)](index.md)** — Overzicht van de Nederlandstalige dekking, de 5 interactieve labs en het Engelstalige vervolg.
+2. **[Probleem diagnosticeren](diagnostics/index.md)** — Symptoomgerichte diagnose-index die 11 concrete agent-, verificatie-, Linux/ROCm- en onderwijsproblemen rechtstreeks koppelt aan de eerste controle.
+3. **[Bewust delegeren](essays/conscious-delegation.md)** — Waarom je AI-agents niet blind vertrouwt, hoe de Kaart en blinde verificatie werken en waarom schijnveiligheid faalt.
+4. **[Waarom platte bestanden winnen](essays/why-plain-files-win.md)** — Waarom versiebeheerde Markdown en YAML onder Git elke propriëtaire chatthread overleven.
 
-### AI-playbooks & prompts (5)
+### AI-playbooks, prompts & postmortems (6)
 
-4. **[ProjectState v6](workflows/projectstate.md)** — Repo-first projectsturing in vier bestanden met host-hooks (`0/3 -> 3/3` regelbehoud) en externe gebruikersreis-ontvangstbewijzen.
-5. **[StudyState](workflows/studystate.md)** — Repo-first leerbrein met FSRS-5 spaced review, conservatieve beheersingsbeoordeling en 400-dagen-CI-tests.
-6. **[Veldtechnieken voor Prompting](prompts/field-prompting-techniques.md)** — Dertien korte stuuringrepen uit 129 echte sessies (mediaan 17 woorden) met 5-minutenoefeningen voor in de klas.
-7. **[De Prompt-wapenkamer](prompts/prompt-patterns.md)** — Zeven kopieerbare promptpatronen tegen jaknikken, scope-drift en ongeverifieerde "klaar"-claims.
-8. **[Het Postmortem-museum](prompts/agent-failure-modes.md)** — Zeven gemeten agent-incidenten (153,1M-token contextval, 11-fork meltdown, 92% wachtrij-freeze, open-stdin hangs) en hun structurele fixes.
+5. **[ProjectState v6](workflows/projectstate.md)** — Repo-first projectsturing in vier bestanden met host-hooks (`0/3 -> 3/3` regelbehoud) en externe gebruikersreis-ontvangstbewijzen.
+6. **[StudyState](workflows/studystate.md)** — Repo-first leerbrein met FSRS-5 spaced review, conservatieve beheersingsbeoordeling en 400-dagen-CI-tests.
+7. **[Veldtechnieken voor Prompting](prompts/field-prompting-techniques.md)** — Dertien korte stuuringrepen uit 129 echte sessies (mediaan 17 woorden) met 5-minutenoefeningen voor in de klas.
+8. **[De Prompt-wapenkamer](prompts/prompt-patterns.md)** — Zeven kopieerbare promptpatronen tegen jaknikken, scope-drift en ongeverifieerde "klaar"-claims.
+9. **[Het Postmortem-museum](prompts/agent-failure-modes.md)** — Zeven gemeten agent-incidenten (153,1M-token contextval, 11-fork meltdown, 92% wachtrij-freeze, open-stdin hangs) en hun structurele fixes.
+10. **[Het gecorreleerde-verificatieprobleem](prompts/correlated-verifier-problem.md)** — Waarom lokaal groene controles, gedeelde mocks en reviewers in dezelfde sessie gezamenlijk falen — met `release-manifest.tsv`, `consumer-cases.tsv` en `claim.md`/`challenge.md`.
 
 ### Opstelling, systemen & veiligheid (5)
 
-9. **[Studentenopstelling](getting-started/student-setup.md)** — Bouw een veilige, mobielvriendelijke werkplek met SSH, Tailscale, Herdr, Termux, StudyState en ProjectState.
-10. **[Herdr](guides/herdr.md)** — Blijvende terminalwerkruimte voor codingagents die langer draaien dan één venster.
-11. **[Tailscale](guides/tailscale.md)** — Privé mesh-VPN zodat je laptop of telefoon veilig bij je host kan zonder open poorten.
-12. **[Termux](guides/termux.md)** — Linux-terminal, SSH-sleutels en Git rechtstreeks op Android.
-13. **[Grenzen (Boundaries)](safety/boundaries.md)** — Zes echte harde limieten tegenover schijnveiligheid voordat een agent code, geld of echte data aanraakt.
+11. **[Studentenopstelling](getting-started/student-setup.md)** — Bouw een veilige, mobielvriendelijke werkplek met SSH, Tailscale, Herdr, Termux, StudyState en ProjectState.
+12. **[Herdr](guides/herdr.md)** — Blijvende terminalwerkruimte voor codingagents die langer draaien dan één venster.
+13. **[Tailscale](guides/tailscale.md)** — Privé mesh-VPN zodat je laptop of telefoon veilig bij je host kan zonder open poorten.
+14. **[Termux](guides/termux.md)** — Linux-terminal, SSH-sleutels en Git rechtstreeks op Android.
+15. **[Grenzen (Boundaries)](safety/boundaries.md)** — Zes echte harde limieten tegenover schijnveiligheid voordat een agent code, geld of echte data aanraakt.
 
 ### Legacy-gidsen (2, bewaard voor bestaande links)
 
-14. **[StateDD (Legacy → ProjectState)](guides/statedd.md)** — Oudere 8-bestanden projectworkflow, opgevolgd door [ProjectState v6](workflows/projectstate.md).
-15. **[StudyDD (Legacy → StudyState)](guides/studydd.md)** — Oudere leerworkflow, opgevolgd door [StudyState](workflows/studystate.md).
+16. **[StateDD (Legacy → ProjectState)](guides/statedd.md)** — Oudere 8-bestanden projectworkflow, opgevolgd door [ProjectState v6](workflows/projectstate.md).
+17. **[StudyDD (Legacy → StudyState)](guides/studydd.md)** — Oudere leerworkflow, opgevolgd door [StudyState](workflows/studystate.md).
 
 ---
 
@@ -92,7 +100,7 @@ De diepere systeemdossiers, benchmark-logboeken, interactieve labs en het volled
 
 | Onderdeel | Inhoud in het kort | Startpagina's |
 | :--- | :--- | :--- |
-| **Interactieve labs** | Quota- & contextsimulator, FSRS-5-vervalvisualisatie, delegatierouter en vierjarige tijdlijn | [Context-Burn Simulator](interactive/context-burn-simulator.md) · [FSRS-5 Visualizer](interactive/fsrs-readiness-visualizer.md) · [Delegation Router](interactive/delegation-router.md) · [Builder Timeline](interactive/timeline.md) |
+| **Interactieve labs** | Quota- & contextsimulator, FSRS-5-vervalvisualisatie, delegatierouter, CSV-mutatielab en vierjarige tijdlijn | [Context-Burn Simulator](interactive/context-burn-simulator.md) · [FSRS-5 Visualizer](interactive/fsrs-readiness-visualizer.md) · [Delegation Router](interactive/delegation-router.md) · [Mutation Testing Lab](interactive/mutation-testing-lab.md) · [Builder Timeline](interactive/timeline.md) |
 | **AI Playbooks (vervolg)** | Golf-orkestratie, herbruikbare `SKILL.md`-modules, templates, geheimhygiëne en headless bureaubladen | [Wave Orchestration](workflows/wave-orchestration.md) · [Reusable Skills](workflows/reusable-skills.md) · [Templates & Checklists](workflows/templates-and-checklists.md) · [Secret Hygiene](safety/secret-hygiene-and-exports.md) · [Headless Agent Desktop](safety/headless-agent-desktop.md) |
 | **Prompts & archief** | Beslisregels, anti-patronen, vier jaar veldnotities, projectkerkhof en open problemen | [Decisions & Heuristics](prompts/decisions-and-heuristics.md) · [No-BS Glossary](prompts/no-bs-glossary.md) · [4 Years of Field Notes](ideas/field-notes-and-history.md) · [Project Graveyard](ideas/project-graveyard.md) · [Ideas & Open Problems](ideas/ideas-and-open-problems.md) |
 | **Linux & Local AI** | Arch/Omarchy, Wayland-ergonomie & muiscurven, gaming naast X3D-tuning, Proton-valkuilen, schijfbehoud, ROCm-spraak en MCP-servers | [Arch & Omarchy](linux/arch-omarchy-daily-driver.md) · [Wayland Raw Accel](linux/wayland-raw-accel-and-input.md) · [Gaming & X3D](linux/gaming-coexistence-and-x3d.md) · [Wine & Proton Traps](linux/wine-and-proton-traps.md) · [Backups & Disk Survival](linux/backups-and-disk-survival.md) · [ROCm Local TTS](local-ai/rocm-local-tts-and-vram.md) · [Zero-Dep MCP Servers](local-ai/building-zero-dep-mcp-servers.md) · [Local vs. Cloud Routing](local-ai/local-vs-cloud-routing.md) |
@@ -120,4 +128,4 @@ Alle code achter deze gidsen staat publiek op GitHub en is doorzoekbaar gebundel
 
 ---
 
-*Engels is de canonieke brontaal van deze kennisbank; 15 kernpagina's zijn volledig in het Nederlands beschikbaar. Gebruik de taalschakelaar bovenaan om tussen Nederlands en Engels te wisselen.*
+*Engels is de canonieke brontaal van deze kennisbank; 17 kernpagina's zijn volledig in het Nederlands beschikbaar. Gebruik de taalschakelaar bovenaan om tussen Nederlands en Engels te wisselen.*

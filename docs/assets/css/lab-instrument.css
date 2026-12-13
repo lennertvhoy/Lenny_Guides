@@ -1,0 +1,224 @@
+/* Shared Engineering-Instrument Styles & Evidence Badges
+ * Consistent high-contrast editorial tokens for slate (dark) and default (light).
+ * Zero horizontal overflow at 390px mobile and 1440px desktop.
+ */
+
+:root,
+[data-md-color-scheme="slate"] {
+  --li-bg: var(--md-default-bg-color, #141619);
+  --li-surface: var(--editorial-surface, #1b1e23);
+  --li-border: var(--editorial-border, #2a2e35);
+  --li-rule: var(--editorial-rule, #252930);
+  --li-fg: var(--md-default-fg-color, #e6e8ec);
+  --li-fg-soft: var(--md-default-fg-color--light, #b6bcc6);
+  --li-fg-muted: #9aa2b0;
+  --li-accent: #e0a630;
+  --li-accent-fg: #101215;
+  --li-accent-tint: rgba(224, 166, 48, 0.14);
+  --li-measured-fg: #58d19a;
+  --li-measured-bg: rgba(88, 209, 154, 0.13);
+  --li-measured-bd: rgba(88, 209, 154, 0.45);
+  --li-reproduced-fg: #7db4e8;
+  --li-reproduced-bg: rgba(125, 180, 232, 0.14);
+  --li-reproduced-bd: rgba(125, 180, 232, 0.45);
+  --li-heuristic-fg: #ebb044;
+  --li-heuristic-bg: rgba(235, 176, 68, 0.14);
+  --li-heuristic-bd: rgba(235, 176, 68, 0.45);
+  --li-hypothesis-fg: #c9a4f5;
+  --li-hypothesis-bg: rgba(201, 164, 245, 0.14);
+  --li-hypothesis-bd: rgba(201, 164, 245, 0.45);
+}
+
+[data-md-color-scheme="default"] {
+  --li-bg: var(--md-default-bg-color, #fafaf8);
+  --li-surface: var(--editorial-surface, #f3f2ee);
+  --li-border: var(--editorial-border, #d9d5cb);
+  --li-rule: var(--editorial-rule, #e4e2da);
+  --li-fg: var(--md-default-fg-color, #1c1a17);
+  --li-fg-soft: var(--md-default-fg-color--light, #47433c);
+  --li-fg-muted: #525862;
+  --li-accent: #85510a;
+  --li-accent-fg: #ffffff;
+  --li-accent-tint: rgba(133, 81, 10, 0.11);
+  --li-measured-fg: #0f6b47;
+  --li-measured-bg: rgba(15, 107, 71, 0.1);
+  --li-measured-bd: rgba(15, 107, 71, 0.4);
+  --li-reproduced-fg: #165599;
+  --li-reproduced-bg: rgba(22, 85, 153, 0.1);
+  --li-reproduced-bd: rgba(22, 85, 153, 0.4);
+  --li-heuristic-fg: #8c5204;
+  --li-heuristic-bg: rgba(140, 82, 4, 0.11);
+  --li-heuristic-bd: rgba(140, 82, 4, 0.4);
+  --li-hypothesis-fg: #663399;
+  --li-hypothesis-bg: rgba(102, 51, 153, 0.1);
+  --li-hypothesis-bd: rgba(102, 51, 153, 0.38);
+}
+
+/* --- Shared Lab Instrument Toolbar --- */
+.li-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.65rem;
+  padding: 0.55rem 0.72rem;
+  margin-bottom: 0.85rem;
+  background: var(--li-bg);
+  border: 1px solid var(--li-border);
+  border-radius: 4px;
+}
+
+.li-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  min-width: 0;
+}
+
+.li-toolbar-label {
+  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--li-fg-muted);
+  margin-right: 0.2rem;
+}
+
+.li-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  background: var(--li-surface);
+  color: var(--li-fg-soft);
+  border: 1px solid var(--li-border);
+  border-radius: 3px;
+  padding: 0.26rem 0.58rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+
+.li-btn:hover {
+  border-color: var(--li-accent);
+  color: var(--li-accent);
+}
+
+.li-btn:focus-visible {
+  outline: 2px solid var(--li-accent);
+  outline-offset: 2px;
+}
+
+.li-btn--primary {
+  background: transparent;
+  border-color: var(--li-accent);
+  color: var(--li-accent);
+}
+
+.li-btn--primary:hover {
+  background: var(--li-accent);
+  color: var(--li-accent-fg);
+}
+
+.li-status {
+  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-size: 0.67rem;
+  color: var(--li-accent);
+  min-height: 1em;
+}
+
+/* --- Evidence Badges (site-wide & lab claims) --- */
+.ev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--li-border);
+  background: var(--li-surface);
+  color: var(--li-fg);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ev-measured {
+  color: var(--li-measured-fg);
+  background: var(--li-measured-bg);
+  border-color: var(--li-measured-bd);
+}
+
+.ev-reproduced {
+  color: var(--li-reproduced-fg);
+  background: var(--li-reproduced-bg);
+  border-color: var(--li-reproduced-bd);
+}
+
+.ev-heuristic {
+  color: var(--li-heuristic-fg);
+  background: var(--li-heuristic-bg);
+  border-color: var(--li-heuristic-bd);
+}
+
+.ev-hypothesis {
+  color: var(--li-hypothesis-fg);
+  background: var(--li-hypothesis-bg);
+  border-color: var(--li-hypothesis-bd);
+}
+
+@media (max-width: 600px) {
+  .li-toolbar {
+    padding: 0.5rem 0.6rem;
+  }
+  .li-btn {
+    font-size: 0.68rem;
+    padding: 0.24rem 0.48rem;
+  }
+}
+
+/* --- Print Stylesheet for Reproducible Lab Snapshots --- */
+@media print {
+  .li-toolbar,
+  .cb-copy-btn,
+  .cb-reset-btn,
+  .fs-copy-btn,
+  .dr-copy-btn,
+  .dr-mobile-bar,
+  .tl-controls,
+  .mt-toolbar-actions {
+    display: none !important;
+  }
+
+  .cb-wrap,
+  .fs-lab,
+  .dr-wrap,
+  .tl-wrap,
+  .mt-wrap {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #999999 !important;
+    break-inside: avoid-page;
+  }
+
+  .cb-chart-card,
+  .fs-chart-card,
+  .mt-matrix-card,
+  .mt-inspector-card {
+    break-inside: avoid;
+  }
+
+  .ev-badge {
+    border: 1px solid #444444 !important;
+    color: #111111 !important;
+    background: #f5f5f5 !important;
+  }
+}

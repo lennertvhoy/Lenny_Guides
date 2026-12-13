@@ -51,6 +51,13 @@ When you need frontier-grade architectural judgment without paying the tool-loop
 
 In measured runs, **3 full architectural consultations cost ~1% of a 5-hour window and ~1% of a weekly window combined (~8.5–9k tokens per call)** with **zero repo, MCP, or user-config exposure**—compared to burning **15–30%** of a rolling window when a max-reasoning model runs live tool loops inside a repository with MCP schemas attached. For the copy-paste mid-session steering move and classroom drill, see [Field Prompting Techniques #13](../prompts/field-prompting-techniques.md#13-zero-tool-consultant).
 
+#### Pre-Digest Check: When a Consultant Demands Repository Access { #zero-tool }
+
+<!-- check-procedure -->
+- **Check:** Inspect the sanitized brief you handed the zero-tool consultant—does it include the exact interface contracts, file layout, measured numbers, and hard constraints needed to answer the question?
+- **Expected:** The isolated consultant produces concrete, falsifiable design trade-offs in a single pass without asking to browse your filesystem or invoke tools.
+- **If different:** Do not hand it live repo access or MCP tools. Tighten the pre-digest locally (extract the missing schema, diff, or measurement with a script) and re-run the isolated call.
+
 ### Rules that keep the router honest
 
 | Control | Measured Failure Prevented |

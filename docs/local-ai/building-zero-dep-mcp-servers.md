@@ -63,6 +63,15 @@ Minimal MCP client registration (`mcpServers` JSON):
 }
 ```
 
+### Launcher Environment & PATH Parity { #environment }
+
+Non-interactive MCP hosts (IDE sidecars, GUI desktop launchers, or systemd services) rarely source `~/.bashrc` or `~/.zshrc`, so a server that works cleanly in your interactive terminal can fail silently on startup due to a stripped `PATH` or missing `XDG_RUNTIME_DIR`.
+
+<!-- check-procedure -->
+- **Check:** Compare your interactive shell environment against a clean non-interactive launcher (`env -i HOME="$HOME" PATH="/usr/bin:/bin" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" /path/to/krita-mcp/krita-mcp --check`).
+- **Expected:** The launcher prints `ok` using absolute executable paths and resolves `$XDG_RUNTIME_DIR/krita-mcp.sock` without relying on shell aliases, virtualenv activation, or user `PATH` additions.
+- **If different:** Replace bare command names (`python3`, `uvx`, `node`) in `mcpServers` JSON with absolute binary paths, pass explicit `env` keys (`XDG_RUNTIME_DIR`, `KRITA_MCP_SOCKET`) in the client registration, and confirm `chmod 0600` ownership on the socket path.
+
 ### Concrete JSON-RPC 2.0 Wire Exchange & SHA-1 Undo Guard
 
 Because `krita_mcp.py` speaks raw newline-delimited JSON-RPC 2.0 over `stdio` and forwards tool calls over `$XDG_RUNTIME_DIR/krita-mcp.sock`, every frame is directly inspectable:

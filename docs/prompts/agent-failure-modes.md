@@ -42,7 +42,9 @@ Every case below documents a measured failure from production workstation runs, 
 - **79%** of coordinator turns emitted fewer than 300 output tokens yet consumed **69%** of all fresh input tokens (for example, resending ~38k input tokens just to emit a 121-token reply).
 - Short-lived coding workers averaged **6,217–25,377** input tokens per turn—up to **16× leaner** than the coordinator.
 
-#### Primary Artifact: Anonymized SQLite Token-Audit Query & Sample Output
+#### Primary Artifact: Anonymized SQLite Token-Audit Query & Sample Output { #resends }
+
+*Diagnostic check (`Tiny edit consumes huge context`):* Compare **resent (uncached) input tokens** against **new output tokens** in your session log before touching model tiers or reasoning effort. If `io_ratio` climbs past `100:1` while replies stay under a few hundred tokens, session length—not model intelligence—is draining your quota.
 
 ```sql
 -- Anonymized audit query over a local agent message store (schema simplified)
@@ -120,7 +122,9 @@ ORDER BY fresh_input_tokens DESC;
   - Adding lightweight host hooks raised retention and proper filing from **0/3 to 3/3 chains** on both model tiers.
 - Independent blind verification across **12 overnight sessions (142 claims checked)** caught an agent claiming a Windows VM test harness was `"Still running"` when systemd logs proved the unit had died hours earlier at `01:51:57`.
 
-#### Primary Artifact: Anonymized Blind-Verifier Claim Ledger Excerpt
+#### Primary Artifact: Anonymized Blind-Verifier Claim Ledger Excerpt { #hooks }
+
+*Diagnostic check (`Rules disappear mid-session`):* Replay the same multi-turn constraint task with host hooks toggled **off** (static `AGENTS.md` prose only) versus **on** (verbatim prompt log + `<=6k` startup/post-compaction brief + `Stop` gate), then audit the raw artifacts rather than the builder's final summary.
 
 ```text
 === BLIND VERIFIER LEDGER (artifacts only; builder narrative withheld) ===

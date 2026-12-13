@@ -11,7 +11,9 @@ On multi-monitor Wayland desktops with a virtual or headless output (for game st
 
 ## What actually works
 
-### The 3-actor monitor hotplug postmortem
+### The 3-actor monitor hotplug postmortem { #display }
+
+*First check when a GUI launches invisibly:* Compare `echo "$WAYLAND_DISPLAY"` in the launching shell against your active compositor socket and run `hyprctl monitors all` to see whether a `HEADLESS-*` virtual output captured the workspace or window.
 
 When a physical monitor disconnects while a virtual output (`HEADLESS-*`) exists, **three independent actors** react in sequence and fight over workspace ownership:
 
