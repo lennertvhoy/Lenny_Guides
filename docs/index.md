@@ -94,7 +94,7 @@ Every essay, config, postmortem, and lab in this manual maps to one of 25 entry 
 | 21 | **Classroom & Labs** | Insight-proof exercises, oral defenses, VM safety nets, governance kits | [Hands-On Labs & Checklists](teaching/hands-on-labs-and-checklists.md) · [Student Setup](getting-started/student-setup.md) · [Appendix D](book/appendix-d-classroom-toolkit.md) |
 | 22 | **Hardware & Tuning** | X3D cache/governor yields, multi-monitor hotplug, Btrfs/disk survival | [Gaming & X3D](linux/gaming-coexistence-and-x3d.md) · [Wayland Hotplug](linux/wayland-hotplug-and-ergonomics.md) · [Backups & Disk Survival](linux/backups-and-disk-survival.md) |
 | 23 | **No-BS Glossary** | Sharp engineering definitions + locked English–Dutch vocabulary | [No-BS Glossary & Theses](prompts/no-bs-glossary.md) · [Translation Glossary](TRANSLATION_GLOSSARY.md) |
-| 24 | **Open Problems** | Sentinel Protocol, Bionic Tables, epistemic boundaries, post-work agency | [Ideas & Open Problems](ideas/ideas-and-open-problems.md) · [Part IV: Civilizational Horizon](book/part-4-civilizational-horizon.md) |
+| 24 | **Open Problems** | Sentinel Protocol, Bionic Tables, epistemic boundaries, post-work agency | [Ideas & Open Problems](ideas/ideas-and-open-problems.md) · [Part IV: Society & Governance](book/part-4-civilizational-horizon.md) |
 | 25 | ***The Last Light* (Book Draft)** | Exploratory 22-chapter open book draft (~134,000 words) on agency and delegation | [The Last Light Overview](book/index.md) |
 
 </details>
