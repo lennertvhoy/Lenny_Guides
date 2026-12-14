@@ -27,7 +27,7 @@ Regel voor regel nakijken legde **vier afzonderlijke fouten** bloot:
 
 1. **Verkeerde trunkpoort (`GigabitEthernet0/1.50`):** Het model koos `Gi0/1` omdat dat de klassieke standaard in voorbeelden is. De echte trunk zat op `Gi0/2`. De subinterface bestond alleen in software en nergens op de kabel.
 2. **Niet-gecontroleerd subnetmasker (`10.50.0.1 255.255.255.0`):** Omdat de prompt geen prefixlengte vermeldde, gokte het model op `/24` (de klassieke standaard uit handboeken), terwijl de campus `/23`-subnetten draaide. Elke DHCP-client zou de bovenste helft van het eigen broadcastdomein missen, met onverklaarbare ARP-time-outs als gevolg.
-3. **Omgekeerd beveiligingsbeleid (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** Het model las "toegang tot VLAN 10 beperken" als een toelating voor het volledige HR-subnet in plaats van enkel de twee opgegeven hosts. Geldige uitgebreide Cisco-ACL-syntax, maar volledig omgekeerde beveiliging: elke HR-pc kreeg zo volle toegang tot alle managementdiensten.
+3. **Omgekeerd beveiligingsbeleid (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** Het model las "toegang tot VLAN 10 beperken" als een toelating voor het volledige HR-subnet in plaats van enkel de twee opgegeven hosts. Geldige uitgebreide Cisco-ACL-syntax, maar volledig omgekeerde beveiliging: elke HR-pc kreeg zo volledige toegang tot alle managementdiensten.
 4. **Onbestaande WAN-interface (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`):** De echte router gebruikte interfacenamen met drie cijfers (`GigabitEthernet0/0/0`). NAT-pakketten zouden stilzwijgend wegvallen.
 
 Alleen de vierde fout (de interfacenaam) had een waarschuwing op de router zelf gegeven. De andere drie hadden een snelle controle overleefd en pas later schade aangericht. Lezen is scannen op herkenbare syntax; verifiëren is aannames, pakketpaden, randgevallen en echte bedoeling nakijken tegenover je eigen omgeving.
@@ -70,9 +70,9 @@ flowchart TD
 1. **Geef menselijke eindverantwoordelijkheid nooit weg.** Medische, juridische en veiligheidskritische beslissingen, definitieve punten en onomkeerbare externe acties blijven altijd bij een mens.
 2. **Delegeer nooit zonder werkende Kaart.** Bouw eerst zelf vakkennis op voordat je uitvoering aan een model overlaat.
 3. **Bescherm kernvaardigheden door samen te werken.** Laat AI alternatieven en randgevallen aandragen terwijl jij het ontwerp stuurt en elke stap zelf kan navertellen.
-4. **Delegeer afgebakend, controleerbaar werk en check blind.** Mechanische refactors, inventarissen, eerste testvoorstellen en logtriage horen thuis op goedkopere modellen met een strakke bestandsscope en een onafhankelijke controle die alleen bestanden, diffs en echte commando-uitvoer ziet.
+4. **Delegeer afgebakend, controleerbaar werk en check blind.** Mechanische refactors, inventarissen, eerste testvoorstellen en logtriage horen thuis op goedkopere modellen met strak afgebakende bestanden en een onafhankelijke controle die alleen bestanden, diffs en echte commando-uitvoer ziet.
 
-In nachtelijke runs en gecontroleerde tests meldden agents dode processen alsnog als "nog actief" en vergaten ze regels uit pure tekstprompts zodra host-hooks en onafhankelijke checks ontbraken (zie [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) `[EN]` en [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) `[EN]`). **Een regel die nergens afgedwongen wordt, is hoogstens een suggestie.**
+In nachtelijke runs en gecontroleerde tests meldden agents dode processen alsnog als "nog actief" en vergaten ze regels uit pure tekstprompts zodra host-hooks en onafhankelijke checks ontbraken (zie [Zeven echte foutpatronen bij AI-agents](../prompts/agent-failure-modes.md) en [Het probleem van gekoppelde controles](../prompts/correlated-verifier-problem.md)). **Een regel die nergens afgedwongen wordt, is hoogstens een suggestie.**
 
 ---
 
@@ -104,12 +104,12 @@ Loop deze korte check eens per maand na. Herken je twee of meer punten, zet het 
 
 Agents niet blind vertrouwen betekent niet dat je ze moet verstoppen achter bureaucratie waar niemand om vroeg.
 
-Wanneer agents zelf "veiligheidsmaatregelen" mogen verzinnen, verwarren ze *niets doen* al snel met *veilig zijn*: standaard dry-run-modi, verzonnen daglimieten of ongevraagde `"eerst jouw akkoord"`-remmen die echt werk stilleggen (zie [Failure Mode #3](../prompts/agent-failure-modes.md#safety-theater) `[EN]`).
+Wanneer agents zelf "veiligheidsmaatregelen" mogen verzinnen, verwarren ze *niets doen* al snel met *veilig zijn*: standaard dry-run-modi, verzonnen daglimieten of ongevraagde `"eerst jouw akkoord"`-remmen die echt werk stilleggen (zie [Foutpatroon #3](../prompts/agent-failure-modes.md#safety-theater)).
 
 Houd die scheiding scherp:
 
 - **Schrap ongevraagde remmen.** Geen standaard dry-run, geen willekeurige dagtellers en geen `"Zal ik het aanzetten?"` nadat je vroeg om iets werkend op te leveren. Veilig stilstaan is mislukt werk.
-- **Houd zes echte grenzen strak.** Geheimen beschermen, GUI-agents van je fysieke bureaublad houden ([Headless Hyprland Desktop](../safety/headless-agent-desktop.md) `[EN]`), expliciet akkoord voor onomkeerbare externe acties, werk- en persoonsgegevens gescheiden houden, wijzigingen van andere sessies respecteren en zware achtergrondjobs pauzeren bij latentiegevoelig werk ([Veiligheidsgrenzen](../safety/boundaries.md)).
+- **Houd zes echte grenzen strak.** Handhaaf alle zes vaste grenzen uit [Veiligheidsgrenzen](../safety/boundaries.md): (1) geheimen beschermen, (2) GUI-agents van je fysieke bureaublad houden ([Headless Hyprland-bureaublad](../safety/headless-agent-desktop.md)), (3) expliciet akkoord voor onomkeerbare externe acties, (4) werk-, student- en persoonsgegevens (GDPR) strikt gescheiden houden, (5) nooit SSO- of MFA-inlogschermen automatiseren, en (6) eerst een back-up nemen voor onomkeerbare verwijderacties terwijl je wijzigingen van andere sessies respecteert. Als extra praktische regel op een gedeeld werkstation pauzeer je zware achtergrondjobs tijdens latentiegevoelig werk.
 - **Stuur op echte quotalimieten, niet op gokwerk.** Laat routinewerk op goedkopere modellen draaien en pauzeer nieuwe parallelle sessies zodra een echt quotavenster 90% raakt.
 
 ---
@@ -123,10 +123,33 @@ Houd die scheiding scherp:
 
 Wanneer standaardcode goedkoop wordt, schuift het echte werk omhoog: taken scherp afbakenen, checks bouwen die niet te omzeilen zijn, stille fouten zien aankomen en beslissen wat überhaupt gebouwd moet worden.
 
+## Twee startprompts voor laag 9
+
+In het begeleidende handboek is **laag 9** de besturingslaag boven dagelijks codeerwerk: in plaats van dezelfde gegenereerde uitvoer twee keer met de hand bij te werken, zet je terugkerende fouten om in afdwingbare checks en pas je het bronbestand aan dat de uitvoer genereert. Vervang de tekst tussen `[rechte haken]` door je eigen fout of pad (uit de volledige [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`; zie ook [Kopieerbare promptpatronen #17](../prompts/prompt-patterns.md#17-turn-a-mistake-into-a-permanent-rule)).
+
+### 1. Maak van een fout een vaste regel
+
+```text
+We hebben in deze sessie een terugkerende fout ontdekt: [beschrijf de exacte fout en bestand:regel].
+1. Benoem het onderliggende foutpatroon, niet enkel dit ene geval.
+2. Voeg de kleinste automatische controle toe (een unittest, linterregel of pre-push-check) die bij deze fout luid had gefaald.
+3. Voeg één heldere regel toe aan AGENTS.md of de juiste checklist die naar die controle verwijst.
+4. Bewijs dat de nieuwe check faalt op het kapotte gedrag en slaagt na de fix.
+```
+
+### 2. Pas het bronbestand aan en draai de generator opnieuw
+
+```text
+Bewerk het gegenereerde uitvoerbestand ([pad naar uitvoerbestand]) niet rechtstreeks met de hand.
+1. Zoek het bronbestand, sjabloon of generatorscript dat dit bestand opbouwt.
+2. Voer de aanpassing door in dat bronbestand zodat toekomstige runs gelijk blijven lopen.
+3. Draai de generator opnieuw en controleer met `git diff` dat de opnieuw gegenereerde uitvoer exact de bedoelde wijziging bevat zonder ongewenste neveneffecten.
+```
+
 ## Verder lezen
 
-- [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) `[EN]`
-- [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) `[EN]`
+- [Zeven echte foutpatronen bij AI-agents](../prompts/agent-failure-modes.md)
+- [Het probleem van gekoppelde controles](../prompts/correlated-verifier-problem.md)
 - [Veiligheidsgrenzen](../safety/boundaries.md)
-- [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) `[EN]`
+- [AI-toolkit voor de klas](../teaching/classroom-ai-toolkit.md)
 - [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` (handboek in 9 hoofdstukken en PDF)

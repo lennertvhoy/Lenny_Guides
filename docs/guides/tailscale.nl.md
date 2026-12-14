@@ -158,7 +158,7 @@ Wacht een nieuwe node nog op een HTTPS-certificaat, dan kan je tijdelijk HTTP bi
 |---|---|---|
 | `tailscale up` blijft hangen of zegt `NeedsLogin` | Een captive portal, andere VPN of firewall blokkeert de aanmeldservers. | Rond de login af in een browser, of draai `sudo tailscale up --operator=$USER` en open de link op een ander toestel. |
 | Toestellen zien elkaar niet in `tailscale status` | Aangemeld met verschillende Tailscale-accounts. | Meld je af op je gsm en meld opnieuw aan met exact hetzelfde account. |
-| `ssh` faalt met `Connection refused` of `Connection timed out` | SSH-server draait niet, lokale firewall blokkeert poort 22, of Mullvad VPN blokkeert antwoorden. | Controleer `sudo systemctl status sshd` en je ACL's. Gebruik je Mullvad VPN, pas dan de table-52-regel uit [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) `[EN]` toe. |
+| `ssh` faalt met `Connection refused` of `Connection timed out` | SSH-server draait niet, lokale firewall blokkeert poort 22, of Mullvad VPN blokkeert antwoorden. | Controleer `sudo systemctl status sshd` en je ACL's. Gebruik je Mullvad VPN, pas dan de table-52-regel uit [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) toe. |
 | `tailscale status` toont verbonden, maar `ping` faalt | Firewall blokkeert rechtstreeks UDP (`41641`). | Laat uitgaand UDP toe; Tailscale schakelt automatisch terug naar een **DERP-relay** (Tailscales versleutelde relayserver) als rechtstreeks verkeer geblokkeerd is. |
 | De MagicDNS-naam `studybox` werkt niet | MagicDNS staat uit of de DNS-cache is nog niet ververst. | Gebruik rechtstreeks het `100.x.y.z`-IP-adres, of zet MagicDNS aan in je Tailscale-console. |
 | Tailscale valt weg zodra het scherm vergrendelt | Android-batterijoptimalisatie pauzeert de app op de achtergrond. | Zet batterijoptimalisatie voor Tailscale uit in de Android-instellingen. |
@@ -176,6 +176,6 @@ Wacht een nieuwe node nog op een HTTPS-certificaat, dan kan je tijdelijk HTTP bi
 
 ## Verder lezen
 
-- [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) `[EN]`: los geblokkeerde antwoorden en opstartproblemen op wanneer Mullvad naast Tailscale draait.
+- [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md): los geblokkeerde antwoorden en opstartproblemen op wanneer Mullvad naast Tailscale draait.
 - [Termux](termux.md): stel SSH-sleutels en mobiele keepalives in op Android.
 - [Veiligheidsgrenzen](../safety/boundaries.md): heldere afspraken over wat op je gsm hoort en wat op je laptop blijft.

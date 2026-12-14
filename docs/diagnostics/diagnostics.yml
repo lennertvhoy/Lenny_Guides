@@ -1,5 +1,5 @@
-# Single source of truth for the bilingual Symptom-First Diagnostic Index.
-# Regenerate docs/diagnostics/index.md and docs/diagnostics/index.nl.md with:
+# Single source of truth for the trilingual (EN/NL/FR) Symptom-First Diagnostic Index.
+# Regenerate docs/diagnostics/index.md, docs/diagnostics/index.nl.md, and docs/diagnostics/index.fr.md with:
 #   python3 scripts/gen_diagnostics.py
 
 symptoms:
@@ -8,14 +8,19 @@ symptoms:
     group_id: coding-agents
     group_en: Coding Agents
     group_nl: Codingagents
+    group_fr: Agents de code
     symptom_en: Rules disappear mid-session
     symptom_nl: Regels verdwijnen midden in een sessie
-    check_en: Replay the same task with host-level enforcement hooks toggled off vs. on
-    check_nl: Draai dezelfde taak opnieuw zonder en daarna met afdwingende host-hooks
+    symptom_fr: Les règles disparaissent en milieu de session
+    check_en: Replay the same task with host-level enforcement hooks (e.g., SessionStart/PreToolUse) toggled off vs. on
+    check_nl: Draai dezelfde taak opnieuw zonder en daarna met afdwingende host-hooks (zoals SessionStart/PreToolUse)
+    check_fr: Relancez la même tâche en désactivant puis en réactivant les hooks d'exécution au niveau de l'hôte (par ex. SessionStart/PreToolUse)
     destination_en: Seven Real AI Agent Failure Modes
-    destination_nl: Seven Real AI Agent Failure Modes [EN]
+    destination_nl: Zeven echte foutpatronen bij AI-agents
+    destination_fr: Sept pannes réelles d'agents IA
     target: prompts/agent-failure-modes.md
     anchor: hooks
+    prompt_anchor: 17-turn-a-mistake-into-a-permanent-rule
     evidence_level: Measured
     evidence_date: "2026-12-13"
 
@@ -23,14 +28,19 @@ symptoms:
     group_id: coding-agents
     group_en: Coding Agents
     group_nl: Codingagents
+    group_fr: Agents de code
     symptom_en: Tiny edit consumes huge context
     symptom_nl: Kleine aanpassing vreet enorm veel context
+    symptom_fr: Une modification mineure consomme un contexte énorme
     check_en: Compare resent (uncached) input tokens against newly generated output tokens
-    check_nl: Vergelijk de opnieuw meegestuurde inputtokens met de pas gegenereerde outputtokens
+    check_nl: Vergelijk de opnieuw verzonden invoertokens met de nieuw gegenereerde uitvoertokens
+    check_fr: Comparez les jetons d'entrée renvoyés (hors cache) aux nouveaux jetons de sortie générés
     destination_en: Seven Real AI Agent Failure Modes
-    destination_nl: Seven Real AI Agent Failure Modes [EN]
+    destination_nl: Zeven echte foutpatronen bij AI-agents
+    destination_fr: Sept pannes réelles d'agents IA
     target: prompts/agent-failure-modes.md
     anchor: resends
+    prompt_anchor: 16-clean-turn-100-reset-permission-safe-handoff
     evidence_level: Measured
     evidence_date: "2026-12-13"
 
@@ -38,12 +48,16 @@ symptoms:
     group_id: coding-agents
     group_en: Coding Agents
     group_nl: Codingagents
+    group_fr: Agents de code
     symptom_en: Isolated review model asks for full repo access
     symptom_nl: Afgeschermd reviewmodel vraagt toegang tot de hele repository
+    symptom_fr: Un modèle de revue isolé réclame l'accès complet au dépôt
     check_en: Check whether your sanitized architecture brief included exact schemas, constraints, and measurements
-    check_nl: Kijk na of je opgeschoonde architectuursamenvatting de nodige schema's, grenzen en meetcijfers bevatte
+    check_nl: Kijk na of je opgeschoonde samenvatting van de architectuur de nodige schema's, grenzen en meetcijfers bevatte
+    check_fr: Vérifiez que votre synthèse d'architecture assainie contenait bien les schémas exacts, les contraintes et les mesures
     destination_en: Local vs. Cloud Routing
-    destination_nl: Local vs. Cloud Routing [EN]
+    destination_nl: Lokaal vs. cloud kiezen
+    destination_fr: Routage local vs cloud
     target: local-ai/local-vs-cloud-routing.md
     anchor: zero-tool
     evidence_level: Measured
@@ -53,14 +67,19 @@ symptoms:
     group_id: coding-agents
     group_en: Coding Agents
     group_nl: Codingagents
+    group_fr: Agents de code
     symptom_en: Dashboard is green while approved tasks sit stuck
     symptom_nl: Dashboard staat op groen terwijl goedgekeurde taken blijven staan
+    symptom_fr: Le tableau de bord est au vert alors que des tâches approuvées restent bloquées
     check_en: Measure oldest approved wait age and 7-day completed job count instead of daemon liveness
     check_nl: Meet hoe lang de oudste goedgekeurde taak wacht en hoeveel taken de voorbije 7 dagen echt zijn afgerond
+    check_fr: Mesurez le temps d'attente de la plus ancienne tâche approuvée et le nombre de tâches réellement terminées sur 7 jours, plutôt que la simple activité du démon
     destination_en: Queue Scheduling & Anti-Stall Health
-    destination_nl: Queue Scheduling & Anti-Stall Health [EN]
+    destination_nl: Wachtrijbeheer & vastlopers opsporen
+    destination_fr: Files d'attente & détection des blocages
     target: workflows/queue-scheduling-and-anti-stall.md
     anchor: anti-stall-metrics
+    prompt_anchor: 25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band
     evidence_level: Measured
     evidence_date: "2026-12-14"
 
@@ -68,14 +87,19 @@ symptoms:
     group_id: coding-agents
     group_en: Coding Agents
     group_nl: Codingagents
+    group_fr: Agents de code
     symptom_en: Chat keeps looping after two failed fix attempts
     symptom_nl: Chat blijft in rondjes draaien na twee mislukte fixes
+    symptom_fr: La conversation tourne en rond après deux correctifs ratés
     check_en: Stop patching in the same thread and hand only the raw error log and relevant file paths to a fresh zero-history session
     check_nl: Stop met patchen in dezelfde chat en geef enkel de ruwe foutlog en betrokken bestanden aan een verse sessie zonder chatgeschiedenis
+    check_fr: Arrêtez de corriger dans le même fil et transmettez uniquement le journal d'erreur brut et les chemins des fichiers concernés à une session vierge sans historique
     destination_en: Field Prompting Techniques
-    destination_nl: Field Prompting Techniques [EN]
+    destination_nl: Korte bijstuurprompts uit de praktijk
+    destination_fr: Techniques de pilotage en cours de session
     target: prompts/field-prompting-techniques.md
     anchor: 6-fresh-eyes-escalation
+    prompt_anchor: 16-clean-turn-100-reset-permission-safe-handoff
     evidence_level: Heuristic
 
   # --- Verification & Shipping ---
@@ -83,14 +107,19 @@ symptoms:
     group_id: verification-shipping
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
+    group_fr: Vérification & livraison
     symptom_en: Green locally, broken remotely
     symptom_nl: Lokaal groen, maar stuk op de remote
+    symptom_fr: Vert en local, cassé sur le dépôt distant
     check_en: Compare the remote commit SHA and file list against a fresh clean clone
     check_nl: Vergelijk de remote commit-SHA en bestandenlijst met een verse clone
+    check_fr: Comparez le SHA du commit distant et la liste des fichiers avec un clone tout neuf
     destination_en: The Correlated Verifier Problem
-    destination_nl: The Correlated Verifier Problem [EN]
+    destination_nl: Het probleem van gekoppelde controles
+    destination_fr: Le problème des vérificateurs corrélés
     target: prompts/correlated-verifier-problem.md
     anchor: delivery
+    prompt_anchor: 3-artifact-only-independent-verifier
     evidence_level: Reproduced
     evidence_date: "2026-12-13"
 
@@ -98,14 +127,19 @@ symptoms:
     group_id: verification-shipping
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
+    group_fr: Vérification & livraison
     symptom_en: Valid CSV output fails tests
-    symptom_nl: Geldige CSV-uitvoer laat tests falen
+    symptom_nl: Tests falen op geldige CSV-uitvoer
+    symptom_fr: Une sortie CSV valide fait échouer les tests
     check_en: Run the assertion against both minimal-quoting and always-quoted valid CSV outputs
     check_nl: Test de assertion op geldige CSV met minimale aanhalingstekens en op CSV waarbij elk veld tussen aanhalingstekens staat
+    check_fr: Exécutez l'assertion à la fois sur un CSV valide à guillemets minimaux et sur un CSV où chaque champ est entouré de guillemets
     destination_en: Would Your Tests Catch This?
-    destination_nl: Halen je tests deze fouten eruit? [EN]
+    destination_nl: Halen je tests deze fouten eruit?
+    destination_fr: Vos tests repéreraient-ils ceci ?
     target: interactive/mutation-testing-lab.md
     anchor: brittleness
+    prompt_anchor: 18-test-runner-mutation-check
     evidence_level: Reproduced
     evidence_date: "2026-12-13"
 
@@ -113,14 +147,19 @@ symptoms:
     group_id: verification-shipping
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
+    group_fr: Vérification & livraison
     symptom_en: Two reviewers miss the identical defect
     symptom_nl: Twee reviewers missen exact dezelfde fout
+    symptom_fr: Deux relecteurs manquent exactement le même défaut
     check_en: Check whether both reviewers read the same narrative or fixture instead of inspecting artifacts independently
     check_nl: Ga na of beide reviewers hetzelfde verslag of dezelfde testdata lazen in plaats van los de bestanden te bekijken
+    check_fr: Vérifiez si les deux relecteurs ont lu le même résumé ou utilisé le même jeu de test au lieu d'inspecter les fichiers indépendamment
     destination_en: The Correlated Verifier Problem
-    destination_nl: The Correlated Verifier Problem [EN]
+    destination_nl: Het probleem van gekoppelde controles
+    destination_fr: Le problème des vérificateurs corrélés
     target: prompts/correlated-verifier-problem.md
     anchor: anchoring
+    prompt_anchor: 19-blind-raw-diff-code-review
     evidence_level: Measured
     evidence_date: "2026-12-13"
 
@@ -128,42 +167,57 @@ symptoms:
     group_id: verification-shipping
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
+    group_fr: Vérification & livraison
     symptom_en: Test runner exits green while silently skipping new tests
     symptom_nl: Testrunner eindigt groen maar slaat nieuwe tests stilletjes over
+    symptom_fr: L'exécuteur de tests sort au vert tout en ignorant silencieusement les nouveaux tests
     check_en: Plant one deliberately failing assertion in the new test file and confirm your exact test command actually fails
-    check_nl: Zet een opzettelijk falende assertion in het nieuwe testbestand en kijk na of je exacte testcommando echt faalt
+    check_nl: Zet één assertion die bewust faalt in het nieuwe testbestand en kijk na of je exacte testcommando echt faalt
+    check_fr: Ajoutez une assertion volontairement fausse dans le nouveau fichier de test et vérifiez que votre commande de test exacte échoue réellement
     destination_en: The Correlated Verifier Problem
-    destination_nl: The Correlated Verifier Problem [EN]
+    destination_nl: Het probleem van gekoppelde controles
+    destination_fr: Le problème des vérificateurs corrélés
     target: prompts/correlated-verifier-problem.md
     anchor: test-runner-check
+    prompt_anchor: 18-test-runner-mutation-check
     evidence_level: Heuristic
 
   - id: public-page-confuses-cold-reader
     group_id: verification-shipping
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
+    group_fr: Vérification & livraison
     symptom_en: Public README, guide, or diagram confuses a first-time reader
     symptom_nl: Publieke README, gids of schema is onduidelijk voor nieuwe lezers
+    symptom_fr: Un README, un guide ou un schéma public déroute un nouveau lecteur
     check_en: Run a zero-context cold-reader check for undefined acronyms, missing prerequisites, unrunnable commands, and private tool leaks
     check_nl: Loop de tekst zonder voorkennis na op onverklaarde afkortingen, ontbrekende vereisten, niet-werkende commando's en lokale toolnamen
+    check_fr: Effectuez une relecture sans contexte préalable pour repérer les sigles non expliqués, les prérequis manquants, les commandes non exécutables et les noms d'outils locaux
     destination_en: Starter Templates & Checklists
-    destination_nl: Starter Templates & Checklists [EN]
+    destination_nl: Startsjablonen & checklists
+    destination_fr: Modèles de départ & checklists
     target: workflows/templates-and-checklists.md
     anchor: cold-reader-gate
+    prompt_anchor: 20-four-point-cold-reader-public-text-audit
     evidence_level: Heuristic
 
   - id: duplicate-outbound-send-after-crash
     group_id: verification-shipping
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
+    group_fr: Vérification & livraison
     symptom_en: Agent crashes mid-request and risks sending duplicate messages or API writes
     symptom_nl: Agent crasht midden in een verzending met risico op dubbele berichten of API-calls
-    check_en: Inspect rows stuck in `NEEDS_CHECK` and verify remote state read-only inside the key retention window before any retry
-    check_nl: Bekijk rijen met status `NEEDS_CHECK` en controleer de remote status read-only binnen de bewaartijd van de sleutel voor je iets opnieuw verstuurt
+    symptom_fr: Un agent plante en cours d'envoi au risque de dupliquer des messages ou des appels API
+    check_en: Inspect rows stuck in `PENDING` or `NEEDS_CHECK` state and verify remote state read-only inside the idempotency-key retention window before any retry
+    check_nl: Bekijk rijen met status `PENDING` of `NEEDS_CHECK` en controleer de status op de server read-only binnen de geldigheidsduur van de idempotency-sleutel voor je iets opnieuw verstuurt
+    check_fr: Inspectez les lignes bloquées en état `PENDING` ou `NEEDS_CHECK` et vérifiez l'état distant en lecture seule dans la fenêtre de validité de la clé d'idempotence avant toute nouvelle tentative
     destination_en: Data Isolation & Crash-Safe Outboxes
-    destination_nl: Data Isolation & Crash-Safe Outboxes [EN]
+    destination_nl: Gegevens scheiden & crashbestendige outbox
+    destination_fr: Isolation des données & file d'envoi fiable
     target: safety/data-isolation-and-crash-safe-outbox.md
     anchor: crash-safe-outbox
+    prompt_anchor: 24-crash-safe-outbox-recovery-zero-tool-inbound-triage
     evidence_level: Heuristic
 
   # --- Local Systems ---
@@ -171,14 +225,19 @@ symptoms:
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
+    group_fr: Systèmes locaux
     symptom_en: GUI agent window opens invisibly or steals desktop focus
     symptom_nl: GUI-venster van een agent opent onzichtbaar of kaapt je schermfocus
+    symptom_fr: La fenêtre graphique d'un agent s'ouvre de façon invisible ou vole le focus du bureau
     check_en: Inspect `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` to confirm which compositor receives the window
     check_nl: Controleer `WAYLAND_DISPLAY` en `HYPRLAND_INSTANCE_SIGNATURE` om te zien op welke compositor het venster opent
+    check_fr: Inspectez `WAYLAND_DISPLAY` et `HYPRLAND_INSTANCE_SIGNATURE` pour confirmer quel compositeur reçoit la fenêtre
     destination_en: Headless Hyprland Desktop for GUI Agents
-    destination_nl: Headless Hyprland Desktop for GUI Agents [EN]
+    destination_nl: Headless Hyprland-bureaublad
+    destination_fr: Bureau Hyprland sans écran
     target: safety/headless-agent-desktop.md
     anchor: display
+    prompt_anchor: 22-headless-ui-layout-check
     evidence_level: Reproduced
     evidence_date: "2026-12-13"
 
@@ -186,12 +245,16 @@ symptoms:
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
+    group_fr: Systèmes locaux
     symptom_en: Local AMD GPU (Linux/ROCm) remains idle or hits VRAM contention
     symptom_nl: Lokale AMD-GPU (Linux/ROCm) blijft ongebruikt of loopt vast op VRAM
+    symptom_fr: Un GPU AMD local (Linux/ROCm) reste inactif ou sature la VRAM
     check_en: Check `rocminfo` GPU devices and free GPU memory under `/sys/class/drm/card*/device/mem_info_vram_*`
     check_nl: Controleer de GPU's in `rocminfo` en het vrije VRAM onder `/sys/class/drm/card*/device/mem_info_vram_*`
+    check_fr: Vérifiez les GPU détectés par `rocminfo` et la mémoire vidéo libre sous `/sys/class/drm/card*/device/mem_info_vram_*`
     destination_en: ROCm Local TTS & VRAM
-    destination_nl: ROCm Local TTS & VRAM [EN]
+    destination_nl: Lokale TTS op AMD ROCm & VRAM
+    destination_fr: Synthèse vocale locale ROCm & VRAM
     target: local-ai/rocm-local-tts-and-vram.md
     anchor: discovery
     evidence_level: Measured
@@ -201,14 +264,19 @@ symptoms:
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
+    group_fr: Systèmes locaux
     symptom_en: MCP server works only in an interactive shell
     symptom_nl: MCP-server werkt alleen in een interactieve shell
+    symptom_fr: Un serveur MCP ne fonctionne que dans un shell interactif
     check_en: Compare `PATH` and `XDG_RUNTIME_DIR` in the non-interactive launcher against your login shell
     check_nl: Vergelijk `PATH` en `XDG_RUNTIME_DIR` van de niet-interactieve launcher met je gewone shell
+    check_fr: Comparez `PATH` et `XDG_RUNTIME_DIR` dans le lanceur non interactif avec ceux de votre shell de connexion
     destination_en: Zero-Dep MCP Servers
-    destination_nl: Zero-Dep MCP Servers [EN]
+    destination_nl: MCP-servers in standaard-Python
+    destination_fr: Serveurs MCP sans dépendances
     target: local-ai/building-zero-dep-mcp-servers.md
     anchor: environment
+    prompt_anchor: 5-read-only-runtime-triage
     evidence_level: Reproduced
     evidence_date: "2026-12-13"
 
@@ -216,40 +284,54 @@ symptoms:
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
+    group_fr: Systèmes locaux
     symptom_en: Cleanup script deleted a rarely used script or container image still needed later
     symptom_nl: Opruimactie verwijderde een weinig gebruikt script of een containerimage dat later nog nodig bleek
-    check_en: Check whether untouched scripts move to a 14-day quarantine with auto-restoring stubs and whether container images are checked against pinned digests
-    check_nl: Kijk na of ongebruikte scripts eerst 14 dagen in quarantaine gaan met een herstelstub en of containerimages worden vergeleken met vastgepinde digests
+    symptom_fr: Un script de nettoyage a supprimé un script rarement utilisé ou une image de conteneur encore nécessaire
+    check_en: Check your quarantine folder or backup mirror first, then verify untouched scripts move to a 14-day quarantine with auto-restoring stubs and container images are checked against pinned digests
+    check_nl: Kijk eerst in je quarantainemap of back-up, en controleer daarna of ongebruikte scripts 14 dagen in quarantaine gaan met een klein herstelscript en of containerimages vergeleken worden met vastgelegde digests
+    check_fr: Vérifiez d'abord votre dossier de quarantaine ou votre sauvegarde, puis contrôlez que les scripts inutilisés passent en quarantaine 14 jours avec un stub de restauration automatique et que les images sont comparées aux digests épinglés
     destination_en: Safe Parallel Merges & Quarantine
-    destination_nl: Safe Parallel Merges & Quarantine [EN]
+    destination_nl: Veilige parallelle merges & quarantaine
+    destination_fr: Fusions parallèles sûres & quarantaine
     target: workflows/parallel-git-merges-and-quarantine.md
     anchor: quarantine-cleanup
+    prompt_anchor: 23-object-store-merge-14-day-quarantine
     evidence_level: Heuristic
 
   - id: merge-broke-dirty-tree-or-combined-code
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
+    group_fr: Systèmes locaux
     symptom_en: Parallel agent merge clobbered dirty edits or broke combined code after a clean text merge
-    symptom_nl: Parallelle merge overschreef lokale wijzigingen of brak de samengevoegde code na een conflictloze merge
+    symptom_nl: Parallelle merge overschreef lokale wijzigingen of maakte de samengevoegde code stuk na een conflictloze merge
+    symptom_fr: Une fusion d'agents parallèles a écrasé des modifications locales ou cassé le code combiné après une fusion sans conflit
     check_en: Build the merged tree with `git merge-tree --write-tree`, run full combined tests in a detached worktree, and advance the branch with compare-and-swap
     check_nl: Bouw de merge met `git merge-tree --write-tree`, draai de volledige testsuite in een aparte worktree en schuif de branch pas daarna op
+    check_fr: Construisez l'arbre fusionné avec `git merge-tree --write-tree`, lancez toute la suite de tests dans un worktree détaché et n'avancez la branche qu'ensuite en compare-and-swap
     destination_en: Safe Parallel Merges & Quarantine
-    destination_nl: Safe Parallel Merges & Quarantine [EN]
+    destination_nl: Veilige parallelle merges & quarantaine
+    destination_fr: Fusions parallèles sûres & quarantaine
     target: workflows/parallel-git-merges-and-quarantine.md
     anchor: object-store-merge
+    prompt_anchor: 23-object-store-merge-14-day-quarantine
     evidence_level: Heuristic
 
   - id: secret-indexed-in-local-sqlite
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
+    group_fr: Systèmes locaux
     symptom_en: Deleted secret still shows up inside local SQLite search database
     symptom_nl: Verwijderd wachtwoord of token blijft leesbaar in de lokale SQLite-zoekdatabase
-    check_en: Delete the row, run `VACUUM` and `PRAGMA wal_checkpoint(TRUNCATE)`, then scan the database and WAL files with `strings`
-    check_nl: Verwijder de rij, draai `VACUUM` en `PRAGMA wal_checkpoint(TRUNCATE)` en doorzoek daarna de database en WAL-bestanden met `strings`
+    symptom_fr: Un secret supprimé réapparaît dans la base de recherche SQLite locale
+    check_en: Delete the row, run `VACUUM` and `PRAGMA wal_checkpoint(TRUNCATE)`, then scan the database and WAL (Write-Ahead Log) files with `strings`
+    check_nl: Verwijder de rij, draai `VACUUM` en `PRAGMA wal_checkpoint(TRUNCATE)` en doorzoek daarna de database en WAL-bestanden (Write-Ahead Log) met `strings`
+    check_fr: Supprimez la ligne, lancez `VACUUM` et `PRAGMA wal_checkpoint(TRUNCATE)`, puis inspectez la base et les fichiers WAL (Write-Ahead Log) avec `strings`
     destination_en: Shared SQLite Memory & Session Brief MCP
-    destination_nl: Shared SQLite Memory & Session Brief MCP [EN]
+    destination_nl: Gedeeld SQLite-geheugen via MCP
+    destination_fr: Mémoire SQLite partagée via MCP
     target: local-ai/shared-sqlite-memory-mcp.md
     anchor: sqlite-vacuum
     evidence_level: Heuristic
@@ -259,14 +341,19 @@ symptoms:
     group_id: teaching
     group_en: Teaching
     group_nl: Onderwijs
+    group_fr: Enseignement
     symptom_en: Students equate green tests with correctness
     symptom_nl: Studenten denken dat groene tests gelijkstaan aan juiste code
+    symptom_fr: Les étudiants assimilent des tests verts à du code correct
     check_en: Count surviving mutants after running the test suite against deliberate injected bugs
     check_nl: Tel hoeveel ingebouwde fouten de testsuite gewoon groen laat blijven
+    check_fr: Comptez le nombre de mutants survivants après exécution de la suite de tests contre des bogues injectés volontairement
     destination_en: Would Your Tests Catch This?
-    destination_nl: Halen je tests deze fouten eruit? [EN]
+    destination_nl: Halen je tests deze fouten eruit?
+    destination_fr: Vos tests repéreraient-ils ceci ?
     target: interactive/mutation-testing-lab.md
     anchor: survivors
+    prompt_anchor: 18-test-runner-mutation-check
     evidence_level: Reproduced
     evidence_date: "2026-12-13"
 
@@ -274,12 +361,16 @@ symptoms:
     group_id: teaching
     group_en: Teaching
     group_nl: Onderwijs
+    group_fr: Enseignement
     symptom_en: Classroom demo fails on a student machine
     symptom_nl: Lesdemo werkt bij jou maar faalt bij studenten
+    symptom_fr: Une démo de cours échoue sur le poste d'un étudiant
     check_en: Replay the full lab sheet from an empty directory or fresh offline VM snapshot before class
     check_nl: Loop het volledige laboblad vooraf door in een lege map of een verse offline VM-snapshot
+    check_fr: Rejouez toute la fiche de TP avant le cours depuis un dossier vide ou un instantané de VM hors ligne propre
     destination_en: Hands-On Labs & Checklists
-    destination_nl: Hands-On Labs & Checklists [EN]
+    destination_nl: Praktijklabo's & checklists
+    destination_fr: Travaux pratiques & checklists
     target: teaching/hands-on-labs-and-checklists.md
     anchor: preflight
     evidence_level: Heuristic

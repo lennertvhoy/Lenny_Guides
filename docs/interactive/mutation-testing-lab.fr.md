@@ -1,0 +1,179 @@
+---
+title: "Laboratoire de tests par mutation : Vos tests attraperaient-ils ceci ?"
+description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV RFC-4180 conformes, 8 mutants réalistes à défaut unique, 10 assertions sélectionnables, un mode prédiction et la détection de faux positifs fragiles.
+---
+
+# Laboratoire interactif : Vos tests attraperaient-ils ceci ?
+
+Un badge d'intégration continue vert prouve seulement que votre code a passé les assertions que vous avez pensé à écrire. Ce laboratoire dans le navigateur met votre suite de tests elle-même à l'épreuve face à **deux exportateurs CSV RFC-4180 conformes** et **huit mutants pré-injectés à défaut unique** (des copies de la Référence A contenant chacune un bogue volontaire). Un mutant est **tué** lorsqu'une assertion valide échoue dessus, et **survivant** lorsqu'il passe votre suite sans être repéré.
+
+**Contrat de l'exportateur :** UTF-8, séparateur virgule, en-tête `id,value`, fins de ligne CRLF (`\r\n`), préservation stricte des chaînes (y compris les formes Unicode décomposées **NFD** telles que `e` + accent combinant `\u0301` pour `é`) et identifiants dupliqués autorisés dans l'ordre d'entrée.
+
+- **Référence A** met des guillemets de façon minimale (uniquement pour les champs contenant `,`, `"`, `\r` ou `\n`, en doublant les `"` internes).
+- **Référence B** entoure chaque champ de guillemets sans exception (en doublant aussi les `"` internes).
+
+Chaque assertion s'exécute d'abord sur **les deux références valides**. Toute vérification qui rejette soit la Référence A soit la Référence B est signalée comme un **faux positif fragile** et exclue de votre score de mutation.
+
+
+<div class="mt-wrap" id="mt-app" role="region" aria-label="Laboratoire de tests par mutation : Vos tests attraperaient-ils ceci ?">
+
+  <div class="mt-presets-bar" role="group" aria-label="Préréglages de suites de tests">
+    <span class="mt-eyebrow">Suites :</span>
+    <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">IC verte naïve (0/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Suite partielle (3/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Comparateur d'octets fragile</button>
+    <button type="button" class="mt-preset-btn" data-preset="full" aria-pressed="false">Suite sémantique complète (8/8)</button>
+    <button type="button" class="mt-pred-switch" id="mt-pred-toggle" role="switch" aria-checked="false">
+      <span class="mt-pred-dot" aria-hidden="true"></span>
+      <span>Mode prédiction</span>
+    </button>
+    <p class="mt-preset-caption" id="mt-preset-caption" aria-live="polite"></p>
+  </div>
+
+  <div class="mt-pred-panel" id="mt-pred-panel" hidden>
+    <div class="mt-pred-head">
+      <span class="mt-pred-title">Cliquez sur les mutants qui selon vous vont SURVIVRE à vos assertions cochées, puis lancez la suite :</span>
+      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Lancer la suite &amp; noter les prédictions</button>
+    </div>
+    <div class="mt-pred-grid" id="mt-pred-grid"></div>
+    <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
+  </div>
+
+  <div class="mt-kpis" aria-live="polite">
+    <div class="mt-kpi" id="mt-kpi-kills" data-tone="warn">
+      <span class="mt-kpi-label">Tués / 8</span>
+      <span class="mt-kpi-val" id="mt-kpi-kills-val">—</span>
+      <span class="mt-kpi-sub" id="mt-kpi-kills-sub">Assertions sémantiques valides uniquement</span>
+    </div>
+    <div class="mt-kpi" id="mt-kpi-surv" data-tone="danger">
+      <span class="mt-kpi-label">Mutants survivants</span>
+      <span class="mt-kpi-val" id="mt-kpi-surv-val">—</span>
+      <span class="mt-kpi-sub" id="mt-kpi-surv-sub">Défauts passant l'IC sans alerte</span>
+    </div>
+    <div class="mt-kpi" id="mt-kpi-fp" data-tone="good">
+      <span class="mt-kpi-label">Faux positifs</span>
+      <span class="mt-kpi-val" id="mt-kpi-fp-val">0</span>
+      <span class="mt-kpi-sub" id="mt-kpi-fp-sub">Assertions exclues rejetant Réf A/B</span>
+    </div>
+    <div class="mt-kpi" id="mt-kpi-ref" data-tone="good">
+      <span class="mt-kpi-label">Références valides</span>
+      <span class="mt-kpi-val" id="mt-kpi-ref-val">2 / 2 PASS</span>
+      <span class="mt-kpi-sub" id="mt-kpi-ref-sub">Réf A (minimal) &amp; Réf B (tout entre guillemets)</span>
+    </div>
+  </div>
+
+  <div class="mt-banner" id="mt-banner" data-tone="warn" aria-live="polite">
+    <span class="mt-banner-tag">CHARGEMENT</span>
+    Activez JavaScript pour exécuter la suite de mutation en direct dans le navigateur, ou consultez la matrice statique des mutants ci-dessous.
+  </div>
+
+  <div class="mt-workbench">
+    <div class="mt-panel">
+      <div class="mt-panel-head">
+        <span class="mt-panel-title">Assertions sélectionnables (#1 à #10)</span>
+        <span class="mt-panel-sub">Le test de base minimal tourne toujours</span>
+      </div>
+      <div class="mt-assert-list" id="mt-assert-list"></div>
+
+      <div class="mt-custom-wrap" id="mt-custom-wrap" hidden>
+        <div class="mt-custom-head">
+          <label for="mt-custom-csv">#9 CSV rectangulaire personnalisé (exécuté 100% localement)</label>
+          <label class="mt-file-label">
+            Charger un .csv local
+            <input type="file" accept=".csv,text/csv" class="mt-file-input" id="mt-custom-file">
+          </label>
+        </div>
+        <textarea class="mt-custom-area" id="mt-custom-csv" spellcheck="false" aria-label="Entrée CSV rectangulaire personnalisée"></textarea>
+        <p class="mt-custom-err" id="mt-custom-err" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="mt-matrix-card">
+      <div class="mt-panel-head">
+        <span class="mt-panel-title">Matrice des détections en direct (cliquez sur une ligne ou cellule)</span>
+        <span class="mt-panel-sub">Analyseur RFC-4180 strict indépendant</span>
+      </div>
+      <div class="mt-svg-scroll">
+        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="img" aria-label="Matrice de détection des tests par mutation"></svg>
+      </div>
+      <div class="mt-matrix-legend" aria-hidden="true">
+        <span><span class="mt-pill mt-pill--good">OK</span> Référence valide réussie</span>
+        <span><span class="mt-pill mt-pill--good">KILL</span> Mutant attrapé par contrôle valide</span>
+        <span><span class="mt-pill mt-pill--danger">PASS</span> Mutant survivant au contrôle</span>
+        <span><span class="mt-pill mt-pill--warn">EXCL</span> Assertion fragile exclue</span>
+        <span><span class="mt-pill mt-pill--danger">FP!</span> Réf A/B valide rejetée</span>
+        <span><strong>SMK</strong> = test minimal de base</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-inspector-card" id="mt-inspector" aria-live="polite"></div>
+
+  <div class="li-toolbar" role="toolbar" aria-label="Partage d'expérience et export de preuves" style="margin-top: 1rem;">
+    <div class="li-toolbar-group">
+      <span class="li-toolbar-label">Partager &amp; Exporter</span>
+      <button type="button" class="li-btn li-btn--primary" id="mt-share-btn">Copier le lien partageable</button>
+      <button type="button" class="li-btn" id="mt-reset-btn">Réinitialiser</button>
+    </div>
+    <div class="li-toolbar-group">
+      <button type="button" class="li-btn" id="mt-export-md">Copier en Markdown</button>
+      <button type="button" class="li-btn" id="mt-export-json">Exporter JSON</button>
+      <button type="button" class="li-btn" id="mt-export-csv">Exporter CSV</button>
+      <span class="li-status" id="mt-toolbar-status" aria-live="polite"></span>
+    </div>
+  </div>
+
+</div>
+
+<noscript>
+<div class="admonition info">
+<p class="admonition-title">Matrice de référence statique (JavaScript désactivé)</p>
+<p>Chaque mutant ci-dessous passe un test naïf d'en-tête <code>id,value</code> et de nombre de lignes tout en échouant sur son assertion sémantique ciblée. L'assertion #10 (octets exacts) rejette la Référence B valide et est exclue comme faux positif fragile.</p>
+</div>
+
+| Code | Mutant | Défaut injecté | Assertion sémantique ciblée | Test minimal naïf |
+| :--- | :--- | :--- | :--- | :--- |
+| **M1** | Fuite de virgule | Omet les guillemets quand seule une virgule déclenche | #1 `a,b` reste dans une seule cellule | Survivant |
+| **M2** | Premier échappement | Ne double que le premier `"` au lieu de tous | #2 `a"b"c` survit à l'aller-retour | Survivant |
+| **M3** | Pliage de saut de ligne | Normalise `\r\n` imbriqué en `\n` | #3 `a\r\nb` préserve les deux octets | Survivant |
+| **M4** | Queue coupée | Omet un champ vide final | #4 `7,` conserve 2 cellules (`"7"`, `""`) | Survivant |
+| **M5** | ID numérique | Convertit les chaînes de chiffres en entiers (`"007"` → `"7"`) | #5 `007` reste la chaîne `"007"` | Survivant |
+| **M6** | Rognage silencieux | Supprime les espaces périphériques (`" x "` → `"x"`) | #6 ` x ` préserve les deux espaces | Survivant |
+| **M7** | Collision de clé | Indexe les lignes par `id`, écrasant les doublons précédents | #7 `(7,a),(7,b)` survivent dans l'ordre | Survivant |
+| **M8** | Dérive Unicode | Applique une normalisation NFC au texte décomposé | #8 `e\u0301` reste décomposé | Survivant |
+</noscript>
+
+
+---
+
+## Pourquoi des implémentations valides échouent sur des tests fragiles { #brittleness }
+
+Activez **Comparateur d'octets fragile** (ou cochez **#10 Octets exacts**) pour observer le mode d'échec classique en vérification : une suite de tests qui impose **des choix d'implémentation accidentels** au lieu du **contrat réel**.
+
+- **Référence A** écrit `id,value\r\n1,alpha\r\n2,"a,b"\r\n`.
+- **Référence B** écrit `"id","value"\r\n"1","alpha"\r\n"2","a,b"\r\n`.
+
+Les deux sorties s'analysent exactement en la même matrice `[["id","value"], ["1","alpha"], ["2","a,b"]]` selon RFC-4180 strict. Pourtant, un test par instantané `Exact bytes` fait échouer immédiatement la Référence B. Dans de vrais dépôts, et particulièrement lorsque des agents IA écrivent à la fois l'implémentation et les tests dans la même session, les instantanés verrouillés aux octets créent deux risques opposés :
+
+1. **Faux positifs sur des refactorisations valides :** Changer de bibliothèque, de règle de guillemets ou d'ordre de clés JSON casse l'intégration continue alors que le comportement est identique.
+2. **Angles morts corrélés :** Si le test ne fait que refléter la mise en forme d'un cas nominal choisi par l'auteur, il peut rejeter des variantes conformes tout en laissant passer une corruption silencieuse des données.
+
+**Règle pratique :** Testez toujours via un analyseur indépendant par rapport aux **invariants observables du contrat** (nombre de cellules, égalité exacte des chaînes, ordre, encodage), et validez vos assertions sur au moins deux implémentations conformes dès que la spécification autorise des degrés de liberté.
+
+---
+
+## Pourquoi une intégration continue verte cache des mutants survivants { #survivors }
+
+Passez sur **IC verte naïve (0/8)** ou activez le **Mode prédiction** avant de cocher les assertions une par une. Chaque mutant (`M1` à `M8`) réussit le contrôle minimal de base (en-tête `id,value` plus nombre de lignes sur `1,ok`), offrant un feu vert rassurant tout en corrompant silencieusement les données en production :
+
+- **Perte de données silencieuse (`M4`, `M7`) :** Les champs vides finaux disparaissent et les clés dupliquées écrasent les lignes précédentes sans lever aucune exception.
+- **Dérive silencieuse de type ou d'encodage (`M5`, `M6`, `M8`) :** Les zéros initiaux dans les codes postaux ou identifiants (`"007"`), les espaces significatifs (`" x "`) et l'Unicode décomposé (`e\u0301`) mutent sans bruit tant que les assertions ne vérifient pas l'identité stricte des chaînes.
+- **Consommateurs en aval corrompus (`M1`, `M2`, `M3`) :** Les virgules sans guillemets décalent les colonnes, les guillemets partiellement échappés cassent les analyseurs stricts et les CRLF écrasés faussent les sommes de contrôle dans les champs multilignes.
+
+En **évaluation pédagogique** comme en **ingénierie assistée par IA**, « tous les tests passent » n'a de sens qu'avec la question associée : ***quels défauts concrets auraient fait passer cette suite au rouge ?*** Compter les mutants survivants transforme une confiance floue en score falsifiable.
+
+## Pour aller plus loin
+
+- [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) : pourquoi l'auto-vérification corrélée produit de faux verts.
+- [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md) : séparer les angles morts du producteur et du vérificateur.
+- [Simulateur de consommation de contexte et de quotas](context-burn-simulator.md) : mesurer le coût de vérification et de consultation.

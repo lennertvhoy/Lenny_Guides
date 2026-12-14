@@ -1,0 +1,521 @@
+{
+  "audio": {
+    "scripts/audio/agent-failure-modes.txt": {
+      "mp3": "docs/assets/audio/agent-failure-modes.mp3",
+      "mp3_sha256": "43236261dacf815c80de6d74c217588a3e9fcbfdddecb55c1bc240330066011f",
+      "script_sha256": "868d80c6a020fa819894cc9e044b4481c1ecb20ed570ad7cc37453f6415a0629",
+      "voice": "en-US-AndrewMultilingualNeural"
+    },
+    "scripts/audio/classroom-ai-toolkit.txt": {
+      "mp3": "docs/assets/audio/classroom-ai-toolkit.mp3",
+      "mp3_sha256": "e8021d71a94a7e85e8c3e37253fbccb0f9324b16cc05123415de39e1615db2d0",
+      "script_sha256": "631cc12e4aa87bfe7236f384e62194247ffcaaa9b78abe7fa1bcc5e507917006",
+      "voice": "en-US-AndrewMultilingualNeural"
+    },
+    "scripts/audio/conscious-delegation.txt": {
+      "mp3": "docs/assets/audio/conscious-delegation.mp3",
+      "mp3_sha256": "e6b3dc3dea106a63c9f3d79a45b172ef05f71b952418adb966265790e612b034",
+      "script_sha256": "eaf7b8ddc437467a51dfd0feba5a687c2570f01bf87a7f6a3ccf43884d4edbf8",
+      "voice": "en-US-AndrewMultilingualNeural"
+    },
+    "scripts/audio/correlated-verifier.txt": {
+      "mp3": "docs/assets/audio/correlated-verifier.mp3",
+      "mp3_sha256": "b3ae12910c184601eb4a7aab601ac505d8f60dd0df997e85fc2deb00055085b4",
+      "script_sha256": "2ab1fd4bbcd74801a1e4d554d4cbe99bd24fd89abf99612394dfc2a097559827",
+      "voice": "en-US-AndrewMultilingualNeural"
+    },
+    "scripts/audio/field-prompting.txt": {
+      "mp3": "docs/assets/audio/field-prompting.mp3",
+      "mp3_sha256": "8693dfd2966ff18497689b59adfb80fa0e5408c58b885d349542254f11f03165",
+      "script_sha256": "d69e27fc6c94f4b3652ce42f34f092a785f1cef4258ea6b9ae3005585ed1374d",
+      "voice": "en-US-AndrewMultilingualNeural"
+    },
+    "scripts/audio/guides-overview.txt": {
+      "mp3": "docs/assets/audio/guides-overview.mp3",
+      "mp3_sha256": "aad0b117cbd94f7766178c712e54c88d9241da5979d1509d1b4e763f3969826b",
+      "script_sha256": "e72964e7c213ae55fe8ba92b878f3cc61a8919f1db87c45df9fd5e700a4da0b0",
+      "voice": "en-US-AndrewMultilingualNeural"
+    },
+    "scripts/audio/labs-overview.txt": {
+      "mp3": "docs/assets/audio/labs-overview.mp3",
+      "mp3_sha256": "737c35e502963ffedccfb9868bd4e8ab149f5a25766bd8340639cba68c292026",
+      "script_sha256": "61eb87c23d4873658dcba0eef22f2d32bc65ff2bc81d2eb71422608f3027714b",
+      "voice": "en-US-AndrewMultilingualNeural"
+    },
+    "scripts/audio/turtles-to-silicon.txt": {
+      "mp3": "docs/assets/audio/turtles-to-silicon.mp3",
+      "mp3_sha256": "113c39f7662ed90bf92fc29a882fbf9352ffd7463a63254b1c5c6476c233a0ab",
+      "script_sha256": "9b216e7f49bc9e8bc0977cb82458117ea7d57beab96b3031da1b7ceb523e1a64",
+      "voice": "en-US-AndrewMultilingualNeural"
+    }
+  },
+  "canonical_locale": "en",
+  "files": {
+    "docs/diagnostics/diagnostics.yml": {
+      "sha256": "9d0ff461e5958ca46527f794116bad159a2f2a08018c3611b9a66d1118d39f70"
+    },
+    "docs/essays/conscious-delegation.md": {
+      "sha256": "14a178dc7516d1858ba875ac70ea08e7c0e565335730276283468ba095f758f6",
+      "translations": {
+        "fr": {
+          "path": "docs/essays/conscious-delegation.fr.md",
+          "sha256": "470810287cdde96ec8b2997be3df7fb66eb01d42d2733f3df379ec92da954d51"
+        },
+        "nl": {
+          "path": "docs/essays/conscious-delegation.nl.md",
+          "sha256": "285fad50ff0b27a756416774ca37de95ef8bf4e512a09481de0a2d7d7ba43156"
+        }
+      }
+    },
+    "docs/essays/turtles-to-silicon.md": {
+      "sha256": "4753b597971a687f18fabb176f41264d62940a9d472b479ebbb2a5232a6fc8c6",
+      "translations": {
+        "fr": {
+          "path": "docs/essays/turtles-to-silicon.fr.md",
+          "sha256": "ce872a7d3749f089b3c4b08dd887ad20e267feff5ea4d78b885d6d8a71bc9402"
+        },
+        "nl": {
+          "path": "docs/essays/turtles-to-silicon.nl.md",
+          "sha256": "0b65b51b689d3ddef2d253c060776728a5df2f3febcc7c94fb4f45e4c1e5920c"
+        }
+      }
+    },
+    "docs/getting-started/student-setup.md": {
+      "sha256": "d93dfd7f62b56826b8c97392d1f9b60b4db30aad33bd0424ad43947a0c357c89",
+      "translations": {
+        "fr": {
+          "path": "docs/getting-started/student-setup.fr.md",
+          "sha256": "8063396038ee484bd09474184a550d3774d70bb8129935388f86fd63d77b19cb"
+        },
+        "nl": {
+          "path": "docs/getting-started/student-setup.nl.md",
+          "sha256": "e87b23aa1f23cc53907f4c366b8564038203e835f72312550996db352e13f143"
+        }
+      }
+    },
+    "docs/guides/tailscale.md": {
+      "sha256": "684a4445c804ef0e923f9fec2a637592595396c17599fccf7c66755670824960",
+      "translations": {
+        "fr": {
+          "path": "docs/guides/tailscale.fr.md",
+          "sha256": "2cffb29da1f2a91970a9149cfbc4b6bc8a70740f63149f9663a27ab5f448b1a5"
+        },
+        "nl": {
+          "path": "docs/guides/tailscale.nl.md",
+          "sha256": "91b3529db2b44281c3d1a964ee7e29f7160415006ad3691280c5d69d815ef58a"
+        }
+      }
+    },
+    "docs/guides/termux.md": {
+      "sha256": "f633cb7ffdb2d83951a86e00f438f5165393c8bc8c57df3b482a477bf20b8599",
+      "translations": {
+        "fr": {
+          "path": "docs/guides/termux.fr.md",
+          "sha256": "2388c6c138b48cae9414972196f6728e052191a932428a63524deb606c4b66c7"
+        },
+        "nl": {
+          "path": "docs/guides/termux.nl.md",
+          "sha256": "6a280f37545c084936160469246ff6d6aa20fc19271e2d1aa8adb1fffaa55019"
+        }
+      }
+    },
+    "docs/index.md": {
+      "sha256": "ff77e09fd45833b961dcf64d3ba534336f4eb9a642a1283126abddefbaa0a2e8",
+      "translations": {
+        "fr": {
+          "path": "docs/index.fr.md",
+          "sha256": "c011c2e1e95ab8f146f40c06d40287598d05f7aa17eaf946ae820da00ff709df"
+        },
+        "nl": {
+          "path": "docs/index.nl.md",
+          "sha256": "a0733f16f24edcc248c74f8cb749488beb66b33c062233704e2d4606f5772d2b"
+        }
+      }
+    },
+    "docs/interactive/context-burn-simulator.md": {
+      "sha256": "916d518b0d989b6177ebc30cf141a90950290a7ae0921a20f5fdbbf5d3efc263",
+      "translations": {
+        "fr": {
+          "path": "docs/interactive/context-burn-simulator.fr.md",
+          "sha256": "f19807703591f3c47f2aed098e65655c8911495788b00c3e7cc654ed40acaa33"
+        },
+        "nl": {
+          "path": "docs/interactive/context-burn-simulator.nl.md",
+          "sha256": "7e6ebb4083ecb8ed9c00891a4ff645a159ff1b157a8868cc2518a593974554eb"
+        }
+      }
+    },
+    "docs/interactive/fsrs-readiness-visualizer.md": {
+      "sha256": "32fc4ec0fb8461942fec27201d803896abfe410aef7687f549130ecfd244ebf9",
+      "translations": {
+        "fr": {
+          "path": "docs/interactive/fsrs-readiness-visualizer.fr.md",
+          "sha256": "45256e6bd70859c2998f980f5726fc61c062262d6dd95e5206d075ec9ca917f5"
+        },
+        "nl": {
+          "path": "docs/interactive/fsrs-readiness-visualizer.nl.md",
+          "sha256": "5f6069f5c93965d225950b1ffc7bc864c2beb767c341b4982d041ce34c44fe54"
+        }
+      }
+    },
+    "docs/interactive/index.md": {
+      "sha256": "56362f2dbc1c2732e9bd517d2a821018002aa7422f0e926b237f1604a10e35aa",
+      "translations": {
+        "fr": {
+          "path": "docs/interactive/index.fr.md",
+          "sha256": "97cfa6948a56369d9cdfa7b4467b0ce60088db1dfb1a06f12795011f04379f28"
+        },
+        "nl": {
+          "path": "docs/interactive/index.nl.md",
+          "sha256": "9124d09aa8732f402108eede3e46c23cf02895d1fa9d3684e82ae93215d74114"
+        }
+      }
+    },
+    "docs/interactive/mutation-testing-lab.md": {
+      "sha256": "e1574a1cbfbc43f311ca2ffd153957671ad11138e03361dcc55f79a96d31f70b",
+      "translations": {
+        "fr": {
+          "path": "docs/interactive/mutation-testing-lab.fr.md",
+          "sha256": "4e55a10c8c0300590d25bb6969d883f63684f3178948d523693e48f809b6a399"
+        },
+        "nl": {
+          "path": "docs/interactive/mutation-testing-lab.nl.md",
+          "sha256": "751a1301d5e99c5d8ba8b57c845b25dc963f6461616655165140839dbdf13298"
+        }
+      }
+    },
+    "docs/linux/backups-and-disk-survival.md": {
+      "sha256": "08082cc7b27c8008483da26789cdd494722e12cc1a08b278ac9a3fffb86a4120",
+      "translations": {
+        "fr": {
+          "path": "docs/linux/backups-and-disk-survival.fr.md",
+          "sha256": "7b677b0f11e96bf5be2b12fb88f1fcb01f50956815597d86ddfb0e37625e1f33"
+        },
+        "nl": {
+          "path": "docs/linux/backups-and-disk-survival.nl.md",
+          "sha256": "de26cd96ea7cf58d171aa5428608d5eca04825d09cbdef3af62750c3a82e207f"
+        }
+      }
+    },
+    "docs/linux/gaming-coexistence-and-x3d.md": {
+      "sha256": "75ec25bff171c0a818c3f1ce8f1a366fd49d50bb54c179231cd3f9a5cc73ffe3",
+      "translations": {
+        "fr": {
+          "path": "docs/linux/gaming-coexistence-and-x3d.fr.md",
+          "sha256": "6db9c6d86f6d59c31aed328b322ba563a36bf6d9c03e658f1b3a04e809615788"
+        },
+        "nl": {
+          "path": "docs/linux/gaming-coexistence-and-x3d.nl.md",
+          "sha256": "b1e76f029cb6da2d6f959777c5f6aa95b6369cf7494cd7631e5eb59ceae267aa"
+        }
+      }
+    },
+    "docs/linux/mullvad-and-tailscale.md": {
+      "sha256": "c76437321bfaa63ff08e934c80666854895200b6e6fc681e477b4e0ebcba3e14",
+      "translations": {
+        "fr": {
+          "path": "docs/linux/mullvad-and-tailscale.fr.md",
+          "sha256": "b50952752b58685e3d30e3560352b5f4631cfe5df3188a101e0c78f65c537cf7"
+        },
+        "nl": {
+          "path": "docs/linux/mullvad-and-tailscale.nl.md",
+          "sha256": "e9bea6a6c9e6a6e4031774759921e67b088c6caad7340f16777b80efa14ad016"
+        }
+      }
+    },
+    "docs/local-ai/building-zero-dep-mcp-servers.md": {
+      "sha256": "fef8ba7874215ec82602507f9f65df7d509045520b085897deb38b74f4bed4a9",
+      "translations": {
+        "fr": {
+          "path": "docs/local-ai/building-zero-dep-mcp-servers.fr.md",
+          "sha256": "bdde259841c1ba558bf55e3fac75b6ed5a207155898189be689b79ee0ba5c94b"
+        },
+        "nl": {
+          "path": "docs/local-ai/building-zero-dep-mcp-servers.nl.md",
+          "sha256": "57b29bf9b0f3e5266dd4ab32964fceb50163fc0e7eb26bdfdc7365f8e37972d2"
+        }
+      }
+    },
+    "docs/local-ai/local-vs-cloud-routing.md": {
+      "sha256": "dcd9bc7ba8bf97344058e1dbffbbaece1c09b95b4ed910b442308a522f648835",
+      "translations": {
+        "fr": {
+          "path": "docs/local-ai/local-vs-cloud-routing.fr.md",
+          "sha256": "d42c9e62079e65e8d1d1a5c931d19a2b9f9995e8959487feb10e3987bd584474"
+        },
+        "nl": {
+          "path": "docs/local-ai/local-vs-cloud-routing.nl.md",
+          "sha256": "02395bd4c3e150438f0c2583d4b091400ce11459e9bb6a3410a2521734180df7"
+        }
+      }
+    },
+    "docs/local-ai/rocm-local-tts-and-vram.md": {
+      "sha256": "bb0ee6e593ae139e0c7979809d511d7f90ae709923d6b12d88f071f783456926",
+      "translations": {
+        "fr": {
+          "path": "docs/local-ai/rocm-local-tts-and-vram.fr.md",
+          "sha256": "54defc6d17b61b3445f09ed9dbbd5ad7f31c8eb8816d6dfd85e77a7afc8d5539"
+        },
+        "nl": {
+          "path": "docs/local-ai/rocm-local-tts-and-vram.nl.md",
+          "sha256": "6d76218448ead903fe88918e834e13458bcd32f7321233cfa0349e95399171d3"
+        }
+      }
+    },
+    "docs/local-ai/shared-sqlite-memory-mcp.md": {
+      "sha256": "f904b8193cad9aacbd9e8b4e3cf99eefa8d41f181970f0952b4a1ea5f20ced3a",
+      "translations": {
+        "fr": {
+          "path": "docs/local-ai/shared-sqlite-memory-mcp.fr.md",
+          "sha256": "afc788d604ed61ecc6796390e0bc331a1dcd0d4274ddd526dc8de76c0befe294"
+        },
+        "nl": {
+          "path": "docs/local-ai/shared-sqlite-memory-mcp.nl.md",
+          "sha256": "d5e842fdd8c77ca38469db913704dc9075b158a0382db44191941e7ee9548bb3"
+        }
+      }
+    },
+    "docs/prompts/agent-failure-modes.md": {
+      "sha256": "0e71ab582c0cb7c0d54d5bf9465b1c201ca75f45dab285ddb82cc3806481b479",
+      "translations": {
+        "fr": {
+          "path": "docs/prompts/agent-failure-modes.fr.md",
+          "sha256": "d848f84c53cec5cb2cc3cb082e19d9ebab48fbc3c0ee398e070ef6686b7d8deb"
+        },
+        "nl": {
+          "path": "docs/prompts/agent-failure-modes.nl.md",
+          "sha256": "2c714dc70c9893a56e2a245f579d841e8e4c726cdcec22d8362e1df3f9dea5a7"
+        }
+      }
+    },
+    "docs/prompts/correlated-verifier-problem.md": {
+      "sha256": "3e4cc6d2851baa43ec1e1be9f79680d5b7b3033763bcc1c0324a904f4aadd2f6",
+      "translations": {
+        "fr": {
+          "path": "docs/prompts/correlated-verifier-problem.fr.md",
+          "sha256": "49fb57fda79ab7c5bc3cefe95944cc50787d087797b626bcafba8c0844922ca5"
+        },
+        "nl": {
+          "path": "docs/prompts/correlated-verifier-problem.nl.md",
+          "sha256": "c2cdfbebfcc7c987f27b697e362f779ed9ff9944395e565f3ef4db03399c2cf2"
+        }
+      }
+    },
+    "docs/prompts/field-prompting-techniques.md": {
+      "sha256": "aa4c32bc4db6ce550eeec21baafede56bc2317777c0c31e40a30233b92ddf728",
+      "translations": {
+        "fr": {
+          "path": "docs/prompts/field-prompting-techniques.fr.md",
+          "sha256": "2552c76f082c90ff14a97ec1c9bd63d968175eb2443c392fa2979d5cda1218cb"
+        },
+        "nl": {
+          "path": "docs/prompts/field-prompting-techniques.nl.md",
+          "sha256": "7039ebc411615869288139c4ba397b537621f3ded06dc5c68ec250fb0da78489"
+        }
+      }
+    },
+    "docs/prompts/prompt-patterns.md": {
+      "sha256": "4f0c849485804cbd5d74c0ad82a39c092cc92a3f4ef7e05cc3b0dfc7f73dd341",
+      "translations": {
+        "fr": {
+          "path": "docs/prompts/prompt-patterns.fr.md",
+          "sha256": "edc57d4eca91913d8c6f3d7708a45a96d954137bf4aaf076610ef0995e7bf60e"
+        },
+        "nl": {
+          "path": "docs/prompts/prompt-patterns.nl.md",
+          "sha256": "a8751cb64610fa9823d0859a269bdb36ee00ebc03a0167535d03ea918b40bc09"
+        }
+      }
+    },
+    "docs/safety/boundaries.md": {
+      "sha256": "6271b25d3318cd19ea934233247c2c21b577401a56385c464a9c21255b0ad9df",
+      "translations": {
+        "fr": {
+          "path": "docs/safety/boundaries.fr.md",
+          "sha256": "0955f694db83f4764a4128399dab9721ab14c24f6acff9b914f68a57a742d955"
+        },
+        "nl": {
+          "path": "docs/safety/boundaries.nl.md",
+          "sha256": "73837d9151e327b6eb2459e0561b15d05f2e0af8153d042e434e52a78e40023a"
+        }
+      }
+    },
+    "docs/safety/data-isolation-and-crash-safe-outbox.md": {
+      "sha256": "7631e22d62ed62cef3123ee6997219adc049b3c7ff22eabf7c5b8d1d2f180aa9",
+      "translations": {
+        "fr": {
+          "path": "docs/safety/data-isolation-and-crash-safe-outbox.fr.md",
+          "sha256": "741906a986bd956f672f2d3a2d711b39c1dc623bbb736bdbf05c63d32d0944c9"
+        },
+        "nl": {
+          "path": "docs/safety/data-isolation-and-crash-safe-outbox.nl.md",
+          "sha256": "203b4f0d7eae7587c92547c17804c76fdc38e5e43d4d02cddc867b03da9c5c87"
+        }
+      }
+    },
+    "docs/safety/headless-agent-desktop.md": {
+      "sha256": "bfd24cdf03c99deb6f4e92098bfb25b64efa441a48b065ef7e8ff011f09b8ad5",
+      "translations": {
+        "fr": {
+          "path": "docs/safety/headless-agent-desktop.fr.md",
+          "sha256": "44cb6c62c8a43339f602635d0e1ac827cf811bccd016f8d2d0da7a9a63caaff5"
+        },
+        "nl": {
+          "path": "docs/safety/headless-agent-desktop.nl.md",
+          "sha256": "563fa1009f2d3f43126ce7be7ade7bcf31dea321a31877dd350e79bb74f20768"
+        }
+      }
+    },
+    "docs/safety/secret-hygiene-and-exports.md": {
+      "sha256": "7ac7693a155d685a3b1266ee65eab27e6490dad3c2aba2993853241284d0767d",
+      "translations": {
+        "fr": {
+          "path": "docs/safety/secret-hygiene-and-exports.fr.md",
+          "sha256": "1d23fb3acd3af0211489a294283f1631973eda8862e7d8ae4a13145d393dbfb2"
+        },
+        "nl": {
+          "path": "docs/safety/secret-hygiene-and-exports.nl.md",
+          "sha256": "69e3e4c91bf9b21239e3437e6bde71751fde9b238133145df24d2fa246665ebe"
+        }
+      }
+    },
+    "docs/teaching/classroom-ai-toolkit.md": {
+      "sha256": "0f9580367cf6607e8fa063dce32eab5104855c0464b63c64fe2b9da8f3ca6436",
+      "translations": {
+        "fr": {
+          "path": "docs/teaching/classroom-ai-toolkit.fr.md",
+          "sha256": "a215cfbacacff1045f2b06122fa519a10c6ce1c6a0417d2c0b2a57ca133b1e64"
+        },
+        "nl": {
+          "path": "docs/teaching/classroom-ai-toolkit.nl.md",
+          "sha256": "9b8f1e1fbb52e501a09d271edf4e6ee59a660498a2a37114c0afe2d8e252c07a"
+        }
+      }
+    },
+    "docs/teaching/hands-on-labs-and-checklists.md": {
+      "sha256": "068a78deaf1231a90a14defd33e0021b74eaf76c2a5bfd3e688808c9258a5f58",
+      "translations": {
+        "fr": {
+          "path": "docs/teaching/hands-on-labs-and-checklists.fr.md",
+          "sha256": "ce6164da1ad5eebf5e792cbedab928959e5529e61e0b9af03baae1ee14da6514"
+        },
+        "nl": {
+          "path": "docs/teaching/hands-on-labs-and-checklists.nl.md",
+          "sha256": "4178ce8654551bc0f00c4407e952d340da7bfa5dfff400dc8f2cd432de4cf40c"
+        }
+      }
+    },
+    "docs/workflows/parallel-git-merges-and-quarantine.md": {
+      "sha256": "f4337fd20bcc4b36df15a05ff6e537b14c64d8dea89da669a55e4932304d6133",
+      "translations": {
+        "fr": {
+          "path": "docs/workflows/parallel-git-merges-and-quarantine.fr.md",
+          "sha256": "0b84271aa308919a7b508349e8462b15c3766127e3eec5e57fe1a79121763f8b"
+        },
+        "nl": {
+          "path": "docs/workflows/parallel-git-merges-and-quarantine.nl.md",
+          "sha256": "675ffd5456e954a56b92bbc341657de12ce4918a5ca24a7ba8f750de7a756c82"
+        }
+      }
+    },
+    "docs/workflows/projectstate.md": {
+      "sha256": "03243088e2761014862a13500516aa0bf023d022e03669ef5fe898bc8ab4fda8",
+      "translations": {
+        "fr": {
+          "path": "docs/workflows/projectstate.fr.md",
+          "sha256": "30b2d995c042ed18628a75f5570421cf6bc7d57239bf376ef02ab381efa8cd40"
+        },
+        "nl": {
+          "path": "docs/workflows/projectstate.nl.md",
+          "sha256": "252627676a273e098ff7e8e30062101002f477bcef17d17e86f43a2d73efa0fc"
+        }
+      }
+    },
+    "docs/workflows/queue-scheduling-and-anti-stall.md": {
+      "sha256": "753039d6d22b18a6b4ffef612f92240d10b5805faba6c07aedb505e79467162e",
+      "translations": {
+        "fr": {
+          "path": "docs/workflows/queue-scheduling-and-anti-stall.fr.md",
+          "sha256": "c15e6644f1b75ab12a6ca1ae0f7397ffa746e6dae2b36eea4907aa9853db2553"
+        },
+        "nl": {
+          "path": "docs/workflows/queue-scheduling-and-anti-stall.nl.md",
+          "sha256": "b3d84969fd5a6968c0a6a684cce4710a857d2cdf3518d3cf02f0e965b7adafd0"
+        }
+      }
+    },
+    "docs/workflows/reusable-skills.md": {
+      "sha256": "72b9fd96daa5ff1863331a7e84cf99724b921d0d037958d7f96abb0181fd024f",
+      "translations": {
+        "fr": {
+          "path": "docs/workflows/reusable-skills.fr.md",
+          "sha256": "5384585f4df34757918afcfed7d074fa53fd2c5c84f6c6b64e3a35ca5a9d18db"
+        },
+        "nl": {
+          "path": "docs/workflows/reusable-skills.nl.md",
+          "sha256": "ada955e8e6330074c48b679d99022cad53efe277a29a3183c86e4075a15fe22e"
+        }
+      }
+    },
+    "docs/workflows/studystate.md": {
+      "sha256": "5d21792a165a3f1eb48f71050abe9a00ac4ada6dfd52e252221c10a5ecd54c81",
+      "translations": {
+        "fr": {
+          "path": "docs/workflows/studystate.fr.md",
+          "sha256": "10a5b286dfaf5d06457af0172349d0cceef6842d591664d951ecf259dea122bd"
+        },
+        "nl": {
+          "path": "docs/workflows/studystate.nl.md",
+          "sha256": "5df1c1b6c3c4e9c773140bf34f37d616eb2faf1edaad888b5726e2cd130bc25b"
+        }
+      }
+    },
+    "docs/workflows/templates-and-checklists.md": {
+      "sha256": "72058438ba5f8aa65a0a935534ce708034c94fc10fbe43efd6dc1915f83da611",
+      "translations": {
+        "fr": {
+          "path": "docs/workflows/templates-and-checklists.fr.md",
+          "sha256": "c76eef36baeb4424f32516fadcfb5c33bc323cac60141e1fba6d822c1f00abd1"
+        },
+        "nl": {
+          "path": "docs/workflows/templates-and-checklists.nl.md",
+          "sha256": "a4a35779d4747d65d80e174795f9224fadee15b1cf3b184e51eaaf95bd7ef891"
+        }
+      }
+    },
+    "docs/workflows/wave-orchestration.md": {
+      "sha256": "9d6019bf5b473807eccdf9bb316755e9a57cd1d2eb178332c8501dbc990fa56a",
+      "translations": {
+        "fr": {
+          "path": "docs/workflows/wave-orchestration.fr.md",
+          "sha256": "b85e1a3772ee1c0ffc9bb6c479feedda0adeefb809e56dc3d8265a70a32518e8"
+        },
+        "nl": {
+          "path": "docs/workflows/wave-orchestration.nl.md",
+          "sha256": "d735cb2fd0704961e589db1856108f298d2879f999ec76422910138453ac6a7c"
+        }
+      }
+    },
+    "docs/workflows/weighted-dimension-grading.md": {
+      "sha256": "9f362b62c78a0d709f44cff9031a569c7ebae36fe19919d4f1b2f19abb282c84",
+      "translations": {
+        "fr": {
+          "path": "docs/workflows/weighted-dimension-grading.fr.md",
+          "sha256": "883a0c4bc1353bde1e1f9ddf6ede3e20edb0e62aeef0b68ea298fde9ac93c6da"
+        },
+        "nl": {
+          "path": "docs/workflows/weighted-dimension-grading.nl.md",
+          "sha256": "481e6377f4925334bc3b58b8bf6dd669cb7baba98ed2feed0986c1cf24e37712"
+        }
+      }
+    }
+  },
+  "locales": [
+    "en",
+    "nl",
+    "fr"
+  ],
+  "repo_kind": "lenny_guides",
+  "updated_at": "2026-12-14T13:22:06Z",
+  "version": 1
+}

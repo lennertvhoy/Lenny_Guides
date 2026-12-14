@@ -11,7 +11,7 @@ Een repo-first werkafspraak (je repository is de enige bron van waarheid) die co
 
 ## Probleem
 
-Codingagents verliezen gespreksregels zodra contextvensters vollopen en samengevat worden. Bovendien melden ze werk vaak als "klaar" na een paar unittests of een schone `git status`, terwijl de echte toepassing nog niet werkt. Zonder host-hooks verwateren statische regels in `AGENTS.md` binnen enkele tientallen beurten (zie [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks) `[EN]`).
+Codingagents verliezen gespreksregels zodra contextvensters vollopen en samengevat worden. Bovendien melden ze werk vaak als "klaar" na een paar unittests of een schone `git status`, terwijl de echte toepassing nog niet werkt. Zonder host-hooks verwateren statische regels in `AGENTS.md` binnen enkele tientallen beurten (zie [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
 ## Wat in de praktijk werkt
 
@@ -167,6 +167,6 @@ python3 scripts/projectstate_update.py --target /path/to/your-project --apply
 
 - [ProjectState_Template op GitHub](https://github.com/lennertvhoy/ProjectState_Template)
 - [StudyState](studystate.md): leerworkflow in platte bestanden met FSRS-5.
-- [Wave Orchestration](wave-orchestration.md) `[EN]`: meerdere agents veilig laten samenwerken.
-- [Starter Templates & Checklists](templates-and-checklists.md) `[EN]`: kopieerbare startbestanden.
-- [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md) `[EN]`: geheimen buiten publieke exports houden.
+- [Wave Orchestration](wave-orchestration.md): meerdere agents veilig laten samenwerken.
+- [Starter Templates & Checklists](templates-and-checklists.md): kopieerbare startbestanden.
+- [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md): geheimen buiten publieke exports houden.

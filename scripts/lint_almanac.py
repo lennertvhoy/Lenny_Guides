@@ -2,18 +2,20 @@
 """Deterministic editorial linter for Lenny Guides (runs before `mkdocs build --strict`).
 
 Checks enforced:
-1. Diagnostic index parity: docs/diagnostics/diagnostics.yml -> index.md & index.nl.md
+1. Diagnostic index parity: docs/diagnostics/diagnostics.yml -> index.md, index.nl.md & index.fr.md
    have zero drift, valid evidence levels/ISO dates, and every target file + #anchor
-   (including localized .nl.md destinations when present) exists.
+   (including localized .nl.md and .fr.md destinations when present) exists.
 2. Evidence badges: every evidence badge (`Measured · YYYY-MM-DD`, `Reproduced · YYYY-MM-DD`,
    `Heuristic · YYYY-MM-DD`, `Hypothesis · YYYY-MM-DD`, or `<span class="ev-badge ...">...</span>`)
    carries a valid calendar ISO date (YYYY-MM-DD).
 3. Unresolved template placeholders: zero `TODO:`, `FIXME`, `TBD`, or `LOREM IPSUM` /
    `Lorem ipsum dolor sit amet` placeholders in Markdown prose across docs/.
-4. Bilingual flagship parity: every `*.nl.md` file has a matching English `*.md` base file,
-   and matching `translation_key` frontmatter when declared.
+4. Trilingual parity (EN/NL/FR): every canonical English `*.md` has matching `*.nl.md` and
+   `*.fr.md` counterparts, every `*.nl.md` / `*.fr.md` has a matching English `*.md` base file,
+   and `translation_key` frontmatter matches when declared.
 5. Marked observable-success procedures: blocks marked with `<!-- check-procedure -->`
-   must contain non-empty Check / Expected / If different (or NL Controle / Verwacht / Indien anders).
+   must contain non-empty Check / Expected / If different (EN), Controle / Verwacht / Indien anders (NL),
+   or Vérification / Attendu / Si différent (FR).
 """
 
 from __future__ import annotations
@@ -39,8 +41,13 @@ DOCS_DIR = REPO_ROOT / "docs"
 VALID_EVIDENCE_LEVELS = {
     "Measured", "Reproduced", "Heuristic", "Hypothesis",
     "Gemeten", "Gereproduceerd", "Vuistregel", "Hypothese",
+    "Mesuré", "Reproduit", "Heuristique", "Règle pratique", "Hypothèse",
 }
-DATED_EVIDENCE_LEVELS = {"Measured", "Reproduced", "Gemeten", "Gereproduceerd"}
+DATED_EVIDENCE_LEVELS = {
+    "Measured", "Reproduced",
+    "Gemeten", "Gereproduceerd",
+    "Mesuré", "Reproduit",
+}
 
 # Patterns for stripping fenced code blocks and inline code when checking prose
 FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
@@ -158,8 +165,12 @@ def check_diagnostics(errors: list[str]) -> None:
         errors.append(f"[diagnostics] failed to load diagnostics.yml: {exc}")
         return
 
-    # 1a. Verify zero drift between diagnostics.yml and generated EN/NL pages
-    for lang, out_path in (("en", gen_diagnostics.OUT_EN), ("nl", gen_diagnostics.OUT_NL)):
+    # 1a. Verify zero drift between diagnostics.yml and generated EN/NL/FR pages
+    for lang, out_path in (
+        ("en", gen_diagnostics.OUT_EN),
+        ("nl", gen_diagnostics.OUT_NL),
+        ("fr", gen_diagnostics.OUT_FR),
+    ):
         expected = gen_diagnostics.render_markdown(entries, lang)
         rel = out_path.relative_to(REPO_ROOT)
         if not out_path.exists():
@@ -200,17 +211,18 @@ def check_diagnostics(errors: list[str]) -> None:
                 f"[diagnostics:{entry_id}] missing anchor '#{anchor}' in docs/{target}"
             )
 
-        # If a localized Dutch version exists, verify it also defines `#anchor`
-        if target.endswith(".md") and not target.endswith(".nl.md"):
-            nl_target = target[:-3] + ".nl.md"
-            nl_path = DOCS_DIR / nl_target
-            if nl_path.exists():
-                if nl_path not in anchor_cache:
-                    anchor_cache[nl_path] = extract_anchors(nl_path)
-                if anchor not in anchor_cache[nl_path]:
-                    errors.append(
-                        f"[diagnostics:{entry_id}] localized file docs/{nl_target} missing anchor '#{anchor}'"
-                    )
+        # If localized Dutch or French versions exist, verify they also define `#anchor`
+        if target.endswith(".md") and not target.endswith((".nl.md", ".fr.md")):
+            for loc_suffix in (".nl.md", ".fr.md"):
+                loc_target = target[:-3] + loc_suffix
+                loc_path = DOCS_DIR / loc_target
+                if loc_path.exists():
+                    if loc_path not in anchor_cache:
+                        anchor_cache[loc_path] = extract_anchors(loc_path)
+                    if anchor not in anchor_cache[loc_path]:
+                        errors.append(
+                            f"[diagnostics:{entry_id}] localized file docs/{loc_target} missing anchor '#{anchor}'"
+                        )
 
 
 def check_evidence_badges(md_files: list[Path], errors: list[str]) -> None:
@@ -260,31 +272,57 @@ def check_placeholders(md_files: list[Path], errors: list[str]) -> None:
                     errors.append(f"[placeholder] {rel}:{line_no}: unresolved '{label}' marker")
 
 
-def check_nl_parity(md_files: list[Path], errors: list[str]) -> None:
+def check_i18n_parity(md_files: list[Path], errors: list[str]) -> None:
+    fm_cache: dict[Path, dict] = {}
+
+    def _get_fm(p: Path) -> dict:
+        if p not in fm_cache:
+            fm_cache[p] = parse_frontmatter(p.read_text(encoding="utf-8"))
+        return fm_cache[p]
+
     for path in md_files:
-        if not path.name.endswith(".nl.md"):
-            continue
-        rel_nl = path.relative_to(REPO_ROOT)
-        en_path = path.with_name(path.name[: -len(".nl.md")] + ".md")
-        if not en_path.exists():
-            errors.append(
-                f"[i18n] {rel_nl}: missing matching English base file {en_path.relative_to(REPO_ROOT)}"
-            )
-            continue
-        nl_fm = parse_frontmatter(path.read_text(encoding="utf-8"))
-        en_fm = parse_frontmatter(en_path.read_text(encoding="utf-8"))
-        nl_key = nl_fm.get("translation_key")
-        en_key = en_fm.get("translation_key")
-        if (nl_key or en_key) and nl_key != en_key:
-            errors.append(
-                f"[i18n] translation_key mismatch between {en_path.relative_to(REPO_ROOT)} "
-                f"({en_key!r}) and {rel_nl} ({nl_key!r})"
-            )
+        rel = path.relative_to(REPO_ROOT)
+        if path.name.endswith((".nl.md", ".fr.md")):
+            suffix = ".nl.md" if path.name.endswith(".nl.md") else ".fr.md"
+            en_path = path.with_name(path.name[: -len(suffix)] + ".md")
+            if not en_path.exists():
+                errors.append(
+                    f"[i18n] {rel}: missing matching English base file {en_path.relative_to(REPO_ROOT)}"
+                )
+                continue
+            loc_key = _get_fm(path).get("translation_key")
+            en_key = _get_fm(en_path).get("translation_key")
+            if (loc_key or en_key) and loc_key != en_key:
+                errors.append(
+                    f"[i18n] translation_key mismatch between {en_path.relative_to(REPO_ROOT)} "
+                    f"({en_key!r}) and {rel} ({loc_key!r})"
+                )
+        else:
+            stem = path.name[: -len(".md")]
+            for suffix in (".nl.md", ".fr.md"):
+                loc_path = path.with_name(stem + suffix)
+                if not loc_path.exists():
+                    errors.append(
+                        f"[i18n] {rel}: missing localized counterpart {loc_path.relative_to(REPO_ROOT)}"
+                    )
 
 
 def check_marked_procedures(md_files: list[Path], errors: list[str]) -> None:
-    en_markers = ("**Check:**", "**Expected:**", "**If different:**")
-    nl_markers = ("**Controle:**", "**Verwacht:**", "**Indien anders:**")
+    en_markers = (
+        ("**Check:**", re.compile(r"\*\*Check:\*\*")),
+        ("**Expected:**", re.compile(r"\*\*Expected:\*\*")),
+        ("**If different:**", re.compile(r"\*\*If different:\*\*")),
+    )
+    nl_markers = (
+        ("**Controle:**", re.compile(r"\*\*Controle:\*\*")),
+        ("**Verwacht:**", re.compile(r"\*\*Verwacht:\*\*")),
+        ("**Indien anders:**", re.compile(r"\*\*Indien anders:\*\*")),
+    )
+    fr_markers = (
+        ("**Vérification:**", re.compile(r"(?:\*\*Vérification[\s\u00a0\u202f]*:\*\*|\*\*Vérification\*\*[\s\u00a0\u202f]*:)")),
+        ("**Attendu:**", re.compile(r"(?:\*\*Attendu[\s\u00a0\u202f]*:\*\*|\*\*Attendu\*\*[\s\u00a0\u202f]*:)")),
+        ("**Si différent:**", re.compile(r"(?:\*\*Si différent[\s\u00a0\u202f]*:\*\*|\*\*Si différent\*\*[\s\u00a0\u202f]*:)")),
+    )
     for path in md_files:
         rel = path.relative_to(REPO_ROOT)
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -303,18 +341,24 @@ def check_marked_procedures(md_files: list[Path], errors: list[str]) -> None:
                     break
                 block_lines.append(stripped)
             block = "\n".join(block_lines)
-            markers = nl_markers if path.name.endswith(".nl.md") else en_markers
-            for marker in markers:
-                if marker not in block:
+            if path.name.endswith(".nl.md"):
+                markers = nl_markers
+            elif path.name.endswith(".fr.md"):
+                markers = fr_markers
+            else:
+                markers = en_markers
+            for label, rx in markers:
+                match = rx.search(block)
+                if not match:
                     errors.append(
-                        f"[procedure] {rel}:{idx + 1}: marked procedure missing '{marker}'"
+                        f"[procedure] {rel}:{idx + 1}: marked procedure missing '{label}'"
                     )
                 else:
                     # Ensure marker line is not empty after the label
-                    after = block.split(marker, 1)[1].splitlines()[0].strip()
+                    after = block[match.end() :].splitlines()[0].strip() if block[match.end() :] else ""
                     if not after:
                         errors.append(
-                            f"[procedure] {rel}:{idx + 1}: empty body after '{marker}'"
+                            f"[procedure] {rel}:{idx + 1}: empty body after '{label}'"
                         )
 
 
@@ -458,7 +502,7 @@ def main() -> int:
     check_diagnostics(errors)
     check_evidence_badges(md_files, errors)
     check_placeholders(md_files, errors)
-    check_nl_parity(md_files, errors)
+    check_i18n_parity(md_files, errors)
     check_marked_procedures(md_files, errors)
     check_book_integrity(errors)
     check_human_prose_hygiene(md_files, errors)

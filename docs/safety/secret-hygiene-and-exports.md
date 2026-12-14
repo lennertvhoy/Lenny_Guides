@@ -8,7 +8,8 @@ description: Sanitize a private repo into a clean public GitHub release by stagi
 Sanitizing a private working repository into a clean public GitHub release by staging allowlisted files into an **orphan root commit** (a fresh commit with no parent history), scrubbing secrets and binary metadata, and running a fail-closed pre-push audit.
 
 !!! info "Required CLI tools"
-    `git`, `rsync`, `gitleaks`, and `python3` (plus `exiftool` or ImageMagick `mogrify`, and `tesseract` if your repository includes screenshots or images).
+    - **Core export & audit:** `git`, `rsync`, **`gitleaks`** (a fast secret-scanning CLI), `python3`, and Bash 4+ (on macOS, install Bash 4+ via `brew install bash` because Apple ships Bash 3.2, which lacks `shopt -s globstar` used in Section 2).
+    - **Optional image & screenshot scrubbing:** **`exiftool`** (a metadata reader/stripper) or ImageMagick `mogrify`, plus **`tesseract`** (an open-source OCR, or optical character recognition, engine) if your repository includes screenshots or images.
 
 ## Problem
 
@@ -16,7 +17,7 @@ Running `git push` straight from a private working repository onto public GitHub
 
 - **Committed secrets and `.env` slips:** Even if `.env` is ignored today, older commits, fixtures, or `*.sqlite` files often retain real API keys, webhooks, or passwords.
 - **Dirty Git metadata:** Local commit histories expose personal email addresses, internal hostnames, and automated agent trailers (`Co-authored-by: <local-agent>@localhost`).
-- **Leaked network and filesystem context:** Hardcoded paths (`/home/<user>/...`), Tailscale/**CGNAT** (Carrier-Grade NAT, `100.64.0.0/10`) addresses, private LAN subnets, and internal domains sit inside scripts, comments, and logs.
+- **Leaked network and filesystem context:** Hardcoded paths (`/home/<user>/...`), **Tailscale** (an encrypted WireGuard-based mesh VPN) / **CGNAT** (Carrier-Grade NAT, `100.64.0.0/10`) addresses, private **LAN** (local area network) subnets, and internal domains sit inside scripts, comments, and logs.
 - **Hidden binary metadata:** Screenshots hold PNG **`tEXt` chunks** (embedded text metadata blocks) or visible terminal text; `.pptx` and `.docx` files embed author names, company fields, and speaker notes; JPEGs carry EXIF camera and GPS tags.
 
 Blocklisting files inside a live working checkout is fragile. One missed file or forgotten commit exposes everything.
@@ -233,6 +234,14 @@ Before pushing a staged export, flag any tracked PNG or binary asset larger than
 find "$STAGE" -path "$STAGE/.git" -prune -o -type f -size +500k -exec ls -lh {} +
 ```
 
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| `shopt: globstar: invalid shell option name` on macOS | macOS default `/bin/bash` is version 3.2 | Install Bash 4+ via `brew install bash` and run the loop with `/opt/homebrew/bin/bash` (or `find ... -print0`). |
+| `pre-push-audit.sh` flags `PRIVATE_NET` or `DSN_CRED` on documentation examples | Example prose used RFC 1918 IPs (`192.168.x.x`) or literal `user:pass@host` | Replace example IPs with RFC 5737 ranges (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`) and use `${DB_PASSWORD}` placeholders. |
+| `gitleaks git` fails even after deleting a secret from the working tree | The secret still exists in an earlier commit inside `.git` | Rotate the leaked credential immediately, then re-stage into a fresh orphan root commit (never copy `.git/`). |
+
 ## Failure modes and honest limits
 
 - **Regexes produce false positives on doc examples:** RFC 1918 subnets (`192.168.0.0/16`) or `user:pass` examples in Markdown trigger `PRIVATE_NET` or `DSN_CRED`. Use RFC 5737 documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and `${DB_PASSWORD}` placeholders so real leaks never hide behind noisy exceptions.
@@ -242,13 +251,13 @@ find "$STAGE" -path "$STAGE/.git" -prune -o -type f -size +500k -exec ls -lh {} 
 
 ## Copy-Paste Prompt Templates
 
-Use these prompts before publishing a repository or turning private working notes into public docs (see also [Data Isolation & Crash-Safe Outbox](data-isolation-and-crash-safe-outbox.md) and Chapter 7 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch7)).
+Replace the text inside `[square brackets]` with your own repository path, branch, or note before pasting (see also [Data Isolation & Crash-Safe Outbox](data-isolation-and-crash-safe-outbox.md) and Chapter 7 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch7)).
 
 ### Audit Hidden Errors & Boundary Leaks
 
 ```text
-Audit this repository before a public push. Do not echo any secret values if you find them; print only file path, line number, and rule category.
-1. Check for forbidden files (.env*, private keys, SQLite databases, HAR/PCAP captures, local agent state directories).
+Audit [repository path or branch] before a public push. Do not echo any secret values if you find them; print only file path, line number, and rule category.
+1. Check for forbidden files (.env*, private keys, SQLite databases, HAR [HTTP Archive] or PCAP [Packet Capture] network traces, local agent state directories).
 2. Scan tracked files and full git history for hardcoded home paths, private LAN or Tailscale/CGNAT IPs, personal emails, and API tokens.
 3. Check Dockerfiles and CI workflows for unpinned floating container tags (missing `@sha256:...` digests) and scripts for silent error-hiding (`|| true` without a justification comment).
 4. List any committed PNG or binary file larger than 500 KB.
@@ -258,7 +267,7 @@ Return a concise pass/fail table with exact file:line findings.
 ### Scrub Private Note for Publication
 
 ```text
-Rewrite this private engineering note into a clean public guide for a cold reader who knows nothing about my workstation or other repos.
+Rewrite the private engineering note at [paste private note or file path] into a clean public guide for a cold reader who knows nothing about my workstation or other repos.
 1. Strip all local paths, private tool names, internal task IDs, personal hostnames, and employer or student details.
 2. Replace any real IPs, emails, or credentials with RFC 5737 documentation IPs (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`), `example.com` addresses, and `${ENV_VAR}` placeholders.
 3. Define every specialist acronym on first use and ensure every shell command runs cleanly from a fresh directory.

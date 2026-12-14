@@ -7,6 +7,9 @@ description: Copy-paste starter files and pre-flight checklists for AGENTS.md, S
 
 Copy-paste starter files and pre-flight checklists for `AGENTS.md`, `SKILL.md`, incident postmortems, new public repositories, and pre-push privacy checks.
 
+!!! info "Prerequisites & Scope"
+    Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux) with Git and Bash (`scripts/session_brief.sh` requires Bash and Git). Use these plain-text skeletons, checklists, and 30-minute starter steps in any repository without installing extra tooling.
+
 ## Problem
 
 Starting every project or postmortem from a blank file causes predictable omissions: missing read-order contracts, unquoted YAML descriptions that break strict skill loaders, postmortems that describe symptoms without naming a mechanical guard, and public pushes that accidentally ship local paths, personal emails, or internal scratch logs.
@@ -19,7 +22,7 @@ Keep minimal, plain-text skeletons that declare explicit ownership, deterministi
 
 ### 1. Minimal `AGENTS.md`
 
-Use this minimal project contract when adopting a lightweight repository without full [ProjectState v6](projectstate.md) vendoring (or place project-local rules below `<!-- projectstate:managed:end -->` when using the template). Throughout this template, a **primary journey** (or **primary user journey**) means the real end-to-end command or user flow that proves the active slice works:
+Use this minimal project contract when adopting a lightweight repository without full [ProjectState v6](projectstate.md) (a plain-file project governance workflow) **vendoring** (copying managed template files directly into your repository), or place project-local rules below `<!-- projectstate:managed:end -->` when using the template. Throughout this template, a **primary journey** (or **primary user journey**) means the real end-to-end command or user flow that proves the active slice works:
 
 ```markdown
 # AGENTS.md
@@ -149,24 +152,24 @@ verify: "pytest tests/test_export.py"
 next: "Run blind diff review in a fresh session"
 ```
 
-**`LOG.md`** (append-only; search with `rg` or read the tail instead of loading the full file)
+**`LOG.md`** (append-only; search with `rg` or read the tail instead of loading the full file; replace `[square brackets]` with your own values)
 
 ```markdown
-## YYYY-MM-DD: Initialized plain-file state
+## [YYYY-MM-DD]: Initialized plain-file state
 - Scope: src/export.py header fix.
 - Verify: pytest tests/test_export.py (exit 0).
 - Traps: keep legacy delimiter untouched.
-- Commit: <verified-short-sha>.
+- Commit: [verified-short-sha].
 ```
 
 **`HANDOFF.md`** (write around turn 100 or before opening a fresh session; keep under 6 KB)
 
 ```markdown
-# Handoff (YYYY-MM-DD)
-Verified HEAD: <branch> @ <short-sha> (tests: <command + exit code>)
+# Handoff ([YYYY-MM-DD])
+Verified HEAD: [branch] @ [short-sha] (tests: [command + exit code])
 Authorized external actions: none
-Dead guesses dropped: <disproved theory 1>; <disproved theory 2>
-Exact next step: <single concrete action + target file paths>
+Dead guesses dropped: [disproved theory 1]; [disproved theory 2]
+Exact next step: [single concrete action + target file paths]
 ```
 
 ### 7. Standalone DIY `<=6 KB` Post-Compaction Brief Hook
@@ -264,10 +267,18 @@ Do not overhaul fifty repositories on day one. Pick one real 30-minute bug fix o
 
 For copy-paste prompts matching each of these five steps, see [Governing AI Agents, Chapter 9](https://lennertvhoy.github.io/governing-ai-agents/#ch9).
 
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| `scripts/session_brief.sh` prints `no-git` or fails to fire on startup | Hook ran from a parent directory instead of the repository root, or the script lacks `+x` | Run `chmod +x scripts/session_brief.sh` and invoke it via an explicit repo-relative or absolute path inside your hook config. |
+| A coding CLI ignores your new `SKILL.md` without error | Unquoted colon in `description:` or `description` exceeds 1024 characters | Wrap `description` in double quotes, shorten it under 1024 characters, and validate with PyYAML before symlinking. |
+| Pre-push checklist passed locally, but a secret still appeared on GitHub | Secret was committed in an older Git commit outside `git diff --cached` | Scan full Git history with `gitleaks git`, rotate the leaked token immediately, and export via an orphan root commit if needed. |
+
 ## Failure modes and honest limits
 
 - **Checklists fail when treated as checkbox theater:** Running a regex scan without reading `git diff --stat` misses newly added binary screenshots or oversized log folders.
-- **Template drift:** Copying `AGENTS.md` or `SKILL.md` into ten repos without an update path recreates drift; use `projectstate_update.py` or symlinked `~/.agents/skills/` for active repos.
+- **Template drift:** Copying `AGENTS.md` or `SKILL.md` into ten repos without an update path recreates drift; use `projectstate_update.py` (ProjectState's managed template sync script) or symlinked `~/.agents/skills/` for active repos.
 
 ## Further reading
 

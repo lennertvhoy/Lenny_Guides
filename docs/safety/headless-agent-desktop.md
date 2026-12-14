@@ -8,10 +8,10 @@ description: Run GUI-capable AI agents inside an invisible nested Hyprland compo
 Running GUI-capable AI agents inside an invisible nested **Hyprland** (a tiling Wayland window manager) compositor on a virtual `HEADLESS` output so autonomous browsers, screenshots, and clicks never steal focus or touch your live physical desktop.
 
 !!! info "Prerequisites (Linux / Hyprland)"
-    Requires Linux running **Hyprland** (`hyprctl`) on **Wayland** (the modern Linux display protocol) with **`grim`** (a Wayland screenshot CLI), **`jq`** (a command-line JSON processor), and **`flock`** (file-locking utility from `util-linux`) installed. For X11, other Wayland compositors, CI, macOS, or Windows, see [Non-Hyprland Alternatives](#non-hyprland-alternatives-x11-other-wayland-ci-macos-and-windows).
+    Requires Linux running **Hyprland** (`hyprctl`) on **Wayland** (the modern Linux display protocol) with **`grim`** (a Wayland screenshot CLI), **`jq`** (a command-line JSON processor), and **`flock`** (file-locking utility from `util-linux`) installed. For X11, other Wayland compositors, **CI** (Continuous Integration), macOS, or Windows, see [Non-Hyprland Alternatives](#non-hyprland-alternatives-x11-other-wayland-ci-macos-and-windows).
 
 !!! warning "Scope of isolation: input and focus only"
-    A nested Wayland compositor isolates **display, window focus, keyboard, and mouse input**. It does **not** sandbox the filesystem, network, or credentials. Processes inside the child desktop still run under your Linux user account unless separately containerized (for example with `bubblewrap` or a container).
+    A nested Wayland compositor isolates **display, window focus, keyboard, and mouse input**. It does **not** sandbox the filesystem, network, or credentials. Processes inside the child desktop still run under your Linux user account unless separately containerized (for example with **`bubblewrap`**, an unprivileged Linux namespace sandbox, or a container).
 
 ## Problem
 
@@ -104,12 +104,13 @@ verify_instance_pid() {
   [[ "$pid" =~ ^[0-9]+$ ]] && [[ "$(ps -o comm= -p "$pid" 2>/dev/null)" == "Hyprland" ]]
 }
 
-# 3. Boot nested Hyprland without inheriting parent X11, IPC state, or lock FD 8 (8>&- closes FD 8 in the child)
+# 3. Boot nested Hyprland without inheriting parent X11, IPC state, or lock FD (file descriptor) 8 (8>&- closes FD 8 in the child)
 env -u DISPLAY -u XAUTHORITY -u HYPRLAND_INSTANCE_SIGNATURE \
   WAYLAND_DISPLAY="$PARENT_SOCK" XDG_RUNTIME_DIR="$RUNTIME" \
   setsid Hyprland -c "$HOME/.config/agent-desktop/hyprland.conf" >> "$STATE_DIR/agent-desktop.log" 2>&1 8>&- &
 
-# 4. Discover the new child instance signature and Wayland socket dynamically
+# 4. Wait briefly for the child compositor to register its socket (in production scripts, poll in a loop as in Section 6 below)
+sleep 1
 CHILD_SIG=$(hyprctl instances -j | jq -r --arg p "$HYPRLAND_INSTANCE_SIGNATURE" 'last(.[] | select(.instance != $p) | .instance)')
 CHILD_SOCK=$(hyprctl instances -j | jq -r --arg c "$CHILD_SIG" 'first(.[] | select(.instance == $c) | .wl_socket)')
 ```
@@ -418,7 +419,7 @@ If an app requires X11 and lacks a Wayland backend, let it talk only to the chil
 ### Isolated clipboard and input automation
 
 - **Clipboard (`wl-clipboard`):** Run `wl-copy` and `wl-paste` through `agent-desktop run` (or with `WAYLAND_DISPLAY="$CHILD_SOCK"`). Because each Wayland compositor maintains its own clipboard seat, an agent copying text inside the virtual desktop never overwrites what you copied on your live desktop.
-- **Input tools:** Prefer application-level automation (**Playwright** for web pages, or an app's own scripting/MCP interface for desktop programs). When you need synthetic keyboard input inside the nested compositor, use **`wtype`** (a Wayland virtual-keyboard CLI scoped to `WAYLAND_DISPLAY`) via `agent-desktop run wtype "hello"`. Avoid **`ydotool`** (a kernel-level `uinput` device injector) unless containerized, because kernel input events can reach the host compositor.
+- **Input tools:** Prefer application-level automation (**Playwright** for web pages, or an app's own scripting/MCP interface for desktop programs). When you need synthetic keyboard input inside the nested compositor, use **`wtype`** (a Wayland virtual-keyboard CLI scoped to `WAYLAND_DISPLAY`) via `agent-desktop run wtype "hello"`. Avoid **`ydotool`** (a kernel-level **`uinput`**, Linux user-space input subsystem, device injector) unless containerized, because kernel input events can reach the host compositor.
 
 ### Peeking safely without pulling windows onto your monitor
 
@@ -444,7 +445,7 @@ You do not need Hyprland to keep GUI agents off your live screen. Match the isol
 | **Web UIs only (any OS)** | Headless **Chromium / Playwright** (`chromium --headless=new`, `playwright test`) | Fastest and zero-compositor. Use this first whenever the target is a web page rather than a native desktop app. |
 | **Linux X11 desktops & CI pipelines** | **`Xvfb`** (X Virtual Framebuffer) + **`scrot`** or ImageMagick **`import`** | Works in any **CI** (Continuous Integration) runner with no GPU. Example: `Xvfb :99 -screen 0 1920x1080x24 & DISPLAY=:99 your-app & DISPLAY=:99 scrot /tmp/out.png`. |
 | **Other Linux Wayland desktops (Sway, GNOME, KDE)** | **`weston --backend=headless`** or **`cage`** with `WLR_BACKENDS=headless` | **`weston`** (the reference Wayland compositor) runs headless with no parent Hyprland dependency; **`cage`** runs a single GUI app in an isolated kiosk compositor. |
-| **macOS and Windows** | Headless Playwright, or a Linux **container** / **VM** (virtual machine) | Neither macOS nor Windows exposes a lightweight nested per-session virtual display for desktop apps. Run native Linux GUI agents inside Docker/Podman (`Xvfb` or `weston`) or a local VM (Lima, UTM, or WSL2 with `Xvfb`) so the host mouse and focus remain untouched. |
+| **macOS and Windows** | Headless Playwright, or a Linux **container** / **VM** (virtual machine) | Neither macOS nor Windows exposes a lightweight nested per-session virtual display for desktop apps. Run native Linux GUI agents inside Docker/Podman (`Xvfb` or `weston`) or a local VM (Lima, UTM, or **WSL2**, Windows Subsystem for Linux 2, with `Xvfb`) so the host mouse and focus remain untouched. |
 
 ## Troubleshooting { #troubleshooting }
 
@@ -491,6 +492,15 @@ Investigate why [app or command] escaped onto my physical monitor instead of sta
 2. Check whether the app fell back to X11 (inherited DISPLAY or XAUTHORITY) or ignored Wayland flags (--ozone-platform=wayland, QT_QPA_PLATFORM=wayland, GDK_BACKEND=wayland).
 3. Check the installed Hyprland version (`hyprctl version`) against the active windowrule syntax in [hyprland config path] and list any stale sockets or leftover lockfiles.
 Propose the minimal fix, apply it after confirming no host processes will be killed, and re-run the launch + screenshot check to prove the window stays off physical monitors.
+```
+
+### 4. Responsive 360px/1280px Light+Dark Visual & Overflow Audit
+
+```text
+Run a fresh-context headless Chromium (or isolated virtual-desktop browser) visual audit of [app URL or local server command] across [page routes to check] without touching my live desktop or focus:
+1. Capture full-page and above-the-fold PNG screenshots at mobile (360x800 and 390x844) and desktop (1280x800 and 1440x900) widths in BOTH light and dark color schemes, saving labeled files to [screenshot output folder].
+2. Assert programmatically on every viewport/theme pair: zero uncaught console or page errors, `document.documentElement.scrollWidth <= window.innerWidth` (zero horizontal overflow), zero broken images (`naturalWidth > 0`), and no overlapping or clipped navigation pills or headers.
+3. Visually inspect every saved PNG yourself before reporting. List each defect with exact route, viewport, theme, and minimal CSS fix, then re-capture to prove zero regressions.
 ```
 
 ## Failure modes and honest limits

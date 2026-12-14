@@ -6,7 +6,7 @@
 
 How do you actually use a technical handbook without reading thirty pages you do not need today? Start from the failure in front of you, not from a table of contents.
 
-Suppose your coding agent just burned half your rolling quota in twenty minutes, or ignored a rule you gave it ten turns ago, or passed every unit test while breaking the real app. You do not need general advice about prompt engineering. You need one deterministic first check that separates a model mistake from a plumbing bug. That is why these guides lead with a symptom-first diagnostic map covering eleven common failures across agents, test verification, Linux systems, and classroom setups.
+Suppose your coding agent just burned half your rolling quota in twenty minutes, or ignored a rule you gave it ten turns ago, or passed every unit test while breaking the real app. You do not need general advice about prompt engineering. You need one deterministic first check that separates a model mistake from a plumbing bug. That is why these guides lead with a symptom-first diagnostic map covering nineteen common failures across agents, test verification, Linux systems, and classroom setups.
 
 Takeaway: treat this site like a troubleshooting bench, not a textbook. Name the exact failure first, run one concrete check, and only read the guide attached to the cause you just proved.
 
@@ -22,6 +22,6 @@ Takeaway: if a rule, status update, or study checkpoint matters tomorrow, get it
 
 What separates a useful engineering guide from opinionated blog prose? Numbers you can reproduce and experiments you can break yourself.
 
-Every setup here, from local GPU text-to-speech and split-tunnel VPN configs to classroom AI rubrics, documents what actually breaks when you skip a flag or trust a shortcut. Alongside the written guides sit four local browser labs where you can inject bugs into a green test suite, compare cramming against spaced repetition, model quadratic token burn, or test mouse acceleration curves with zero tracking.
+Every setup here, from shared SQLite memory, safe parallel Git merges, and crash-safe outboxes to local GPU text-to-speech, split-tunnel VPN configs, and classroom AI rubrics, documents what actually breaks when you skip a flag or trust a shortcut. All thirty-six guides are available in English, Dutch, and French, and alongside the written guides sit four local browser labs where you can inject bugs into a green test suite, compare cramming against spaced repetition, model quadratic token burn, or test mouse acceleration curves with zero tracking.
 
 Takeaway: do not take any rule here on faith. Pick one habit you rely on today, test it against a real failure case or one of the browser labs, and keep only what survives.

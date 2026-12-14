@@ -232,6 +232,6 @@ Toon aan dat je een taak met een coding agent veilig kan starten, controleren en
 
 - [Tailscale](../guides/tailscale.md) en [Termux](../guides/termux.md) voor `tailscale serve`, loopback-beveiliging en SSH-sleutels.
 - [ProjectState](../workflows/projectstate.md) en [StudyState](../workflows/studystate.md) voor volledige schema's en voorbeelden.
-- [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) `[EN]` als je een commerciële VPN naast Tailscale gebruikt.
-- [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md) `[EN]` en [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) `[EN]` voor lesmateriaal.
+- [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) als je een commerciële VPN naast Tailscale gebruikt.
+- [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md) en [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) voor lesmateriaal.
 - [Veiligheidsgrenzen](../safety/boundaries.md) voordat je een agent aan echte code laat werken.

@@ -83,45 +83,101 @@ plugins:
             Home: Start
             Guides Home: Startpagina
             Conscious Delegation: Bewust delegeren
-            Turtles to Silicon: Turtles to Silicon [EN]
+            Turtles to Silicon: Van prompt tot silicium
             Interactive Labs: Interactieve labs
             All Interactive Labs: Alle interactieve labs
-            Would Your Tests Catch This?: Halen je tests deze fouten eruit? [EN]
-            FSRS-5 Readiness Visualizer: FSRS-5 Readiness Visualizer [EN]
-            Context-Burn & Quota Simulator: Context-Burn & Quota Simulator [EN]
+            Would Your Tests Catch This?: Halen je tests deze fouten eruit?
+            FSRS-5 Readiness Visualizer: FSRS-5-geheugencurves
+            Context-Burn & Quota Simulator: Context- en quotasimulator
             "3D Aim Curve Benchmark (wayland-raw-accel)": "3D Aim Curve Benchmark (wayland-raw-accel) [EN]"
             Diagnose: Diagnose
             AI Workflows & Safety: AI-workflows & Veiligheid
             Workflows: Werkwijzen
-            Wave Orchestration: Wave Orchestration [EN]
-            Safe Parallel Merges & Quarantine: Safe Parallel Merges & Quarantine [EN]
-            Queue Scheduling & Anti-Stall Health: Queue Scheduling & Anti-Stall Health [EN]
-            Weighted Dimension Grading: Weighted Dimension Grading [EN]
-            Reusable Skills: Reusable Skills [EN]
-            Starter Templates & Checklists: Starter Templates & Checklists [EN]
-            Seven Real AI Agent Failure Modes: Seven Real AI Agent Failure Modes [EN]
-            Copy-Paste Prompt Patterns: Copy-Paste Prompt Patterns [EN]
-            Field Prompting Techniques: Field Prompting Techniques [EN]
-            The Correlated Verifier Problem: The Correlated Verifier Problem [EN]
+            ProjectState: ProjectState
+            StudyState: StudyState
+            Wave Orchestration: Parallelle agentbatches
+            Safe Parallel Merges & Quarantine: Veilige parallelle merges & quarantaine
+            Queue Scheduling & Anti-Stall Health: Wachtrijbeheer & vastlopers opsporen
+            Weighted Dimension Grading: Gewogen kwaliteitsbeoordeling
+            Reusable Skills: Herbruikbare skills
+            Starter Templates & Checklists: Startsjablonen & checklists
+            Prompts: Prompts
+            Seven Real AI Agent Failure Modes: Zeven echte foutpatronen bij AI-agents
+            Copy-Paste Prompt Patterns: Kopieerbare promptpatronen
+            Field Prompting Techniques: Korte bijstuurprompts uit de praktijk
+            The Correlated Verifier Problem: Het probleem van gekoppelde controles
             Safety: Veiligheid
             Safety Boundaries: Veiligheidsgrenzen
-            Secret Hygiene & Exports: Secret Hygiene & Exports [EN]
-            Data Isolation & Crash-Safe Outboxes: Data Isolation & Crash-Safe Outboxes [EN]
-            Headless Hyprland Desktop: Headless Hyprland Desktop [EN]
+            Secret Hygiene & Exports: Geheimen beheren & schone exports
+            Data Isolation & Crash-Safe Outboxes: Gegevens scheiden & crashbestendige outbox
+            Headless Hyprland Desktop: Headless Hyprland-bureaublad
             Linux & Local AI: Linux & Lokale AI
             Local AI: Lokale AI
-            Local vs. Cloud Routing: Local vs. Cloud Routing [EN]
-            ROCm Local TTS & VRAM: ROCm Local TTS & VRAM [EN]
-            Zero-Dep MCP Servers: Zero-Dep MCP Servers [EN]
-            Shared SQLite Memory & Session Brief MCP: Shared SQLite Memory & Session Brief MCP [EN]
+            Local vs. Cloud Routing: Lokaal vs. cloud kiezen
+            ROCm Local TTS & VRAM: Lokale TTS op AMD ROCm & VRAM
+            Zero-Dep MCP Servers: MCP-servers in standaard-Python
+            Shared SQLite Memory & Session Brief MCP: Gedeeld SQLite-geheugen via MCP
             Linux & Networking: Linux & Netwerken
-            Mullvad & Tailscale: Mullvad & Tailscale [EN]
-            Backups & Disk Survival: Backups & Disk Survival [EN]
-            Gaming Coexistence & cgroup Isolation: Gaming Coexistence & cgroup Isolation [EN]
+            Mullvad & Tailscale: Mullvad & Tailscale
+            Backups & Disk Survival: Back-ups & schijfbeheer
+            Gaming Coexistence & cgroup Isolation: Gamen & cgroup-isolatie
+            Tailscale: Tailscale
+            Termux: Termux
             Teaching & Setup: Onderwijs & Opstelling
             Student Setup: Studentenopstelling
-            Classroom AI Toolkit: Classroom AI Toolkit [EN]
-            Hands-On Labs & Checklists: Hands-On Labs & Checklists [EN]
+            Classroom AI Toolkit: AI-toolkit voor de klas
+            Hands-On Labs & Checklists: Praktijklabo's & checklists
+        - locale: fr
+          name: Français
+          build: true
+          nav_translations:
+            Home: Accueil
+            Guides Home: Accueil des guides
+            Conscious Delegation: Délégation consciente
+            Turtles to Silicon: Du prompt au silicium
+            Interactive Labs: Labs interactifs
+            All Interactive Labs: Tous les labs interactifs
+            Would Your Tests Catch This?: Vos tests repéreraient-ils ceci ?
+            FSRS-5 Readiness Visualizer: Visualiseur de mémorisation FSRS-5
+            Context-Burn & Quota Simulator: Simulateur de contexte et de quota
+            "3D Aim Curve Benchmark (wayland-raw-accel)": "3D Aim Curve Benchmark (wayland-raw-accel) [EN]"
+            Diagnose: Diagnostic
+            AI Workflows & Safety: Workflows IA & Sécurité
+            Workflows: Workflows
+            ProjectState: ProjectState
+            StudyState: StudyState
+            Wave Orchestration: Orchestration par vagues
+            Safe Parallel Merges & Quarantine: Fusions parallèles sûres & quarantaine
+            Queue Scheduling & Anti-Stall Health: Files d'attente & détection des blocages
+            Weighted Dimension Grading: Évaluation pondérée par critères
+            Reusable Skills: Compétences réutilisables
+            Starter Templates & Checklists: Modèles de départ & checklists
+            Prompts: Prompts
+            Seven Real AI Agent Failure Modes: Sept pannes réelles d'agents IA
+            Copy-Paste Prompt Patterns: Modèles de prompts prêts à l'emploi
+            Field Prompting Techniques: Techniques de pilotage en cours de session
+            The Correlated Verifier Problem: Le problème des vérificateurs corrélés
+            Safety: Sécurité
+            Safety Boundaries: Limites de sécurité
+            Secret Hygiene & Exports: Gestion des secrets & exports propres
+            Data Isolation & Crash-Safe Outboxes: Isolation des données & file d'envoi fiable
+            Headless Hyprland Desktop: Bureau Hyprland sans écran
+            Linux & Local AI: Linux & IA locale
+            Local AI: IA locale
+            Local vs. Cloud Routing: Routage local vs cloud
+            ROCm Local TTS & VRAM: Synthèse vocale locale ROCm & VRAM
+            Zero-Dep MCP Servers: Serveurs MCP sans dépendances
+            Shared SQLite Memory & Session Brief MCP: Mémoire SQLite partagée via MCP
+            Linux & Networking: Linux & Réseau
+            Mullvad & Tailscale: Mullvad & Tailscale
+            Backups & Disk Survival: Sauvegardes & survie du disque
+            Gaming Coexistence & cgroup Isolation: Jeu & isolation cgroup
+            Tailscale: Tailscale
+            Termux: Termux
+            Teaching & Setup: Enseignement & Installation
+            Student Setup: Configuration étudiant
+            Classroom AI Toolkit: Boîte à outils IA pour la classe
+            Hands-On Labs & Checklists: Travaux pratiques & checklists
 
 nav:
   - Home:

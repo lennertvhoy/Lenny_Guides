@@ -25,8 +25,8 @@ Pick the first row whose trigger condition matches your task:
 | Priority | Trigger condition | Delegation verdict | Compute lane |
 | ---: | :--- | :--- | :--- |
 | 1 | Irreversible external action (send, publish, pay, delete unique data) | **Refuse Autonomous Execution** | Human-Only Gate (sanitized local draft max) |
-| 2 | Restricted data (secrets, tokens, PII, regulated work records) | **Refuse Cloud Delegation** | **Lane 1** (Deterministic Scripts) or **Lane 2** (Local GPU Inference) |
-| 3 | Purely deterministic rule (renames, counts, syntax transforms) and not high-stakes | **Delegate (No LLM)** | **Lane 1: Deterministic Scripts** (Python / Bash / Makefile) |
+| 2 | Restricted data (secrets, tokens, **PII** [Personally Identifiable Information], regulated work records) | **Refuse Cloud Delegation** | **Lane 1** (Deterministic Scripts) or **Lane 2** (Local GPU Inference) |
+| 3 | Purely deterministic rule (renames, counts, syntax transforms) and not high-stakes | **Delegate (No LLM [Large Language Model])** | **Lane 1: Deterministic Scripts** (Python / Bash / Makefile) |
 | 4 | You cannot verify the output manually yet (no working **Map**, i.e., mental model of how the system works and breaks; see [Conscious Delegation](../essays/conscious-delegation.md)) | **DIY (Build the Map first)** | Human-Only (AI as concept tutor only) |
 | 5 | High stakes, costly rollback, novel causal debugging, or slow verification | **Co-Do (Human drives)** | **Lane 4: Frontier Model** + Independent Verifier |
 | 6 | Reversible, repeatable, fast to verify via tests or `git diff` | **Delegate and Supervise** | **Lane 3: Cheap Bulk Worker** + Independent Verifier |
@@ -36,8 +36,8 @@ Pick the first row whose trigger condition matches your task:
 | Lane | Use for | Safeguards |
 | :--- | :--- | :--- |
 | **1. Deterministic Scripts** | Inventories, file sweeps, counting, sorting, regex, YAML/JSON checks, local search | Zero LLM tokens. Compute all counts and totals in code after worker labeling. |
-| **2. Local GPU Inference** | Low-latency TTS, offline/private drafting (Ollama/`llama.cpp`), local OCR | Zero API cost and no cloud telemetry; enforce VRAM admission guards on shared GPUs. |
-| **3. Cheap Bulk Worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (`-20%` input), pass names/paths only, never secrets or PII. |
+| **2. Local GPU Inference** | Low-latency **TTS** (text-to-speech), offline/private drafting via **Ollama** or **`llama.cpp`** (local open-weight LLM runners), local **OCR** (optical character recognition) | Zero API cost and no cloud telemetry; enforce **VRAM** (GPU video memory) admission guards on shared GPUs. |
+| **3. Cheap Bulk Worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated **MCP** (Model Context Protocol, a standard for connecting AI tools to local data and functions) schemas (`-20%` input), pass names/paths only, never secrets or PII. |
 | **4. Frontier Model** | Architecture, causal debugging, UI polish, teaching design | Keep high reasoning enabled; cap session length mechanically instead of downgrading reasoning depth. |
 | **Verification Stage: Independent Verifier** | Closing slices and validating worker or frontier outputs | Separate context from the producer; inspects diffs, artifacts, and real command outputs only. |
 
@@ -58,13 +58,13 @@ flowchart TD
 
 ## When local GPU inference beats cloud APIs
 
-- **Low-latency local speech and audio:** Streaming a 2B neural TTS model (`VoxCPM2`, with `kv_cache=1024`, shortening the attention key-value cache buffer from 8192 to 1024 tokens) on a 16 GB AMD GPU reaches **0.1–0.35 s** time-to-first-audio with zero API cost, zero cloud telemetry, and full offline support for classroom sessions (see [ROCm Local TTS & VRAM](rocm-local-tts-and-vram.md)).
+- **Low-latency local speech and audio:** Streaming a 2B neural TTS model (`VoxCPM2`, with `kv_cache=1024`, shortening the attention key-value cache buffer from 8192 to 1024 tokens) on a 16 GB AMD GPU reaches **0.1–0.35 s** time-to-first-audio with zero API cost, zero cloud telemetry, and full offline support for classroom sessions (see [ROCm Local TTS & VRAM](rocm-local-tts-and-vram.md), covering **ROCm**, AMD's open-source GPU compute stack).
 - **Privacy-sensitive and offline drafting:** Running current quantized local models through Ollama or `llama.cpp` (such as Qwen2.5-Coder or Llama 3.x families, sized to your VRAM) plus local OCR keeps sensitive files off third-party APIs and keeps drafts moving when cloud quotas hit a 90% hold.
 - **Zero-token search and frame gating:** Local SQLite **FTS5** (SQLite's built-in full-text search engine) searches thousands of documentation chunks in **~60 ms**, and perceptual or MD5 image hashing skips redundant vision calls when a screen has not changed.
 
 ## When frontier cloud models are irreplaceable
 
-- **Causal debugging and architecture:** Tracing multi-process race conditions, cgroup deadlocks, or cross-module design trade-offs where cheap models guess plausible patches instead of finding root causes.
+- **Causal debugging and architecture:** Tracing multi-process race conditions, **`cgroup`** (Linux control group) deadlocks, or cross-module design trade-offs where cheap models guess plausible patches instead of finding root causes.
 - **High-craft UI, slides, and pedagogy:** Work requiring strong visual hierarchy, clean narrative flow, or careful learner progression.
 - **Independent artifact verification:** Running a separate high-reasoning verifier that reads **only** diffs, files, and command outputs rather than trusting the producer's summary.
 
@@ -73,7 +73,7 @@ flowchart TD
 When you need top-tier architectural judgment without paying the multi-turn tool-loop and MCP schema tax, split the review into three steps (**Pre-Digest -> Isolate -> Verify**):
 
 1. **Pre-digest locally:** Use a deterministic script or cheap worker to compress structure, measured metrics, constraints, and open trade-offs into one sanitized brief (zero secrets, PII, internal paths, or private repo names).
-2. **Isolate in an empty directory:** Invoke your max-reasoning CLI (for example, `codex exec`) as a single read-only, ephemeral call inside a fresh `mktemp -d` folder with user configs and repo checks disabled (`codex exec --ignore-user-config --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR"`).
+2. **Isolate in an empty directory:** Invoke your max-reasoning **CLI** (command-line interface, for example `codex exec`) as a single read-only, ephemeral call inside a fresh `mktemp -d` folder with user configs and repo checks disabled (`codex exec --ignore-user-config --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR"`).
 3. **Verify against real code locally:** Hand the resulting advice back to your local coding agent to check every assumption, symbol, and constraint against the actual repository before editing anything.
 
 In measured runs, **3 full architectural consultations cost ~1% of a 5-hour window and ~1% of a weekly window combined (~8.5k to 9k tokens per call)** with zero repo or MCP exposure, compared to burning **15% to 30%** of a rolling window when a max-reasoning model runs live tool loops inside a repository. See [Field Prompting Techniques (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) for the copy-paste move.
@@ -93,7 +93,7 @@ In measured runs, **3 full architectural consultations cost ~1% of a 5-hour wind
 | **Strip unrelated MCP tools per worker** | Exposing desktop-automation schemas added ~3k tokens/turn (**14.8k vs 11.9k**, **20% waste**) and widened blast radius. |
 | **Session-size guard (`120` turns or `6M` fresh input)** | Cuts the `408:1` transcript-resending tax without downgrading reasoning depth. |
 | **Single-source model manifest (`models.yaml`)** | Eliminates hardcoded model IDs scattered across scripts (prevented `110` model-unavailable failures/day after a provider rename). |
-| **Two-timestamp quota freshness + 60%/90% gates** | Computes staleness from the older of the provider fetch timestamp and the local cache update timestamp; readings `>30 min` old report `STALE`/`unknown`, never a fake `0%`. |
+| **Two-timestamp quota freshness + 60% / 70% / 90% gates** | Computes staleness from the older of the provider fetch timestamp and the local cache update timestamp; readings `>30 min` old report `STALE`/`unknown`, never a fake `0%`. Speculative multi-pane fan-outs pause at 60%, general backlog shifts to Tight at 70%, and all new spawns hit a hard hold at 90%. |
 | **Deterministic counting in code** | Workers assign semantic labels; Python or Bash computes every sum, sort, and total. |
 | **Zero-tool isolated frontier consult** | Cuts architectural reviews from **15–30%** of a rolling window down to **~8.5–9k tokens/call**. |
 
@@ -104,8 +104,8 @@ Single-source model manifest pattern (`models.yaml`):
 ```yaml
 # Read by wrapper scripts so model renames touch one file, not 20 scripts
 workers:
-  bulk_model: "<cheap-bulk-model-id>"
-  bulk_effort: low
+  model: "<cheap-bulk-model-id>"
+  effort: low
 
 verifier:
   model: "<frontier-verifier-model-id>"
@@ -152,14 +152,14 @@ codex exec \
 
 ## Copy-Paste Prompt Templates
 
-Use these prompts to keep model routing centralized and isolate expensive frontier consultations (see also [Queue Scheduling & Anti-Stall Guards](../workflows/queue-scheduling-and-anti-stall.md) for scheduling multi-worker waves cleanly).
+Replace the text inside `[square brackets]` with your own repository path, manifest path, or design question before pasting (see also [Queue Scheduling & Anti-Stall Guards](../workflows/queue-scheduling-and-anti-stall.md) for scheduling multi-worker waves cleanly).
 
 ### Centralize Model Config & Quotas
 
 ```text
-Audit this repository for hardcoded LLM model IDs and unguarded fan-out loops.
-1. List every script or config that hardcodes a model name, and consolidate them into one `models.yaml` manifest separating cheap bulk workers from frontier verifiers.
-2. Add a pre-launch quota check that reads real provider usage telemetry, treats readings older than 30 minutes as `STALE` (never `0%`), and holds new worker spawns at 90% of any rolling window.
+Audit [repository path] for hardcoded LLM model IDs and unguarded fan-out loops.
+1. List every script or config that hardcodes a model name, and consolidate them into one [manifest path, e.g., models.yaml] manifest separating cheap bulk workers (`workers.model`, `workers.effort`) from frontier verifiers (`verifier.model`, `verifier.effort`).
+2. Add a pre-launch quota check that reads real provider usage telemetry, treats readings older than 30 minutes as `STALE` (never `0%`), pauses speculative multi-pane fan-outs at 60%, shifts general backlog to Tight at 70%, and holds new worker spawns at 90% of any rolling window.
 3. Ensure every non-interactive CLI worker invocation closes stdin (`< /dev/null`) and computes counts or totals in Python/Bash rather than in model prose.
 Show the diff and run a syntax and smoke test on the updated scripts.
 ```
@@ -167,7 +167,7 @@ Show the diff and run a syntax and smoke test on the updated scripts.
 ### Prep a Zero-Tool Second Opinion
 
 ```text
-Compress our current architectural question into a single sanitized brief under 400 words so we can run a zero-tool, read-only max-reasoning consultation in an empty temporary directory:
+Compress our current architectural question ([architectural question or decision]) into a single sanitized brief under 400 words so we can run a zero-tool, read-only max-reasoning consultation in an empty temporary directory:
 1. State the exact problem, interface contracts, measured numbers, and hard constraints.
 2. List the two or three candidate designs and the specific trade-offs we need judged.
 3. Strip all secrets, PII (Personally Identifiable Information), internal hostnames, local home paths, and private repo names.

@@ -5,11 +5,12 @@ description: Build a zero-dependency Python 3.11+ SQLite FTS5 indexer and stdio 
 
 # Shared SQLite Memory MCP Server
 
-Give every AI coding tool on your machine one local, read-only searchable memory backed by SQLite FTS5 (Full-Text Search version 5) and exposed over MCP (Model Context Protocol, a standard JSON-RPC protocol for connecting AI tools to local data and functions).
+Give every AI coding tool on your machine one local, read-only searchable memory backed by SQLite FTS5 (Full-Text Search version 5) and exposed over MCP (Model Context Protocol, a standard JSON-RPC, or JavaScript Object Notation Remote Procedure Call, protocol for connecting AI tools to local data and functions).
 
 !!! info "Scope and prerequisites"
     - **Operating systems:** Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
-    - **Runtime:** Python 3.11+ using the standard library only (zero `pip` installs, zero external servers).
+    - **Runtime and tools:** Python 3.11+ using the standard library only (zero `pip` installs, zero external servers), built with SQLite FTS5 support (`python3 -c "import sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(x)')"`), plus `git`, the `sqlite3` CLI (Command-Line Interface), and `strings` (GNU `binutils` on Linux or Xcode Command Line Tools on macOS) for post-delete verification.
+    - **macOS Python path note:** macOS ships `/usr/bin/python3` as Python 3.9, which cannot run 3.11+ type syntax. Resolve your Python 3.11+ binary first (`PY3="$(command -v python3)" && "$PY3" --version`) and substitute that absolute path in the four MCP client configs below.
     - **Supported clients:** Claude Code, OpenAI Codex CLI, Gemini CLI, OpenCode, or any MCP client supporting `stdio` (standard input/output) transport.
     - **Storage:** One local `0600` (owner read/write only) SQLite file per trust domain.
 
@@ -24,10 +25,12 @@ Without a shared local index, two predictable failures happen:
 
 ## What actually works
 
-Index only the compact, high-signal plain-text files you already maintain (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `README.md`, `SKILL.md`, runbooks, and closed decision logs) into a single local SQLite FTS5 database, then expose two lean read-only tools over a `stdio` JSON-RPC 2.0 (JavaScript Object Notation Remote Procedure Call) MCP server:
+Index only the compact, high-signal plain-text files you already maintain (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `README.md`, `SKILL.md`, runbooks, closed decision logs, and Git commits tagged with an ADR, or Architecture Decision Record) into a single local SQLite FTS5 database, then expose two lean read-only tools over a `stdio` JSON-RPC 2.0 MCP server:
 
-- `search(query, limit)`: returns ranked FTS5 snippets with source file paths and section headings.
+- `search(query, limit)`: returns FTS5 snippets ranked by BM25 (a standard relevance-ranking score for full-text search) with source file paths and section headings.
 - `brief(project)`: returns a hard-capped project summary (`<= 5 KB`, or 5,120 bytes) combining the project overview, current state, and recent decisions.
+
+Two SQLite pragmas keep concurrent reads and writes safe: **WAL** (Write-Ahead Logging, which lets multiple readers query while the indexer commits) and **`busy_timeout`** (how many milliseconds SQLite waits for a write lock before returning an error).
 
 ```mermaid
 flowchart LR
@@ -40,7 +43,7 @@ flowchart LR
 
 ### 1. Minimal SQLite FTS5 schema and indexer
 
-Save this script as `~/.local/bin/index_memory.py` and make it executable (`chmod +x ~/.local/bin/index_memory.py`). It indexes your chosen workspace roots, enforces `0600` file permissions, enables WAL (Write-Ahead Logging) mode so readers never block writers, and skips hidden secret files automatically.
+Create `~/.local/bin` first (`mkdir -p ~/.local/bin`), verify that your repository root exists (for example `~/Projects`), then save this script as `~/.local/bin/index_memory.py` and make it executable (`chmod +x ~/.local/bin/index_memory.py`). It indexes your chosen workspace roots, enforces `0600` file permissions, enables WAL mode so readers never block writers, and skips hidden secret files automatically.
 
 ```python
 #!/usr/bin/env python3
@@ -135,7 +138,7 @@ def should_index(path: Path) -> bool:
 
 
 def recent_git_decisions(repo_dir: Path) -> str:
-    """Extract recent commits tagged with 'decision:' or 'ADR' from Git history."""
+    """Extract recent commits tagged with 'decision:' or 'ADR' (Architecture Decision Record)."""
     if not (repo_dir / ".git").exists():
         return ""
     try:
@@ -147,7 +150,8 @@ def recent_git_decisions(repo_dir: Path) -> str:
                 "log",
                 "-n",
                 "30",
-                "--grep=decision\\|ADR\\|Decision",
+                "--extended-regexp",
+                "--grep=decision|ADR",
                 "--regexp-ignore-case",
                 "--format=%cs %h %s",
             ],
@@ -169,64 +173,65 @@ def index_roots(conn: sqlite3.Connection, roots: list[Path]) -> tuple[int, int]:
         if not root.exists():
             continue
 
-        # Index closed Git decision commits per repository
-        for git_dir in root.rglob(".git"):
-            if any(part in SKIP_PARTS - {".git"} for part in git_dir.parts):
-                continue
-            repo_dir = git_dir.parent
-            decisions = recent_git_decisions(repo_dir)
-            if decisions:
-                vpath = f"{repo_dir}/__git_decisions__"
-                seen_paths.add(vpath)
-                digest = hashlib.sha256(decisions.encode("utf-8")).hexdigest()
-                row = conn.execute("SELECT sha256 FROM docs WHERE path = ?", (vpath,)).fetchone()
-                if not row or row[0] != digest:
-                    conn.execute(
-                        """
-                        INSERT INTO docs(path, project, kind, sha256, mtime, body)
-                        VALUES (?, ?, 'git-decision', ?, ?, ?)
-                        ON CONFLICT(path) DO UPDATE SET
-                            project=excluded.project, kind=excluded.kind,
-                            sha256=excluded.sha256, mtime=excluded.mtime, body=excluded.body
-                        """,
-                        (vpath, repo_dir.name, digest, time.time(), decisions),
-                    )
-                    updated += 1
+        # Walk once per root, pruning heavy/ignored directories in-place
+        for dirpath, dirs, filenames in os.walk(root):
+            current_dir = Path(dirpath)
+            if (current_dir / ".git").exists():
+                decisions = recent_git_decisions(current_dir)
+                if decisions:
+                    vpath = f"{current_dir}/__git_decisions__"
+                    seen_paths.add(vpath)
+                    digest = hashlib.sha256(decisions.encode("utf-8")).hexdigest()
+                    row = conn.execute("SELECT sha256 FROM docs WHERE path = ?", (vpath,)).fetchone()
+                    if not row or row[0] != digest:
+                        conn.execute(
+                            """
+                            INSERT INTO docs(path, project, kind, sha256, mtime, body)
+                            VALUES (?, ?, 'git-decision', ?, ?, ?)
+                            ON CONFLICT(path) DO UPDATE SET
+                                project=excluded.project, kind=excluded.kind,
+                                sha256=excluded.sha256, mtime=excluded.mtime, body=excluded.body
+                            """,
+                            (vpath, current_dir.name, digest, time.time(), decisions),
+                        )
+                        updated += 1
 
-        # Index target Markdown and YAML files
-        for path in root.rglob("*"):
-            if not path.is_file() or not should_index(path):
-                continue
-            try:
-                stat = path.stat()
-                if stat.st_size > MAX_FILE_BYTES:
+            dirs[:] = [d for d in dirs if d not in SKIP_PARTS]
+
+            for fname in filenames:
+                path = current_dir / fname
+                if not path.is_file() or not should_index(path):
                     continue
-                body = path.read_text(encoding="utf-8", errors="ignore")
-            except OSError:
-                continue
+                try:
+                    stat = path.stat()
+                    if stat.st_size > MAX_FILE_BYTES:
+                        continue
+                    body = path.read_text(encoding="utf-8", errors="ignore")
+                except OSError:
+                    continue
 
-            spath = str(path)
-            seen_paths.add(spath)
-            rel = path.relative_to(root)
-            project = rel.parts[0] if len(rel.parts) > 1 else root.name
-            kind = path.name.lower()
-            digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+                spath = str(path)
+                seen_paths.add(spath)
+                rel = path.relative_to(root)
+                project = rel.parts[0] if len(rel.parts) > 1 else root.name
+                kind = path.name.lower()
+                digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
 
-            row = conn.execute("SELECT sha256 FROM docs WHERE path = ?", (spath,)).fetchone()
-            if row and row[0] == digest:
-                continue
+                row = conn.execute("SELECT sha256 FROM docs WHERE path = ?", (spath,)).fetchone()
+                if row and row[0] == digest:
+                    continue
 
-            conn.execute(
-                """
-                INSERT INTO docs(path, project, kind, sha256, mtime, body)
-                VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT(path) DO UPDATE SET
-                    project=excluded.project, kind=excluded.kind,
-                    sha256=excluded.sha256, mtime=excluded.mtime, body=excluded.body
-                """,
-                (spath, project, kind, digest, stat.st_mtime, body),
-            )
-            updated += 1
+                conn.execute(
+                    """
+                    INSERT INTO docs(path, project, kind, sha256, mtime, body)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(path) DO UPDATE SET
+                        project=excluded.project, kind=excluded.kind,
+                        sha256=excluded.sha256, mtime=excluded.mtime, body=excluded.body
+                    """,
+                    (spath, project, kind, digest, stat.st_mtime, body),
+                )
+                updated += 1
 
     # Prune deleted source files from the index
     existing = {r[0] for r in conn.execute("SELECT path FROM docs").fetchall()}
@@ -258,12 +263,17 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-Run your first index build:
+Run your first index build (replace `~/Projects` with your own repository root if different):
 
 ```bash
+mkdir -p ~/.local/bin
+ls -d ~/Projects  # Confirm your repo root exists
 chmod +x ~/.local/bin/index_memory.py
 ~/.local/bin/index_memory.py --db ~/.local/share/agent-memory/personal.db ~/Projects
 ```
+
+!!! note "Always pass all roots you want kept in that database"
+    `index_memory.py` prunes any indexed document not seen during the current run. If you normally index both `~/Projects` and `~/Notes` into `personal.db`, passing only `~/Projects` on a later run will remove the `~/Notes` rows from the index.
 
 ### 2. Zero-dependency `stdio` MCP server (`search` and `brief`)
 
@@ -281,7 +291,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-DB_PATH = Path(os.environ.get("MEMORY_DB_PATH", "~/.local/share/agent-memory/personal.db")).expanduser()
+DB_PATH = Path(os.environ.get("MEMORY_DB_PATH", "~/.local/share/agent-memory/personal.db")).expanduser().resolve()
 MAX_BRIEF_BYTES = 5120  # Hard 5 KB cap
 
 TOOLS = [
@@ -314,14 +324,14 @@ TOOLS = [
 def open_ro() -> sqlite3.Connection:
     if not DB_PATH.is_file():
         raise FileNotFoundError(f"Memory DB not found: {DB_PATH}")
-    conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, timeout=5.0)
+    conn = sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro", uri=True, timeout=5.0)
     conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
 
 def safe_fts_query(raw: str) -> str:
     """Quote tokens so punctuation like hyphens or dots never trigger FTS5 syntax errors."""
-    tokens = re.findall(r"[A-Za-z0-9_./-]+", raw)
+    tokens = re.findall(r"[\w./-]+", raw)
     if not tokens:
         return ""
     return " AND ".join(f'"{t}"' for t in tokens[:12])
@@ -407,6 +417,8 @@ def handle(req: dict) -> dict | None:
         }
     if method == "notifications/initialized":
         return None
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
     if method == "tools/call":
@@ -432,7 +444,14 @@ def main() -> int:
     for line in sys.stdin:
         if not line.strip():
             continue
-        resp = handle(json.loads(line))
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError:
+            err = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+            sys.stdout.write(json.dumps(err) + "\n")
+            sys.stdout.flush()
+            continue
+        resp = handle(req)
         if resp is not None:
             sys.stdout.write(json.dumps(resp) + "\n")
             sys.stdout.flush()
@@ -445,7 +464,7 @@ if __name__ == "__main__":
 
 ### 3. Register once across all four AI coding CLIs
 
-Always use absolute paths for both `python3` and `memory_mcp.py` so GUI launchers and non-interactive sessions never fail on a stripped `PATH`. Replace `/path/to/home` with your actual home directory (`echo "$HOME"`).
+Always use absolute paths for both `python3` and `memory_mcp.py` so GUI launchers and non-interactive sessions never fail on a stripped `PATH`. Replace `/path/to/home` with your actual home directory (`echo "$HOME"`). On macOS (or anywhere `/usr/bin/python3` is older than 3.11), resolve your Python 3.11+ binary first with `PY3="$(command -v python3)" && "$PY3" --version` and use that path instead of `/usr/bin/python3`.
 
 **Claude Code** (via CLI or `~/.claude.json`):
 
@@ -539,9 +558,12 @@ VACUUM;
 PRAGMA wal_checkpoint(TRUNCATE);
 SQL
 
-# Verify the deleted string is physically gone from the database and WAL files
+# Replace sensitive-substring with the actual leaked token or phrase you removed
 strings "$DB" "${DB}-wal" "${DB}-shm" 2>/dev/null | grep -F "sensitive-substring" || echo "CLEAN: substring not present"
 ```
+
+!!! note "Paths containing quotes or special characters"
+    If `BAD_PATH` may contain single quotes or untrusted characters, avoid shell interpolation into SQL. Pass it as a bound parameter via Python (`conn.execute("DELETE FROM docs WHERE path = ?", (bad_path,))`) or SQLite CLI `.param set :p "$BAD_PATH"` before running `DELETE FROM docs WHERE path = :p;`.
 
 !!! warning "Always checkpoint WAL after VACUUM"
     When SQLite runs in WAL mode, old frames can linger in `memory.db-wal` until a `TRUNCATE` checkpoint finishes. Always run `PRAGMA wal_checkpoint(TRUNCATE);` right after `VACUUM;` and re-check with `strings`.
@@ -559,6 +581,10 @@ Never index employer documentation, student data, or client records into your pe
 | Deleted secret still visible via `strings` | SQLite freelist or uncheckpointed `-wal` file | Run `DELETE`, `INSERT INTO docs_fts(docs_fts) VALUES('rebuild')`, `PRAGMA secure_delete = ON`, `VACUUM`, and `PRAGMA wal_checkpoint(TRUNCATE)`. |
 | MCP server works in terminal, fails in IDE | Non-interactive host lacks virtualenv or `~/.local/bin` on `PATH` | Register absolute paths (`/usr/bin/python3` and full script path) plus explicit `MEMORY_DB_PATH` in client config. |
 | `brief()` cuts off important context | `README.md` is huge and crowds out `STATE.yaml` | Keep `STATE.yaml` under 2 KB and rank `PROJECT.md` + `STATE.yaml` ahead of `README.md` in `priority`. |
+| `SyntaxError` or `TypeError` on macOS (`dict \| None` or `list[str]`) | Client launched Apple's system `/usr/bin/python3` (Python 3.9) | Resolve Python 3.11+ via `PY3="$(command -v python3)" && "$PY3" --version` (for example `/opt/homebrew/bin/python3`) and substitute that path in all four MCP configs. |
+| `sqlite3.OperationalError: attempt to write a readonly database` in WAL mode | SQLite cannot create or map the `-shm` shared-memory file in a read-only directory | Keep the DB's parent directory writable by your user (while keeping the connection `mode=ro`), or checkpoint and switch to `PRAGMA journal_mode = DELETE;` before mounting a directory read-only. |
+
+For the architecture rules behind keeping shared memory small and plain-text across tools, see Chapter 2 (*Files & Shared Memory*) of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch2).
 
 ## Copy-paste prompt templates
 
@@ -588,6 +614,8 @@ Keep all four files strictly factual and grounded in what exists in the reposito
 
 ### 3. Build a `<= 6 KB` post-compaction hook
 
+Compaction is when an AI session summarizes or trims older conversation turns to stay inside its context window. A compact recovery hook re-injects verified repo state right after compaction.
+
 ```text
 Write a small executable hook script `post-compact-brief.py` (Python stdlib only) that
 calls our local SQLite memory DB for the current repository name and prints a recovery
@@ -599,9 +627,42 @@ summary strictly <= 6,144 bytes containing:
 Include a test verifying the output never exceeds 6,144 bytes even on a 50 KB STATE.yaml.
 ```
 
+### 4. Audit and scrub leaked strings across SQLite FTS5 and WAL files
+
+Paste after removing a secret, private note, or accidental paste from source files to verify it is purged from raw database bytes; replace `[database path]`, `[source directories]`, and `[canary or redacted string]`.
+
+```text
+Audit our local SQLite memory index at [database path] fed by [source directories] to confirm that [canary or redacted string] is completely absent from both query results and raw disk bytes.
+1. Re-index from clean source files, rebuild the FTS5 index (`INSERT INTO docs_fts(docs_fts) VALUES('rebuild')`), run `PRAGMA wal_checkpoint(TRUNCATE);`, and run `VACUUM;`.
+2. Scan the raw binary bytes of `[database path]`, `[database path]-wal`, and `[database path]-shm` for `[canary or redacted string]` (case-insensitive) and print exact match counts (must be 0).
+3. Add a unit test using a synthetic canary token that proves deleting a file without rebuild + checkpoint + VACUUM leaves bytes behind, and running the cleanup removes every occurrence.
+```
+
+### 5. Run a cross-CLI MCP wiring and latency smoke test
+
+Paste after registering a local memory MCP server across multiple coding CLIs to verify every client connects cleanly without hanging on `stdin` (standard input); replace `[MCP server command]`, `[configured CLI list, e.g., Claude Code, Codex, Gemini CLI, OpenCode]`, and `[test query]`.
+
+```text
+Wiring test only (do not edit product code): verify that our local SQLite memory MCP server started via `[MCP server command]` works cleanly across [configured CLI list, e.g., Claude Code, Codex, Gemini CLI, OpenCode].
+1. Send one JSON-RPC `initialize`, `tools/list`, and `tools/call` request for query `[test query]` with stdin closed after input, measuring wall-clock latency in milliseconds.
+2. Verify each CLI config file points to the exact same command, uses read-only flags where supported, and prints zero stderr noise on stdout.
+3. Return a compact table (CLI, config path, status PASS/FAIL, latency ms, top result path) and fix only broken registration paths if any fail.
+```
+
+### 6. Reconstruct prior project history across local files and Git before restarting
+
+Paste when picking up an older project or forgotten repo layout across multiple sessions so the agent mines disk history instead of guessing; replace `[project or topic keyword]`, `[database path]`, `[workspace root]`, and `[handoff file path]`.
+
+```text
+Before making any code edits, reconstruct the verified history of [project or topic keyword] using our local SQLite memory DB at [database path] and Git history under [workspace root].
+1. Query the index and `git log --oneline -n 30` across matching repos to locate the active branch, last verified commit, abandoned experiments, and open decisions.
+2. Separate verified facts on disk from stale or superseded drafts; cite exact file paths and commit hashes for every claim.
+3. Write a concise recovery brief (under 80 lines) to [handoff file path] listing: current working state, dead ends already tried, open blockers, and the single smallest next step.
+```
+
 ## Further reading
 
-- [Governing AI Agents, Chapter 2: Shared Memory](https://lennertvhoy.github.io/governing-ai-agents/#ch2)
-- [Zero-Dependency Python MCP Bridge (krita-mcp Case Study)](building-zero-dep-mcp-servers.md)
+- [Governing AI Agents, Chapter 2: Shared Memory](https://lennertvhoy.github.io/governing-ai-agents/#ch2) (companion guide on governing autonomous coding agents)
+- [Zero-Dependency Python MCP Bridge (krita-mcp Case Study)](building-zero-dep-mcp-servers.md) (`krita-mcp` is an open-source MCP server bridging AI tools to the Krita digital painting app)
 - [Data Isolation and Crash-Safe Outbox](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation)
 - [ProjectState: Repo-Native State Management](../workflows/projectstate.md)

@@ -7,24 +7,24 @@ translation_key: labs-and-demos
 
 # Interactieve labs
 
-Vier interactieve browsertools om concrete praktijkvragen live te testen. Ze draaien volledig lokaal in je browser, zonder backend en zonder tracking. De labs zelf zijn in het Engels (`[EN]`); op de [Engelstalige overzichtspagina](https://lennertvhoy.github.io/Lenny_Guides/interactive/) `[EN]` vind je ook een korte Engelstalige audiogids bij alle vier de labs.
+Vier interactieve browsertools om concrete praktijkvragen live te testen. Ze draaien volledig lokaal in je browser, zonder backend en zonder tracking. De drie ingebouwde labpagina's hebben volledige Nederlandstalige uitleg (de externe 3D-muisbenchmark is Engelstalig); op de [Engelstalige overzichtspagina](https://lennertvhoy.github.io/Lenny_Guides/interactive/) `[EN]` vind je ook een korte Engelstalige audiogids bij alle vier de labs.
 
 ---
 
 <div class="almanac-lab-grid">
   <a class="almanac-lab-card" href="mutation-testing-lab/">
-    <span class="almanac-lab-kicker">Lab 01 · Mutatietesten [EN]</span>
+    <span class="almanac-lab-kicker">Lab 01 · Mutatietesten</span>
     <span class="almanac-lab-title">Halen je tests deze fouten eruit?</span>
     <span class="almanac-lab-desc">Test 10 assertions tegen 8 ingebouwde randgevalbugs in twee geldige RFC-4180 CSV-exporters (de CSV-standaard), inclusief een te strakke byte-check, en zie live welke zwakke tests toch groen blijven.</span>
   </a>
   <a class="almanac-lab-card" href="fsrs-readiness-visualizer/">
-    <span class="almanac-lab-kicker">Lab 02 · Gespreid herhalen [EN]</span>
-    <span class="almanac-lab-title">FSRS-5 Readiness Visualizer</span>
+    <span class="almanac-lab-kicker">Lab 02 · Gespreid herhalen</span>
+    <span class="almanac-lab-title">FSRS-5-geheugencurves</span>
     <span class="almanac-lab-desc">Zet blokken rechtstreeks naast gespreid herhalen op examendag, verken FSRS-5-geheugencurves tot 365 dagen vooruit en test strenge controles op echte beheersing.</span>
   </a>
   <a class="almanac-lab-card" href="context-burn-simulator/">
-    <span class="almanac-lab-kicker">Lab 03 · Tokens &amp; quotum [EN]</span>
-    <span class="almanac-lab-title">Context-Burn &amp; Quota Simulator</span>
+    <span class="almanac-lab-kicker">Lab 03 · Tokens &amp; quotum</span>
+    <span class="almanac-lab-title">Context- en quotasimulator</span>
     <span class="almanac-lab-desc">Zie waarom lange chats kwadratisch duurder worden, vergelijk API-kosten per token met abonnementsquota en test herstarts na 120 beurten.</span>
   </a>
   <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
@@ -39,4 +39,4 @@ Vier interactieve browsertools om concrete praktijkvragen live te testen. Ze dra
 ## Verder lezen
 
 - **Probleem oplossen:** [Probleem diagnosticeren](../diagnostics/index.md) · [StudyState](../workflows/studystate.md) · [Bewust delegeren](../essays/conscious-delegation.md)
-- **Engelstalige verdieping:** [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) `[EN]` · [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) `[EN]` · [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md) `[EN]` · [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) `[EN]` · [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
+- **Verdieping:** [Het probleem van gekoppelde controles](../prompts/correlated-verifier-problem.md) · [Zeven echte foutpatronen bij AI-agents](../prompts/agent-failure-modes.md) · [Lokaal vs. cloud kiezen](../local-ai/local-vs-cloud-routing.md) · [AI-toolkit voor de klas](../teaching/classroom-ai-toolkit.md) · [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`

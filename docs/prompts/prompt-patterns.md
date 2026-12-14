@@ -5,10 +5,10 @@ description: Copy-paste prompt templates and concrete before/after prompt diffs 
 
 # Copy-Paste Prompt Patterns
 
-Reusable prompt templates and concrete **before/after diffs** for repo-first coding agents, built to prevent sycophancy, scope drift, and unverified "done" claims across CLI and chat workflows.
+Reusable prompt templates and concrete **before/after diffs** for repo-first coding agents, built to prevent sycophancy, scope drift, and unverified "done" claims across **CLI** (command-line interface) and chat workflows.
 
 !!! tip "Looking for live mid-session steering moves?"
-    Use this page when starting a **slice** (a small, self-contained deliverable), subagent, or audit with a formal **Turn-0** contract (the opening prompt that frames a session). For short 10 to 35 word mid-session steering moves mined from 129 real sessions, see **[Field Prompting Techniques](field-prompting-techniques.md)**.
+    Use this page when starting a **slice** (a small, self-contained deliverable), subagent, or audit with a formal **Turn-0** contract (the opening prompt that frames a session). For 16 short 10 to 35 word mid-session steering moves mined from 129 real sessions plus a 966-prompt follow-up across four CLIs, see **[Field Prompting Techniques](field-prompting-techniques.md)**.
 
 ## Problem
 
@@ -56,14 +56,14 @@ For the measured failure data behind these patterns, see [Seven Real AI Agent Fa
 + Final status must be `validated` or `failed` (never `accepted`; a human decides acceptance).
 ```
 
-*Observed difference:* Eliminates sycophantic `"LGTM!"` replies and forces every claim to cite a command or file on disk.
+*Observed difference:* Eliminates sycophantic `"LGTM!"` ("Looks Good To Me") replies and forces every claim to cite a command or file on disk.
 
 ---
 
 ## Copy-Paste Pattern Library
 
 !!! info "How to use these templates"
-    Before sending any prompt, replace placeholders inside `[square brackets]` (or `<angle brackets>` in Patterns 1 to 7) with your own repository paths, commands, or error logs. Each template is self-contained and works in any **CLI** (command-line interface) or chat coding agent without custom wrappers. For the full 55-template index organized across all nine chapters, see the [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library).
+    Before sending any prompt, replace placeholders inside `[square brackets]` with your own repository paths, commands, or error logs. Each template is self-contained and works in any CLI or chat coding agent without custom wrappers. For the full 65-template index organized across all nine chapters, see the [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library).
 
 | Situation | Pattern | Primary guard |
 |---|---|---|
@@ -82,6 +82,8 @@ For the measured failure data behind these patterns, see [Seven Real AI Agent Fa
 | Splitting one feature into two parallel streams | [13. Contract-First Split Into Two Worktrees](#13-contract-first-split-into-two-worktrees) | Locks `docs/contract.md` and disjoint file lists |
 | Merging 2+ finished parallel branches safely | [14. Converge Parallel Agent Streams Safely](#14-converge-parallel-agent-streams-safely) | Runs 5-step integration and semantic-drift test |
 | Stress-testing a builder's finished diff | [15. Builder / Breaker Adversarial Pair](#15-builder-breaker-adversarial-pair) | Zero-history breaker writes failing repro tests |
+| Watching logs/tests live beside a builder | [Wave Orchestration #5: Read-Only Sidecar Pane](../workflows/wave-orchestration.md#5-run-a-read-only-sidecar-pane) | Flags out-of-scope edits without merge conflicts |
+| Passing multi-stage work across fresh sessions | [Wave Orchestration #6: Staged Relay Handoff](../workflows/wave-orchestration.md#6-staged-relay-handoff-via-disk-artifacts) | Passes verified disk artifacts between short stages |
 | Resetting a long or looping thread cleanly | [16. Clean ~Turn-100 Reset & Permission-Safe Handoff](#16-clean-turn-100-reset-permission-safe-handoff) | Drops dead guesses and keeps external permissions explicit |
 | Preventing an agent from repeating a bug | [17. Turn a Mistake Into a Permanent Rule](#17-turn-a-mistake-into-a-permanent-rule) | Turns one-off fixes into durable guardrails |
 | Proving green tests actually catch bugs | [18. Test Runner & Mutation Check](#18-test-runner-mutation-check) | Catches skipped test files and weak assertions |
@@ -95,6 +97,12 @@ For the measured failure data behind these patterns, see [Seven Real AI Agent Fa
 | Refining a deck, proposal, or spec before costly runs | [26. Build a Textual Blueprint First](#26-build-a-textual-blueprint-first) | Keeps iteration cheap in plain text before one-shot rendering |
 | Recovering when an expensive build or render misses | [27. Fix the Blueprint, Not the Expensive Output](#27-fix-the-blueprint-not-the-expensive-output) | Repairs the root textual spec instead of hand-patching output |
 | Prioritizing improvements across a site, deck, or repo | [28. Run a Weighted-Dimension Quality Audit](#28-run-a-weighted-dimension-quality-audit) | Scores weighted deficits and freezes low-value polishing |
+| Checking counts, dirty state, or quota before spawning agents | [29. Zero-Token Deterministic Probe First](#29-zero-token-deterministic-probe-first) | Measures ground truth in code before spending model tokens |
+| Auditing web layouts across mobile/desktop and light/dark | [30. Multi-Viewport & Theme Headless Browser Visual Audit](#30-multi-viewport-theme-visual-audit) | Catches overflow, console errors, and dark-mode defects visually |
+| Keeping translations and audio in lockstep with English source | [31. Canonical-Source to Multi-Language & Audio Auto-Sync Trigger](#31-canonical-source-i18n-audio-sync) | Flags stale translations/audio via SHA-256 content hashes |
+| Turning repeated session prompts into skills and templates | [32. Mine Your Own Session History Into Reusable Prompts & Skills](#32-mine-session-history-prompts-skills) | Extracts recurring workflows and strips private leaks |
+| Catching contradictory counts or dead links across repos | [33. Multi-Repo Cross-Surface Parity & Link Audit](#33-multi-repo-cross-surface-parity-audit) | Reconciles pages, metadata, diagrams, and links before shipping |
+| Fixing stubborn bugs without trial-and-error config tweaks | [34. Deep Root-Cause Diagnosis Before Patching](#34-deep-root-cause-diagnosis-before-patching) | Demands a proven falsifiable cause before any code edit |
 
 ---
 
@@ -128,20 +136,20 @@ Return strictly:
 **When to use:** Dispatching a parallel worker for a bounded read, refactor, classification, or test run. Assign separate `git worktree` checkouts to parallel writers.
 
 ```text
-Task: <one-sentence objective>
-Working directory: <exact path or isolated git worktree>
+Task: [one-sentence objective]
+Working directory: [exact path or isolated git worktree]
 
 Scope and boundaries:
-- Read/modify ONLY: <explicit file list or directory globs>
-- Negative constraints: <"Read-only; modify nothing" OR "Do not commit, push, install packages, or edit files outside the list above">
+- Read/modify ONLY: [explicit file list or directory globs]
+- Negative constraints: ["Read-only; modify nothing" OR "Do not commit, push, install packages, or edit files outside the list above"]
 - Do not invent missing requirements or expand scope to adjacent cleanup.
 
 Verification required before returning:
-- Run: <exact command, e.g. pytest tests/test_parser.py>
+- Run: [exact command, e.g. pytest tests/test_parser.py]
 - Record exact exit code and failing/passing counts directly from stdout.
 
 Output channel:
-- Write your report to: <report-path.md>
+- Write your report to: [report-path.md]
 - Keep the final message under 200 words using only:
   1. Files inspected/changed
   2. Command run + raw result summary
@@ -160,8 +168,8 @@ Output channel:
 You are an independent verifier. Do NOT trust narrative summaries or prior claims of success.
 
 Verify the slice against:
-- Acceptance criteria: <paste criteria or path to slice contract>
-- Target commit/worktree: <branch and HEAD SHA, or patch path>
+- Acceptance criteria: [paste criteria or path to slice contract]
+- Target commit/worktree: [branch and HEAD SHA, or patch path]
 
 Inspect ONLY real artifacts:
 1. Run `git status` and `git diff` against the base branch.
@@ -170,7 +178,7 @@ Inspect ONLY real artifacts:
 4. Confirm runtime identity (exact repo path, commit SHA, running PID/port, and whether the artifact was rebuilt after the final edit).
 
 Report strictly:
-- Claim ledger: `<claim>` -> `<exact command or file path observed>` -> `PASS | FAIL | NOT PROVEN`
+- Claim ledger: `[claim]` -> `[exact command or file path observed]` -> `PASS | FAIL | NOT PROVEN`
 - Any discrepancy between code on disk, running process, and stated acceptance criteria
 - Final status: `validated` or `failed` (do not mark `accepted`; a human decides acceptance)
 ```
@@ -187,16 +195,16 @@ Report strictly:
 Before editing any code, draft and confirm this Slice Contract in YAML. Stop and wait for confirmation if any escalation trigger applies.
 
 slice:
-  id: <SLICE-ID>
-  title: <short active title>
+  id: [SLICE-ID]
+  title: [short active title]
   type: feature | fix | refactor | docs | ops
-  user_value: <one sentence describing real user or operator outcome>
+  user_value: [one sentence describing real user or operator outcome]
   non_goals:
-    - <explicitly excluded refactor or adjacent feature>
-    - <what must NOT be redesigned in this slice>
+    - [explicitly excluded refactor or adjacent feature]
+    - [what must NOT be redesigned in this slice]
   acceptance_criteria:
-    - <behavior 1> -> verified by: <exact command or user journey>
-    - <behavior 2> -> verified by: <exact command or artifact>
+    - [behavior 1] -> verified by: [exact command or user journey]
+    - [behavior 2] -> verified by: [exact command or artifact]
   escalation_required_for:
     - Changing canonical schema or persisted data format
     - Adding silent fallback/repair behavior that hides errors
@@ -426,13 +434,13 @@ Read [file or URL] as a complete stranger with zero knowledge of my machine, oth
 
 ### 21. Add Six Hard Limits & Strip Fake Red Tape { #21-add-six-hard-limits-strip-fake-red-tape }
 
-**When to use:** Locking real boundaries into `AGENTS.md` (covering secrets, work/private data, external sends, live desktop, **MFA** [multi-factor authentication] / **SSO** [single sign-on] logins, and backups) while deleting unrequested dry-run defaults or invented daily caps.
+**When to use:** Locking real boundaries into `AGENTS.md` (covering secrets, live desktop, external sends, work/private data, **MFA** [multi-factor authentication] / **SSO** [single sign-on] logins, and backups) while deleting unrequested dry-run defaults or invented daily caps.
 
 ```text
 Update AGENTS.md (or create it if missing) without deleting existing project rules, then audit this repo for fake red tape.
 Part 1 (AGENTS.md): Add two sections:
 - Delivery rule: deliver approved local work switched on and working end to end; never add unrequested DRY_RUN or shadow defaults, off-by-default flags, invented daily task caps, or 'ask first' gates inside approved local scope.
-- Six Hard Limits (never override): 1. Secrets: never print, log, commit, or paste API keys, tokens, or passwords. 2. Work and private data ([work/private data scope]): keep isolated from personal logs, commits, and external models. 3. External actions in my name: never send email, publish, pay, or push to someone else's remote without explicit approval. 4. Live desktop: never move my mouse, type, or steal window focus; run UI checks in a headless or virtual display. 5. Login and MFA (multi-factor authentication) pages: never automate SSO (single sign-on) or two-factor sign-in; pause and notify me. 6. Backups and other edits: back up before irreversible deletes and never discard uncommitted changes you did not make.
+- Six Hard Limits (never override): 1. Secrets: never print, log, commit, or paste API keys, tokens, or passwords. 2. Live desktop: never move my mouse, type, or steal window focus; run UI checks in a headless or virtual display. 3. External actions in my name: never send email, publish, pay, or push to someone else's remote without explicit approval. 4. Work and private data ([work/private data scope]): keep isolated from personal logs, commits, and external models. 5. Login and MFA (multi-factor authentication) pages: never automate SSO (single sign-on) or two-factor sign-in; pause and notify me. 6. Backups and other edits: back up before irreversible deletes and never discard uncommitted changes you did not make.
 Part 2 (Repo cleanup): Search this repo for unrequested DRY_RUN defaults, invented daily caps, bare `|| true`, weakened assertions, and hardcoded local home paths. Remove unrequested gates blocking approved local work, run [canonical test command], and show the exact diff and command output.
 ```
 
@@ -479,7 +487,7 @@ Part B (Zero-tool inbound triage, run in a separate session with NO shell, file,
 ```text
 Part 1 (Stall audit): Ignore green health checks and verify real throughput for [queue, cron, or workflow path]. Count how many approved tasks actually started, finished, and produced [expected completed output] in the last 7 days versus how many sat pending, skipped, or stuck in dry-run or approval-wait states. Report the age of the oldest approved job still waiting untouched, and cite file:line for every unrequested gate blocking execution.
 
-Part 2 (Quota-band sort): Read [backlog file or issue list] and sort open tasks using our current rolling usage ([current quota %]): (1) 0-70% Healthy (primary model + independent diff review): failing releases, real bugs, deadlines; (2) 70-90% Tight (plain scripts first, then cheaper models): quick diagnostics, small fixes, lint or link sweeps while pausing large refactors; (3) 90%+ Hold (zero-token scripts only): backups, disk-trend checks, quarantining 30+ day clutter; (4) Skip or Defer: cosmetic churn on working code, tasks interrupting deep focus, or anything hitting our six hard limits. Output a concise table of bucket, estimated human time saved, and rationale.
+Part 2 (Quota-band sort): Read [backlog file or issue list] and sort open tasks using our current rolling usage ([current quota %]): (1) 0% to < 70% Healthy (primary model + independent diff review; pause speculative multi-pane fan-outs at 60%): failing releases, real bugs, deadlines; (2) 70% to < 90% Tight (plain scripts first, then cheaper models): quick diagnostics, small fixes, lint or link sweeps while pausing large refactors; (3) >= 90% Hold (zero-token scripts only): backups, disk-trend checks, quarantining 30+ day clutter; (4) Skip or Defer: cosmetic churn on working code, tasks interrupting deep focus, or anything hitting our six hard limits. Output a concise table of bucket, estimated human time saved, and rationale.
 ```
 
 ---
@@ -488,7 +496,7 @@ Part 2 (Quota-band sort): Read [backlog file or issue list] and sort open tasks 
 
 ### 26. Build a Textual Blueprint First { #26-build-a-textual-blueprint-first }
 
-**When to use:** In one dedicated, low-cost chat before invoking an expensive builder (such as Copilot Cowork, a slide or media generator, or a heavy coding run), so every trade-off is locked in plain text first.
+**When to use:** In one dedicated, low-cost chat before invoking an expensive builder (such as **Copilot Cowork**, Microsoft's autonomous multi-step agent mode, a slide or media generator, or a heavy coding run), so every trade-off is locked in plain text first.
 
 ```text
 Do not generate the final artifact yet. This chat is our cheap Blueprint Forge for [deliverable type, e.g., PowerPoint deck, client proposal, or web app] aimed at [audience and goal] under these constraints: [constraints]. Maintain one complete, plain-text representation of the finished product (for slides: slide titles, key points, visual layout cues, and speaker notes; for docs or apps: exact structure, interfaces, and acceptance checks). Before drafting, ask up to 10 concrete 0-10 anchored questions if any trade-off is unclear. Whenever I paste findings from a separate research, legal, or review chat, fold only the verified changes cleanly into the blueprint. Only when I say 'lock blueprint', print the complete, self-contained prompt I can paste into a fresh expensive execution session to compile the final product in one shot.
@@ -513,6 +521,100 @@ The rendered output from our fresh execution run missed the mark in these specif
 ```text
 Audit [project surface or blueprint] using a five-step weighted-dimension pass. (1) Map every file, page, or artifact in scope. (2) Define [number of dimensions, e.g., 20 or 50] concrete, measurable quality dimensions grouped by theme, each scorable from 0.0 to 10.0 by a probe or cold-reader check. (3) Read ONLY safe project context from [safe local docs to read] (exclude secrets, credentials, and private/employer folders) to assign independent 0.00-1.00 importance weights per dimension without forcing them to sum to 1.00. (4) Grade each dimension from real checks and probes, not impressions. (5) Compute weighted deficit = weight * (1 - grade/10) with a realistic 9.5/10 ceiling, and sort every dimension into four quadrants: Q1 Optimize Now (weight >= 0.70, grade < 8.0), Q2 Protect (weight >= 0.70, grade >= 8.0), Q3 Freeze Polishing (weight < 0.70, grade >= 8.0), and Q4 Defer. Print the top 10 deficits to fix first and the explicit Q3 Freeze list to stop touching.
 ```
+
+---
+
+## Probes, Multi-Surface Sync & Skill Mining (Patterns 29 to 34)
+
+### 29. Zero-Token Deterministic Probe First { #29-zero-token-deterministic-probe-first }
+
+**When to use:** Before spawning subagents or burning frontier tokens on inventories, status checks, or counts; replace `[target paths or services]`, `[preconditions to verify]`, and `[probe output file]`.
+
+```text
+Before launching any subagents or multi-turn analysis, run a zero-token deterministic probe script (Bash or Python stdlib) against [target paths or services].
+1. Measure and print exact ground-truth facts for [preconditions to verify] (file counts, Git dirty state, line counts, service status, or rolling quota headroom).
+2. Save the raw machine-readable output to [probe output file].
+3. Stop immediately and report if any precondition fails; only propose model-driven edits using the exact measured numbers from [probe output file].
+```
+
+---
+
+### 30. Multi-Viewport & Theme Headless Browser Visual Audit { #30-multi-viewport-theme-visual-audit }
+
+**When to use:** Before shipping any webpage, documentation site, or web app UI to catch squished pill bars, horizontal scroll leaks, and dark-mode contrast failures; replace `[URL or local server command]`, `[page routes to check]`, and `[screenshot output folder]`.
+
+```text
+Run a fresh-context headless Chromium visual and layout audit against [URL or local server command] covering [page routes to check].
+1. Capture full-page and above-the-fold screenshots at mobile (360x800 and 390x844) and desktop (1280x800 and 1440x900) widths in BOTH light and dark color schemes, saving labeled PNGs to [screenshot output folder].
+2. Assert programmatically on every viewport/theme pair: zero uncaught console or page errors, `document.documentElement.scrollWidth <= window.innerWidth` (zero horizontal overflow), zero broken images (`naturalWidth > 0`), and no overlapping or clipped header/pill buttons.
+3. Visually inspect every saved PNG yourself before reporting. List every defect with exact route, viewport, theme, and CSS fix, then re-capture to prove zero regressions.
+```
+
+---
+
+### 31. Canonical-Source to Multi-Language & Audio Auto-Sync Trigger { #31-canonical-source-i18n-audio-sync }
+
+**When to use:** When maintaining documentation or teaching sites with a canonical English source plus translations and spoken **TTS** (text-to-speech) audio companions so edits never silently drift, checked via **SHA-256** (cryptographic content hash) manifests in **CI** (continuous integration); replace `[canonical source folder]`, `[target language folders]`, `[audio script/output folder]`, and `[manifest path]`.
+
+```text
+Build a deterministic sync-check and trigger workflow treating [canonical source folder] as the single source of truth for [target language folders] and [audio script/output folder].
+1. Store SHA-256 content hashes of every canonical file in [manifest path]; when a canonical file changes, flag exact stale translation files and stale audio companions automatically.
+2. Enforce language purity (no mixed English/translated paragraphs inside a localized page) and generate a separate spoken-audio script written for listening (less dense, zero raw tables or code blocks read aloud) rather than feeding dense reference prose directly to TTS.
+3. Add a pre-commit or CI check that exits non-zero whenever any translation or audio companion is out of sync with [manifest path], and verify with a test edit.
+```
+
+---
+
+### 32. Mine Your Own Session History Into Reusable Prompts & Skills { #32-mine-session-history-prompts-skills }
+
+**When to use:** Monthly or after a major project sprint to turn your real repeated steering habits into tested skills (`SKILL.md`) and copy-paste templates; replace `[sanitized transcript folder or JSON]`, `[minimum recurrence count, e.g., 3]`, and `[output catalog path]`.
+
+```text
+Mine [sanitized transcript folder or JSON] to extract recurring workflows and steering patterns (appearing at least [minimum recurrence count, e.g., 3] times) without leaking any personal, employer, or private machine details.
+1. Filter out automated system reminders and tool payloads; cluster real human requests by scenario (debugging, visual audits, handoffs, quota pacing, publishing, cleanup).
+2. Rank the top 10 patterns by frequency and friction saved, identifying which belong as deterministic scripts, reusable skills (`SKILL.md`), or copy-paste prompt templates.
+3. Write sanitized, tool-agnostic templates with `[square bracket]` placeholders to [output catalog path] and run a leak check confirming zero private paths, credentials, or internal tool names appear.
+```
+
+---
+
+### 33. Multi-Repo Cross-Surface Parity & Link Audit { #33-multi-repo-cross-surface-parity-audit }
+
+**When to use:** Before publishing or announcing updates across a portfolio of docs, READMEs, static sites, **SVG** (Scalable Vector Graphics) diagrams, PDFs, and release notes so no two pages contradict each other; replace `[list of repo or site folders]` and `[audit report path]`.
+
+```text
+Run a read-only cross-surface parity and link audit across [list of repo or site folders].
+1. Compare all stated numbers (template counts, chapter counts, version strings, release dates, page counts) across HTML pages, READMEs, `<meta>` descriptions, `llms.txt`/feeds, SVG diagrams, and audio transcripts; flag every discrepancy.
+2. Verify every internal anchor, sidebar/back-navigation link, and external GitHub link; flag any link pointing to deleted pages or to issue/advisory trackers on archived read-only repositories.
+3. Write an actionable fix table to [audit report path] ordered by reader impact, with exact file paths, conflicting values, and the canonical value to standardize on.
+```
+
+---
+
+### 34. Deep Root-Cause Diagnosis Before Patching { #34-deep-root-cause-diagnosis-before-patching }
+
+**When to use:** When a stubborn bug, hardware/OS glitch, or flaky runtime failure tempts an agent into trial-and-error config tweaks; replace `[symptom and reproduction steps]`, `[log or trace locations]`, and `[verification proof command]`.
+
+```text
+Diagnose [symptom and reproduction steps] in strict READ-ONLY mode first. Do NOT apply speculative workarounds or config guesses.
+1. Inspect [log or trace locations], runtime environment variables, process state, and exact error outputs from the failing run.
+2. State one falsifiable root-cause hypothesis backed by exact file paths, line numbers, or log evidence, and explicitly rule out at least two plausible competing causes.
+3. Only after the root cause is proven, apply the smallest permanent fix (no band-aid retries or sleeps), run `[verification proof command]`, and report raw before/after evidence.
+```
+
+## Chained Prompt Recipes (Combining Patterns End to End) { #chained-prompt-recipes }
+
+Use individual patterns for single turns, or chain them with plain-file handoffs across sessions. For exact disk artifacts, fresh-session boundaries, and reset rules for each chain, see [End-to-End Chained Prompt Workflows](../workflows/wave-orchestration.md#chained-prompt-workflows).
+
+| Chain | Goal | Step-by-Step Pattern Sequence | Fresh Session / Gate |
+| :--- | :--- | :--- | :--- |
+| **1. New Feature or Project** | Scope, build, verify, and close cleanly | [#8 Kickoff](#8-20-question-0-10-anchored-project-kickoff) -> [#11 4 Plain Files](#11-retrofit-the-four-plain-files) -> [#4 Spec-Before-Code](#4-spec-before-code-contract) -> [#18 Mutation Check](#18-test-runner-mutation-check) -> [#19 Blind Diff Review](#19-blind-raw-diff-code-review) -> [#16 Turn-100 Reset](#16-clean-turn-100-reset-permission-safe-handoff) | Fresh zero-history session for `#19`; reset chat after `LOG.md` close |
+| **2. Parallel Multi-Agent Sprint** | Run 2+ concurrent panes without collisions | [#29 Deterministic Probe](#29-zero-token-deterministic-probe-first) -> [#12 Execution Shape](#12-choose-the-right-execution-shape) -> [#13 Two-Worktree Split](#13-contract-first-split-into-two-worktrees) -> [#23 Object-Store Merge](#23-object-store-merge-14-day-quarantine) + [#14 Converge](#14-converge-parallel-agent-streams-safely) -> [#3 Artifact Verifier](#3-artifact-only-independent-verifier) | Lock `docs/contract.md` before spawning writers; fresh verifier for `#3` |
+| **3. Stuck Bug or Crash Recovery** | Break a 2-attempt fix loop and prove root cause | [Move #6 Fresh Eyes](field-prompting-techniques.md#6-fresh-eyes-escalation) -> [Move #15 Raw Dump](field-prompting-techniques.md#15-unbiased-raw-observations-dump) -> [#34 Root-Cause Diagnosis](#34-deep-root-cause-diagnosis-before-patching) -> [#17 Permanent Rule](#17-turn-a-mistake-into-a-permanent-rule) | Stop after failure #2; pass raw observations only into a fresh session for `#34` |
+| **4. Public Docs & UI Ship Gate** | Ship zero-jargon, verified multi-surface updates | [#20 Cold-Reader Audit](#20-four-point-cold-reader-public-text-audit) -> [#33 Cross-Surface Parity](#33-multi-repo-cross-surface-parity-audit) -> [#30 Visual Audit](#30-multi-viewport-theme-visual-audit) -> [Outbound Scrub](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> [#31 Translation & Audio Sync](#31-canonical-source-i18n-audio-sync) | Read-only fresh audit on rendered pages first; sync translations only after EN passes |
+| **5. Unfreeze a Stalled Queue** | Restore throughput without removing real limits | [#25 Stall Audit](#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) -> [#21 Six Limits & Strip Red Tape](#21-add-six-hard-limits-strip-fake-red-tape) -> [Quota Bands](../workflows/queue-scheduling-and-anti-stall.md#quota-bands) -> [Move #14 Hold-Line Wrap-Up](field-prompting-techniques.md#14-graceful-hold-line-wrap-up) | Measure real wait age first; checkpoint to disk at 90% rolling quota |
+| **6. Sensitive Data & External Sends** | Consult safely and prevent duplicate external actions | [Move #13 Zero-Tool Consultant](field-prompting-techniques.md#13-zero-tool-consultant) -> [Domain Isolation](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) -> [Employer Draft Boundary](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> [#24 Outbox Recovery](#24-crash-safe-outbox-recovery-zero-tool-inbound-triage) | Empty-dir zero-tool brief for Move #13; read-only time-to-live (TTL) check before any retry |
+| **7. Monthly Hygiene Loop** | Compound skills, trim bloat, and test backups | [#32 Mine Session History](#32-mine-session-history-prompts-skills) -> [Move #16 7/10 Prune](field-prompting-techniques.md#16-salvage-or-cut-editorial-prune) -> [#23 14-Day Quarantine](#23-object-store-merge-14-day-quarantine) -> [Backup Restore Drill](../linux/backups-and-disk-survival.md#restore-drill) | Reversible 14-day tripwire stubs instead of hard deletes; clean-container canary restore |
 
 ## Adapting Across Agent CLIs
 
@@ -546,8 +648,8 @@ rg -n '(opencode run|claude -p|codex exec)' scripts/ | grep -v '/dev/null' || ec
 
 ## Further reading
 
-- [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library): complete 55-template index across all nine chapters.
-- [Field Prompting Techniques](field-prompting-techniques.md): 13 short mid-session steering moves mined from 129 real sessions.
+- [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library): complete 65-template index across all nine chapters.
+- [Field Prompting Techniques](field-prompting-techniques.md): 16 short mid-session steering moves mined from 129 real sessions plus a 966-prompt follow-up across four CLIs.
 - [Seven Real AI Agent Failure Modes](agent-failure-modes.md): primary-source audits and postmortems behind each guard.
 - [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md): 6-row delegation and compute-lane routing table.
 - [ProjectState](../workflows/projectstate.md): repo-first governance files (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `evidence/`).

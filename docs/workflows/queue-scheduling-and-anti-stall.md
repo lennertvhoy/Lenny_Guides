@@ -8,7 +8,8 @@ description: Replace misleading green service dashboards with two honest anti-st
 Detect stalled agent queues even when every daemon health check is green, route automated work by real provider quota windows instead of arbitrary daily caps, and keep notifications calm so alerts actually get read.
 
 !!! info "Scope and prerequisites"
-    - **Runtime:** Python 3.11+ standard library with SQLite (`sqlite3`). Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
+    - **What you build:** An honest anti-stall queue monitor CLI, a three-band provider quota router, a SQL weekly category cap against busywork, and a calm alert budget.
+    - **Runtime:** Python 3.11+ standard library with SQLite (`sqlite3`), plus optional `sqlite3` CLI for running the category-cap query directly. Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
     - **Schedulers:** Optional cron or Linux `systemd` user timers for periodic queue checks.
     - **Audience:** Developers and operators running background AI agents, recurring automation jobs, or multi-model task queues.
 
@@ -29,7 +30,7 @@ If `oldest_approved_wait_age` crosses your threshold (for example, `> 4 hours`) 
 
 ### Runnable SQLite schema and honest status CLI
 
-Save this as `queue_status.py` (`chmod +x queue_status.py`):
+Save this as `queue_status.py` (`chmod +x queue_status.py`). It creates a user-private (`0600`) SQLite database in **WAL** (Write-Ahead Logging, so status readers never block writers) mode:
 
 ```python
 #!/usr/bin/env python3
@@ -39,8 +40,8 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import sqlite3
-import sys
 import time
 from pathlib import Path
 
@@ -64,6 +65,9 @@ CREATE TABLE IF NOT EXISTS service_probes (
 
 def init_queue_db(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(db_path, os.O_CREAT | os.O_RDWR, 0o600)
+    os.close(fd)
+    os.chmod(db_path, 0o600)
     conn = sqlite3.connect(db_path, timeout=5.0)
     conn.execute("PRAGMA journal_mode = WAL;")
     conn.execute("PRAGMA busy_timeout = 5000;")
@@ -109,7 +113,7 @@ def evaluate_queue(
 
     reasons: list[str] = []
     if oldest_wait_sec > max_wait_sec:
-        reasons.append(f"oldest_approved_wait_age={oldest_wait_sec // 3600}h exceeds {max_wait_sec // 3600}h")
+        reasons.append(f"oldest_approved_wait_age={oldest_wait_sec / 3600:.1f}h exceeds {max_wait_sec / 3600:.1f}h")
     if waiting_total > 0 and verified_today == 0 and oldest_wait_sec >= 1800:
         reasons.append("approved jobs waiting with 0 verified_jobs_finished_today")
     if waiting_total > 0 and (blocked_gates / waiting_total) >= 0.5:
@@ -219,19 +223,19 @@ Apply four concrete scheduling rules:
 
 | Provider usage band | Band label | Allowed automation work |
 | :--- | :--- | :--- |
-| **`0% to 70%`** | **Healthy** | Normal routing: frontier models for design, architecture, and final review; cheaper workhorse models for coding and sweeps. |
-| **`70% to 90%`** | **Tight** | Downgrade bulk/routine jobs to cheaper or local models; pause speculative exploration; reserve frontier tokens for blocking reviews. |
-| **`90% and above`** | **Hold** | Spawn zero new model agents on that provider lane; tell active workers to wrap up cleanly; run zero-token deterministic scripts only. |
+| **`0% to < 70%`** | **Healthy** | Normal routing: frontier models for design, architecture, and final review; cheaper workhorse models for coding and sweeps. |
+| **`70% to < 90%`** | **Tight** | Downgrade bulk/routine jobs to cheaper or local models; pause speculative exploration; reserve frontier tokens for blocking reviews. |
+| **`>= 90%`** | **Hold** | Spawn zero new model agents on that provider lane; tell active workers to wrap up cleanly; run zero-token deterministic scripts only. |
 
 ```mermaid
 flowchart LR
     READ["Read real provider<br/>quota window (%)"] --> BAND{"Current usage?"}
-    BAND -->|"0% - 70% (Healthy)"| HEALTHY["Normal multi-lane routing<br/>(workhorse + frontier review)"]
-    BAND -->|"70% - 90% (Tight)"| TIGHT["Downgrade bulk tasks to cheap/local lane;<br/>keep frontier for blockers only"]
-    BAND -->|"90%+ (Hold)"| HOLD["Hold new model spawns on this lane;<br/>run zero-token scripts only"]
+    BAND -->|"0% to < 70% (Healthy)"| HEALTHY["Normal multi-lane routing<br/>(workhorse + frontier review)"]
+    BAND -->|"70% to < 90% (Tight)"| TIGHT["Downgrade bulk tasks to cheap/local lane;<br/>keep frontier for blockers only"]
+    BAND -->|">= 90% (Hold)"| HOLD["Hold new model spawns on this lane;<br/>run zero-token scripts only"]
 ```
 
-4. **Enforce the 30-day untouched clutter rule:** If a recurring scheduled job produces reports or drafts that no human opens or acts on for 30 consecutive days, pause it and move its script into quarantine (see [Safe 30-Day Quarantine](parallel-git-merges-and-quarantine.md#quarantine-cleanup)) rather than burning quota silently forever.
+4. **Enforce the 30-day untouched clutter rule:** If a recurring scheduled job produces reports or drafts that no human opens or acts on for 30 consecutive days, pause it and move its script into quarantine (see [Safe 14-Day Quarantine](parallel-git-merges-and-quarantine.md#quarantine-cleanup)) rather than burning quota silently forever.
 
 ## Preventing busywork and enforcing calm alert budgets { #calm-alerts }
 
@@ -241,18 +245,25 @@ Goodhart's Law says that once a measure becomes a target, it ceases to be a good
 
 Use three mechanical defenses:
 
-1. **35% per-category weekly cap:** Enforce in SQL before dispatching a job that no single category (for example, `docs-polish`, `lint-sweep`, `refactor`, or `housekeeping`) may exceed 35% of that week's completed jobs:
+1. **35% per-category weekly cap:** Enforce in SQL before dispatching a job that no single category (for example, `docs-polish`, `lint-sweep`, `refactor`, or `housekeeping`) may exceed 35% of that week's completed jobs, once at least 10 total jobs have finished in the rolling 7-day window (preventing a Monday-morning `1/1 = 100%` deadlock):
 
 ```sql
-SELECT category,
+WITH recent AS (
+    SELECT category
+    FROM jobs
+    WHERE status = 'VERIFIED_DONE'
+      AND finished_at >= CAST(strftime('%s', 'now', '-7 days') AS INTEGER)
+),
+totals AS (
+    SELECT COUNT(*) AS total_done FROM recent
+)
+SELECT r.category,
        COUNT(*) AS completed_this_week,
-       ROUND(100.0 * COUNT(*) / NULLIF((SELECT COUNT(*) FROM jobs
-           WHERE status = 'VERIFIED_DONE'
-             AND finished_at >= strftime('%s', 'now', '-7 days')), 0), 1) AS pct_share
-FROM jobs
-WHERE status = 'VERIFIED_DONE'
-  AND finished_at >= strftime('%s', 'now', '-7 days')
-GROUP BY category
+       ROUND(100.0 * COUNT(*) / t.total_done, 1) AS pct_share
+FROM recent r
+CROSS JOIN totals t
+WHERE t.total_done >= 10
+GROUP BY r.category, t.total_done
 HAVING pct_share >= 35.0;
 ```
 
@@ -278,13 +289,17 @@ When every background step pings your phone or chat app, you mute the channel wi
 | Weekly log is full of tiny cosmetic edits | Agent optimizing for raw completion count (Goodhart's Law) | Enforce the 35% weekly category cap and require read-only verification against real artifacts. |
 | Human ignores urgent failure alerts | Routine progress updates flooded the same notification channel | Separate urgent alerts from `<= 2/day` digests, edit progress messages in place, and auto-archive after 72 hours. |
 | Background jobs interrupt deep work | Scheduler runs heavy builds during interactive daytime hours | Tag heavy jobs to run outside configured focus blocks and run cheap zero-token diagnostics first. |
+| First completed job on Monday morning blocks its own category (`1/1 = 100%`) | 35% category cap fired before enough weekly completions existed | Add a minimum rolling 7-day sample guard (`total_done >= 10`) before enforcing the 35% cap. |
+| `verified_jobs_finished_today` resets mid-evening instead of local midnight | `utc_day_start` resets at `00:00` UTC rather than local wall-clock time | Expect UTC day boundaries across cron/servers, or pass your local `zoneinfo.ZoneInfo` timezone when computing `day_start`. |
+
+For the broader scheduling, priority, and calm-alert framework behind these rules, see Chapter 8 (*Priorities & Quotas*) of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch8).
 
 ## Copy-paste prompt templates
 
 ### 1. Add anti-stall metrics to an existing job runner
 
 ```text
-Inspect my job queue database and status command in <PATH>.
+Inspect my job queue database and status command in [path].
 Add two top-level metrics: `oldest_approved_wait_age` (seconds since the oldest
 APPROVED or BLOCKED_GATE job was approved) and `verified_jobs_finished_today`
 (count of VERIFIED_DONE jobs since 00:00 UTC).
@@ -293,21 +308,21 @@ or if >= 50% of waiting jobs are frozen behind gates, even when all daemon probe
 are green. Add a unit test simulating a 92% frozen queue.
 ```
 
-### 2. Implement `0-70%` / `70-90%` / `90%+` quota-band routing
+### 2. Implement `0% to < 70%` / `70% to < 90%` / `>= 90%` quota-band routing
 
 ```text
-Inspect how our scheduler selects models in <PATH>.
+Inspect how our scheduler selects models in [path].
 Replace any hardcoded daily task counter with real quota-band routing:
-- 0% to 70% (Healthy): normal multi-model routing
-- 70% to 90% (Tight): route bulk/routine work to cheaper or local models only
-- 90%+ (Hold): stop spawning new model agents on that lane and run zero-token scripts only
+- 0% to < 70% (Healthy): normal multi-model routing
+- 70% to < 90% (Tight): route bulk/routine work to cheaper or local models only
+- >= 90% (Hold): stop spawning new model agents on that lane and run zero-token scripts only
 Add unit tests covering boundary values (69%, 70%, 89%, 90%, 95%).
 ```
 
 ### 3. Add a 35% weekly category cap and read-only grader
 
 ```text
-In our autonomous task dispatcher at <PATH>:
+In our autonomous task dispatcher at [path]:
 1. Block dispatching any job whose category already represents >= 35% of
    VERIFIED_DONE completions over the rolling 7-day window.
 2. Separate the verification command into a read-only check that inspects only
@@ -318,7 +333,7 @@ Write unit tests proving a busywork category is capped at 35%.
 ### 4. Replace chat spam with a calm alert budget (`<= 2/day`, in-place, 72h archive)
 
 ```text
-Refactor our notification wrapper at <PATH> to enforce a calm alert budget:
+Refactor our notification wrapper at [path] to enforce a calm alert budget:
 - Immediate alerts only for severity=URGENT (actionable failure, deadline at risk, data at risk)
 - Non-urgent notices batched into at most 2 digests per day
 - Multi-step job progress updates edit a single message ID in place
@@ -329,7 +344,7 @@ Include tests verifying a burst of 20 non-urgent events emits at most 2 digests.
 ### 5. Audit scheduled jobs for silent stalls and 30-day clutter
 
 ```text
-Audit all recurring timers, cron jobs, and queued automations in <PATH>.
+Audit all recurring timers, cron jobs, and queued automations in [path].
 Report:
 1. Any unrequested dry-run switches, invented daily caps, or confirmation gates freezing approved work
 2. Any recurring job whose outputs have not been accessed or referenced for > 30 days
@@ -337,9 +352,42 @@ Report:
 Output a concise table with exact paths and recommended actions.
 ```
 
+### 6. Trigger a graceful wrap-up when rolling quota hits the hold line
+
+Paste mid-run (or wire into an orchestrator message) when a model lane approaches the 90% hold line so workers stop cleanly without leaving broken files; replace `[current quota %]`, `[hold threshold %, e.g., 90%]`, `[resume state file]`, and `[test command]`.
+
+```text
+Stop starting new tasks: the rolling quota window is at [current quota %] against our [hold threshold %, e.g., 90%] hold line. Wrap up cleanly in minimal tool calls:
+1. Finish only the single edit already in hand (or revert any half-finished file so the repository compiles and stays clean).
+2. Run `[test command]` once on the completed unit; stage and commit ONLY verified files by explicit name (never `git add -A`).
+3. Write exact completed artifacts, failing edge cases, and the next concrete command to [resume state file], then exit immediately.
+```
+
+### 7. Resume an interrupted multi-module run without redoing completed work
+
+Paste after a rate-limit reset or worker crash so the next session audits disk artifacts first and finishes only missing modules; replace `[state or task ledger path]`, `[completed files or modules]`, `[remaining targets]`, and `[verification command]`.
+
+```text
+Resume this interrupted run cleanly without repeating finished work.
+1. Read [state or task ledger path] and inspect [completed files or modules] already on disk to verify they compile and pass existing checks.
+2. Skip everything already verified on disk and execute ONLY [remaining targets], updating the ledger after each finished unit.
+3. Run `[verification command]` across the integrated result and report exact pass/fail counts plus any remaining blockers.
+```
+
+### 8. Run resource-capped benchmarks without starving foreground work
+
+Paste when running heavy benchmarks, local model tests, or load suites on a shared workstation so CPU, RAM, or GPU VRAM (video memory) saturation never triggers an OOM (Out-Of-Memory) kill using Linux `cgroup` (control group) limits; replace `[benchmark command]`, `[CPU/memory/GPU cap, e.g., 50% CPU and 8 GB RAM]`, and `[results output path]`.
+
+```text
+Run `[benchmark command]` safely with strict resource caps so interactive desktop work stays responsive and nothing triggers an OOM kill.
+1. Wrap the run using `nice -n 19`, `ionice -c3`, and `systemd-run --user --scope` (or cgroup/worker concurrency flags) enforcing [CPU/memory/GPU cap, e.g., 50% CPU and 8 GB RAM]; run trials sequentially instead of saturating all cores or 100% GPU.
+2. Record raw per-run timings, peak RAM/VRAM, and exact environment settings to [results output path].
+3. Abort cleanly and report partial results if memory headroom drops below 15% or any trial errors twice.
+```
+
 ## Further reading
 
-- [Governing AI Agents, Chapter 8: Scheduling, Quotas, and Calm Operations](https://lennertvhoy.github.io/governing-ai-agents/#ch8)
+- [Governing AI Agents, Chapter 8: Scheduling, Quotas, and Calm Operations](https://lennertvhoy.github.io/governing-ai-agents/#ch8) (companion guide on governing autonomous coding agents)
 - [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md)
 - [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md)
 - [Parallel Git Merges, Safe Quarantine, and Crash Logs](parallel-git-merges-and-quarantine.md#quarantine-cleanup)

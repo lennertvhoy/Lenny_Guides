@@ -81,7 +81,7 @@ Elk beoordeeld antwoord (`grade` + `confidence`) vertaalt zich vast naar een FSR
 +next_due: "2026-03-20"
 ```
 
-*(Speel dit verloop live na in de [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md) `[EN]`.)*
+*(Speel dit verloop live na in de [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md).)*
 
 ### Vaste prioriteitsvolgorde en compacte opstart
 
@@ -134,8 +134,8 @@ python3 scripts/agent_privacy_check.py
 
 ## Verder lezen
 
-- [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md) `[EN]`: vergelijk blokken met gespreid herhalen op examendag.
+- [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md): vergelijk blokken met gespreid herhalen op examendag.
 - [StudyState_Template op GitHub](https://github.com/lennertvhoy/StudyState_Template)
 - [ProjectState v6](projectstate.md): sturing voor softwareprojecten.
-- [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) `[EN]` en [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md) `[EN]`
+- [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) en [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md)
 - [Studentenopstelling](../getting-started/student-setup.md)

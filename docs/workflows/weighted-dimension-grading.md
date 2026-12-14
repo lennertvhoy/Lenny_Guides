@@ -9,6 +9,9 @@ You cannot optimize a multi-repo software or web project along fifty quality dim
 
 This guide documents a repeatable five-step workflow that replaces gut-feel audits with a weighted alignment model: define measurable dimensions, derive importance weights from your real goals and constraints, grade the live system from automated probes, measure how well quality tracks importance, and work strictly from the top of the leverage queue.
 
+!!! info "Prerequisites & Scope"
+    Requires Python 3.10+ (standard library only, zero external packages) on Linux, macOS, or Windows. Built for solo developers, teams, and technical writers prioritizing improvements across multi-page websites, slide decks, or repositories.
+
 ## Problem
 
 Ordinary site and repository audits fail in three predictable ways:
@@ -35,7 +38,7 @@ Find every repository, generator script, and published endpoint that forms the p
 
 ### Step 2: Name concrete, quantifiable dimensions
 
-List every dimension that matters for the project (for a public technical site, 50 dimensions across 5 groups: editorial craft, navigation and findability, UX and accessibility, performance/privacy/security, and pedagogical/technical utility). Every dimension needs a concrete check or metric. If you cannot explain how a script or human tester would score it from 0 to 10, rewrite the dimension until you can.
+List every dimension that matters for the project (for a public technical site, 50 dimensions across 5 groups: editorial craft, navigation and findability, **UX** [user experience] and accessibility, performance/privacy/security, and pedagogical/technical utility). Every dimension needs a concrete check or metric. If you cannot explain how a script or human tester would score it from 0 to 10, rewrite the dimension until you can.
 
 ### Step 3: Derive independent weights (`0.00` to `1.00`) from real context
 
@@ -45,7 +48,7 @@ Assign each dimension a raw importance weight `w_i` from `0.00` to `1.00` (accur
 
 - With 50 dimensions, forcing `sum(w_i) = 1.00` shrinks every weight to tiny numbers (`0.005` to `0.032`) that are hard for humans to judge.
 - Changing one weight forces you to rescale all 49 others.
-- Keeping raw weights on an intuitive `0.00` to `1.00` importance scale (`0.90+` existential priority, `0.70-0.89` high-leverage craft, `0.50-0.69` solid supporting hygiene, `< 0.50` consciously bounded) lets you edit one row cleanly while normalizing automatically by `W = sum(w_i)` at scoring time.
+- Keeping raw weights on an intuitive `0.00` to `1.00` importance scale (`0.90+` critical priority, `0.70-0.89` high-leverage craft, `0.50-0.69` solid supporting hygiene, `< 0.50` consciously bounded) lets you edit one row cleanly while normalizing automatically by `W = sum(w_i)` at scoring time.
 
 **Safety rule for local context scans:** When scanning a home folder or workspace to ground weights in your real priorities, exclude secrets, credentials, `.ssh`, `.gnupg`, `.env` files, browser profiles, caches, and any confidential employer or client folders before reading a single line. Read only your own public-safe project docs, writing standards, and structural maps.
 
@@ -85,7 +88,7 @@ Using `9.5/10` as the target ceiling avoids chasing diminishing returns from 9.5
 
 ## Case study: grading `lennertvhoy.github.io` (2026-12-13 snapshot)
 
-*Note: This section records a point-in-time baseline and first optimization pass from 2026-12-13. Later that same day, the remaining audio gap was closed when eight chaptered English audio companions shipped across `Lenny_Guides`.*
+*Note: This section records a point-in-time baseline and first optimization pass from 2026-12-13. Later that same day, the remaining audio gap was closed when eight chaptered English audio companions shipped across `Lenny_Guides` (this guide site).*
 
 Applying this five-step workflow across all seven repositories serving `https://lennertvhoy.github.io/` produced the following initial baseline:
 
@@ -119,19 +122,19 @@ After running a parallel first optimization pass across six repositories (guided
 | **Q1 (Optimize Now: `w >= 0.70, g < 8.0`)** | `1` | **`0`** | **Cleared (`25/25` high-weight dims >= 8.2)** |
 | **Zero-Tracking Purity (`w = 0.80`)** | `6.2` | **`9.6`** | `7/7` sub-sites made 0 third-party requests (Google Fonts removed, Mermaid vendored locally) |
 | **Theme Persistence (`w = 0.68`)** | `4.5` | **`8.8`** | `5/5` themeable sub-sites synced a shared `localStorage` theme key pre-paint and across tabs |
-| **Security Posture (`w = 0.52`)** | `4.8` | **`9.2`** | `7/7` sub-sites shipped `<meta>` CSP with SHA-256 script hashes (0 `unsafe-inline` scripts) |
+| **Security Posture (`w = 0.52`)** | `4.8` | **`9.2`** | `7/7` sub-sites shipped `<meta>` CSP with **SHA-256** (Secure Hash Algorithm 256-bit) script hashes (0 `unsafe-inline` scripts) |
 | **Search Reach (`w = 0.60`)** | `5.8` | **`8.6`** | Homepage `⌘K` search lazily federated all 42 `Lenny_Guides` pages (197 indexed entries, one cached fetch per browser session) |
-| **Orphan Rate (`w = 0.55`)** | `6.0` | **`9.0`** | `0/7` orphaned sub-sites (the standalone sub-site was linked from the homepage footer, `⌘K` search, `llms.txt`, and structured JSON-LD metadata) |
+| **Orphan Rate (`w = 0.55`)** | `6.0` | **`9.0`** | `0/7` orphaned sub-sites (the standalone sub-site was linked from the homepage footer, `⌘K` search, **`llms.txt`** [a plain-text site index formatted for AI readers], and structured **`JSON-LD`** [JavaScript Object Notation for Linked Data, machine-readable metadata]) |
 | **Keyboard Usability (`w = 0.54`)** | `7.0` | **`8.8`** | `7/7` sub-sites shipped accessible first-focusable skip-to-content links |
 
 **Note on Pearson `r` after convergence:** After that first pass, Pearson `r` moved from `+0.348` to `+0.205` even though every single high-weight dimension sat at `>= 8.2/10`. That is a classic range-restriction effect: once 49 of 50 dimensions clustered in a narrow high band (`7.2` to `9.6`), the single unshipped outlier (`Audio Reliability`, `w = 0.67, g = 2.0`, whose eight English audio companions shipped later that same day) dominated the correlation variance. Once Q1 hits zero, track **maximum remaining deficit** (`max(deficit_i)`) rather than raw correlation alone.
 
 ### What the math told us to stop polishing (Q3 Freeze)
 
-Several dimensions were already scoring `8.5` to `9.6` despite moderate weights (`0.42` to `0.66`): **Punctuation Discipline** (`w=0.57, g=9.6`), **Machine Readability** (`w=0.58, g=9.2`), **Runtime Hygiene** (`w=0.66, g=9.1`), **Click Depth** (`w=0.56, g=9.0`), **Typographic Hierarchy** (`w=0.65, g=8.8`), **SEO Metadata** (`w=0.62, g=8.8`), and **Layout Stability** (`w=0.42, g=8.6`). Naming them explicitly as frozen prevents wasted perfectionism.
+Several dimensions were already scoring `8.5` to `9.6` despite moderate weights (`0.42` to `0.66`): **Punctuation Discipline** (`w=0.57, g=9.6`), **Machine Readability** (`w=0.58, g=9.2`), **Runtime Hygiene** (`w=0.66, g=9.1`), **Click Depth** (`w=0.56, g=9.0`), **Typographic Hierarchy** (`w=0.65, g=8.8`), **SEO** (Search Engine Optimization) **Metadata** (`w=0.62, g=8.8`), and **Layout Stability** (`w=0.42, g=8.6`). Naming them explicitly as frozen prevents wasted perfectionism.
 
 <details>
-<summary>Full 50-dimension baseline table (weights, live grades, deficits, and quadrants)</summary>
+<summary>Full 50-dimension baseline table (weights, live grades, deficits, and quadrants; IA = Information Architecture, A11y = Accessibility)</summary>
 
 | # | Category | Dimension | Weight | Share | Grade | Deficit | Quadrant |
 | :-: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -190,7 +193,7 @@ Several dimensions were already scoring `8.5` to `9.6` despite moderate weights 
 
 ## Copy-pasteable scorer (Python standard library only)
 
-Save your dimensions in `dimensions.json` as a list of `{"name": "...", "weight": 0.80, "grade": 6.2}` entries, then run this script to compute the weighted score, Pearson `r` and Spearman `rho` alignment, and top leverage queue:
+Save your dimensions in `dimensions.json` as a list of `{"name": "...", "weight": 0.80, "grade": 6.2}` entries. Save this script as `score_dimensions.py` and run `python3 score_dimensions.py dimensions.json` to compute the weighted score, Pearson `r` and Spearman `rho` alignment, and top leverage queue:
 
 ```python
 #!/usr/bin/env python3
@@ -239,6 +242,14 @@ for r in ranked[:10]:
     print(f"  {r['name']:<28} w={r['weight']:.2f}  g={r['grade']:4.1f}  deficit={deficit:.3f}  +pts={gain:+.2f}")
 ```
 
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| `Pearson r` drops even after fixing the top Q1 gaps | Range restriction: once nearly all dimensions cluster near 8.5 to 9.5, one leftover low score dominates variance | Once Q1 reaches zero, track `max(deficit_i)` and the weighted composite alongside `r`. |
+| `score_dimensions.py` raises `ZeroDivisionError` or prints `r = +0.000` | Every weight is `0`, or all weights/grades are identical | Give at least two dimensions distinct non-zero weights and grades before measuring correlation. |
+| Scores look high on paper while real users still hit broken flows | Too many easy-to-automate lint checks weighted higher than end-to-end user journeys | Keep core comprehensibility and user-journey dimensions weighted `>= 0.85` and grade them with cold-reader probes. |
+
 ## Failure modes and honest limits
 
 - **Gaming easy proxies:** A dimension like punctuation discipline is trivial to automate to 10/10, while comprehensibility requires a cold human reader. Never let a clean linter score stand in for reading a page aloud.
@@ -251,6 +262,8 @@ for r in ranked[:10]:
 Replace the text inside `[square brackets]` with your own surface, dimension count, and safe context files. These prompts work in any coding CLI or chat session without custom tooling, and pair naturally with the **Blueprint Forge &rarr; Expensive Render** pattern (score a plain-text spec or blueprint cheaply before paying for an expensive build or presentation render).
 
 ### 1. Run a weighted-dimension quality audit
+
+*(Matches [Copy-Paste Prompt Patterns #28](../prompts/prompt-patterns.md#28-run-a-weighted-dimension-quality-audit).)*
 
 ```text
 Audit [project surface or blueprint] using a five-step weighted-dimension pass. (1) Map every file, page, or artifact in scope. (2) Define [number of dimensions, e.g., 20 or 50] concrete, measurable quality dimensions grouped by theme, each scorable from 0.0 to 10.0 by a probe or cold-reader check. (3) Read ONLY safe project context from [safe local docs to read] (exclude secrets, credentials, and private/employer folders) to assign independent 0.00-1.00 importance weights per dimension without forcing them to sum to 1.00. (4) Grade each dimension from real checks and probes, not impressions. (5) Compute weighted deficit = weight * (1 - grade/10) with a realistic 9.5/10 ceiling, and sort every dimension into four quadrants: Q1 Optimize Now (weight >= 0.70, grade < 8.0), Q2 Protect (weight >= 0.70, grade >= 8.0), Q3 Freeze Polishing (weight < 0.70, grade >= 8.0), and Q4 Defer. Print the top 10 deficits to fix first and the explicit Q3 Freeze list to stop touching.

@@ -9,6 +9,9 @@ translation_key: safety-boundaries
 
 Clear safety limits keep an AI coding agent useful and fast without burying your terminal under approval bureaucracy or letting reckless commands touch secrets or production data.
 
+!!! info "Prerequisites & Scope"
+    Works with any coding agent (`AGENTS.md`), Git, and `ripgrep` (`rg`) on Linux, macOS, or Windows via WSL (Windows Subsystem for Linux). Use this guide to lock down the six real hard safety limits and strip agent-invented red tape from local workflows.
+
 ## Problem
 
 AI agent workflows break in two opposite ways:
@@ -25,7 +28,7 @@ Separate non-negotiable boundaries from agent-invented friction:
 | Real hard limits (always enforce) | Fake red tape (remove immediately) |
 | :--- | :--- |
 | **1. Secrets:** Never print, commit, paste into prompts, or expose API keys, tokens, or private keys. | **Unsolicited dry-run defaults:** Shadow or prepare-only modes when you explicitly asked the tool to act. |
-| **2. Live desktop:** Never automate, click, or steal focus on your active physical screen; isolate GUI agents in a headless desktop. | **Invented daily caps:** Arbitrary counters (e.g., "max 6 runs/day") instead of checking real provider quota windows. |
+| **2. Live desktop:** Never automate, click, or steal focus on your active physical screen; isolate **GUI** (Graphical User Interface) agents in a headless desktop. | **Invented daily caps:** Arbitrary counters (e.g., "max 6 runs/day") instead of checking real provider quota windows. |
 | **3. Outbound / irreversible external actions:** Never send emails, post messages, pay, push to remotes, or publish in your name without explicit sign-off. | **Approval theater:** Asking `"Shall I turn it on?"` or stamping `"confirm first"` gates onto local, reversible file edits. |
 | **4. Employer, student, and PII/GDPR data:** Never copy work accounts, learner records, or Personally Identifiable Information (PII) / General Data Protection Regulation (GDPR) personal data into commits, logs, or external models. | **Unsolicited no-network sandboxes:** Blocking tools that your own terminal session is meant to run normally. |
 | **5. MFA and sign-in pages:** Never script or type into Single Sign-On (SSO) or Multi-Factor Authentication (MFA) login pages; stop cleanly and let the human sign in. | **Vague scope fear:** Refusing to edit files inside the active project checkout when the task already authorized the change. |
@@ -43,7 +46,7 @@ flowchart TD
 ### How the six hard limits hold in practice
 
 1. **Secrets stay out of Git and prompts.** Real credentials live in `.env` or a secret manager; Git tracks only `.env.example` with obvious placeholder strings.
-2. **Your physical desktop is off-limits.** Run GUI-capable agents in an isolated virtual session (for example, on Linux, inside a [headless nested Hyprland compositor](headless-agent-desktop.md) or a container/VM) so they cannot hijack your cursor, paste into your active chat window, or steal focus.
+2. **Your physical desktop is off-limits.** Run GUI-capable agents in an isolated virtual session (for example, on Linux, inside a [headless nested Hyprland compositor](headless-agent-desktop.md), where Hyprland is a tiling Wayland window manager, or a container/**VM** [virtual machine]) so they cannot hijack your cursor, paste into your active chat window, or steal focus.
 3. **Nothing leaves your machine in your name unasked.** Agents can draft replies, stage sanitized exports, and prepare commits locally. Sending emails, pushing to public remotes, spending money, or publishing requires explicit sign-off.
 4. **Work and regulated data never cross boundaries.** Keep employer accounts, student records, client names, and GDPR personal data out of shared logs, public repos, and unapproved model endpoints.
 5. **Authentication stays human.** If a token or browser session expires and hits an SSO or MFA prompt, the tool exits cleanly and tells you to sign in yourself.
@@ -94,10 +97,18 @@ git diff -- tests/ | rg -n '^[+-].*(assert|expect|skip|xfail|pytest\.mark)'
 
 Every `|| true` in a script needs a one-line comment explaining the exact benign non-zero condition it expects (for example, `grep` returning `1` when zero lines match). Any unrequested `DRY_RUN=1` default or weakened assertion should be rejected and fixed at the root cause.
 
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| An automation still refuses to act without `"your go first"` or defaults to `DRY_RUN=1` | Wrapper script or old instruction file still contains an unrequested safety gate | Run the `rg` sweep above, delete the unrequested gate, and re-run the real workflow end to end. |
+| Removing `.env` from staging still triggers secret alerts on push | `.env` was committed in an earlier Git commit | Rotate the leaked credential immediately, then scrub history or export via an orphan root commit ([Secret Hygiene & Exports](secret-hygiene-and-exports.md)). |
+| `git push --force-with-lease` fails with `stale info` | The remote branch advanced since your last `git fetch` | Run `git fetch`, inspect `git log HEAD..origin/<branch>` to confirm you are not overwriting someone else's work, then rebase or merge cleanly. |
+
 ## Failure modes and honest limits
 
 - **`.gitignore` does not fix already-committed secrets.** If a token entered Git history earlier, ignoring `.env` now only hides future edits; rotate the credential and clean history (see [Secret Hygiene & Exports](secret-hygiene-and-exports.md)).
-- **Static prose rules decay over long chats.** Enforce critical boundaries mechanically with Git hooks, pre-push scanners, and repo checks (see [ProjectState](../workflows/projectstate.md)).
+- **Static prose rules decay over long chats.** Enforce critical boundaries mechanically with Git hooks, pre-push scanners, and repo checks (see [ProjectState](../workflows/projectstate.md), a plain-file project governance workflow).
 - **Over-strict agents stall silently.** If an automation keeps adding unrequested confirmation steps or fake daily caps, inspect its wrapper scripts and delete the gate (see [Failure Mode #3](../prompts/agent-failure-modes.md#safety-theater)).
 
 ## Copy-Paste Prompt Templates
@@ -105,6 +116,8 @@ Every `|| true` in a script needs a one-line comment explaining the exact benign
 Use these prompts to codify real limits and remove invented red tape (adapted from Chapter 5 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch5)).
 
 ### Add Six Hard Limits to AGENTS.md
+
+*(Compact variant; see [Copy-Paste Prompt Patterns #21](../prompts/prompt-patterns.md#21-add-six-hard-limits-strip-fake-red-tape) for the full parameterized template.)*
 
 ```text
 Add a concise "Hard Safety Limits" section to AGENTS.md covering only these six non-negotiable rules:
@@ -137,7 +150,7 @@ After editing, run the real workflow end-to-end on a concrete local test case (n
 
 ## Further reading
 
-- [Secret Hygiene & Exports](secret-hygiene-and-exports.md): orphan-root exports, `gitleaks` sweeps, and metadata scrubbing.
+- [Secret Hygiene & Exports](secret-hygiene-and-exports.md): orphan-root exports, **`gitleaks`** (a fast secret-scanning CLI) sweeps, and metadata scrubbing.
 - [Headless Hyprland Desktop for GUI Agents](headless-agent-desktop.md): keeping GUI agents off your physical screens.
 - [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md): postmortems of over-gating, silent hangs, and false "done" claims.
 - [Conscious Delegation](../essays/conscious-delegation.md): deciding what to automate versus keep human.

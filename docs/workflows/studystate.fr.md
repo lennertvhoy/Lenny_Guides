@@ -1,0 +1,145 @@
+---
+title: StudyState
+description: Système d'étude en fichiers plats Markdown et YAML combinant la répétition espacée FSRS-5, des contrôles de maîtrise prudents et de vrais diffs REVIEW_STATE.yaml.
+lang: fr
+translation_key: workflow-studystate
+---
+
+# StudyState
+
+Un dépôt d'étude en fichiers plats Markdown et YAML que les agents de code pilotent avec **FSRS-5** (Free Spaced Repetition Scheduler, un modèle de mémoire open-source qui prédit quand vous allez oublier un sujet et planifie les révisions juste avant que le rappel ne chute), une évaluation prudente de la maîtrise et des contrôles explicites de fraîcheur des sources.
+
+!!! tip "Explorer les formules FSRS-5 et le seuil de maîtrise en direct"
+    Comparez le bachotage à la répétition espacée le jour de l'examen, voyez pourquoi une seule bonne réponse chanceuse reste plafonnée à `practiced` et avancez jusqu'à 365 jours dans le **[Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)** (porté à l'identique depuis `StudyState_Template/scripts/review_state.py`).
+
+## Problème
+
+Les tuteurs IA sont utiles pour une explication rapide, mais sur des cours étalés sur plusieurs semaines, ils oublient vos points faibles, qualifient une seule bonne réponse chanceuse de « maîtrisée », notent avec indulgence par rapport à ce qu'ils voulaient demander et vous interrogent sur des faits périmés dans des domaines qui évoluent vite. Garder l'historique d'apprentissage dans une application de cartes mémoire propriétaire ou de longs fils de discussion enferme votre progression hors de Git et rend tout audit impossible.
+
+## Ce qui fonctionne en pratique
+
+StudyState transforme un dépôt Git en système d'étude auditable (`StudyState_Template`) piloté par n'importe quel agent de code. Vous n'étudiez jamais directement dans le modèle lui-même ; vous générez une instance personnelle d'apprenant à partir du moule afin que les futures mises à jour mettent à niveau les scripts sans toucher à vos notes ni à vos scores.
+
+```mermaid
+flowchart TD
+    start["Début de session :<br/>lire contrat + pack de contexte + study_skill"] --> select["Sélecteur d'activité déterministe"]
+    select -->|"1. due ou en retard"| rev["Révision espacée FSRS-5"]
+    select -->|"2. source périmée/volatile"| fresh["recent_info_check"]
+    select -->|"3. pratique / conceptuel"| lab["TP, schéma ou exercice papier"]
+    select -->|"4. compétence d'examen pratiquée"| exam["Question type examen"]
+    select -->|"5. sinon"| ret["Rappel actif / réexplication"]
+    rev & fresh & lab & exam & ret --> grade["Notation prudente :<br/>1 bonne réponse -> practiced (jamais confirmed)"]
+    grade -->|"faible ou oubli"| fsrs["Mettre à jour stabilité & intervalle FSRS-5"]
+    grade --> record["Consigner preuve + état touché<br/>& écrire la prochaine action"]
+```
+
+### Trois modes de dépôt
+
+`state/STUDYSTATE_MODE.yaml` garde le modèle public nettement séparé des dossiers d'étude personnels :
+
+| Mode | Rôle | Sûr pour le public ? |
+| :--- | :--- | :--- |
+| `template` | Moule générique (`StudyState_Template`) ; zéro état d'apprenant ni donnée personnelle | Oui |
+| `bootstrap` | Instance fraîchement créée avant la définition du profil apprenant et du premier objectif | Oui |
+| `learner_instance` | Dépôt d'étude actif avec profil, objectifs, preuves, sessions et file FSRS | Privé sauf assainissement explicite |
+
+### Planification FSRS-5 et maîtrise prudente
+
+StudyState porte la courbe de récupérabilité en loi de puissance à 19 paramètres de **FSRS-5** (`fsrs-rs` v2.0.0, l'implémentation Rust de référence de FSRS-5) :
+
+```text
+R(t, S) = (1 + (19 / 81) * (t / S)) ^ (-0.5)
+# Hits exactly R = 0.90 when elapsed days t == stability S
+```
+
+Chaque réponse notée de l'apprenant associe `(grade, confidence)` de façon déterministe à une note FSRS et une transition prudente de niveau de préparation :
+
+| Résultat de l'apprenant | Note FSRS | Effet sur la préparation et le statut |
+| :--- | :--- | :--- |
+| `wrong + low` / `wrong + med` / `partial` | `1` (`Again` / oubli) | Incrémente `lapses`, réduit la stabilité `S`, passe à `weak` (faux `<= 30`, partiel `35–50`) |
+| `correct + low` | `2` (`Hard`) | Faible gain de stabilité ; une première bonne réponse reste à `practiced` (plafonné à `50–55`) |
+| `correct + medium` | `3` (`Good`) | Gain de stabilité standard ; `confirmed` (`>= 70`) exige `>= 2` preuves notées distinctes |
+| `correct + high` | `4` (`Easy`) | Plus fort gain de stabilité, toujours bloqué d'un saut direct à `confirmed` sur une seule réponse |
+| `skip due review` | Aucune | Journalise explicitement `override_logged: true` ; ne vide jamais la file et ne monte jamais la préparation en silence |
+
+#### Exemple de diff `REVIEW_STATE.yaml` après un oubli au jour 18
+
+```diff
+ skill_id: vlsm-cidr-allocation
+-status: confirmed
+-readiness: 78
+-stability_days: 14.20
+-difficulty: 4.82
+-lapses: 0
+-next_due: "2026-04-02"
++status: weak
++readiness: 30
++stability_days: 1.94
++difficulty: 6.18
++lapses: 1
++last_rating: 1        # wrong + medium confidence -> Again (lapse)
++next_due: "2026-03-20"
+```
+
+*(Rejouez exactement cette courbe d'oubli et de reprise de façon interactive dans le [Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md).)*
+
+### Sélection d'activité auditable et démarrage par pack de contexte
+
+- **Sélection d'activité déterministe :** À chaque tour, l'agent indique quelle règle de priorité a choisi la tâche :
+  1. Les révisions dues ou en retard passent en premier.
+  2. Les sources périmées, manquantes ou inconnues sur des sujets volatils déclenchent un **`recent_info_check`** (une étape intégrée qui vérifie les documentations ou objectifs d'examen qui évoluent vite avant de vous interroger).
+  3. Les compétences pratiques ou conceptuelles orientent vers un TP, un schéma ou un exercice sur papier.
+  4. Les objectifs de certification ayant une compétence `practiced` orientent vers des questions type examen.
+  5. Tout le reste oriente vers le rappel ciblé ou la réexplication avec vos propres mots.
+- **Démarrage par pack de contexte :** Au début de la session, l'agent lit un **pack de contexte** compact généré automatiquement (un court résumé des objectifs actifs, points faibles et révisions dues) et le fichier `study_skills/<id>/SKILL.md` de la cible au lieu de parcourir chaque journal brut de session.
+
+## Configuration et commandes
+
+Créez une instance personnelle d'apprenant depuis [StudyState_Template](https://github.com/lennertvhoy/StudyState_Template) `[EN]` (Python 3.10+, Git et PyYAML) :
+
+```bash
+git clone https://github.com/lennertvhoy/StudyState_Template.git
+cd StudyState_Template
+
+# Cast an isolated learner instance (do not study inside the template checkout)
+python3 scripts/create_instance.py --target ../Study_Me
+
+# Preview or apply template updates later without touching learner state
+python3 scripts/update_instance.py --target ../Study_Me
+python3 scripts/update_instance.py --target ../Study_Me --apply
+```
+
+Vérifiez le modèle et votre dépôt d'étude personnel (StudyState embarque le script en lecture seule `projectstate_gate.py` de [ProjectState](projectstate.md) afin que l'hygiène du dépôt et les preuves de session suivent le même contrôle déterministe) :
+
+```bash
+# A. Inside StudyState_Template/ (verify the template and FSRS-5 scheduler)
+python3 scripts/run_demo_replay.py
+python3 scripts/test_instance_journey.py
+python3 scripts/run_tests.py
+python3 scripts/run_tests.py --clock-offset-days 365
+python3 scripts/template_release.py check
+python3 scripts/projectstate_gate.py
+python3 scripts/check_studystate.py
+
+# B. Inside your personal study repo (../Study_Me/)
+cd ../Study_Me
+python3 scripts/projectstate_gate.py
+python3 scripts/check_studystate.py
+# Scan for personal data before sharing
+python3 scripts/agent_privacy_check.py
+```
+
+## Modes d'échec et limites honnêtes
+
+- **Fuites de confidentialité dans les instances personnelles :** Les profils d'apprenants, points faibles et notes de session sont des données personnelles. Ne poussez jamais un dépôt `learner_instance` sur un dépôt distant public sans exécuter `agent_privacy_check.py` et relire le diff.
+- **Instances neuves non validées :** Une instance fraîchement créée échoue volontairement à `projectstate_gate.py` tant que vous n'avez pas défini le résultat visé dans `PROJECT.md` et enregistré votre première vraie session d'étude.
+- **L'honnêteté du tuteur dépend toujours de la rigueur de notation :** Les scripts valident les schémas, les intervalles FSRS et les transitions d'état, tandis que la suite de tests à date future simulée attrape les bogues de planification ; toutefois, aucun script ne peut vérifier qu'un LLM a noté sévèrement une explication libre si vous acceptez une évaluation indulgente.
+- **Périmètre fonctionnel :** StudyState suit la maîtrise humaine sur plusieurs semaines ; la livraison logicielle relève de [ProjectState](projectstate.md).
+
+## Pour aller plus loin
+
+- [Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md) : duel interactif de planification et laboratoire de courbe d'oubli.
+- [StudyState_Template sur GitHub](https://github.com/lennertvhoy/StudyState_Template) `[EN]`
+- [ProjectState v6](projectstate.md) : gouvernance de livraison logicielle.
+- [Boîte à outils IA pour la classe](../teaching/classroom-ai-toolkit.md) et [Labos pratiques et check-lists](../teaching/hands-on-labs-and-checklists.md)
+- [Configuration étudiant](../getting-started/student-setup.md)

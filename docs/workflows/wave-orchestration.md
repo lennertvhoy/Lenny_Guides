@@ -7,6 +7,8 @@ description: Run multi-agent coding work in bounded specialist waves with one-wr
 
 Run multi-agent coding work in bounded specialist **waves** (focused batches of parallel agents that run to a clean checkpoint before the next stage starts) with one-writer-per-worktree isolation, single-source model configs, real quota gates, and independent artifact-only verification.
 
+*Scope: For developers coordinating two or more CLI coding agents on Linux, macOS, or Windows/WSL (Windows Subsystem for Linux) with Git 2.38+; covers execution shapes, isolated worktrees, quota-aware compute lanes, and safe branch convergence.*
+
 ## Problem
 
 Unstructured parallel delegation burns flat-rate subscriptions and produces unverifiable diffs through four concrete failure modes documented with raw measurements in [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md):
@@ -19,7 +21,7 @@ Unstructured parallel delegation burns flat-rate subscriptions and produces unve
 ## Before You Fan Out: Four Execution Shapes
 
 !!! info "Prerequisites (Linux, macOS, or Windows/WSL)"
-    Requires **Git 2.38+** (for `git worktree` and `git merge-tree --write-tree`), any terminal multiplexer such as **`tmux`** (a terminal multiplexer for split panes and persistent sessions), **Zellij**, or built-in editor splits (VS Code, Cursor, Ghostty), and any CLI coding agent (Claude Code, Codex, OpenCode, Gemini CLI, or GitHub Copilot CLI).
+    Requires **Git 2.38+** (for `git worktree` and `git merge-tree --write-tree`), any terminal multiplexer such as **`tmux`** (a terminal multiplexer for split panes and persistent sessions), **Zellij**, or built-in editor splits (VS Code, Cursor, Ghostty), and any CLI coding agent (Claude Code, Codex, OpenCode, Gemini CLI, or GitHub Copilot CLI). Works on Linux, macOS, and Windows via WSL.
 
 Most coding tasks do **not** need parallel panes. A **`git worktree`** is a built-in Git feature that checks out a second branch into its own sibling folder while sharing one `.git` repository database, so two agents can edit files and run tests at the same time without overwriting each other's working tree. Pick the smallest execution shape that keeps context clean and file edits isolated:
 
@@ -59,7 +61,7 @@ This matches the four compute lanes in [Local vs. Cloud Routing](../local-ai/loc
 | Lane | Use for | Rules & safeguards |
 | :--- | :--- | :--- |
 | **1. Deterministic Scripts** | Inventories, file sweeps, counting, sorting, regex, YAML/JSON checks, local search | Zero LLM tokens. Always compute counts and totals in code after worker labeling. |
-| **2. Local GPU Inference** | Local text-to-speech, **OCR** (optical character recognition), offline/privacy-sensitive drafting (Ollama, `llama.cpp`) | Keeps restricted data off cloud APIs and keeps drafts moving when cloud quotas hit a 90% hold. |
+| **2. Local GPU Inference** | Local text-to-speech, **OCR** (optical character recognition), offline/privacy-sensitive drafting via **Ollama** or **`llama.cpp`** (local open-weight LLM runners) | Keeps restricted data off cloud APIs and keeps drafts moving when cloud quotas hit a 90% hold. |
 | **3. Cheap Bulk Worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (`-20%` input tokens), pass names/paths only, never secrets or **PII** (personally identifiable information). |
 | **4. Frontier Model** | Architecture, causal debugging, UI polish, teaching design | Keep high reasoning enabled; cap session length mechanically instead of downgrading reasoning depth. |
 
@@ -69,7 +71,7 @@ This matches the four compute lanes in [Local vs. Cloud Routing](../local-ai/loc
 
 - **One manifest for model IDs:** Hardcoding model names across scripts causes silent breakage whenever providers rename or retire a model. Store `workers.model`, `verifier.model`, and effort tiers in one shared YAML manifest and add a lint check that fails if any script hardcodes a model string.
 - **Two-timestamp quota freshness:** Compute staleness from the **older** of the upstream fetch timestamp and the local update timestamp so a ticking local heartbeat never masks a dead upstream fetch. Readings older than 30 minutes or past the window reset time report `STALE`/`unknown`, never `0%`.
-- **Hard 60% / 90% thresholds:** At `>= 60%`, skip speculative fan-outs. At `>= 90%` of any rolling window, **hold** all new forks, let running workers wrap up cleanly, and drop back to deterministic scripts and local inference.
+- **Hard 60% / 70% / 90% thresholds:** Speculative multi-pane fan-outs pause early at `>= 60%`, general backlog shifts to the Tight band at `>= 70%` (see [Queue Scheduling & Quota Bands](queue-scheduling-and-anti-stall.md#quota-bands)), and at `>= 90%` of any rolling window you **hold** all new forks, let running workers wrap up cleanly, and drop back to deterministic scripts and local inference.
 - **Mechanical context-size guard:** Pause any coordinator crossing **120 turns or 6M fresh input tokens**, write a handoff file, and restart fresh.
 
 ### Seven Reusable Multi-Agent Workflow Patterns
@@ -89,11 +91,11 @@ flowchart LR
 ```
 
 2. **Builder / Breaker Adversarial Pair:** Assign one worker to implement the change and a second, zero-history session (ideally from a different model family) whose sole job is to break the diff. The breaker ignores reassuring comments, hunts for boundary bugs and weakened assertions, and hands concrete failing tests back to the builder.
-3. **Sidecar / Watchdog Pane:** Keep a lightweight read-only pane beside your active builder to watch logs, run continuous type-checks or unit tests, monitor live quota windows, or flag edits outside allowed paths. Because the sidecar never edits files, it catches drift early without creating merge conflicts.
-4. **Staged Relay Pipeline:** Pass multi-stage work (spec, implementation, test hardening, release notes) across short sequential sessions through plain disk artifacts (`STATE.yaml`, diffs, and test logs) instead of one marathon thread. Each stage starts fresh with sharp context and explicit exit criteria.
+3. **Sidecar / Watchdog Pane:** Keep a lightweight read-only pane beside your active builder to watch logs, run continuous type-checks or unit tests, monitor live quota windows, or flag edits outside allowed paths (see [Prompt #5 below](#5-run-a-read-only-sidecar-pane)). Because the sidecar never edits files, it catches drift early without creating merge conflicts.
+4. **Staged Relay Pipeline:** Pass multi-stage work (spec, implementation, test hardening, release notes) across short sequential sessions through plain disk artifacts (`STATE.yaml`, diffs, and test logs) instead of one marathon thread (see [Prompt #6 below](#6-staged-relay-handoff-via-disk-artifacts)). Each stage starts fresh with sharp context and explicit exit criteria.
 5. **Scout -> Plan -> Fan-Out:** Launch cheap read-only scouts first to map unfamiliar subsystems and gather exact file paths. Combine their short reports into one concrete plan with disjoint file ownership, then fan out write workers only after every boundary is clear.
 6. **Compound the Environment:** Close every multi-agent run by asking what slowed a brand-new worker down. Turn repeated manual checks, setup steps, or style fixes into a shared script, linter rule, test fixture, or skill so the next parallel run starts faster and cleaner.
-7. **Blueprint Forge -> Expensive Render:** Keep one cheap, clean chat dedicated purely to refining a plain-text blueprint of the final product (a slide-by-slide PowerPoint outline with speaker notes and visual cues, a client proposal, a video script, or an app spec). Start with a 20-question 0-10 interview to lock trade-offs, run separate side chats for research, legal checks, or [Weighted Dimension Grading](weighted-dimension-grading.md) (5-step weighted-dimension scoring), and paste the finished blueprint into an expensive execution tool (such as Copilot Cowork, a media generator, or a heavy coding run) only once you are confident in the text. If the output misses, edit the cheap blueprint and re-run fresh instead of burning costly credits patching the output.
+7. **Blueprint Forge -> Expensive Render:** Keep one cheap, clean chat dedicated purely to refining a plain-text blueprint of the final product (a slide-by-slide PowerPoint outline with speaker notes and visual cues, a client proposal, a video script, or an app spec). Start with a [20-question 0-10 interview](../prompts/prompt-patterns.md#8-20-question-0-10-anchored-project-kickoff) to lock trade-offs, run separate side chats for research, legal checks, or [Weighted Dimension Grading](weighted-dimension-grading.md) (5-step weighted-dimension scoring), and paste the finished blueprint into an expensive execution tool (such as **Copilot Cowork**, Microsoft's autonomous multi-step agent mode, a media generator, or a heavy coding run) only once you are confident in the text. If the output misses, edit the cheap blueprint and re-run fresh instead of burning costly credits patching the output.
 
 ## Config and commands
 
@@ -192,6 +194,7 @@ git -C ../wt-integrate merge --no-ff feat/stream-a -m "Integrate stream A"
 git -C ../wt-integrate merge --no-ff feat/stream-b -m "Integrate stream B"
 
 # Step 4: Combined semantic-drift test (run the FULL cross-module test suite on the merged tree)
+# Replace pytest -q with your repo's full cross-module test command
 (cd ../wt-integrate && pytest -q)
 
 # Step 5: Land cleanly and remove temporary worktrees (only after Step 4 passes)
@@ -215,9 +218,85 @@ For unattended background merges when your primary working tree has dirty uncomm
 | **Runaway quota burn across panes** | Three or four panes all inherited a flagship model and looped on failing tests simultaneously. | Check live quota before fanning out, hold new forks at `>= 90%`, pin mechanical workers to a cheap model in `models.yaml`, and stop any pane after two failed fix attempts. |
 | **Wrong-pane or wrong-directory edits** | A worker prompt did not state its working directory, or a human typed into the coordinator pane instead of a worktree pane. | Check `pwd` and `git branch --show-current` at the top of every brief, run a read-only sidecar watching `git status`, and revert stray edits before merging. |
 
+## End-to-End Chained Prompt Workflows { #chained-prompt-workflows }
+
+Single prompt templates fix one step at a time. Real engineering tasks span scoping, building, verifying, and closing across multiple sessions. The seven end-to-end chains below combine verified prompts from [Copy-Paste Prompt Patterns](../prompts/prompt-patterns.md), [Field Prompting Techniques](../prompts/field-prompting-techniques.md), and the focused operations guides into complete, disk-backed workflows.
+
+### Chain 1: New Feature or Project From Scratch
+
+- **When to run it:** Starting a greenfield project or a multi-file feature where vague requirements, weak tests, or long-chat drift would otherwise waste hours.
+- **Chained sequence:**
+  1. [Pattern #8 (20-Question Kickoff)](../prompts/prompt-patterns.md#8-20-question-0-10-anchored-project-kickoff) -> saves agreed scope, non-goals, and trade-offs into `PROJECT.md`.
+  2. [Pattern #11 (Retrofit 4 Plain Files)](../prompts/prompt-patterns.md#11-retrofit-the-four-plain-files) -> writes `PROJECT.md`, `STATE.yaml`, `AGENTS.md`, and `LOG.md` so every later session boots from disk.
+  3. [Pattern #4 (Spec-Before-Code Contract)](../prompts/prompt-patterns.md#4-spec-before-code-contract) -> builds code and tests -> [Pattern #18 (Test Runner & Mutation Check)](../prompts/prompt-patterns.md#18-test-runner-mutation-check) proves the test runner actually fails on a deliberately injected bug.
+  4. **Gate (fresh zero-history session):** [Pattern #19 (Blind Raw-Diff Code Review)](../prompts/prompt-patterns.md#19-blind-raw-diff-code-review) inspects only the raw `git diff` and acceptance criteria without reading builder commentary.
+  5. **Clean close:** [Pattern #16 (Clean ~Turn-100 Reset)](../prompts/prompt-patterns.md#16-clean-turn-100-reset-permission-safe-handoff) updates `STATE.yaml`, appends the verified commit hash and raw test output to `LOG.md`, and clears chat history.
+- **Handoff and reset rule:** Lock scope into `PROJECT.md` and `STATE.yaml` before writing code, open a brand-new zero-history session (ideally on a second model) for Step 4, and reset the builder thread around turn 100 once `LOG.md` records the verified commit.
+
+### Chain 2: Parallel Multi-Agent Sprint Without Collisions
+
+- **When to run it:** Splitting a multi-module task across two or more concurrent coding panes without branch conflicts, quota overshoots, or semantic merge drift.
+- **Chained sequence:**
+  1. [Pattern #29 (Zero-Token Deterministic Probe)](../prompts/prompt-patterns.md#29-zero-token-deterministic-probe-first) + [Wave Template #10 (Pre-Flight Quota Gate)](#10-pre-flight-quota-deterministic-probe-gate-before-spawning-parallel-workers) -> saves raw repo status, baseline test output, and live quota headroom to a probe file before spawning any writer.
+  2. [Pattern #12 (Choose Execution Shape)](../prompts/prompt-patterns.md#12-choose-the-right-execution-shape) -> [Pattern #13 (Contract-First Split Into Two Worktrees)](../prompts/prompt-patterns.md#13-contract-first-split-into-two-worktrees) -> writes `docs/contract.md` with shared interfaces and strictly non-overlapping file lists.
+  3. Parallel builders commit inside sibling Git worktrees -> [Pattern #23 (Object-Store Merge)](../prompts/prompt-patterns.md#23-object-store-merge-14-day-quarantine) (see [Object-Store Merges](parallel-git-merges-and-quarantine.md#object-store-merge)) + [Pattern #14 (Converge Parallel Streams)](../prompts/prompt-patterns.md#14-converge-parallel-agent-streams-safely) merges without touching live working trees and runs the full cross-module test suite on the combined result.
+  4. **Gate (fresh zero-history session):** [Pattern #3 (Artifact-Only Independent Verifier)](../prompts/prompt-patterns.md#3-artifact-only-independent-verifier) grades only the combined diff, contract, and raw test output before updating the target branch.
+- **Handoff and reset rule:** Freeze the probe output and `docs/contract.md` on disk before spawning writers, keep every writer in its own Git worktree on disjoint files, and run Step 4 in a fresh verifier session that never saw the builder chats.
+
+### Chain 3: Stuck Bug or Silent Crash Recovery
+
+- **When to run it:** A bug, flaky test, or silent process crash survives two fix attempts in the same thread and the agent starts patching symptoms instead of proving causes.
+- **Chained sequence:**
+  1. [Move #6 (Fresh-Eyes Escalation)](../prompts/field-prompting-techniques.md#6-fresh-eyes-escalation) -> halts speculative patching immediately after failure #2.
+  2. [Move #15 (Unbiased Raw-Observations Dump)](../prompts/field-prompting-techniques.md#15-unbiased-raw-observations-dump) -> writes a clean observation file (`handoff-observations.md`) containing only exact commands, file paths, and raw logs (including out-of-memory and crash dumps from [Crash Event Logs](parallel-git-merges-and-quarantine.md#system-event-logs)), with zero theories or guesses.
+  3. **Fresh zero-history session:** [Pattern #34 (Deep Root-Cause Diagnosis Before Patching)](../prompts/prompt-patterns.md#34-deep-root-cause-diagnosis-before-patching) proves one falsifiable root cause in read-only mode, rules out at least two competing causes, and only then applies the smallest permanent fix with raw before/after proof.
+  4. **Clean close:** [Pattern #17 (Turn a Mistake Into a Permanent Rule)](../prompts/prompt-patterns.md#17-turn-a-mistake-into-a-permanent-rule) or [Reusable Skills](reusable-skills.md#copy-paste-prompt-templates) captures the prevention rule in `AGENTS.md` or a tested `SKILL.md` package.
+- **Handoff and reset rule:** Pass only `handoff-observations.md` (raw logs and reproduction steps, no prior chat guesses) into a brand-new zero-history session at Step 3, and close only after the fix and its permanent guardrail are verified.
+
+### Chain 4: Public Documentation & UI Ship Gate
+
+- **When to run it:** Preparing any public web page, README, interactive browser lab, printable PDF, translated mirror, or spoken audio companion for release.
+- **Chained sequence:**
+  1. **Fresh read-only session:** [Pattern #20 (Four-Point Cold-Reader Public Text Audit)](../prompts/prompt-patterns.md#20-four-point-cold-reader-public-text-audit) checks first-use definitions, upfront scope, runnable commands, and tone, writing concrete findings to a review checklist.
+  2. [Pattern #33 (Multi-Repo Cross-Surface Parity Audit)](../prompts/prompt-patterns.md#33-multi-repo-cross-surface-parity-audit) -> produces a single parity table aligning counts, versions, dates, and links across web pages, READMEs, PDFs, feeds, and metadata files.
+  3. [Pattern #30 (360px/1280px Light+Dark Visual Audit)](../prompts/prompt-patterns.md#30-multi-viewport-theme-visual-audit) inside an isolated browser (see [Headless Virtual Desktop](../safety/headless-agent-desktop.md#copy-paste-prompt-templates)) -> inspects real desktop and mobile screenshots in both light and dark themes for horizontal overflow, clipping, and contrast failures.
+  4. **Gate (footprint sweep):** Run the outbound scrubbing checks in [Data Isolation & Door Checks](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) to strip accidental secrets, personal file paths, or private tool names from staged files and Git history.
+  5. **Clean close:** [Pattern #31 (Canonical-Source to Multi-Language & Audio Sync)](../prompts/prompt-patterns.md#31-canonical-source-i18n-audio-sync) updates translated mirrors and audio scripts only after canonical English passes Steps 1 through 4.
+- **Handoff and reset rule:** Run Steps 1 through 4 in fresh read-only sessions that inspect rendered output and raw diffs, save one ranked fix ledger on disk, apply edits to canonical English first, and propagate translations last.
+
+### Chain 5: Unfreezing a Stalled Automation Queue
+
+- **When to run it:** Background schedulers or agent queues report green health checks while real approved tasks sit waiting, fail silently, or burn rolling model quota.
+- **Chained sequence:**
+  1. [Pattern #25 (Audit a Green Setup for Stalls)](../prompts/prompt-patterns.md#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) + [Anti-Stall Metrics](queue-scheduling-and-anti-stall.md#anti-stall-metrics) -> records oldest approved wait age and 7-day completed count into a baseline queue audit report.
+  2. [Pattern #21 (Add Six Hard Limits & Strip Fake Red Tape)](../prompts/prompt-patterns.md#21-add-six-hard-limits-strip-fake-red-tape) -> deletes unrequested dry-run defaults, arbitrary daily task caps, and invented approval gates while writing the six real boundaries clearly into `AGENTS.md`.
+  3. [Quota-Band Routing](queue-scheduling-and-anti-stall.md#quota-bands) -> sorts pending backlog work across the 0% to < 70% (Healthy), 70% to < 90% (Careful), and >= 90% (Hold) bands using real provider quota windows.
+  4. **Gate & clean close:** [Move #14 (Graceful Hold-Line Wrap-Up)](../prompts/field-prompting-techniques.md#14-graceful-hold-line-wrap-up) + [Queue Resume Templates](queue-scheduling-and-anti-stall.md#copy-paste-prompt-templates) checkpoints completed unit commits and remaining work items to disk whenever usage hits 90%, so the next window resumes cleanly without repeating finished work.
+- **Handoff and reset rule:** Write the baseline stall metrics to disk before removing gates, keep `AGENTS.md` as the single source of hard boundaries, and save a checkpoint file before stopping or opening a fresh resume session at the 90% hold line.
+
+### Chain 6: Sensitive Data & Crash-Safe External Actions
+
+- **When to run it:** Designing or running workflows that touch private or employer data, consult an external reasoning model, or trigger external webhooks, emails, or API writes.
+- **Chained sequence:**
+  1. [Move #13 (Zero-Tool Frontier Consultant)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) -> strips problem context into a sanitized plain-text brief (schemas, constraints, and measurements only; zero credentials or private records) and runs a one-shot read-only consultation in an empty directory.
+  2. [Domain Isolation](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) + [SQLite Secure Scrub](../local-ai/shared-sqlite-memory-mcp.md#sqlite-vacuum) -> separates `0600` personal and work databases with `ATTACH` refusal, vacuums deleted rows, and scrubs outbound drafts before publication.
+  3. [Employer Browser Boundary](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> enforces draft-only employer access with zero automated multi-factor authentication (MFA) sign-in or unapproved external sends.
+  4. **Gate & recovery:** [Pattern #24 (Crash-Safe Outbox Recovery & Inbound Triage)](../prompts/prompt-patterns.md#24-crash-safe-outbox-recovery-zero-tool-inbound-triage) (see [Crash-Safe Outbox](../safety/data-isolation-and-crash-safe-outbox.md#crash-safe-outbox)) isolates untrusted inbound text in a tool-free session and reconciles crashed `NEEDS_CHECK` sends read-only inside the idempotency time-to-live (TTL) window before allowing any retry.
+- **Handoff and reset rule:** Pass only the scrubbed architecture brief into the isolated zero-tool consultation (never a live repo or private database), verify every recommendation against local code, and log every outbox state transition (`PENDING`, `NEEDS_CHECK`, `SENT`) to SQLite before retrying after a crash.
+
+### Chain 7: Monthly Self-Compounding Hygiene Loop
+
+- **When to run it:** Once a month (or after a large release sprint) to turn repeated prompts into tested skills, trim bloated docs, quarantine stale scripts safely, and verify that encrypted backups actually restore.
+- **Chained sequence:**
+  1. [Pattern #32 (Mine Session History Into Prompts & Skills)](../prompts/prompt-patterns.md#32-mine-session-history-prompts-skills) + [Reusable Skills](reusable-skills.md#copy-paste-prompt-templates) -> extracts recurring command-line instructions into a maintenance list and packages the best ones as tested `SKILL.md` skills or deterministic hooks.
+  2. [Move #16 (7/10 Salvage-or-Cut Editorial Prune)](../prompts/field-prompting-techniques.md#16-salvage-or-cut-editorial-prune) -> scores public guides, landing pages, and helper scripts honestly, salvaging high-value sections and cutting low-value filler instead of endlessly polishing weak artifacts.
+  3. [Pattern #23 (14-Day Quarantine Cleanup)](../prompts/prompt-patterns.md#23-object-store-merge-14-day-quarantine) + [Safe Quarantine](parallel-git-merges-and-quarantine.md#quarantine-cleanup) -> prunes merged worktrees and moves 30-day untouched scripts into a 14-day quarantine behind auto-restoring tripwire stubs.
+  4. **Gate & clean close:** [Clean-Container Backup Restore Drill](../linux/backups-and-disk-survival.md#restore-drill) restores a real canary file inside a fresh zero-cache container, checks the 14-day rolling median disk trend, and appends the verified results to `LOG.md`.
+- **Handoff and reset rule:** Run Steps 1 and 2 as read-only audits that output a ranked monthly maintenance ledger on disk, apply Step 3 cleanup reversibly through 14-day quarantine stubs, and close the loop in a fresh session only after the clean-container restore hash matches.
+
 ## Copy-Paste Prompt Templates
 
-Replace the text inside `[square brackets]` with your own paths, branches, and commands before pasting into any coding agent. These nine templates match [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) verbatim.
+Replace the text inside `[square brackets]` with your own paths, branches, and commands before pasting into any coding agent. The first nine templates match [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) verbatim; template 10 adds a pre-flight deterministic probe and quota gate before fanning out parallel workers.
 
 ### 1. Choose the Right Execution Shape
 
@@ -273,6 +352,15 @@ The rendered output from our fresh execution run missed the mark in these specif
 Audit [project surface or blueprint] using a five-step weighted-dimension pass. (1) Map every file, page, or artifact in scope. (2) Define [number of dimensions, e.g., 20 or 50] concrete, measurable quality dimensions grouped by theme, each scorable from 0.0 to 10.0 by a probe or cold-reader check. (3) Read ONLY safe project context from [safe local docs to read] (exclude secrets, credentials, and private/employer folders) to assign independent 0.00-1.00 importance weights per dimension without forcing them to sum to 1.00. (4) Grade each dimension from real checks and probes, not impressions. (5) Compute weighted deficit = weight * (1 - grade/10) with a realistic 9.5/10 ceiling, and sort every dimension into four quadrants: Q1 Optimize Now (weight >= 0.70, grade < 8.0), Q2 Protect (weight >= 0.70, grade >= 8.0), Q3 Freeze Polishing (weight < 0.70, grade >= 8.0), and Q4 Defer. Print the top 10 deficits to fix first and the explicit Q3 Freeze list to stop touching.
 ```
 
+### 10. Pre-Flight Quota & Deterministic Probe Gate Before Spawning Parallel Workers
+
+```text
+Do NOT spawn parallel workers yet. First run a zero-token deterministic pre-flight probe script (Bash or Python stdlib) against [repo root] and save the raw output to [probe output path]:
+1. Measure live rolling quota headroom on [target model lane] and enforce hard thresholds: pause speculative multi-pane fan-outs at >= 60%, hold all new model spawns at >= 90%, and fail closed if the quota reading is stale (> 30 minutes old).
+2. Print `git status --porcelain`, `git worktree list`, active branch names, and run `[baseline check command]` so parallel writers never branch off a broken commit or collide with dirty worktrees.
+3. Stop immediately and report exact probe numbers if any precondition fails; only propose the disjoint worktree fan-out plan once every pre-flight check is green.
+```
+
 ## Failure modes and honest limits
 
 - **Unrequested safety gates freeze throughput:** Agents left to invent safety rules often add arbitrary daily task caps or `"your go first"` queues ([Failure Mode #3](../prompts/agent-failure-modes.md#safety-theater)). Throttle on real quota telemetry instead.
@@ -287,6 +375,6 @@ Audit [project surface or blueprint] using a five-step weighted-dimension pass. 
 - [Parallel Git Merges & Quarantine](parallel-git-merges-and-quarantine.md): object-store merges (`merge-tree --write-tree`) and 14-day cleanup quarantines.
 - [Queue Scheduling & Anti-Stall Metrics](queue-scheduling-and-anti-stall.md): pacing background queues by quota band and catching silent stalls.
 - [Reusable Skills](reusable-skills.md): packaging repeatable wave steps.
-- [ProjectState v6](projectstate.md): enforcing outcome precedence across waves.
+- [ProjectState v6](projectstate.md): plain-file project governance workflow enforcing outcome precedence across waves.
 - [Copy-Paste Prompt Patterns](../prompts/prompt-patterns.md) and [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md)
 - [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md): 6-row delegation and compute-lane routing table.

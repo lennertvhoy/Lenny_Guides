@@ -2,7 +2,7 @@
 
 Practical guides, browser-based engineering labs, symptom diagnostics, and classroom teaching toolkits covering AI coding workflows, software testing, Linux and AMD ROCm GPU systems, and networking.
 
-- **Live Guides:** [lennertvhoy.github.io/Lenny_Guides](https://lennertvhoy.github.io/Lenny_Guides/) ([Nederlands](https://lennertvhoy.github.io/Lenny_Guides/nl/))
+- **Live Guides:** [lennertvhoy.github.io/Lenny_Guides](https://lennertvhoy.github.io/Lenny_Guides/) ([Nederlands](https://lennertvhoy.github.io/Lenny_Guides/nl/) · [Français](https://lennertvhoy.github.io/Lenny_Guides/fr/))
 - **Interactive Labs:** [lennertvhoy.github.io/Lenny_Guides/interactive](https://lennertvhoy.github.io/Lenny_Guides/interactive/)
 - **Site Hub:** [lennertvhoy.github.io](https://lennertvhoy.github.io/)
 
@@ -16,11 +16,11 @@ Practical guides, browser-based engineering labs, symptom diagnostics, and class
 ## Structure
 
 - **Guides & Diagnostics (`docs/diagnostics/`, `docs/essays/`):** Symptom-first troubleshooting index, Conscious Delegation, and Turtles All the Way Down: From ChatGPT to Logic Gates.
-- **AI Workflows & Prompts (`docs/workflows/`, `docs/prompts/`):** **ProjectState** (a 4-file repo-native workflow for coding agents), **StudyState** (a plain-file spaced-repetition study system), wave orchestration, weighted dimension grading, reusable skills, starter templates, seven measured agent failure modes, correlated verifier problem, 13 mid-flight prompting moves, and copy-paste prompt patterns.
+- **AI Workflows & Prompts (`docs/workflows/`, `docs/prompts/`):** **ProjectState** (a 4-file repo-native workflow for coding agents), **StudyState** (a plain-file spaced-repetition study system), wave orchestration, weighted dimension grading, reusable skills, starter templates, seven measured agent failure modes, correlated verifier problem, 16 mid-flight prompting moves, and 34 copy-paste prompt patterns.
 - **Safety, Linux & Local AI (`docs/safety/`, `docs/linux/`, `docs/local-ai/`):** Real hard limits vs. fake red tape, secret hygiene and clean exports, headless Hyprland desktop isolation, Btrfs/rclone backups, Linux control-group (`cgroup`) and Btrfs priority-inversion isolation, Mullvad + Tailscale policy routing, zero-dependency MCP (Model Context Protocol) servers, local-vs-cloud model routing, and zero-idle-VRAM AMD ROCm text-to-speech (TTS).
 - **Getting Started & Teaching (`docs/getting-started/`, `docs/guides/`, `docs/teaching/`):** Student setup, Tailscale, Termux, classroom AI toolkit (exercises, oral drills, rubric, AI use policies), and hands-on networking checklists.
 
-English (`en`) is the canonical language. A selective native Dutch (`.nl.md`) subset is maintained for classroom onboarding, practical setup, workflows, safety boundaries, and diagnostics via `mkdocs-static-i18n`.
+English (`en`) is the canonical source of truth. All 36 guides, diagnostics, and interactive labs are maintained with complete Dutch (`.nl.md`) and French (`.fr.md`) translations via `mkdocs-static-i18n`, kept in sync automatically when canonical English files change.
 
 ## Local development
 

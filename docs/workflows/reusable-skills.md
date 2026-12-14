@@ -7,9 +7,12 @@ description: Package repeatable workflows into one canonical SKILL.md directory 
 
 Package repeatable workflows into one canonical `SKILL.md` directory shared across Claude Code, OpenCode, Codex, Gemini, and GitHub Copilot CLI, backed by deterministic helper scripts and fast smoke tests.
 
+!!! info "Prerequisites & Scope"
+    Requires Bash and Python 3 with `PyYAML` (`pip install pyyaml`) on Linux, macOS, or Windows via WSL (Windows Subsystem for Linux). Built for developers maintaining one shared library of reusable coding-agent workflows across multiple CLIs.
+
 ## Problem
 
-Re-explaining the same slide format, build pipeline, or diagnostic checklist in every new session wastes tokens and invites silent regressions. Maintaining separate instruction copies for each coding CLI causes drift within days, and subtle YAML mistakes (such as an unquoted colon in frontmatter) cause strict CLIs to drop a skill silently with no error message.
+Re-explaining the same slide format, build pipeline, or diagnostic checklist in every new session wastes tokens and invites silent regressions. Maintaining separate instruction copies for each coding **CLI** (command-line interface) causes drift within days, and subtle YAML mistakes (such as an unquoted colon in frontmatter) cause strict CLIs to drop a skill silently with no error message.
 
 ## What actually works
 
@@ -103,31 +106,48 @@ python3 "$SKILL_DIR/scripts/run_tool.py" --help >/dev/null
 echo "PASS: my-skill smoke test"
 ```
 
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| GitHub Copilot CLI or another strict loader silently skips a skill | Unquoted `: ` inside `description:` or `description` is `>= 1024` characters | Double-quote `description`, shorten it under 1024 characters, and validate with the PyYAML snippet above. |
+| Claude Code or Gemini CLI cannot find a renamed skill | Symlink under `~/.claude/skills/` or `~/.gemini/skills/` still points to the old canonical directory | Remove the dangling symlink and re-link `ln -s ~/.agents/skills/<name> ...`, and confirm `name:` in `SKILL.md` matches the folder name. |
+| Automated `opencode run` skill check hangs indefinitely | Non-interactive CLI waited for standard input EOF | Always append `< /dev/null` to non-interactive CLI checks. |
+
 ## Failure modes and honest limits
 
-- **Green smoke tests do not prove output quality:** `tests/test.sh` confirms that YAML parses, symlinks resolve, and scripts run without crashing. It does **not** prove that an LLM-generated report, slide deck, or code change meets human quality standards.
+- **Green smoke tests do not prove output quality:** `tests/test.sh` confirms that YAML parses, symlinks resolve, and scripts run without crashing. It does **not** prove that an **LLM** (large language model) generated report, slide deck, or code change meets human quality standards.
 - **Silent strict-YAML drops:** An unquoted colon followed by a space inside `description:` (for example, `Use for: X`) causes strict parsers to skip the entire skill without raising an interactive error. Always wrap `description` in double quotes.
 - **Personal data leaking into shared skills:** Never embed personal home paths, credentials, student records, or client details inside `SKILL.md` or `tests/test.sh`; use synthetic fixtures only.
 - **Writing skills too early:** Do not author a skill before a workflow has succeeded end-to-end on a real task. Package what already worked, including the traps that actually bit you.
 
-## Copy-Paste Prompt Template
+## Copy-Paste Prompt Templates
 
-Use this prompt right after a workflow succeeds end-to-end on a real task (adapted from Chapter 2 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch2)).
+Replace the placeholders inside `[square brackets]` before pasting. Template 1 packages a single proven workflow (adapted from Chapter 2 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch2)); Template 2 mines recurring patterns across your past sessions into tested skills and deterministic hooks.
 
-### Turn a Workflow Into a Skill
+### 1. Turn a Workflow Into a Skill
 
 ```text
-Package the workflow we just completed into one canonical reusable skill under `~/.agents/skills/<skill-name>/`:
-1. Write `SKILL.md` with strict YAML frontmatter (`name` matching the folder name and a double-quoted `description` under 1024 characters stating exact trigger phrases and negative scope: "Do NOT use for...").
+Package the workflow we just completed into one canonical reusable skill under `~/.agents/skills/[skill-name]/`:
+1. Write `SKILL.md` with strict YAML frontmatter (`name` matching `[skill-name]` and a double-quoted `description` under 1024 characters stating exact trigger phrases and negative scope: "Do NOT use for...").
 2. Keep the body concise: exact ordered steps, real failure traps we hit, and paths to helper scripts in `scripts/`.
 3. Move any deterministic checks or transforms into `scripts/` with zero hardcoded user home paths, secrets, or personal/client data.
-4. Add a fast `tests/test.sh` smoke test on synthetic input that exits `0`, symlink the folder into `~/.claude/skills/<skill-name>` and `~/.gemini/skills/<skill-name>`, validate the YAML with PyYAML, and run `bash tests/test.sh`.
+4. Add a fast `tests/test.sh` smoke test on synthetic input that exits `0`, symlink the folder into `~/.claude/skills/[skill-name]` and `~/.gemini/skills/[skill-name]`, validate the YAML with PyYAML, and run `bash tests/test.sh`.
+```
+
+### 2. Mine Recurring Session Prompts Into Tested Skills & Automation Hooks
+
+```text
+Mine [sanitized transcript folder or JSON] to identify recurring workflows and steering habits (appearing at least [minimum recurrence count, e.g., 3] times) that should be promoted out of chat into permanent repo or skill assets:
+1. Strip automated tool payloads and system reminders; cluster real human requests by task class (debugging, visual audits, release checks, handoffs, cleanup, quota pacing).
+2. For each top cluster, classify the right permanent home: a zero-token deterministic script or pre-commit hook, a canonical `~/.agents/skills/[skill-name]/SKILL.md` with `tests/test.sh`, or a copy-paste prompt template.
+3. Draft the top candidate into [output directory] with strict double-quoted YAML frontmatter (< 1024 chars), synthetic-only fixtures, and a leak check proving zero personal paths, secrets, or private tool names appear.
 ```
 
 ## Further reading
 
 - [Starter Templates & Checklists](templates-and-checklists.md): copy-paste `SKILL.md` skeleton.
 - [Wave Orchestration & Compute Routing](wave-orchestration.md): running skills inside multi-agent waves.
-- [ProjectState v6](projectstate.md) and [StudyState](studystate.md): repo-first workflows.
+- [ProjectState v6](projectstate.md) (plain-file project governance workflow) and [StudyState](studystate.md) (plain-file spaced-repetition study workflow).
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md): keeping secrets out of shared skills.
 - [Governing AI Agents: Chapter 2](https://lennertvhoy.github.io/governing-ai-agents/#ch2): reusable skill engineering and prompt library.

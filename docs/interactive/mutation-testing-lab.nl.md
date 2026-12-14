@@ -1,0 +1,180 @@
+---
+title: "Mutatietesten-labo: Halen je tests deze fouten eruit?"
+description: Interactief browserlabo voor mutatietesten met 2 geldige RFC-4180 CSV-referentie-exporters, 8 realistische mutanten met elk één fout, 10 kiesbare assertions, voorspelmodus en detectie van broze fout-positieven.
+lang: nl
+---
+
+# Interactief labo: Halen je tests deze fouten eruit?
+
+Een groen CI-vinkje bewijst alleen dat je code de controles doorstond die je niet vergat te schrijven. Dit browserlabo test je testsuite zelf tegen **twee geldige RFC-4180 CSV-exporters** en **acht vooraf ingebouwde mutanten met elk één fout** (kopieën van Referentie A met telkens één bewuste bug). Een mutant wordt **gedood** (*killed*) zodra een geldige assertion erop faalt, en **overleeft** (*survived*) wanneer hij ongemerkt door je testsuite glipt.
+
+**Exporter-contract:** UTF-8, komma als scheidingsteken, `id,value`-kopregel, CRLF (`\r\n`) regeleinden, strikt tekstbehoud (inclusief gedecomponeerde Unicode **NFD**-vormen zoals `e` + combinerend accent `\u0301` voor `é`) en dubbele ID's toegestaan in invoervolgorde.
+
+- **Referentie A** zet aanhalingstekens minimaal (alleen rond velden met `,`, `"`, `\r` of `\n`, en verdubbelt `"` binnenin).
+- **Referentie B** zet aanhalingstekens rond elk veld onvoorwaardelijk (en verdubbelt ook `"` binnenin).
+
+Elke assertion draait eerst tegen **beide geldige referenties**. Elke check die Referentie A of Referentie B afkeurt, krijgt het label **bros fout-positief** en telt niet mee voor je mutatiescore.
+
+
+<div class="mt-wrap" id="mt-app" role="region" aria-label="Mutation Testing Lab: Halen je tests deze fouten eruit?">
+
+  <div class="mt-presets-bar" role="group" aria-label="Testsuite-voorbeelden">
+    <span class="mt-eyebrow">Suites:</span>
+    <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Naïeve groene CI (0/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Gedeeltelijke suite (3/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Broze byte-matcher</button>
+    <button type="button" class="mt-preset-btn" data-preset="full" aria-pressed="false">Volledige semantische suite (8/8)</button>
+    <button type="button" class="mt-pred-switch" id="mt-pred-toggle" role="switch" aria-checked="false">
+      <span class="mt-pred-dot" aria-hidden="true"></span>
+      <span>Voorspelmodus</span>
+    </button>
+    <p class="mt-preset-caption" id="mt-preset-caption" aria-live="polite"></p>
+  </div>
+
+  <div class="mt-pred-panel" id="mt-pred-panel" hidden>
+    <div class="mt-pred-head">
+      <span class="mt-pred-title">Klik op de mutanten waarvan je verwacht dat ze je aangevinkte assertions OVERLEVEN, en draai daarna de suite:</span>
+      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Draai suite &amp; beoordeel voorspellingen</button>
+    </div>
+    <div class="mt-pred-grid" id="mt-pred-grid"></div>
+    <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
+  </div>
+
+  <div class="mt-kpis" aria-live="polite">
+    <div class="mt-kpi" id="mt-kpi-kills" data-tone="warn">
+      <span class="mt-kpi-label">Gevangen / 8</span>
+      <span class="mt-kpi-val" id="mt-kpi-kills-val">&mdash;</span>
+      <span class="mt-kpi-sub" id="mt-kpi-kills-sub">Alleen geldige semantische assertions</span>
+    </div>
+    <div class="mt-kpi" id="mt-kpi-surv" data-tone="danger">
+      <span class="mt-kpi-label">Overlevende mutanten</span>
+      <span class="mt-kpi-val" id="mt-kpi-surv-val">&mdash;</span>
+      <span class="mt-kpi-sub" id="mt-kpi-surv-sub">Bugs die ongemerkt door CI glippen</span>
+    </div>
+    <div class="mt-kpi" id="mt-kpi-fp" data-tone="good">
+      <span class="mt-kpi-label">Fout-positieven</span>
+      <span class="mt-kpi-val" id="mt-kpi-fp-val">0</span>
+      <span class="mt-kpi-sub" id="mt-kpi-fp-sub">Uitgesloten checks die Ref A/B afkeuren</span>
+    </div>
+    <div class="mt-kpi" id="mt-kpi-ref" data-tone="good">
+      <span class="mt-kpi-label">Geldige referenties</span>
+      <span class="mt-kpi-val" id="mt-kpi-ref-val">2 / 2 PASS</span>
+      <span class="mt-kpi-sub" id="mt-kpi-ref-sub">Ref A (minimaal) &amp; Ref B (alles quoten)</span>
+    </div>
+  </div>
+
+  <div class="mt-banner" id="mt-banner" data-tone="warn" aria-live="polite">
+    <span class="mt-banner-tag">LADEN</span>
+    Schakel JavaScript in om de live mutatietestsuite in je browser te draaien, of bekijk de statische mutantenmatrix hieronder.
+  </div>
+
+  <div class="mt-workbench">
+    <div class="mt-panel">
+      <div class="mt-panel-head">
+        <span class="mt-panel-title">Kiesbare assertions (#1–#10)</span>
+        <span class="mt-panel-sub">Basisrooktest draait altijd</span>
+      </div>
+      <div class="mt-assert-list" id="mt-assert-list"></div>
+
+      <div class="mt-custom-wrap" id="mt-custom-wrap" hidden>
+        <div class="mt-custom-head">
+          <label for="mt-custom-csv">#9 Eigen rechthoekige CSV (draait 100% lokaal in je browser)</label>
+          <label class="mt-file-label">
+            Laad lokaal .csv-bestand
+            <input type="file" accept=".csv,text/csv" class="mt-file-input" id="mt-custom-file">
+          </label>
+        </div>
+        <textarea class="mt-custom-area" id="mt-custom-csv" spellcheck="false" aria-label="Eigen rechthoekige CSV-invoer"></textarea>
+        <p class="mt-custom-err" id="mt-custom-err" hidden aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="mt-matrix-card">
+      <div class="mt-panel-head">
+        <span class="mt-panel-title">Live vangstmatrix (klik op een rij of cel om te inspecteren)</span>
+        <span class="mt-panel-sub">Onafhankelijke strikte RFC-4180-parser</span>
+      </div>
+      <div class="mt-svg-scroll">
+        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="img" aria-label="Vangstmatrix voor mutatietesten"></svg>
+      </div>
+      <div class="mt-matrix-legend" aria-hidden="true">
+        <span><span class="mt-pill mt-pill--good">OK</span> Geldige referentie geslaagd</span>
+        <span><span class="mt-pill mt-pill--good">KILL</span> Mutant gevangen door geldige check</span>
+        <span><span class="mt-pill mt-pill--danger">PASS</span> Mutant overleefde check</span>
+        <span><span class="mt-pill mt-pill--warn">EXCL</span> Uitgesloten broze assertion</span>
+        <span><span class="mt-pill mt-pill--danger">FP!</span> Geldige Ref A/B afgekeurd</span>
+        <span><strong>SMK</strong> = basisrooktest</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-inspector-card" id="mt-inspector" aria-live="polite"></div>
+
+  <div class="li-toolbar" role="toolbar" aria-label="Experiment delen en bewijs exporteren" style="margin-top: 1rem;">
+    <div class="li-toolbar-group">
+      <span class="li-toolbar-label">Delen &amp; Export</span>
+      <button type="button" class="li-btn li-btn--primary" id="mt-share-btn">Kopieer deelbare link</button>
+      <button type="button" class="li-btn" id="mt-reset-btn">Standaardwaarden</button>
+    </div>
+    <div class="li-toolbar-group">
+      <button type="button" class="li-btn" id="mt-export-md">Kopieer Markdown</button>
+      <button type="button" class="li-btn" id="mt-export-json">Exporteer JSON</button>
+      <button type="button" class="li-btn" id="mt-export-csv">Exporteer CSV</button>
+      <span class="li-status" id="mt-toolbar-status" aria-live="polite"></span>
+    </div>
+  </div>
+
+</div>
+
+<noscript>
+<div class="admonition info">
+<p class="admonition-title">Statische referentiematrix (JavaScript uitgeschakeld)</p>
+<p>Elke mutant hieronder slaagt voor een naïeve controle op de kopregel <code>id,value</code> en het aantal rijen, terwijl hij faalt op de gerichte semantische assertion. Assertion #10 (Exacte bytes) keurt de geldige Referentie B af en wordt uitgesloten als bros fout-positief.</p>
+</div>
+
+| Code | Mutant | Ingebouwde fout | Gerichte semantische assertion | Naïeve rooktest |
+| :--- | :--- | :--- | :--- | :--- |
+| **M1** | Komma-lek | Slaat aanhalingstekens over bij komma's | #1 `a,b` blijft in één cel | Overleefd |
+| **M2** | Eerste escape | Verdubbelt alleen de eerste `"` in plaats van alle | #2 `a"b"c` overleeft heen en weer parsen | Overleefd |
+| **M3** | Regeleinde-vouw | Normaliseert ingebedde `\r\n` naar `\n` | #3 `a\r\nb` behoudt beide bytes | Overleefd |
+| **M4** | Staartverlies | Laat leeg laatste veld vallen | #4 `7,` houdt 2 cellen (`"7"`, `""`) | Overleefd |
+| **M5** | Numerieke ID | Zet cijferteksten om naar gehele getallen (`"007"` → `"7"`) | #5 `007` blijft string `"007"` | Overleefd |
+| **M6** | Stille trim | Stript omliggende spaties (`" x "` → `"x"`) | #6 ` x ` behoudt beide spaties | Overleefd |
+| **M7** | Sleutelbotsing | Groepeert rijen op `id` en overschrijft eerdere duplicaten | #7 `(7,a),(7,b)` blijven in volgorde bestaan | Overleefd |
+| **M8** | Unicode-verschuiving | Past NFC-normalisatie toe op gedecomponeerde tekst | #8 `e\u0301` blijft gedecomponeerd | Overleefd |
+</noscript>
+
+
+---
+
+## Waarom geldige implementaties falen op broze tests { #brittleness }
+
+Zet **Broze byte-matcher** aan (of schakel **#10 Exacte bytes** in) om een klassiek verificatieprobleem te zien: een testsuite die **toevallige implementatiekeuzes** afdwingt in plaats van het **echte contract**.
+
+- **Referentie A** schrijft `id,value\r\n1,alpha\r\n2,"a,b"\r\n`.
+- **Referentie B** schrijft `"id","value"\r\n"1","alpha"\r\n"2","a,b"\r\n`.
+
+Beide uitvoerbestanden parsen onder strikt RFC-4180 naar exact dezelfde matrix `[["id","value"], ["1","alpha"], ["2","a,b"]]`. Toch faalt een snapshot-test op `Exacte bytes` meteen op Referentie B. In echte repositories, en zeker wanneer AI-agents zowel de code als de tests in dezelfde sessie schrijven, veroorzaken byte-vaste snapshots twee tegengestelde risico's:
+
+1. **Fout-positieven bij geldige refactors:** Overschakelen naar een andere library, ander aanhalingstekensbeleid of een andere JSON-sleutelvolgorde laat CI rood uitslaan terwijl het gedrag identiek blijft.
+2. **Gecorreleerde blinde vlekken:** Als de test alleen spiegelt hoe de auteur toevallig één normaal voorbeeld uitschreef, keurt hij geldige alternatieven af terwijl stille datacorruptie er gewoon doorheen glipt.
+
+**Vuistregel:** Test altijd via een onafhankelijke parser tegen **waarneembare contracteigenschappen** (aantal cellen, exacte stringgelijkheid, volgorde, tekencodering) en controleer je assertions tegen minstens twee geldige implementaties zodra de specificatie vrijheidsgraden toelaat.
+
+---
+
+## Waarom groene CI overlevende mutanten verbergt { #survivors }
+
+Schakel naar **Naïeve groene CI (0/8)** of zet **Voorspelmodus** aan voordat je assertions één voor één inschakelt. Elke afzonderlijke mutant (`M1` tot en met `M8`) slaagt voor de basisrooktest (`id,value`-kopregel plus rijtelling op `1,ok`) en levert een geruststellend groene build af terwijl productiedata geruisloos verminkt wordt:
+
+- **Stil dataverlies (`M4`, `M7`):** Lege eindvelden verdwijnen en dubbele sleutels overschrijven eerdere rijen zonder enige foutmelding.
+- **Stille type- of coderingsverschuiving (`M5`, `M6`, `M8`):** Voorloopnullen in postcodes of ID's (`"007"`), betekenisvolle spaties (`" x "`) en gedecomponeerde Unicode (`e\u0301`) veranderen geruisloos tenzij assertions strikte stringidentiteit controleren.
+- **Beschadigde vervolgsystemen (`M1`, `M2`, `M3`):** Ongequote komma's verschuiven kolommen, half ontsnapte aanhalingstekens breken strikte parsers en samengevouwen CRLF-tekens veranderen controlesommen in meerregelige velden.
+
+Zowel bij **klassikale beoordelingen** als in **software-ontwikkeling met AI** betekent "alle tests zijn geslaagd" pas iets naast de vraag: ***welke concrete fouten zouden deze suite rood hebben gemaakt?*** Overlevende mutanten tellen maakt van vaag vertrouwen een toetsbare score.
+
+## Verder lezen
+
+- [Zeven echte faalpatronen bij AI-agents](../prompts/agent-failure-modes.md): waarom gecorreleerde zelfcontrole vals groen oplevert.
+- [Het probleem van de gecorreleerde controleur](../prompts/correlated-verifier-problem.md): blinde vlekken van maker en controleur scheiden.
+- [Context-Burn & Quota Simulator](context-burn-simulator.md): de kostprijs van verificatie en consultatie meten.

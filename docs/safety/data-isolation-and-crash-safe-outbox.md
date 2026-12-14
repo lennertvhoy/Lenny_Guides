@@ -8,13 +8,19 @@ description: Separate personal, employer, and public agent data with 0600 SQLite
 Keep personal notes, employer records, and credentials strictly separated while letting AI agents draft work safely, filter untrusted external input against prompt injection, and recover cleanly from mid-request crashes without sending duplicate emails, API writes, or payments.
 
 !!! info "Scope and prerequisites"
+    - **Audience and what you build:** Developers running AI agents across personal and work contexts who want physically isolated SQLite stores (with `ATTACH` refusal), a zero-tool prompt-injection triage gate, and a crash-safe SQLite outbox.
     - **Core isolation and outbox code:** Python 3.11+ standard library with SQLite (`sqlite3`). Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
-    - **Optional OS-level sandboxing:** Linux with `bubblewrap` (`bwrap`, an unprivileged Linux namespace sandbox) to restrict filesystem visibility per domain.
-    - **Optional employer browser isolation:** A dedicated read-only or draft-only browser profile with manual human login (zero stored MFA or SSO credentials).
+    - **Optional OS-level sandboxing:** Linux with `bubblewrap` (`bwrap`, an unprivileged Linux namespace sandbox) to restrict filesystem visibility per domain; the example below wraps `memory_mcp.py` from [Shared SQLite Memory MCP Server](../local-ai/shared-sqlite-memory-mcp.md) (or any local worker binary).
+    - **Optional employer browser isolation:** A dedicated read-only or draft-only browser profile with manual human login (zero stored **MFA**, or Multi-Factor Authentication, or **SSO**, or Single Sign-On, credentials).
 
 ## The Two-Tower and Sealed Secret Roof model
 
-Mixing personal projects, employer files, public documentation, and API (Application Programming Interface) secrets inside one shared agent workspace guarantees an eventual leak. Enforce a physical layout with four zones:
+Mixing personal projects, employer files, public documentation, and API (Application Programming Interface) secrets inside one shared agent workspace guarantees an eventual leak. Enforce a physical layout with four zones, using `0600` (owner read/write only) SQLite files in **WAL** (Write-Ahead Logging) mode:
+
+1. **Public Lobby:** Public documentation, open-source repositories, and untrusted external messages (stranger **PRs**, or pull requests, incoming emails, web pages).
+2. **Personal Tower:** Your personal repositories and `personal.db` (`chmod 0600`).
+3. **Work Tower:** Employer documents, customer or student records protected by **GDPR** (General Data Protection Regulation, EU privacy law) and **PII** (Personally Identifiable Information), and `work.db` (`chmod 0600`). **There is zero bridge between the Personal Tower and the Work Tower.**
+4. **Sealed Secret Roof:** Passwords, API keys, and signing keys live in your OS keyring or secret manager. Neither database indexes them, and no prompt prints them.
 
 ```mermaid
 flowchart TB
@@ -31,11 +37,6 @@ flowchart TB
     P -->|"Outbound Door<br/>(allowlist + secret scrub)"| LOBBY
     LOBBY -->|"Inbound Door<br/>(zero-tool prompt-injection triage)"| P
 ```
-
-1. **Public Lobby:** Public documentation, open-source repositories, and untrusted external messages (stranger pull requests (PRs), incoming emails, web pages).
-2. **Personal Tower:** Your personal repositories and `personal.db` (`chmod 0600`).
-3. **Work Tower:** Employer documents, customer or student records protected by **GDPR** (General Data Protection Regulation, EU privacy law) and **PII** (Personally Identifiable Information), and `work.db` (`chmod 0600`). **There is zero bridge between the Personal Tower and the Work Tower.**
-4. **Sealed Secret Roof:** Passwords, API keys, and signing keys live in your OS keyring or secret manager. Neither database indexes them, and no prompt prints them.
 
 ## Domain isolation and automated leak tests { #domain-isolation }
 
@@ -125,8 +126,10 @@ bwrap \
   --dev /dev \
   --tmpfs /tmp \
   --tmpfs "$HOME" \
+  --ro-bind "$HOME/.local/bin" "$HOME/.local/bin" \
   --bind "$HOME/.local/share/agent-memory/personal" "$HOME/.local/share/agent-memory/personal" \
   --bind "$HOME/Projects/my-personal-repo" "$HOME/Projects/my-personal-repo" \
+  --setenv MEMORY_DB_PATH "$HOME/.local/share/agent-memory/personal/personal.db" \
   --unshare-pid \
   -- /usr/bin/python3 "$HOME/.local/bin/memory_mcp.py"
 ```
@@ -231,7 +234,7 @@ If `injection_detected` is `true`, stop and route the item to human review inste
 When an automation needs to read your work calendar or prepare draft replies in an employer web suite (Microsoft 365, Google Workspace, Slack):
 
 - Use a dedicated isolated browser profile that holds **only** your own already-authenticated session.
-- **Never** store employer passwords, **MFA** (Multi-Factor Authentication) seeds, or **SSO** (Single Sign-On) tokens in agent configs or `.env` files, and never let an agent click through a sign-in page.
+- **Never** store employer passwords, MFA seeds, or SSO tokens in agent configs or `.env` files, and never let an agent click through a sign-in page.
 - Restrict the wrapper to read-only lookups and local or unsent drafts (never click Send).
 - If the browser lands on an SSO/MFA login URL, exit immediately with a dedicated exit code (for example, `exit 3`) and notify the human to sign in manually.
 
@@ -285,6 +288,7 @@ def init_outbox(db_path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(db_path, timeout=5.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA synchronous = FULL;")
     conn.execute("PRAGMA busy_timeout = 5000;")
     conn.execute(
         """
@@ -355,27 +359,39 @@ def process_one(
         age = now_ts - sent_at
         if age >= (row["remote_ttl_sec"] - SAFETY_MARGIN_SEC):
             # Past remote TTL: a 404 cannot distinguish 'never sent' from 'key expired'
-            conn.execute(
-                "UPDATE outbox SET status = 'PAUSED', last_error = ? WHERE id = ?",
+            conn.execute("BEGIN IMMEDIATE")
+            cur = conn.execute(
+                "UPDATE outbox SET status = 'PAUSED', last_error = ? WHERE id = ? AND status = 'NEEDS_CHECK'",
                 (f"TTL expired ({age}s >= {row['remote_ttl_sec']}s); manual check required", row["id"]),
             )
             conn.commit()
-            return "PAUSED"
+            return "PAUSED" if cur.rowcount == 1 else None
 
         remote_state = lookup_fn(target, key)
         if remote_state == "FOUND_DONE":
-            conn.execute("UPDATE outbox SET status = 'DONE', last_error = NULL WHERE id = ?", (row["id"],))
+            conn.execute("BEGIN IMMEDIATE")
+            cur = conn.execute(
+                "UPDATE outbox SET status = 'DONE', last_error = NULL WHERE id = ? AND status = 'NEEDS_CHECK'",
+                (row["id"],),
+            )
             conn.commit()
-            return "DONE"
-        if remote_state == "ERROR":
+            return "DONE" if cur.rowcount == 1 else None
+        if remote_state != "NOT_FOUND":
+            # Fail closed on 'ERROR' or any unexpected lookup response
             return "NEEDS_CHECK"
         # Safe to replay inside TTL window with the exact same idempotency_key
 
-    # Persist SENDING + sent_at BEFORE touching the network
-    conn.execute(
-        "UPDATE outbox SET status = 'SENDING', sent_at = COALESCE(sent_at, ?), attempts = attempts + 1 WHERE id = ?",
-        (now_ts, row["id"]),
+    # Atomically claim the row as SENDING + sent_at BEFORE touching the network
+    expected_status = row["status"]
+    conn.execute("BEGIN IMMEDIATE")
+    cur = conn.execute(
+        "UPDATE outbox SET status = 'SENDING', sent_at = COALESCE(sent_at, ?), attempts = attempts + 1 "
+        "WHERE id = ? AND status = ?",
+        (now_ts, row["id"], expected_status),
     )
+    if cur.rowcount != 1:
+        conn.rollback()
+        return None
     conn.commit()
 
     try:
@@ -411,24 +427,60 @@ from outbox import enqueue, init_outbox, mark_crashed_as_needs_check, process_on
 
 
 class TestCrashSafeOutbox(unittest.TestCase):
-    def test_crash_within_ttl_replays_once_and_finishes(self) -> None:
+    def test_crash_within_ttl_dedups_when_remote_done(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             conn = init_outbox(Path(tmp) / "outbox.db")
             try:
                 key = enqueue(conn, "webhook://alerts", {"msg": "deploy done"}, remote_ttl_sec=86400)
                 t0 = 1_700_000_000
+                replay_called = False
 
                 def crash_send(target, ikey, payload):
                     raise TimeoutError("socket dropped after write")
 
+                def should_not_replay(target, ikey, payload):
+                    nonlocal replay_called
+                    replay_called = True
+                    return True
+
                 # First attempt crashes mid-flight -> NEEDS_CHECK
                 self.assertEqual(process_one(conn, crash_send, lambda t, k: "NOT_FOUND", now=t0), "NEEDS_CHECK")
 
-                # 2 hours later (well inside 24h TTL): remote confirms already processed
-                state = process_one(conn, crash_send, lambda t, k: "FOUND_DONE", now=t0 + 7200)
+                # 2 hours later (well inside 24h TTL): remote confirms already processed (0 replay)
+                state = process_one(conn, should_not_replay, lambda t, k: "FOUND_DONE", now=t0 + 7200)
                 self.assertEqual(state, "DONE")
-                row = conn.execute("SELECT status FROM outbox WHERE idempotency_key = ?", (key,)).fetchone()
+                self.assertFalse(replay_called)
+                row = conn.execute("SELECT status, attempts FROM outbox WHERE idempotency_key = ?", (key,)).fetchone()
                 self.assertEqual(row["status"], "DONE")
+                self.assertEqual(row["attempts"], 1)
+            finally:
+                conn.close()
+
+    def test_crash_within_ttl_replays_once_when_remote_not_found(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = init_outbox(Path(tmp) / "outbox.db")
+            try:
+                key = enqueue(conn, "webhook://alerts", {"msg": "deploy retry"}, remote_ttl_sec=86400)
+                t0 = 1_700_000_000
+                replayed_keys: list[str] = []
+
+                def crash_send(target, ikey, payload):
+                    raise TimeoutError("socket dropped before remote accepted")
+
+                def succeed_send(target, ikey, payload):
+                    replayed_keys.append(ikey)
+                    return True
+
+                # First attempt crashes mid-flight -> NEEDS_CHECK
+                self.assertEqual(process_one(conn, crash_send, lambda t, k: "NOT_FOUND", now=t0), "NEEDS_CHECK")
+
+                # 2 hours later (inside 24h TTL): remote confirms NOT_FOUND -> replay once with same key -> DONE
+                state = process_one(conn, succeed_send, lambda t, k: "NOT_FOUND", now=t0 + 7200)
+                self.assertEqual(state, "DONE")
+                self.assertEqual(replayed_keys, [key])
+                row = conn.execute("SELECT status, attempts FROM outbox WHERE idempotency_key = ?", (key,)).fetchone()
+                self.assertEqual(row["status"], "DONE")
+                self.assertEqual(row["attempts"], 2)
             finally:
                 conn.close()
 
@@ -470,6 +522,10 @@ if __name__ == "__main__":
 | Outbox row stays `PAUSED` after laptop sleep | Outage lasted longer than `remote_ttl_sec` (e.g., 25h > 24h) | Check the remote service manually; if it never arrived, enqueue a fresh item and mark the paused row `DONE` or delete it. |
 | Employer automation hangs on a white screen | Browser hit an expired SSO or MFA login page | Detect login URLs early, exit with a clear non-zero code (`exit 3`), and let the human sign in directly. |
 | `bwrap` fails with `No permissions to create new namespace` | Restricted kernel user namespaces (e.g., AppArmor on Ubuntu 24.04+) | Grant an AppArmor profile for `bwrap` or run the worker inside a rootless Podman container with scoped bind mounts. |
+| `bwrap` fails with `No such file or directory` for `$HOME/.local/bin/memory_mcp.py` | `--tmpfs "$HOME"` masks your real home directory unless the script path is bind-mounted | Add `--ro-bind "$HOME/.local/bin" "$HOME/.local/bin"` and `--setenv MEMORY_DB_PATH "$HOME/.local/share/agent-memory/personal/personal.db"` to the `bwrap` command. |
+| Duplicate external sends when two outbox workers poll concurrently | Non-atomic `SELECT` followed by `UPDATE` let both workers claim the same row | Claim each row inside `BEGIN IMMEDIATE` using `WHERE id = ? AND status = ?` and verify `cur.rowcount == 1` before calling `send_fn`. |
+
+For the full domain-boundary architecture behind these isolation zones and outbox states, see Chapter 7 (*Isolation & Outboxes*) of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch7).
 
 ## Copy-paste prompt templates
 
@@ -518,9 +574,42 @@ Audit this repository (read-only) for four safety defects:
 List exact file paths, line numbers, and concrete fixes for every finding.
 ```
 
+### 5. Sanitize a complex technical problem before consulting an external model
+
+Paste before sending a hard architecture or debugging question to an external model or cloud CLI (Command-Line Interface) so zero private, employer, or sensitive context leaks out; replace `[problem summary or log path]`, `[excluded terms or domains]`, and `[sanitized brief output path]`.
+
+```text
+Distill [problem summary or log path] into a strictly sanitized, standalone technical brief (under 400 words) saved to [sanitized brief output path] for an external zero-tool model consultation.
+1. Keep only abstract architecture, exact error classes, quantitative metrics, and 2 to 3 concrete design options.
+2. Strip ALL secrets, API tokens, real filenames/paths, hostnames, repo names, personal details, and any reference to [excluded terms or domains].
+3. Run a deterministic grep check on [sanitized brief output path] against those excluded patterns and print the match count (must be 0) before returning the brief.
+```
+
+### 6. Audit public repositories and Git history for accidental PII or local leaks
+
+Paste before pushing or announcing a public repo, site, or open-source release to catch leaked emails, local paths, tokens, or internal tool names across HTML, SVG (Scalable Vector Graphics), PDF, and audio files; replace `[repo path or list of public folders]`, `[private identifiers or paths to ban]`, and `[audit report path]`.
+
+```text
+Run a read-only digital-footprint and leak audit across [repo path or list of public folders], including working files and recent Git commit diffs.
+1. Scan for emails, personal usernames, absolute local home paths, hardcoded IP addresses, API keys, private config filenames, and every pattern in [private identifiers or paths to ban].
+2. Check HTML metadata, SVG text nodes, PDF/audio transcripts, and commit author metadata for unintended disclosures.
+3. Write a structured report to [audit report path] grouping findings by severity (blocker vs. warning) with exact file paths, line numbers, and safe replacement text. Do not rewrite Git history without my explicit approval.
+```
+
+### 7. Enforce a draft-only boundary for employer mail, chat, and cloud tools
+
+Paste when building or auditing a script that reads work mail, calendar, or docs so it drafts locally without ever sending messages, scripting MFA logins, or logging regulated data; replace `[automation script or wrapper path]`, `[draft output folder]`, and `[allowed read-only endpoints]`.
+
+```text
+Audit and harden [automation script or wrapper path] so it strictly enforces a draft-only employer data boundary.
+1. Restrict network/API calls exclusively to [allowed read-only endpoints]; block or remove any send, publish, delete, or message-posting action in code.
+2. Fail fast with a clear manual-login exit code if session cookies expire; never store credentials or automate SSO/MFA login forms.
+3. Write generated reply drafts only to [draft output folder] (0700 permissions), strip client/student/employee PII from stdout and persistent logs, and add unit tests proving send actions and MFA paths are refused.
+```
+
 ## Further reading
 
-- [Governing AI Agents, Chapter 7: Isolation and Crash-Safe Actions](https://lennertvhoy.github.io/governing-ai-agents/#ch7)
+- [Governing AI Agents, Chapter 7: Isolation and Crash-Safe Actions](https://lennertvhoy.github.io/governing-ai-agents/#ch7) (companion guide on governing autonomous coding agents)
 - [Safety Boundaries: Real Hard Limits vs. Fake Red Tape](boundaries.md)
 - [Fail-Closed Public Exports and Secret Hygiene](secret-hygiene-and-exports.md)
 - [Shared SQLite Memory MCP Server](../local-ai/shared-sqlite-memory-mcp.md#sqlite-vacuum)

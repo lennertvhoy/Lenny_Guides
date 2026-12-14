@@ -10,6 +10,9 @@ Two green checks do not double your confidence if both checks inherit the same b
 
 When a test suite mirrors the author's assumptions, a release scan checks the wrong directory, or a second reviewer reads the builder's explanation before opening the diff, green results create false certainty.
 
+!!! info "Prerequisites & Scope"
+    Works with Git, Bash (`sha256sum`, `diff`), and Python 3 on Linux, macOS, or Windows via WSL (Windows Subsystem for Linux). Use these plain-file guardrails before public releases, parser/serializer changes, or any multi-agent review where correlated blind spots could hide defects.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/correlated-verifier.mp3"
   data-key="lg-correlated-verifier"
@@ -48,7 +51,7 @@ Below are three recurring ways green checks mislead you: one **artifact-boundary
 
 | Correlation trap | What stays blind | Plain-file guardrail | Fault-injection retest |
 |---|---|---|---|
-| [1. Local tree mistaken for delivered artifact](#delivery) | Unpushed commits, commit metadata, untracked temp files | `release-manifest.tsv` (paths + SHA-256) vs. fresh remote checkout | Withhold a commit and plant an untracked dependency |
+| [1. Local tree mistaken for delivered artifact](#delivery) | Unpushed commits, commit metadata, untracked temp files | `release-manifest.tsv` (**TSV**, tab-separated values, listing paths + **SHA-256**, Secure Hash Algorithm 256-bit, hashes) vs. fresh remote checkout | Withhold a commit and plant an untracked dependency |
 | [2. Mocks mirror implementation assumptions](#mocks) | Real serialization/quoting edge cases shared by code and mock | `consumer-cases.tsv` (independently authored inputs + expected outputs) | Inject a comma-quoting defect into the real CSV exporter |
 | [3. Same-session reviewer inherits fixer's narrative](#anchoring) | Unmentioned regressions outside the author's framing | `claim.md` + raw artifact handed to a zero-history verifier writing `challenge.md` | Plant an undisclosed regression alongside an unrelated fix |
 
@@ -90,6 +93,7 @@ sha256	path
 
 ```bash
 # Direct sha256sum output preserves filenames with spaces safely (unlike awk column splitting)
+REMOTE_URL="$(git remote get-url origin)"
 git ls-files -z | sort -z | xargs -0 sha256sum > /tmp/expected-manifest.sha256
 
 TMP_CLONE="$(mktemp -d)"
@@ -103,17 +107,17 @@ git -C "$TMP_CLONE" log --all --format='%H | %an <%ae> | %cn <%ce>'
 
 **Fault-injection check** (<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span>): Withholding one local commit and dropping an untracked `helper_local.py` imported by tests leaves local `pytest` green, while the fresh-clone check fails immediately on both the missing file hash and `ModuleNotFoundError`.
 
-*What it still cannot prove:* Downstream CDN or registry caches, or OS library differences on consumer machines.
+*What it still cannot prove:* Downstream **CDN** (Content Delivery Network) or registry caches, or OS library differences on consumer machines.
 
 ---
 
 ## 2. Shared Mock and Assumption Correlation { #mocks }
 
-*Illustrative fault injection based on the RFC-4180 CSV exporter contract in [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md).*
+*Illustrative fault injection based on the **RFC-4180** (the standard CSV formatting specification) CSV exporter contract in [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md).*
 
 Unit tests written in the same sitting as the implementation, or built on mocks sharing the same mental model, stay green while real downstream consumers break quietly.
 
-Consider a minimal CSV exporter contract: UTF-8, comma delimiter, `id,value` header, `CRLF` terminators, strict string preservation (`"007"` stays `"007"`), and duplicate IDs preserved in order. When one developer or agent writes both the exporter and mock-backed unit tests together, both routinely share shortcuts (such as splitting lines on `,` or testing only alphanumeric rows like `1,alpha`).
+Consider a minimal CSV exporter contract: UTF-8, comma delimiter, `id,value` header, **`CRLF`** (Carriage Return + Line Feed, `\r\n`) terminators, strict string preservation (`"007"` stays `"007"`), and duplicate IDs preserved in order. When one developer or agent writes both the exporter and mock-backed unit tests together, both routinely share shortcuts (such as splitting lines on `,` or testing only alphanumeric rows like `1,alpha`).
 
 Inject a single quoting bug (skip quoting fields whose only special character is a comma):
 
@@ -205,7 +209,7 @@ Enforce information isolation with two plain files:
 
 **Fault-injection check** (<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span>): Under the planted `.strip()` regression, the same-session reviewer missed the change outside the highlighted lines; the zero-history verifier inspected the full diff, tested `" x "`, and recorded `WRONG` with the exact offending line.
 
-*What it still cannot prove:* Shared model-family priors when builder and verifier use the same LLM, or whether `claim.md` matches what human users actually need.
+*What it still cannot prove:* Shared model-family priors when builder and verifier use the same **LLM** (large language model), or whether `claim.md` matches what human users actually need.
 
 !!! warning "Watch Out for Reassuring Inline Code Comments"
     Stripping the builder's chat summary is not enough if the builder left reassuring comments inside the diff itself (for example, `// verified race-free` or `# safe: validated upstream`). Even a zero-history reviewer treats authoritative inline comments as anchors and skips checking the surrounding lines. Instruct blind reviewers to treat explanatory comments in the diff as unverified claims to falsify, not as evidence.
@@ -222,26 +226,32 @@ Skip fresh clones and zero-history verifiers for a typo fix in private notes. Pa
 
 ## Copy-Paste Prompt Templates
 
-Use these prompts directly in a coding-agent session to enforce uncorrelated verification (adapted from Chapter 4 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch4)).
+Replace the text inside `[square brackets]` with your own paths, commands, and diffs before pasting (adapted from Chapter 4 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch4)).
 
 ### Test Runner & Mutation Check
 
+*(Compact variant; see [Copy-Paste Prompt Patterns #18](prompt-patterns.md#18-test-runner-mutation-check) for the full parameterized template.)*
+
 ```text
-Before telling me the tests pass, prove the test runner and assertions actually catch bugs:
-1. Run the exact test command and show the raw command, exit code, and test count.
-2. Temporarily plant one failing assertion in the target test file, re-run the same command to prove it exits non-zero, then revert that line.
-3. Temporarily inject one realistic single-line bug into the code under test (for example, skipping a boundary check or quoting rule), run the suite to confirm at least one test fails, then revert the injected bug.
+Before telling me the tests pass for [target code file], prove the test runner and assertions actually catch bugs:
+1. Run [exact test command] and show the raw command, exit code, and test count.
+2. Temporarily plant one failing assertion in [target test file], re-run [exact test command] to prove it exits non-zero, then revert that line.
+3. Temporarily inject one realistic single-line bug into [target code file] (for example, skipping a boundary check or quoting rule), run [exact test command] to confirm at least one test fails, then revert the injected bug.
 4. Report the exact output of all three runs. Do not summarize away failures.
 ```
 
 ### Blind Raw-Diff Code Review
 
+*(Compact variant; see [Copy-Paste Prompt Patterns #19](prompt-patterns.md#19-blind-raw-diff-code-review) for the full parameterized template.)*
+
 ```text
-Review this change with zero prior context. I am giving you only the claim list, the raw `git diff`, and the files it touches.
+Review this change with zero prior context. I am giving you only the claim list, the raw `git diff`, and the files it touches ([changed file paths]).
 1. Ignore any reassuring inline comments inside the diff (such as "safe" or "verified race-free"); treat comments as unverified claims.
-2. Run the verification commands yourself and inspect raw stdout and exit codes.
+2. Run [verification command] yourself and inspect raw stdout and exit codes.
 3. Probe at least one boundary case outside the happy path (empty input, special characters, concurrency, or missing files).
 4. Write a short challenge report with a verdict per claim (`CONFIRMED`, `WRONG`, or `NOT PROVEN`), exact file:line citations for any defect, and a list of unchecked gaps.
+Raw git diff:
+[paste raw git diff]
 ```
 
 ## Further Reading

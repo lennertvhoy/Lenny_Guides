@@ -47,7 +47,7 @@ After four years of running coding agents, local runtimes, and technical labs, t
 
 A chatbot that guesses wrong hands you a bad paragraph. An agent or config generator that guesses wrong ships a clean, well-commented artifact that breaks production quietly.
 
-Consider a concrete example from networking. (If you do not work with routers, skim past the Cisco syntax; the exact same failure pattern hits SQL migrations, CI scripts, and deployment manifests.) The prompt looked specific: *"Configure a Cisco router with VLAN 50 for HR on 10.50.0.0, DHCP pool, ACL restricting access to VLAN 10 management except for two approved IPs."* The model returned a neat, well-commented config with subinterfaces, DHCP relay, an explicit ACL, and NAT exemption. On a quick skim, every line looked textbook.
+Consider a concrete example from networking. (If you do not work with routers, skim past the Cisco syntax; the exact same failure pattern hits SQL migrations, **CI** [Continuous Integration] scripts, and deployment manifests.) The prompt looked specific: *"Configure a Cisco router with VLAN 50 for HR on 10.50.0.0, DHCP pool, ACL restricting access to VLAN 10 management except for two approved IPs."* The model returned a neat, well-commented config with subinterfaces, DHCP relay, an explicit ACL, and NAT exemption. On a quick skim, every line looked textbook.
 
 Tracing it line by line turned up **four separate bugs**:
 
@@ -62,7 +62,7 @@ Only one of the four errors (the interface name) would even raise a router warni
 
 ## The Five-Question Map Test
 
-Before delegating any non-trivial task to AI, check whether you hold a working **Map**: your own internal model of what good output looks like, how it fails, and how to check it without asking another LLM.
+Before delegating any non-trivial task to AI, check whether you hold a working **Map**: your own internal model of what good output looks like, how it fails, and how to check it without asking another **LLM** (large language model).
 
 Answer all five questions honestly:
 
@@ -135,7 +135,7 @@ When agents are left to invent their own safety guardrails, they routinely confu
 Keep the separation sharp:
 
 - **Cut unrequested friction.** No dry-run-only defaults, no arbitrary daily counts, and no `"Shall I turn it on?"` hand-backs after `"Build it."` Safe and idle is failed work.
-- **Keep real boundaries non-negotiable.** Secrets isolation, keeping GUI agents off your active desktop (for example, on Linux via a [Headless Hyprland Desktop](../safety/headless-agent-desktop.md)), explicit approval before irreversible external actions, work and PII (personally identifiable information) separation, respecting concurrent edits, and yielding heavy background jobs during latency-sensitive foreground work ([Boundaries](../safety/boundaries.md)).
+- **Keep real boundaries non-negotiable.** Enforce all six canonical hard limits from [Boundaries](../safety/boundaries.md): (1) secrets isolation, (2) keeping GUI agents off your active desktop (for example, on Linux via a [Headless Hyprland Desktop](../safety/headless-agent-desktop.md), where Hyprland is a tiling Wayland window manager), (3) explicit approval before irreversible external actions, (4) work, student, and PII (personally identifiable information) / GDPR separation, (5) never scripting MFA or SSO sign-in pages, and (6) taking backups before irreversible deletes while respecting concurrent edits. As an extra operational boundary on a shared machine, yield heavy background jobs during latency-sensitive foreground work.
 - **Throttle on real quota telemetry, not guesses.** Default routine workers to cheap lanes and pause new fan-out when real **rolling quota windows** (sliding usage caps such as 5-hour or weekly subscription limits) hit 90%, rather than inventing arbitrary task counts.
 
 ---
@@ -151,12 +151,14 @@ When boilerplate gets cheap, the bottleneck moves up one rung: scoping clean sli
 
 ## Two Starter Prompts to Practice Layer 9
 
-In the accompanying handbook, **Layer 9** is the governance layer above everyday coding: instead of hand-patching the same generated output twice, you turn recurring mistakes into enforceable rules and fix the source files that produce the output. Start with these two copy-paste prompts (from the full [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library)).
+In the accompanying handbook, **Layer 9** is the governance layer above everyday coding: instead of hand-patching the same generated output twice, you turn recurring mistakes into enforceable rules and fix the source files that produce the output. Replace the text inside `[square brackets]` with your own mistake or output path before pasting (from the full [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library)).
 
 ### Turn a Mistake Into a Rule
 
+*(Compact variant; see [Copy-Paste Prompt Patterns #17](../prompts/prompt-patterns.md#17-turn-a-mistake-into-a-permanent-rule) for the full parameterized template.)*
+
 ```text
-We just caught a recurring bug in this session: <describe the exact mistake and file:line>.
+We just caught a recurring bug in this session: [describe the exact mistake and file:line].
 1. Identify the underlying failure class, not just this single instance.
 2. Add the smallest mechanical check (a unit test, linter rule, or pre-push script check) that would have failed loudly on this mistake.
 3. Add one plain-language line to AGENTS.md or the relevant checklist pointing to that check.
@@ -166,7 +168,7 @@ We just caught a recurring bug in this session: <describe the exact mistake and 
 ### Update Source Files, Then Re-Run
 
 ```text
-Do not hand-edit the generated output file (<output-path>) directly.
+Do not hand-edit the generated output file ([output-path]) directly.
 1. Locate the canonical source file, template, or generator script that produced it.
 2. Apply the fix in the source file so future runs stay consistent.
 3. Re-run the generator and inspect `git diff` to verify that the regenerated output matches the intended change with zero unintended drift.

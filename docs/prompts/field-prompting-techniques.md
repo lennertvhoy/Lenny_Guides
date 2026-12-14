@@ -1,44 +1,48 @@
 ---
 title: Field Prompting Techniques
-description: Thirteen short mid-session steering moves mined from 129 real coding-agent sessions (566 human turns, median 17 words), each with trap, copy-paste move, and 5-minute drill.
+description: Sixteen short mid-session steering moves mined from 129 real coding-agent sessions (566 human turns, median 17 words) and a 966-prompt follow-up across four CLIs (median 16 words), each with trap, copy-paste move, and 5-minute drill.
 ---
 
-# Field Prompting Techniques: 13 Live Steering Moves
+# Field Prompting Techniques: 16 Live Steering Moves
 
 Introductory prompt guides teach you to write 400-word essays on every turn. Real session transcripts tell the opposite story.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/field-prompting.mp3"
   data-key="lg-field-prompting"
-  data-title="Why 17-Word Mid-Flight Steering Beats Essay Prompts"
-  data-duration="378.97"
-  data-chapters='[{"title":"Why 17 Words Beat 400-Word Essays","start":0.0,"end":68.95},{"title":"Forcing Live Proof, Sweeping Error Classes, and Cutting Red Tape","start":68.95,"end":157.56},{"title":"Breaking Context Loops, Bloat, and Blast Radius","start":157.56,"end":269.46},{"title":"Parallel Scouts, Live Budgets, and Zero-Tool Consultations","start":269.46,"end":378.97}]'>
+  data-title="Why 16-Word Mid-Flight Steering Beats Essay Prompts"
+  data-duration="484.13"
+  data-chapters='[{"title":"Why 16-Word Steering Beats 400-Word Essays","start":0.0,"end":99.42},{"title":"Forcing Live Proof, Sweeping Error Classes, and Cutting Red Tape","start":99.42,"end":188.03},{"title":"Breaking Context Loops, Editorial Bloat, and Blast Radius","start":188.03,"end":342.81},{"title":"Parallel Scouts, Hold Lines, and Zero-Tool Consultations","start":342.81,"end":484.13}]'>
   <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/field-prompting.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
 </section>
 <details class="lvh-audio-transcript">
   <summary>Read full audio transcript</summary>
-  <h4>Why 17 Words Beat 400-Word Essays</h4>
+  <h4>Why 16-Word Steering Beats 400-Word Essays</h4>
   <p>Most prompting guides teach you to write four-hundred-word essays on every turn. What do real coding-agent transcripts actually show?</p>
   <p>Across sixteen hundred local transcripts from three coding CLIs, filtering out automated tool payloads leaves one hundred twenty-nine interactive human sessions and five hundred sixty-six human turns. The median turn is seventeen words. Forty-eight point one percent of turns are fifteen words or fewer, and over three-quarters are sixty words or fewer. The mean reaches one hundred thirty-five words only when someone pastes a spec or error log.</p>
-  <p>Short turns work because files, Git diffs, and tests carry the detail. Start a slice with a structured Turn-zero contract, then steer mid-flight with ten-to-thirty-five-word moves while letting agents generate the long handoffs and briefs.</p>
+  <p>A follow-up mine of nine hundred sixty-six unique sanitized user prompts across four coding CLIs (four hundred seventy-four from Antigravity, two hundred forty-six from OpenCode, two hundred twenty-two from Claude Code, and twenty-four from Codex) confirmed the exact same pattern: a median of sixteen words, with forty-eight point nine percent at fifteen words or fewer and seventy-two point four percent at thirty words or fewer.</p>
+  <p>Short turns work because files, Git diffs, and tests carry the detail. Start a slice with a structured Turn-zero contract, then steer mid-flight with sixteen short ten-to-thirty-five-word moves while letting agents generate the long handoffs and briefs.</p>
   <p>Takeaway: stop writing repetitive essays mid-session. Let files carry the state, and steer in short, concrete moves.</p>
   <h4>Forcing Live Proof, Sweeping Error Classes, and Cutting Red Tape</h4>
   <p>What do you say when an agent claims all tests pass while the live UI is broken, or hands you manual commands for local work it can run itself? Three moves fix this fast.</p>
   <p>First is the Forced Demo Trap, appearing in fourteen percent of turns across sixty-one sessions. Require screenshots or a short visual walkthrough of every core flow framed for a brand-new user, and require the agent to inspect every rendered frame itself before reporting back. Second is Error-Class Escalation. When your very first spot-check is wrong, never just say fix line forty-two. Have the agent list every error category uncovered so far, add two new categories you have not noticed yet, and sweep the whole project for sibling bugs. Third is the Authority Flip. When an assistant slips into passive coach mode or stops behind unrequested approval gates on local reversible work, tell it clearly: execute reversible local edits, builds, and verification end to end, and only stop for real external boundaries like secrets, publishing, or irreversible deletes.</p>
   <p>Takeaway: require rendered proof on visual work, escalate one bug into a repo-wide class sweep, and cut fake red tape while keeping real external boundaries firm.</p>
-  <h4>Breaking Context Loops, Bloat, and Blast Radius</h4>
-  <p>What happens when a debugging thread spins after two failed fixes, or an agent tries to silence one stubborn test by relaxing a global linter rule? Seven reset and snapback moves restore control.</p>
+  <h4>Breaking Context Loops, Editorial Bloat, and Blast Radius</h4>
+  <p>What happens when a debugging thread spins after two failed fixes, a draft swells with polite filler, or an agent tries to silence one stubborn test by relaxing a global linter rule? Nine reset, pruning, and snapback moves restore control.</p>
   <p>After two failed attempts, fire Fresh-Eyes Escalation: stop patching in the polluted context and spawn a zero-history sub-agent given only the failing command, exact error output, and relevant source files. When a long thread gets heavy before a big refactor, use the One Big Prompt move: ask the outgoing session to compress its map of dead ends into one copy-paste launch prompt for a fresh session, complete with exact files, non-goals, and proof checks. At phase boundaries between exploring, building, and auditing, use a Consolidate-and-Switch-Mode handoff to write verified state to disk and reset.</p>
-  <p>When an agent reaches for a shared config to fix one component, use Blast-Radius Snapback to force a local override first. For scripts full of fixed sleeps and fragile regexes, run an Anti-Brittleness Pass stating explicitly that slower, boring deterministic checks are fine. For robotic prose or stat dumps, use an Editorial Snapback naming banned crutches and setting a plain builder-to-builder tone. And whenever the same mistake hits a second repo, run Upstream Immunity Capture so the guard lives permanently in a script, skill, or checklist.</p>
-  <p>Takeaway: treat polluted context like a dirty workbench. Reset cleanly to disk, isolate bugs in fresh sessions, keep edits scoped locally, and encode recurring fixes into scripts.</p>
-  <h4>Parallel Scouts, Live Budgets, and Zero-Tool Consultations</h4>
-  <p>How do you audit a multi-part codebase or get a max-reasoning second opinion without torching your quota? Separate read-only scouts, cheap bulk lanes, and isolated frontier judgment.</p>
-  <p>Live budget and capability-split steering was the single most common habit in the corpus at fifteen point four percent of turns across forty-six sessions. For broad audits, use Two-Stage Recon-Then-Synthesis: spawn read-only scouts per category with zero file contention, then feed only their summaries to one synthesizer who picks the minimal set of disjoint fix workers. Keep mechanical work on cheap sub-agents and check rolling headroom before fanning out.</p>
+  <p>Whenever you hand off an unsolved bug or open audit without biasing the next model's judgment, use the Unbiased Raw-Observations Dump: log only exact file paths, raw commands, and observed outputs with zero theories or preferred conclusions so the fresh session reasons independently.</p>
+  <p>When an agent reaches for a shared config to fix one component, use Blast-Radius Snapback to force a local override first. For scripts full of fixed sleeps and fragile regexes, run an Anti-Brittleness Pass stating explicitly that slower, boring deterministic checks are fine. For robotic prose or stat dumps, use an Editorial Snapback naming banned crutches and setting a plain builder-to-builder tone.</p>
+  <p>When an entire guide, deck, or module feels bloated and mediocre, fire the Seven-Out-of-Ten Salvage-or-Cut Editorial Prune: grade every section honestly, keep what clears seven out of ten, tighten what is close, and delete the weak filler instead of polishing it forever. And whenever the same mistake hits a second repo, run Upstream Immunity Capture so the guard lives permanently in a script, skill, or checklist.</p>
+  <p>Takeaway: treat polluted context like a dirty workbench. Reset cleanly to unbiased disk facts, cut weak filler early, keep edits scoped locally, and encode recurring fixes into scripts.</p>
+  <h4>Parallel Scouts, Hold Lines, and Zero-Tool Consultations</h4>
+  <p>How do you audit a multi-part codebase, pause cleanly when rolling quota spikes, or get a max-reasoning second opinion without torching your budget? Separate read-only scouts, cheap bulk lanes, graceful stop rules, and isolated frontier judgment.</p>
+  <p>Live budget and capability-split steering was the single most common habit in the original corpus at fifteen point four percent of turns across forty-six sessions. For broad audits, use Two-Stage Recon-Then-Synthesis: spawn read-only scouts per category with zero file contention, then feed only their summaries to one synthesizer who picks the minimal set of disjoint fix workers. Keep mechanical work on cheap sub-agents and check rolling headroom before fanning out.</p>
+  <p>When a rolling quota window hits your ninety percent hold line mid-run, fire the Graceful Hold-Line Wrap-Up: forbid new tasks, finish only the single edit already in hand or revert half-finished files, run one targeted test, commit only verified files by explicit name, and write the exact resume state to disk before exiting.</p>
   <p>For high-stakes architecture reviews, never point a max-reasoning model straight at a live repo with MCP tool servers attached, which easily burns fifteen to thirty percent of a rolling window in tool loops. Use the Zero-Tool Frontier Consultant pattern: pre-digest the architecture, metrics, and trade-offs into a sanitized brief under four hundred words with all secrets and paths stripped, run one isolated read-only call in an empty directory, and verify every suggestion against real code before patching. In measured runs, three full consultations cost roughly one percent of a five-hour window and one percent of a weekly window combined, around eight and a half to nine thousand tokens per call.</p>
-  <p>Takeaway: gather context locally and cheaply, spend frontier reasoning on clean pre-digested questions, and verify every external recommendation against real code.</p>
+  <p>Takeaway: gather context locally and cheaply, wrap up cleanly at the ninety percent hold line, spend frontier reasoning on clean pre-digested questions, and verify every external recommendation against real code.</p>
 </details>
 
-Across **1,600 local transcripts** from one developer's work across three coding-agent CLIs, after filtering out automated worker briefs and tool payloads to isolate **129 interactive human sessions (566 human turns)**, the length distribution is sharp:
+Across **1,600 local transcripts** from one developer's work across three coding-agent **CLIs** (command-line interfaces), after filtering out automated worker briefs and tool payloads to isolate **129 interactive human sessions (566 human turns)**, the length distribution is sharp:
 
 - **Median human steering turn:** **17 words** (mean 135.3 words, pulled upward by pasted specs and logs).
 - **48.1%** of turns are **15 words or fewer**; **77.4%** are **60 words or fewer**.
@@ -70,6 +74,9 @@ Pick what is going wrong in your terminal right now and use the matching move.
 | Switching from exploration to building, or resuming days later | [11. Consolidate-and-Switch-Mode Handoff](#11-consolidate-and-switch-mode) | Anchors on disk archaeology and clean phase boundaries |
 | Parallel runs are draining rolling quota windows fast | [12. Live Budget & Capability-Split Steering](#12-live-budget-steering) | Splits cheap bulk execution from flagship judgment live |
 | Need a max-reasoning architectural second opinion cheaply | [13. Zero-Tool Frontier Consultant](#13-zero-tool-consultant) | Pre-digests a sanitized brief into an empty read-only dir |
+| Rolling quota hits the 90% hold line while workers are active | [14. The Graceful Hold-Line Wrap-Up](#14-graceful-hold-line-wrap-up) | Stops new tasks, commits verified files, and logs resume state |
+| Handing off an unsolved bug or audit to a fresh session | [15. The Unbiased Raw-Observations Dump](#15-unbiased-raw-observations-dump) | Passes raw facts and error logs with zero leading theories |
+| A guide, deck, or module is bloated with mediocre filler | [16. The 7/10 Salvage-or-Cut Editorial Prune](#16-salvage-or-cut-editorial-prune) | Triages every section honestly so weak fluff gets cut, not polished |
 
 ### Observed Frequency in the 129-Session Corpus
 
@@ -86,11 +93,14 @@ Pick what is going wrong in your terminal right now and use the matching move.
 | Anti-brittleness & minimum blast-radius scoping | [#8](#8-anti-brittleness-pass), [#9](#9-blast-radius-snapback) | 29 | 5.1% | 20 |
 | Session archaeology & prior-state lookup | [#11](#11-consolidate-and-switch-mode) | 17 | 3.0% | 12 |
 
-*Note: **Technique #13 ([Zero-Tool Frontier Consultant](#13-zero-tool-consultant))** was added from a newer workflow after the 129-session corpus audit, so it does not have a row in the historical frequency table above.*
+*Note: **Technique #13 ([Zero-Tool Frontier Consultant](#13-zero-tool-consultant))** and **Techniques #14 to #16** were added after the original 129-session three-CLI audit, so they do not have rows in the historical frequency table above.*
+
+!!! info "Follow-up 966-prompt mine across four coding CLIs (Antigravity, OpenCode, Claude Code, Codex)"
+    A broader follow-up audit mined **966 unique sanitized user prompts** across four coding CLIs (**474 Antigravity**, **246 OpenCode**, **222 Claude Code**, **24 Codex**). It reproduced the exact same short-turn steering profile: **median 16.0 words** (mean 23.0 words), with **48.9% at 15 words or fewer** and **72.4% at 30 words or fewer**. That expanded corpus surfaced three additional recurring mid-flight moves now documented as **Techniques #14, #15, and #16** below.
 
 ---
 
-## The 13 Field Techniques
+## The 16 Field Techniques
 
 ### 1. The "One Big Prompt" Meta-Prompt { #1-one-big-prompt }
 
@@ -364,6 +374,63 @@ or invariants we do not actually have; only then propose a minimal patch.
 **Why it works:** Separating context gathering (local script or cheap worker) from high-leverage judgment (one isolated zero-tool turn) collapses token cost. In measured runs, **3 full architectural consultations cost ~1% of a 5-hour window and ~1% of a weekly window combined (~8.5k to 9k tokens per call)** with zero repo or MCP exposure (see [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md#the-zero-tool-frontier-consultant-pattern)).
 
 **5-Min Drill:** Compress one design trade-off in a student project into a 250-word sanitized brief, run one isolated zero-tool call, and audit its top 3 recommendations against actual source files to catch at least one mismatch before coding. *Skip for* messy live build breaks where the root cause lives in environment state.
+
+---
+
+### 14. The Graceful Hold-Line Wrap-Up { #14-graceful-hold-line-wrap-up }
+
+**The Trap:** Ignoring a rolling 90% quota warning until the provider hard-cuts the session mid-edit, leaving half-written files, broken builds, and zero handoff notes for the next window.
+
+**The Move:**
+
+```text
+Stop starting new tasks: rolling quota is at the 90% hold line. Finish only the
+single edit already in hand (or revert any half-finished file so the build stays
+green), run one targeted check, commit ONLY verified files by explicit name, and
+write the exact resume command and remaining items to [resume state file]. Exit.
+```
+
+**Why it works:** Hard-stopping an active agent wastes the work already in progress; letting it keep starting new subtasks burns the last 10% and leaves a dirty repo. One explicit wrap-up rule protects repository integrity and preserves exact resume state in two or three tool calls.
+
+**5-Min Drill:** Mid-way through a 3-file refactor, pretend your rolling quota hit 90% and fire this move. Check `git status`, verify tests still pass on the committed slice, and confirm a fresh session can pick up the remaining files from `[resume state file]` in one turn. *Skip when* you have not modified any files yet.
+
+---
+
+### 15. The Unbiased Raw-Observations Dump { #15-unbiased-raw-observations-dump }
+
+**The Trap:** Handing an unsolved bug or open audit to a fresh session along with your pet theory (`"I think the cache timeout is wrong, confirm and fix"`), which anchors the new model onto your guess before it inspects the evidence.
+
+**The Move:**
+
+```text
+Before closing this thread, write an unbiased raw-observations dump to
+[observations file]. Include ONLY exact file paths, commands run, verbatim
+error outputs, and observed timings or counts. Strip ALL hypotheses, root-cause
+guesses, and recommended fixes so the next fresh session reasons from raw facts.
+```
+
+**Why it works:** Fresh sessions lose half their diagnostic power when the handoff tells them what to conclude. Separating raw observed evidence from speculation lets the next model (or a different model family) spot causes the first thread talked itself out of.
+
+**5-Min Drill:** Take a stuck debugging thread, generate an unbiased raw-observations file with zero theories, and paste only that file into a brand-new chat. Compare the diagnosis it reaches against the last 5 turns of the old chat. *Skip for* routine tasks where the next step is already verified and mechanical.
+
+---
+
+### 16. The 7/10 Salvage-or-Cut Editorial Prune { #16-salvage-or-cut-editorial-prune }
+
+**The Trap:** Polishing a bloated guide, slide deck, or helper module for six rounds until weak sections sound smooth without actually earning their space on the page.
+
+**The Move:**
+
+```text
+Audit every section of [target file or doc set] strictly on a 0-10 reader-value
+scale. Sort every block into three buckets: Keep (>= 8/10), Salvage (7/10, fix
+in one concrete pass), or Cut (< 7/10, delete rather than polish). Do not rewrite
+weak filler to sound nicer; show the exact cut list and tighten only what stays.
+```
+
+**Why it works:** Coding and writing models default to adding and smoothing rather than deleting. A hard 7/10 salvage-or-cut threshold gives the model explicit permission to remove redundant sections, dead helpers, and repetitive intros in one clean pass.
+
+**5-Min Drill:** Run this move on a 1,500-word draft guide or README and inspect the `< 7/10` cut list. Measure how much shorter and clearer the page becomes when you delete the cut items instead of rewriting them. *Skip for* compliance docs or API references where every field must remain documented.
 
 ---
 

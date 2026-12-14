@@ -8,7 +8,7 @@ description: Practical Linux backup patterns covering Btrfs subvolume boundaries
 Running secret-checked encrypted cloud backups from Btrfs snapshots without syncing silent empty directories, verifying uploads without multi-hour re-reads, safeguarding Git repos before cleanups, and stopping daily disk creep.
 
 !!! info "Prerequisites"
-    Linux on a **Btrfs** filesystem with `btrfs-progs`, **Snapper** (for snapshot management), **`rclone`** (configured with a `crypt` remote), and **`gitleaks`** (a secret-scanning CLI). The Git mirroring and cache-hygiene sections work on any Linux filesystem.
+    Linux on a **Btrfs** (a copy-on-write Linux filesystem) partition with `btrfs-progs`, **Snapper** (for snapshot management), **`rclone`** (configured with a `crypt` remote), **`gitleaks`** (a secret-scanning CLI), and **`docker`** or **`podman`** for the clean-container restore drill. The Git mirroring, restore drill, and disk-trend sections work on any Linux filesystem.
 
 ## Key Terms Before We Start
 
@@ -23,7 +23,7 @@ Three quiet traps ruin Linux workstation backups long before you notice:
 
 1. **Empty directories in Btrfs snapshots:** `btrfs subvolume snapshot -r /home` does **not** descend into nested subvolumes. Any folder turned into a nested subvolume shows up as an empty directory in the snapshot, and an unguarded `rclone sync` treats that empty directory as truth and deletes the remote copy.
 2. **All-or-nothing secret gates and blind cleanups:** One accidental token in a single file aborts an entire nightly backup, or an aggressive `git gc --prune=now` destroys unpushed branches because nobody mirrored the repo first.
-3. **Hidden disk creep:** Deleted games, VM images, `.cache` directories, and old Snapper snapshots pin 100+ GiB silently until a build fails with `ENOSPC` (No Space Left on Device).
+3. **Hidden disk creep:** Deleted games, **VM** (virtual machine) images, `.cache` directories, and old Snapper snapshots pin 100+ GiB silently until a build fails with `ENOSPC` (No Space Left on Device).
 
 ## What actually works
 
@@ -111,7 +111,7 @@ rclone cryptcheck "$SNAP_DIR" "<crypt-remote>:" \
   --files-from-raw /tmp/verify-paths.txt
 ```
 
-Only clean up orphaned snapshot staging folders once their age exceeds your backup unit's `TimeoutStartSec` (plus a safety margin), so a manual test never deletes an active nightly snapshot.
+Only clean up orphaned snapshot staging folders once their age exceeds your backup unit's `TimeoutStartSec` (the systemd service startup timeout, plus a safety margin), so a manual test never deletes an active nightly snapshot.
 
 ### 4. Hunting daily disk growth
 
@@ -219,6 +219,14 @@ print(f"OK: {free_gib:.1f} GiB free ({free_gb:.1f} GB); {len(recent_14)} daily s
 
 A single-day 60 GiB spike that gets cleaned up the next day moves only 1 of 7 samples and leaves the 7-day median untouched, while a steady 1 GiB/day leak lowers the median by ~7 GiB across 14 days and exits `1` so your alert wrapper notifies you early.
 
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| `rclone sync` wants to delete remote folders after a Btrfs snapshot | A folder inside `/home` is a nested Btrfs subvolume and appears empty in the snapshot | Run `sudo btrfs subvolume list -o /home` before every snapshot; keep backed-up folders as plain directories and move high-churn trees into sibling subvolumes. |
+| `df -h` shows almost no freed space right after `snapper delete` | Btrfs cleans deleted snapshot extents asynchronously in the background | Wait up to 120 seconds (or run `sudo btrfs filesystem sync /home`) and inspect shared extents with `btrfs filesystem du -s`. |
+| `rclone sync` fails with storage-quota errors while `rclone about` looks free | Purged cloud files are piling up in hidden remote trash | Pass `--drive-use-trash=false` (for Google Drive remotes) and empty the remote trash once. |
+
 ## Failure modes and honest limits
 
 - **Cloud trash quota traps:** `rclone about` can show plenty of free space while uploads fail if `--drive-use-trash=false` was omitted and old purged files sit in remote trash.
@@ -227,20 +235,20 @@ A single-day 60 GiB spike that gets cleaned up the next day moves only 1 of 7 sa
 
 ## Copy-Paste Prompt Templates
 
-Use this prompt to set up repeatable restore drills and trend-based disk monitoring (adapted from Chapter 6 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch6)).
+Replace the text inside `[square brackets]` with your own remote, canary path, and mount point before pasting (adapted from Chapter 6 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch6)).
 
 ### Backup Restore Drill & Disk Trend
 
 ```text
 Build two small, reversible operational checks for this Linux host:
-1. A clean-container encrypted backup restore drill script that mounts only a read-only recovery `rclone.conf` into an ephemeral `--rm` container with `--tmpfs /tmp`, restores one canary file, compares its SHA-256 hash against the host file, prints PASS/FAIL, and leaves zero plaintext behind on disk.
-2. A daily standard-library Python disk-trend check that appends `(date, free_gib)` to `~/.local/state/disk-trend.csv` and exits non-zero only if free space drops below 40 GB or the 14-day rolling median falls by at least 5 GiB (ignoring 1-day VM or game spikes).
+1. A clean-container encrypted backup restore drill script targeting remote [rclone crypt remote] and canary file [canary file path, e.g., Documents/canary.txt] that mounts only a read-only recovery `rclone.conf` into an ephemeral `--rm` container with `--tmpfs /tmp`, restores the canary file, compares its SHA-256 hash against the host file, prints PASS/FAIL, and leaves zero plaintext behind on disk.
+2. A daily standard-library Python disk-trend check watching [mount path, e.g., /home] that appends `(date, free_gib)` to `~/.local/state/disk-trend.csv` and exits non-zero only if free space drops below [floor GB, e.g., 40 GB] or the 14-day rolling median falls by at least [drop GiB, e.g., 5 GiB] (ignoring 1-day VM or game spikes).
 Do not print or copy any credentials from `rclone.conf`. Run both scripts locally on synthetic or read-only inputs and show the raw exit codes and outputs.
 ```
 
 ## Further reading
 
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md)
-- [Gaming Coexistence & cgroup Isolation](gaming-coexistence-and-x3d.md)
+- [Gaming Coexistence & cgroup Isolation](gaming-coexistence-and-x3d.md) (Linux **cgroup**, or control group, CPU/memory isolation)
 - [Governing AI Agents: Chapter 6](https://lennertvhoy.github.io/governing-ai-agents/#ch6): operational resilience, restore drills, and prompt library.
 - [rclone cryptcheck documentation](https://rclone.org/commands/rclone_cryptcheck/)
