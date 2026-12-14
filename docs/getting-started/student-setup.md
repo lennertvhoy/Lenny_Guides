@@ -12,7 +12,7 @@ Build a safe, mobile-friendly workspace for learning and building with AI coding
 ## What you will build
 
 - A Linux, macOS, or WSL (Windows Subsystem for Linux) host with SSH and Git.
-- A private Tailscale network so your phone reaches your host without public port forwarding.
+- A private Tailscale network (an encrypted WireGuard mesh VPN) so your phone reaches your host without public port forwarding.
 - Standard `tmux` for persistent terminal sessions that survive SSH drops and laptop sleep.
 - Termux on Android as a lightweight mobile SSH client.
 - `ProjectState` and `StudyState` plain-file workflows inside your Git repositories.

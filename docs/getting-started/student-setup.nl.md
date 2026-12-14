@@ -12,7 +12,7 @@ Bouw een veilige, mobielvriendelijke werkplek om te leren en te ontwikkelen met 
 ## Wat je gaat opzetten
 
 - Een Linux-, macOS- of WSL-host met SSH en Git.
-- Een privé Tailscale-netwerk zodat je gsm je computer bereikt zonder open routerpoorten.
+- Een privé Tailscale-netwerk (een versleutelde WireGuard mesh-VPN) zodat je gsm je computer bereikt zonder open routerpoorten.
 - Standaard `tmux` voor blijvende terminalsessies die SSH-onderbrekingen en slaapstand overleven.
 - Termux op Android als lichte mobiele SSH-client.
 - `ProjectState` en `StudyState` om project- en studiestatus rechtstreeks in je Git-repository bij te houden.

@@ -81,15 +81,15 @@
       }
     },
     "docs/getting-started/student-setup.md": {
-      "sha256": "d93dfd7f62b56826b8c97392d1f9b60b4db30aad33bd0424ad43947a0c357c89",
+      "sha256": "9852c8d9541408aab270af8df38687bdd281911c8750b738b29c1e9629969ff8",
       "translations": {
         "fr": {
           "path": "docs/getting-started/student-setup.fr.md",
-          "sha256": "8063396038ee484bd09474184a550d3774d70bb8129935388f86fd63d77b19cb"
+          "sha256": "d4ffa73459a92b58cc8a66f279e86e00a74fdcedf0c083ac8ccab9ee7c7aa07b"
         },
         "nl": {
           "path": "docs/getting-started/student-setup.nl.md",
-          "sha256": "94a8dfea291e742d327c33a3ec781993d3c353625e570ffbb50d963a1a6129a2"
+          "sha256": "73ee1c0d4af1a33d6797c4070b23f0ed681450f03e6d6f5b76d993b745bad37a"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-14T14:37:18Z",
+  "updated_at": "2026-12-14T14:38:43Z",
   "version": 1
 }

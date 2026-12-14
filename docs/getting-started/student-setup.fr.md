@@ -12,7 +12,7 @@ Construisez un espace de travail sûr et accessible depuis votre téléphone pou
 ## Ce que vous allez mettre en place
 
 - Une machine hôte Linux, macOS ou WSL (Windows Subsystem for Linux) avec SSH et Git.
-- Un réseau privé Tailscale afin que votre téléphone atteigne votre machine sans ouverture de port sur votre routeur.
+- Un réseau privé Tailscale (un VPN maillé WireGuard chiffré) afin que votre téléphone atteigne votre machine sans ouverture de port sur votre routeur.
 - `tmux` standard pour des sessions de terminal persistantes qui survivent aux coupures SSH et à la mise en veille du portable.
 - Termux sur Android comme client SSH mobile léger.
 - Les workflows en fichiers simples `ProjectState` et `StudyState` dans vos dépôts Git.
