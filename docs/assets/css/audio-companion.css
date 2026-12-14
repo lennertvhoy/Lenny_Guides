@@ -3,13 +3,31 @@
  */
 
 .lvh-audio-guide {
+  position: relative;
+  overflow: hidden;
   margin: 1.15rem 0 0.75rem 0;
-  padding: 0.95rem 1.05rem 0.9rem 1.05rem;
+  padding: 1rem 1.05rem 0.9rem 1.05rem;
   background-color: var(--editorial-surface);
   border: 1px solid var(--editorial-border);
-  border-left: 3px solid var(--md-accent-fg-color);
+  border-left: 3px solid var(--lvh-rose, var(--md-accent-fg-color));
   border-radius: 5px;
   color: var(--md-default-fg-color);
+}
+
+.lvh-audio-guide::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--lvh-gold, var(--md-accent-fg-color)) 0%,
+    var(--lvh-rose, var(--md-accent-fg-color)) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
 .lvh-audio-guide:focus {
@@ -39,7 +57,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--md-accent-fg-color);
+  color: var(--lvh-gold, var(--md-accent-fg-color));
 }
 
 .lvh-audio-title {
@@ -211,18 +229,18 @@
 }
 
 .lvh-audio-pill:hover {
-  border-color: var(--md-accent-fg-color);
+  border-color: var(--lvh-foam, var(--md-accent-fg-color));
   color: var(--md-default-fg-color);
 }
 
 .lvh-audio-pill:focus-visible {
-  outline: 2px solid var(--md-accent-fg-color);
+  outline: 2px solid var(--lvh-foam, var(--md-accent-fg-color));
   outline-offset: 2px;
 }
 
 .lvh-audio-pill.is-active {
-  background-color: var(--md-accent-fg-color--transparent);
-  border-color: var(--md-accent-fg-color);
+  background-color: var(--lvh-foam-soft, var(--md-accent-fg-color--transparent));
+  border-color: var(--lvh-foam, var(--md-accent-fg-color));
   color: var(--md-default-fg-color);
   font-weight: 600;
 }
@@ -231,7 +249,7 @@
   font-family: "Roboto Mono", ui-monospace, monospace;
   font-size: 0.64rem;
   font-variant-numeric: tabular-nums;
-  color: var(--md-accent-fg-color);
+  color: var(--lvh-foam, var(--md-accent-fg-color));
 }
 
 .lvh-audio-status {
