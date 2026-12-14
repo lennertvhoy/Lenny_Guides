@@ -40,7 +40,7 @@ Practical guides, troubleshooting notes, Linux configs, and browser labs from da
 
 ## Featured Standalone Guides
 
-- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/):** 8-chapter practical handbook (plus printable PDF and audio walkthrough) on controlling coding agents with plain files, independent verifiers, and real quota limits.
+- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/):** 9-chapter practical handbook (plus printable PDF and audio walkthrough) on controlling coding agents with plain files, independent verifiers, and real quota limits.
 - **[Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/):** Step-by-step field note on running a local autonomous agent on a consumer GPU with all outbound traffic routed strictly through Tor.
 
 ---

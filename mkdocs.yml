@@ -58,6 +58,7 @@ extra_css:
   - assets/css/audio-companion.css
 
 extra_javascript:
+  - assets/js/diagram-spotlight.js
   - assets/js/theme-sync.js
   - assets/js/lab-instrument.js
   - assets/js/context-burn-simulator.js

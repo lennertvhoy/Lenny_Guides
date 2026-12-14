@@ -16,7 +16,7 @@ Praktische gidsen, labo-opstellingen, Linux-configuraties en kleine browserlabs 
 
 ## Uitgelichte gidsen
 
-- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`:** Praktisch handboek in 8 hoofdstukken (met printbare PDF en audiogids) over het aansturen van codingagents met platte bestanden, onafhankelijke checks en echte quotalimieten.
+- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`:** Praktisch handboek in 9 hoofdstukken (met printbare PDF en audiogids) over het aansturen van codingagents met platte bestanden, onafhankelijke checks en echte quotalimieten.
 - **[Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]`:** Stap-voor-stap veldnotitie over het draaien van een lokale autonome agent op een gewone consumenten-GPU met al het uitgaand verkeer strikt via Tor.
 
 ---

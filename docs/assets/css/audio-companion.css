@@ -198,7 +198,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.24rem 0.52rem;
+  min-height: 2.1rem;
+  padding: 0.35rem 0.7rem;
   font-size: 0.71rem;
   line-height: 1.25;
   color: var(--md-default-fg-color--light);
