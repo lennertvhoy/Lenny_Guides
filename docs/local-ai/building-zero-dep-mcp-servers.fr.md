@@ -5,7 +5,7 @@ description: Étude de cas et squelette JSON-RPC 2.0 en bibliothèque standard p
 
 # Outils sur mesure : pont MCP Python sans dépendances (étude de cas `krita-mcp`)
 
-Ce guide présente une étude de cas sur [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp) [EN], un pont Python sans dépendances pour Krita 6 (Qt6/PyQt6), accompagné d'un squelette minimal JSON-RPC 2.0 sur `stdio` utilisant uniquement la bibliothèque standard et réutilisable pour n'importe quelle application de bureau. Il s'appuie sur des sockets de domaine Unix privés à l'utilisateur (`0600`, lecture/écriture pour le propriétaire uniquement), des journaux d'annulation côté pont avec contrôle de diff de pixels par SHA-1, des tests d'intégration isolés sous `Xvfb` (affichage virtuel sans tête X Virtual Framebuffer) + `bubblewrap` (bac à sable Linux non privilégié par espaces de noms), et des schémas d'outils allégés.
+Ce guide présente une étude de cas sur [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp) [EN], un pont Python sans dépendances pour le **Model Context Protocol (MCP)** destiné à Krita 6 (Qt6/PyQt6), accompagné d'un squelette minimal JSON-RPC 2.0 sur `stdio` utilisant uniquement la bibliothèque standard et réutilisable pour n'importe quelle application de bureau. Il s'appuie sur des sockets de domaine Unix privés à l'utilisateur (`0600`, lecture/écriture pour le propriétaire uniquement), des journaux d'annulation côté pont avec contrôle de diff de pixels par SHA-1, des tests d'intégration isolés sous `Xvfb` (affichage virtuel sans tête X Virtual Framebuffer) + `bubblewrap` (bac à sable Linux non privilégié par espaces de noms), et des schémas d'outils allégés.
 
 ## Problème
 
@@ -139,6 +139,6 @@ python3 -B -m unittest -v tests.test_integration
 ## Pour aller plus loin
 
 - [lennertvhoy/krita-mcp](https://github.com/lennertvhoy/krita-mcp) [EN]
-- [Bureau Hyprland sans tête pour agents GUI](../safety/headless-agent-desktop.md)
+- [Bureau Hyprland sans tête pour agents GUI](../safety/headless-agent-desktop.md) (Hyprland est un gestionnaire de fenêtres Wayland)
 - [Limites de sécurité](../safety/boundaries.md)
 - [Routage IA locale contre cloud](local-vs-cloud-routing.md)

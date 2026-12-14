@@ -5,7 +5,7 @@ description: Case study and stdlib JSON-RPC 2.0 skeleton for bridging desktop GU
 
 # Toolsmithing: Zero-Dependency Python MCP Bridge (`krita-mcp` Case Study)
 
-This guide is a case study of [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp), a zero-dependency Python bridge for Krita 6 (Qt6/PyQt6), paired with a minimal standard-library JSON-RPC 2.0 `stdio` skeleton you can reuse for any desktop app. It uses user-private (`0600`, owner read/write only) Unix domain sockets, bridge-side undo journals with SHA-1 pixel-diff checks, isolated `Xvfb` (X Virtual Framebuffer headless display) + `bubblewrap` (unprivileged Linux namespace sandbox) integration tests, and lean tool schemas.
+This guide is a case study of [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp), a zero-dependency Python **Model Context Protocol (MCP)** bridge for Krita 6 (Qt6/PyQt6), paired with a minimal standard-library JSON-RPC 2.0 `stdio` skeleton you can reuse for any desktop app. It uses user-private (`0600`, owner read/write only) Unix domain sockets, bridge-side undo journals with SHA-1 pixel-diff checks, isolated `Xvfb` (X Virtual Framebuffer headless display) + `bubblewrap` (unprivileged Linux namespace sandbox) integration tests, and lean tool schemas.
 
 ## Problem
 
@@ -139,6 +139,6 @@ python3 -B -m unittest -v tests.test_integration
 ## Further reading
 
 - [lennertvhoy/krita-mcp](https://github.com/lennertvhoy/krita-mcp)
-- [Headless Hyprland Desktop for GUI Agents](../safety/headless-agent-desktop.md)
+- [Headless Hyprland Desktop for GUI Agents](../safety/headless-agent-desktop.md) (Hyprland is a Wayland tiling window manager)
 - [Safety Boundaries](../safety/boundaries.md)
 - [Local vs. Cloud Routing](local-vs-cloud-routing.md)

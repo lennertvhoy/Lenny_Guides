@@ -101,5 +101,5 @@ Avant de marquer un module de TP comme terminé dans un dépôt `StudyState` :
 - [Boîte à outils IA pour la classe](classroom-ai-toolkit.md) : bibliothèque complète d'exercices, contrôles oraux, grille à 6 critères et 3 modèles de politique.
 - [Techniques de prompting sur le terrain](../prompts/field-prompting-techniques.md) : treize exercices de 5 minutes en classe et gestes de pilotage d'agent en direct.
 - [StudyState](../workflows/studystate.md) et [Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)
-- [Configuration étudiant](../getting-started/student-setup.md) : mise en place des outils hôtes, Tailscale, `tmux` et Termux.
+- [Configuration étudiant](../getting-started/student-setup.md) : mise en place des outils hôtes, Tailscale (VPN maillé WireGuard privé), `tmux` et Termux.
 - [Délégation consciente](../essays/conscious-delegation.md) : le test de la carte, l'exemple de vérification Cisco VLAN 50 et les contrôles de dette cognitive.

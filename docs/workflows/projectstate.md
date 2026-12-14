@@ -166,7 +166,7 @@ python3 scripts/projectstate_update.py --target /path/to/your-project --apply
 ## Further reading
 
 - [ProjectState_Template on GitHub](https://github.com/lennertvhoy/ProjectState_Template)
-- [StudyState](studystate.md): plain-file learning workflow with FSRS-5.
+- [StudyState](studystate.md): plain-file learning workflow with FSRS-5 (a spaced-repetition algorithm).
 - [Wave Orchestration](wave-orchestration.md): coordinating multiple agents safely.
 - [Starter Templates & Checklists](templates-and-checklists.md): copy-paste starter files.
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md): protecting secrets and public exports.

@@ -6,7 +6,7 @@ lang: nl
 
 # Gereedschapsbouw: Python MCP-bridge zonder externe pakketten (`krita-mcp`-praktijkcase)
 
-Deze gids is een praktijkcase van [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp) `[EN]`, een Python-koppeling zonder externe pakketten voor Krita 6 (Qt6/PyQt6), gecombineerd met een minimaal JSON-RPC 2.0 `stdio`-skelet uit de standaardbibliotheek dat je voor elke desktop-app kan hergebruiken. Het gebruikt gebruikersgebonden (`0600`, alleen lezen/schrijven door de eigenaar) Unix-domain-sockets, een eigen ongedaan-maaklogboek aan de bridge-kant met SHA-1-pixelcontroles, geïsoleerde integratietests met `Xvfb` (X Virtual Framebuffer, een virtueel scherm zonder monitor) + `bubblewrap` (een Linux-namespace-sandbox zonder rootrechten) en slanke toolschema's.
+Deze gids is een praktijkcase van [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp) `[EN]`, een Python-koppeling zonder externe pakketten voor het **Model Context Protocol (MCP)** voor Krita 6 (Qt6/PyQt6), gecombineerd met een minimaal JSON-RPC 2.0 `stdio`-skelet uit de standaardbibliotheek dat je voor elke desktop-app kan hergebruiken. Het gebruikt gebruikersgebonden (`0600`, alleen lezen/schrijven door de eigenaar) Unix-domain-sockets, een eigen ongedaan-maaklogboek aan de bridge-kant met SHA-1-pixelcontroles, geïsoleerde integratietests met `Xvfb` (X Virtual Framebuffer, een virtueel scherm zonder monitor) + `bubblewrap` (een Linux-namespace-sandbox zonder rootrechten) en slanke toolschema's.
 
 ## Probleem
 
@@ -140,6 +140,6 @@ python3 -B -m unittest -v tests.test_integration
 ## Verder lezen
 
 - [lennertvhoy/krita-mcp](https://github.com/lennertvhoy/krita-mcp) `[EN]`
-- [Headless Hyprland Desktop voor GUI-agents](../safety/headless-agent-desktop.md)
+- [Headless Hyprland Desktop voor GUI-agents](../safety/headless-agent-desktop.md) (Hyprland is een Wayland-vensterbeheerder)
 - [Veiligheidsgrenzen](../safety/boundaries.md)
 - [Lokale AI versus frontier-cloudroutering](local-vs-cloud-routing.md)

@@ -126,7 +126,7 @@ $ python3 scripts/projectstate_gate.py
 
 ## Configuratie en commando's
 
-Clone eerst [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template) en start een nieuwe repo of neem een bestaande op:
+Clone eerst [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template) `[EN]` en start een nieuwe repo of neem een bestaande op:
 
 ```bash
 git clone https://github.com/lennertvhoy/ProjectState_Template.git
@@ -165,8 +165,8 @@ python3 scripts/projectstate_update.py --target /path/to/your-project --apply
 
 ## Verder lezen
 
-- [ProjectState_Template op GitHub](https://github.com/lennertvhoy/ProjectState_Template)
-- [StudyState](studystate.md): leerworkflow in platte bestanden met FSRS-5.
+- [ProjectState_Template op GitHub](https://github.com/lennertvhoy/ProjectState_Template) `[EN]`
+- [StudyState](studystate.md): leerworkflow in platte bestanden met FSRS-5 (een algoritme voor gespreid herhalen).
 - [Wave Orchestration](wave-orchestration.md): meerdere agents veilig laten samenwerken.
 - [Starter Templates & Checklists](templates-and-checklists.md): kopieerbare startbestanden.
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md): geheimen buiten publieke exports houden.

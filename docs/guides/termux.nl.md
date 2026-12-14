@@ -37,7 +37,7 @@ Laat grote diffs, merges, beveiligingsbeslissingen en pakketinstallaties voor ee
 
 - Een Android-gsm of -tablet (`student-phone`).
 - Termux geïnstalleerd via **F-Droid** (de Google Play-versie wordt niet meer bijgewerkt).
-- Je computer (`studybox`) bereikbaar via LAN of [Tailscale](tailscale.md), met SSH ingeschakeld.
+- Je computer (`studybox`) bereikbaar via LAN of [Tailscale](tailscale.md) (een privé WireGuard mesh-VPN), met SSH ingeschakeld.
 - Ongeveer 15 minuten voor de eerste installatie.
 
 ## Installeren en controleren

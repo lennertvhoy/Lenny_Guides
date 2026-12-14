@@ -280,7 +280,7 @@ Rewrite the private engineering note at [paste private note or file path] into a
 
 - [Safety Boundaries](boundaries.md): separating hard safety limits from agent red tape.
 - [Data Isolation & Crash-Safe Outbox](data-isolation-and-crash-safe-outbox.md): isolating private datasets and preventing partial external sends.
-- [Headless Hyprland Desktop for GUI Agents](headless-agent-desktop.md): keeping GUI agents off your live screens.
+- [Headless Hyprland Desktop for GUI Agents](headless-agent-desktop.md): keeping GUI agents off your live screens (using Hyprland, a Wayland tiling window manager).
 - [ProjectState](../workflows/projectstate.md): separating versioned project state from product code.
 - [Governing AI Agents: Chapter 7](https://lennertvhoy.github.io/governing-ai-agents/#ch7): fail-closed export hygiene and prompt library.
 - [Gitleaks documentation](https://github.com/gitleaks/gitleaks): rule configuration and allowlists.

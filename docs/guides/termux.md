@@ -37,7 +37,7 @@ Leave large diffs, merges, security decisions, and installs for a full keyboard 
 
 - An Android phone or tablet (referred to as `student-phone` in examples below).
 - Termux installed from **F-Droid** (the Google Play build is unmaintained and outdated).
-- Your host computer (referred to as `studybox` in examples below) reachable over LAN or [Tailscale](tailscale.md), with SSH enabled.
+- Your host computer (referred to as `studybox` in examples below) reachable over LAN or [Tailscale](tailscale.md) (a private WireGuard mesh VPN), with SSH enabled.
 - About 15 minutes for initial setup.
 
 ## Install and verify

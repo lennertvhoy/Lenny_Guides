@@ -37,7 +37,7 @@ Réservez les gros diffs, les fusions, les décisions de sécurité et les insta
 
 - Un téléphone ou une tablette Android (désigné par `student-phone` dans les exemples ci-dessous).
 - Termux installé depuis **F-Droid** (la version du Google Play Store n'est plus maintenue et est obsolète).
-- Votre ordinateur hôte (désigné par `studybox` dans les exemples ci-dessous) joignable sur le réseau local ou via [Tailscale](tailscale.md), avec SSH activé.
+- Votre ordinateur hôte (désigné par `studybox` dans les exemples ci-dessous) joignable sur le réseau local ou via [Tailscale](tailscale.md) (un VPN maillé WireGuard privé), avec SSH activé.
 - Environ 15 minutes pour la configuration initiale.
 
 ## Installer et vérifier

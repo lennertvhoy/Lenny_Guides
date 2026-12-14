@@ -280,7 +280,7 @@ Rewrite the private engineering note at [paste private note or file path] into a
 
 - [Limites de sécurité](boundaries.md) : distinguer les vraies limites strictes de la bureaucratie inventée par les agents.
 - [Isolation des données et boîte d'envoi sûre en cas de plantage](data-isolation-and-crash-safe-outbox.md) : isoler les jeux de données privés et éviter les envois externes partiels.
-- [Bureau Hyprland sans tête pour agents GUI](headless-agent-desktop.md) : garder les agents graphiques hors de vos écrans physiques.
+- [Bureau Hyprland sans tête pour agents GUI](headless-agent-desktop.md) : garder les agents graphiques hors de vos écrans physiques (avec Hyprland, un gestionnaire de fenêtres Wayland).
 - [ProjectState](../workflows/projectstate.md) : séparer l'état versionné du projet du code produit.
 - [Governing AI Agents : Chapitre 7](https://lennertvhoy.github.io/governing-ai-agents/#ch7) [EN] : hygiène d'export fail-closed et bibliothèque de prompts.
 - [Documentation Gitleaks](https://github.com/gitleaks/gitleaks) [EN] : configuration des règles et listes d'autorisation.

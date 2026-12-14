@@ -102,5 +102,5 @@ Voordat je een labomodule als afgerond markeert in een `StudyState`-repository:
 - [AI-toolkit voor de klas](classroom-ai-toolkit.md): volledige bibliotheek met oefeningen, mondelinge checks, rubric met 6 criteria en 3 beleidsjablonen.
 - [Praktijktechnieken voor prompts](../prompts/field-prompting-techniques.md): dertien klasoefeningen van 5 minuten en live stuurtechnieken voor agents.
 - [StudyState](../workflows/studystate.md) en [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)
-- [Studentenopstelling](../getting-started/student-setup.md): hosttools, Tailscale, `tmux` en Termux opzetten.
+- [Studentenopstelling](../getting-started/student-setup.md): hosttools, Tailscale (privé WireGuard mesh-VPN), `tmux` en Termux opzetten.
 - [Bewust delegeren](../essays/conscious-delegation.md): de Kaarttest, de Cisco VLAN 50-controle en checks op cognitieve schuld.

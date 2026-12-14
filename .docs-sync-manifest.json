@@ -63,7 +63,7 @@
         },
         "nl": {
           "path": "docs/essays/conscious-delegation.nl.md",
-          "sha256": "285fad50ff0b27a756416774ca37de95ef8bf4e512a09481de0a2d7d7ba43156"
+          "sha256": "a783621b32389a21a87221f6dd742e6fdf76f994c5edcbf7dcb893a7e53e5b0d"
         }
       }
     },
@@ -107,28 +107,28 @@
       }
     },
     "docs/guides/termux.md": {
-      "sha256": "f633cb7ffdb2d83951a86e00f438f5165393c8bc8c57df3b482a477bf20b8599",
+      "sha256": "ca7cf53216ba9ee260585dfa37274a0800c3e12b3d7c680179b0b7e807fafb74",
       "translations": {
         "fr": {
           "path": "docs/guides/termux.fr.md",
-          "sha256": "2388c6c138b48cae9414972196f6728e052191a932428a63524deb606c4b66c7"
+          "sha256": "c4439c14a431ba85510efa47608c406108feba9caec31f015ad9f14bc82ed9ea"
         },
         "nl": {
           "path": "docs/guides/termux.nl.md",
-          "sha256": "6a280f37545c084936160469246ff6d6aa20fc19271e2d1aa8adb1fffaa55019"
+          "sha256": "b2fdf6738d28634cec42dc592e43082d286bac91276f8df2fc30dff1ff58941e"
         }
       }
     },
     "docs/index.md": {
-      "sha256": "ff77e09fd45833b961dcf64d3ba534336f4eb9a642a1283126abddefbaa0a2e8",
+      "sha256": "405b7d4704cfed696c06e3a89c6c5f6f54a21fbaa5e4cc59721c31c9ed1bba4d",
       "translations": {
         "fr": {
           "path": "docs/index.fr.md",
-          "sha256": "c011c2e1e95ab8f146f40c06d40287598d05f7aa17eaf946ae820da00ff709df"
+          "sha256": "a20f73cb0a89ef75e295ca009b10f964275360fd402e97b30a08e25cf695a4fd"
         },
         "nl": {
           "path": "docs/index.nl.md",
-          "sha256": "a0733f16f24edcc248c74f8cb749488beb66b33c062233704e2d4606f5772d2b"
+          "sha256": "6f9dbfe78a12efef54f6a30ff8851c1366d177512de0ea7b01bd39aefbf94083"
         }
       }
     },
@@ -224,15 +224,15 @@
       }
     },
     "docs/local-ai/building-zero-dep-mcp-servers.md": {
-      "sha256": "fef8ba7874215ec82602507f9f65df7d509045520b085897deb38b74f4bed4a9",
+      "sha256": "d0fb61fd7600561035761eca572c53722543c39c353997f3c4459cd514ce8cde",
       "translations": {
         "fr": {
           "path": "docs/local-ai/building-zero-dep-mcp-servers.fr.md",
-          "sha256": "bdde259841c1ba558bf55e3fac75b6ed5a207155898189be689b79ee0ba5c94b"
+          "sha256": "a9cbdf0e7b34096d028805e3611a7d8031b25b6293b6bfd510e692faf164866c"
         },
         "nl": {
           "path": "docs/local-ai/building-zero-dep-mcp-servers.nl.md",
-          "sha256": "57b29bf9b0f3e5266dd4ab32964fceb50163fc0e7eb26bdfdc7365f8e37972d2"
+          "sha256": "ca3648dd3999edb60586ecbae8482934d1693e8f6e6c0be9ccaaa9c4e8917b9e"
         }
       }
     },
@@ -367,15 +367,15 @@
       }
     },
     "docs/safety/secret-hygiene-and-exports.md": {
-      "sha256": "c9645509fe0f89ba289e896bc6651d60c2492b3ebaf9e47b98d3becd591465b8",
+      "sha256": "8931e26ed929cf5c9979d322435cbc0d534da3f6a78e8ae374f6b991e41bbeea",
       "translations": {
         "fr": {
           "path": "docs/safety/secret-hygiene-and-exports.fr.md",
-          "sha256": "243e17ff16e1e4a39355d67108fee7b359262f357af09395b49f2e0f526c61a6"
+          "sha256": "ef01a96e254e7598d696b5ec83107ad4cb549f4932849cbdccab507fb791f530"
         },
         "nl": {
           "path": "docs/safety/secret-hygiene-and-exports.nl.md",
-          "sha256": "f97985d36195dafe7e38daeabe3b2e41d48ff49d73e3f0e76bd3a9e2c5b801cb"
+          "sha256": "91661b30cdb72852c4698b81687be9d4a054650d5a854a8e3ecfe10012c4f634"
         }
       }
     },
@@ -393,15 +393,15 @@
       }
     },
     "docs/teaching/hands-on-labs-and-checklists.md": {
-      "sha256": "068a78deaf1231a90a14defd33e0021b74eaf76c2a5bfd3e688808c9258a5f58",
+      "sha256": "944e80d9ae2d8c93c9966f9d53ac9ec5a566d129fb02042f5d0067bdc9c2e99f",
       "translations": {
         "fr": {
           "path": "docs/teaching/hands-on-labs-and-checklists.fr.md",
-          "sha256": "ce6164da1ad5eebf5e792cbedab928959e5529e61e0b9af03baae1ee14da6514"
+          "sha256": "c7047fae3b955ce44ca39d2659f96f29aef14e37ada6279e88846ae239417078"
         },
         "nl": {
           "path": "docs/teaching/hands-on-labs-and-checklists.nl.md",
-          "sha256": "4178ce8654551bc0f00c4407e952d340da7bfa5dfff400dc8f2cd432de4cf40c"
+          "sha256": "fc10ff737738ea46904df3366dedf68099e1cc3eead55decef6680fb888b1155"
         }
       }
     },
@@ -419,15 +419,15 @@
       }
     },
     "docs/workflows/projectstate.md": {
-      "sha256": "03243088e2761014862a13500516aa0bf023d022e03669ef5fe898bc8ab4fda8",
+      "sha256": "57001c1d97ab30c1327000574210d724e48d69d82a982097a6a2d15886fd82af",
       "translations": {
         "fr": {
           "path": "docs/workflows/projectstate.fr.md",
-          "sha256": "30b2d995c042ed18628a75f5570421cf6bc7d57239bf376ef02ab381efa8cd40"
+          "sha256": "457bc734b8172a620f7ead57fc9286ab0a81cdb94a655669a4aa82fa3ce46697"
         },
         "nl": {
           "path": "docs/workflows/projectstate.nl.md",
-          "sha256": "252627676a273e098ff7e8e30062101002f477bcef17d17e86f43a2d73efa0fc"
+          "sha256": "f09f075015e12fc808f6e03a0ec50627fa1f574c3bae9e7e8e4972fbecd08cd0"
         }
       }
     },
@@ -466,7 +466,7 @@
         },
         "nl": {
           "path": "docs/workflows/studystate.nl.md",
-          "sha256": "5df1c1b6c3c4e9c773140bf34f37d616eb2faf1edaad888b5726e2cd130bc25b"
+          "sha256": "74a81e2085ebe0ea3baf0c7c564dd8ad63331222c273dcd0ab1650dbaeaca774"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-14T14:30:40Z",
+  "updated_at": "2026-12-14T14:37:18Z",
   "version": 1
 }

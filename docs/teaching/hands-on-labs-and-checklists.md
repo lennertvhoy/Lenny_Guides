@@ -101,5 +101,5 @@ Before marking a lab module complete in a `StudyState` repo:
 - [Classroom AI Toolkit](classroom-ai-toolkit.md): full exercise library, oral checks, 6-criterion rubric, and 3 policy templates.
 - [Field Prompting Techniques](../prompts/field-prompting-techniques.md): thirteen 5-minute classroom drills and live agent-steering moves.
 - [StudyState](../workflows/studystate.md) and [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)
-- [Student Setup](../getting-started/student-setup.md): onboarding host tools, Tailscale, `tmux`, and Termux.
+- [Student Setup](../getting-started/student-setup.md): onboarding host tools, Tailscale (private WireGuard mesh VPN), `tmux`, and Termux.
 - [Conscious Delegation](../essays/conscious-delegation.md): the Map Test, Cisco VLAN 50 verification walkthrough, and cognitive-debt checks.

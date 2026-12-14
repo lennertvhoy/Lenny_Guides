@@ -16,6 +16,8 @@ Checks enforced:
 5. Marked observable-success procedures: blocks marked with `<!-- check-procedure -->`
    must contain non-empty Check / Expected / If different (EN), Controle / Verwacht / Indien anders (NL),
    or Vérification / Attendu / Si différent (FR).
+6. English link tags in NL/FR pages: links to `github.com/lennertvhoy/` in `*.nl.md` and
+   `*.fr.md` prose must carry `[EN]` within the link label or right after the link.
 """
 
 from __future__ import annotations
@@ -495,6 +497,37 @@ def check_human_prose_hygiene(md_files: list[Path], errors: list[str]) -> None:
                     )
 
 
+def check_en_link_tags(md_files: list[Path], errors: list[str]) -> None:
+    """Verify links to github.com/lennertvhoy/ in NL/FR prose include `[EN]`."""
+    md_link_rx = re.compile(r"\[([^\]]+)\]\((https?://github\.com/lennertvhoy/[^)\s]+)\)")
+    html_link_rx = re.compile(
+        r"""<a\b[^>]*href\s*=\s*["'](https?://github\.com/lennertvhoy/[^"']+)["'][^>]*>(.*?)</a>""",
+        re.IGNORECASE | re.DOTALL,
+    )
+    after_tag_rx = re.compile(r"^\s*(?:`\[EN\]`|<code>\[EN\]</code>|\[EN\])")
+
+    for path in md_files:
+        if not path.name.endswith((".nl.md", ".fr.md")):
+            continue
+        rel = path.relative_to(REPO_ROOT)
+        text = path.read_text(encoding="utf-8")
+        for line_no, line in strip_fenced_code_lines(text):
+            for match in md_link_rx.finditer(line):
+                label = match.group(1)
+                after = line[match.end() :]
+                if "[EN]" not in label and not after_tag_rx.match(after):
+                    errors.append(
+                        f"[i18n-link] {rel}:{line_no}: missing '[EN]' tag on English GitHub link '{match.group(2)}'"
+                    )
+            for match in html_link_rx.finditer(line):
+                label = match.group(2)
+                after = line[match.end() :]
+                if "[EN]" not in label and not after_tag_rx.match(after):
+                    errors.append(
+                        f"[i18n-link] {rel}:{line_no}: missing '[EN]' tag on English GitHub HTML link '{match.group(1)}'"
+                    )
+
+
 def main() -> int:
     md_files = sorted(DOCS_DIR.rglob("*.md"))
     errors: list[str] = []
@@ -503,6 +536,7 @@ def main() -> int:
     check_evidence_badges(md_files, errors)
     check_placeholders(md_files, errors)
     check_i18n_parity(md_files, errors)
+    check_en_link_tags(md_files, errors)
     check_marked_procedures(md_files, errors)
     check_book_integrity(errors)
     check_human_prose_hygiene(md_files, errors)

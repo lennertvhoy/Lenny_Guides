@@ -281,7 +281,7 @@ Herschrijf de privé-ingenieursnotitie op [plak privénotitie of bestandspad] to
 
 - [Veiligheidsgrenzen](boundaries.md): harde veiligheidsgrenzen scheiden van agentbureaucratie.
 - [Data-isolatie en crashbestendige outbox](data-isolation-and-crash-safe-outbox.md): privédatasets isoleren en onvolledige externe verzendingen voorkomen.
-- [Headless Hyprland-desktop voor GUI-agents](headless-agent-desktop.md): GUI-agents van je echte schermen houden.
+- [Headless Hyprland-desktop voor GUI-agents](headless-agent-desktop.md): GUI-agents van je echte schermen houden (via Hyprland, een Wayland-vensterbeheerder).
 - [ProjectState](../workflows/projectstate.md): geversioneerde projectstatus scheiden van productcode.
 - [Governing AI Agents: Chapter 7](https://lennertvhoy.github.io/governing-ai-agents/#ch7) `[EN]`: exportregels die falen bij twijfel en promptbibliotheek.
 - [Gitleaks documentatie](https://github.com/gitleaks/gitleaks) `[EN]`: regelconfiguratie en allowlists.

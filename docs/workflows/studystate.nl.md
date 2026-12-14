@@ -95,7 +95,7 @@ Elk beoordeeld antwoord (`grade` + `confidence`) vertaalt zich vast naar een FSR
 
 ## Configuratie en commando's
 
-Maak een eigen studierepo aan vanuit [StudyState_Template](https://github.com/lennertvhoy/StudyState_Template) (Python 3.10+, Git en PyYAML):
+Maak een eigen studierepo aan vanuit [StudyState_Template](https://github.com/lennertvhoy/StudyState_Template) `[EN]` (Python 3.10+, Git en PyYAML):
 
 ```bash
 git clone https://github.com/lennertvhoy/StudyState_Template.git
@@ -135,7 +135,7 @@ python3 scripts/agent_privacy_check.py
 ## Verder lezen
 
 - [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md): vergelijk blokken met gespreid herhalen op examendag.
-- [StudyState_Template op GitHub](https://github.com/lennertvhoy/StudyState_Template)
+- [StudyState_Template op GitHub](https://github.com/lennertvhoy/StudyState_Template) `[EN]`
 - [ProjectState v6](projectstate.md): sturing voor softwareprojecten.
 - [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) en [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md)
 - [Studentenopstelling](../getting-started/student-setup.md)
