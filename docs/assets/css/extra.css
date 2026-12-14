@@ -170,9 +170,30 @@
   }
 
   .md-nav--primary .md-nav__title[for="__drawer"] {
+    gap: 0.65rem;
     background-color: var(--md-primary-fg-color);
     color: var(--md-default-fg-color);
     font-weight: 700;
+  }
+
+  .md-nav--primary .md-nav__title[for="__drawer"] .md-logo {
+    position: static;
+    top: auto;
+    right: auto;
+    left: auto;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--md-accent-fg-color);
+  }
+
+  .md-nav--primary .md-nav__title[for="__drawer"] .md-nav__button.md-logo svg,
+  .md-nav--primary .md-nav__title[for="__drawer"] .md-nav__button.md-logo img {
+    width: 1.45rem;
+    height: 1.45rem;
   }
 
   .md-nav--primary .md-nav__title[for^="__nav_"],
