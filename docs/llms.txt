@@ -10,7 +10,7 @@
 
 ## Diagnostic Index & Interactive Labs (Zero-Dependency Browser Tools)
 
-- [Diagnose a Problem](https://lennertvhoy.github.io/Lenny_Guides/diagnostics/): Symptom-first diagnostic index mapping 11 concrete agent, verification, Linux/ROCm, and teaching failures to their first deterministic check and exact guide anchor (EN + NL parity).
+- [Diagnose a Problem](https://lennertvhoy.github.io/Lenny_Guides/diagnostics/): Symptom-first diagnostic index mapping 19 concrete agent, verification, Linux/ROCm, and teaching failures to their first deterministic check and exact guide anchor (EN + NL parity).
 - [All Interactive Labs](https://lennertvhoy.github.io/Lenny_Guides/interactive/): Landing overview of four runnable zero-tracking browser labs (with chaptered audio companion).
 - [Would Your Tests Catch This?](https://lennertvhoy.github.io/Lenny_Guides/interactive/mutation-testing-lab/): Interactive CSV exporter mutation-testing lab with 8 injected defects, dual reference checks, surviving-mutant scoring, and brittle exact-byte false-positive detection.
 - [FSRS-5 Readiness Visualizer](https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/): Exact 19-parameter FSRS-5 (Free Spaced Repetition Scheduler) memory decay curves, conservative mastery gates, and 365-day clock-offset scrubbing with live YAML preview.
@@ -30,12 +30,15 @@
 
 - [ProjectState](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/): 4-file software delivery workflow, host hooks, and external SHA-bound verification receipts (EN + NL).
 - [StudyState](https://lennertvhoy.github.io/Lenny_Guides/workflows/studystate/): Repo-native study workflow powered by FSRS-5 spaced repetition and conservative readiness gating (EN + NL).
-- [Wave Orchestration](https://lennertvhoy.github.io/Lenny_Guides/workflows/wave-orchestration/): Disjoint write worktrees and independent artifact-only verification.
+- [Wave Orchestration](https://lennertvhoy.github.io/Lenny_Guides/workflows/wave-orchestration/): Disjoint write worktrees, seven multi-agent patterns (including Blueprint Forge), and independent artifact-only verification.
+- [Safe Parallel Merges & Quarantine](https://lennertvhoy.github.io/Lenny_Guides/workflows/parallel-git-merges-and-quarantine/): Object-store Git merges (`git merge-tree --write-tree`) with compare-and-swap safety, 14-day cleanup quarantines with auto-restoring stubs, and persistent OOM/crash logging.
+- [Queue Scheduling & Anti-Stall Health](https://lennertvhoy.github.io/Lenny_Guides/workflows/queue-scheduling-and-anti-stall/): Anti-stall queue metrics (`oldest_approved_wait_age` and 7-day completed job count), `0-70%` / `70-90%` / `90%+` quota-band routing, and calm alert budgets.
 - [Weighted Dimension Grading](https://lennertvhoy.github.io/Lenny_Guides/workflows/weighted-dimension-grading/): Five-step weighted quality-alignment workflow for defining measurable dimensions, deriving importance weights, and prioritizing high-leverage gaps.
 - [Reusable Skills](https://lennertvhoy.github.io/Lenny_Guides/workflows/reusable-skills/): Turning recurring workflows into tested plain-file skills shared across coding CLIs.
 - [Starter Templates & Checklists](https://lennertvhoy.github.io/Lenny_Guides/workflows/templates-and-checklists/): Ready-to-copy workflow files and pre-flight verification checklists.
 - [Safety Boundaries](https://lennertvhoy.github.io/Lenny_Guides/safety/boundaries/): Separating real hard limits from unrequested safety theater (EN + NL).
 - [Secret Hygiene & Exports](https://lennertvhoy.github.io/Lenny_Guides/safety/secret-hygiene-and-exports/): Fail-closed export checklists and full-history secret audits.
+- [Data Isolation & Crash-Safe Outboxes](https://lennertvhoy.github.io/Lenny_Guides/safety/data-isolation-and-crash-safe-outbox/): Isolated `0600` SQLite trust domains with `ATTACH` refusal, zero-tool inbound triage against prompt injection, and TTL-aware crash-safe outbound delivery.
 - [Headless Hyprland Desktop](https://lennertvhoy.github.io/Lenny_Guides/safety/headless-agent-desktop/): Isolating GUI agents on a headless compositor away from the live desktop.
 
 ## Linux, Networking & Local AI Systems
@@ -43,6 +46,7 @@
 - [Local vs. Cloud Routing](https://lennertvhoy.github.io/Lenny_Guides/local-ai/local-vs-cloud-routing/): Four-lane compute routing, real rolling quota telemetry, and a zero-tool frontier consultant pattern.
 - [ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/): Socket-activated AMD ROCm VoxCPM2 neural text-to-speech (TTS) with zero idle GPU video memory (VRAM) and Whisper word error rate (WER) benchmarks.
 - [Zero-Dep MCP Servers](https://lennertvhoy.github.io/Lenny_Guides/local-ai/building-zero-dep-mcp-servers/): Python stdlib JSON-RPC MCP bridge over `0600` Unix sockets with SHA-1 undo guards.
+- [Shared SQLite Memory & Session Brief MCP](https://lennertvhoy.github.io/Lenny_Guides/local-ai/shared-sqlite-memory-mcp/): Zero-dependency Python 3.11+ SQLite FTS5 indexer and stdio MCP server shared across Claude Code, Codex CLI, Gemini CLI, and OpenCode, with secure `VACUUM` + WAL deletion.
 - [Mullvad & Tailscale](https://lennertvhoy.github.io/Lenny_Guides/linux/mullvad-and-tailscale/): Split tunneling, VPN kill switch coexistence, and keeping Tailscale reachable.
 - [Backups & Disk Survival](https://lennertvhoy.github.io/Lenny_Guides/linux/backups-and-disk-survival/): Automated backups, restore drills, and storage health checks.
 - [Gaming Coexistence & cgroup Isolation](https://lennertvhoy.github.io/Lenny_Guides/linux/gaming-coexistence-and-x3d/): Freezing heavy background agent builds automatically while gaming.
@@ -56,5 +60,5 @@
 
 ## Sister Publications
 
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/): 8-chapter standalone handbook, printable PDF, and chaptered audio guide on governing coding agents with plain files, independent verifiers, and real quota limits.
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/): 9-chapter standalone handbook (with 55 copy-paste prompt templates), printable PDF, and chaptered audio guide on governing coding agents with plain files, independent verifiers, and real quota limits.
 - [Field Notes — Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/): Standalone static HTML field essay on running a local autonomous agent on a consumer GPU with outbound traffic routed through Tor.

@@ -5,11 +5,19 @@
   <link href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml" rel="self" type="application/atom+xml" />
   <link href="https://lennertvhoy.github.io/Lenny_Guides/" rel="alternate" type="text/html" />
   <id>https://lennertvhoy.github.io/Lenny_Guides/</id>
-  <updated>2026-12-13T18:30:00Z</updated>
+  <updated>2026-12-14T13:05:00Z</updated>
   <author>
     <name>Lennert Van Hoyweghen</name>
     <uri>https://lennertvhoy.github.io/</uri>
   </author>
+
+  <entry>
+    <title>Four New Deep-Dive Guides, Expanded Multi-Agent Playbooks, and 19-Entry Diagnostic Index</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/#deep-dives-and-diagnostics-2026-12-14</id>
+    <updated>2026-12-14T13:05:00Z</updated>
+    <summary>Added four standalone deep-dive guides (Safe Parallel Merges &amp; Quarantine, Queue Scheduling &amp; Anti-Stall Health, Data Isolation &amp; Crash-Safe Outboxes, and Shared SQLite Memory &amp; Session Brief MCP), expanded the virtual desktop and multi-agent workflow playbooks with Blueprint Forge, updated the prompt library to 55 templates, and expanded the bilingual diagnostic index from 11 to 19 entries.</summary>
+  </entry>
 
   <entry>
     <title>Chaptered Audio Companions for Core Lenny Guides</title>

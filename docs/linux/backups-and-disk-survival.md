@@ -125,14 +125,122 @@ fuser ~/.cache/uv/.lock 2>/dev/null || UV_LOCK_TIMEOUT=1800 uv cache prune
 
 Never run `uv cache prune --force`, `podman volume prune`, or `docker volume prune` from unattended timers; container volumes hold stateful data and `--force` can corrupt active tool environments.
 
+## Clean-Container Encrypted Backup Restore Drill { #restore-drill }
+
+An encrypted cloud backup you have never restored inside a clean environment is only a theory. Running a restore from your everyday shell still relies on host caches, local keyrings, and implicit `~/.config/rclone` state that will not exist after a drive failure.
+
+Test recovery quarterly inside an ephemeral, zero-cache container using only your offline recovery `rclone.conf` mounted read-only, compare **SHA-256** (Secure Hash Algorithm 256-bit) checksums against the original file, and tear down the container immediately afterward:
+
+```bash
+# 1. Pick a real canary file on the host and record its SHA-256 checksum
+CANARY_REL="Documents/canary.txt"
+HOST_SHA=$(sha256sum "$HOME/$CANARY_REL" | awk '{print $1}')
+echo "Host SHA-256: $HOST_SHA"
+
+# 2. Restore inside a fresh zero-cache container using only a read-only recovery rclone.conf
+#    (Pin the image to a verified @sha256:... digest for production scripts.)
+RESTORE_SHA=$(docker run --rm \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid \
+  -v /path/to/recovery/rclone.conf:/config/rclone/rclone.conf:ro \
+  --entrypoint /bin/sh \
+  rclone/rclone:1.68 \
+  -c 'rclone copyto "<crypt-remote>:'"$CANARY_REL"'" /tmp/restored && sha256sum /tmp/restored | awk "{print \$1}"')
+
+echo "Restored SHA-256: $RESTORE_SHA"
+test "$HOST_SHA" = "$RESTORE_SHA" && echo "PASS: checksums match"
+```
+
+Because the container runs with `--rm` and writes decrypted bytes only into an in-memory `--tmpfs /tmp` mount, teardown wipes the restored plaintext automatically when the command exits.
+
+<!-- check-procedure -->
+- **Check:** Run the clean-container restore drill above against one known canary file using only your read-only recovery `rclone.conf` (no host `$HOME` or cache mounts) and compare the host and restored SHA-256 hashes.
+- **Expected:** The container exits `0`, prints `PASS: checksums match`, and removes both the container and its temporary plaintext copy on exit.
+- **If different:** If decryption fails, verify your offline recovery password and salt before relying on the remote; if hashes differ, inspect recent `rclone sync` logs and run `rclone cryptcheck` on that path immediately.
+
+## 14-Day Rolling Median Disk-Trend Alerting { #disk-trend }
+
+Threshold-only alerts fire too late, while day-over-day diff alerts cry wolf every time you unpack a temporary virtual machine (VM) image or install a large game. Logging daily free space in GiB and comparing rolling 7-day medians across a 14-day window ignores single-day spikes while catching steady creep well before `ENOSPC`.
+
+Save this standard-library Python script (for example, as `disk-trend-check.py`) and run it once per day from a systemd timer or cron job:
+
+```python
+#!/usr/bin/env python3
+"""Log daily free GiB and alert on a <40 GB floor or 14-day downward median trend."""
+import csv
+import datetime as dt
+import pathlib
+import shutil
+import statistics
+import sys
+
+MOUNT = pathlib.Path("/home")
+LOG = pathlib.Path.home() / ".local/state/disk-trend.csv"
+FLOOR_GB = 40.0   # Immediate alert floor in decimal gigabytes (40 * 10^9 bytes)
+DROP_GIB = 5.0    # Sustained median drop across the 14-day window to trigger a warning
+
+usage = shutil.disk_usage(MOUNT)
+free_gb = usage.free / 1e9
+free_gib = usage.free / (1024 ** 3)
+today = dt.date.today().isoformat()
+
+LOG.parent.mkdir(parents=True, exist_ok=True)
+rows: dict[str, float] = {}
+if LOG.exists():
+    with LOG.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            rows[row["date"]] = float(row["free_gib"])
+rows[today] = round(free_gib, 2)
+
+with LOG.open("w", newline="", encoding="utf-8") as fh:
+    writer = csv.writer(fh)
+    writer.writerow(["date", "free_gib"])
+    for day, val in sorted(rows.items()):
+        writer.writerow([day, f"{val:.2f}"])
+
+if free_gb < FLOOR_GB:
+    print(f"ALERT: free space below {FLOOR_GB:.0f} GB floor ({free_gib:.1f} GiB / {free_gb:.1f} GB)")
+    sys.exit(2)
+
+recent_14 = [val for _, val in sorted(rows.items())][-14:]
+if len(recent_14) >= 14:
+    older_med = statistics.median(recent_14[:7])
+    newer_med = statistics.median(recent_14[7:])
+    drop = older_med - newer_med
+    if drop >= DROP_GIB and recent_14[-1] < older_med:
+        print(
+            f"ALERT: 14-day median trend down {drop:.1f} GiB "
+            f"(prior 7d median {older_med:.1f} GiB -> recent 7d median {newer_med:.1f} GiB)"
+        )
+        sys.exit(1)
+
+print(f"OK: {free_gib:.1f} GiB free ({free_gb:.1f} GB); {len(recent_14)} daily samples logged")
+```
+
+A single-day 60 GiB spike that gets cleaned up the next day moves only 1 of 7 samples and leaves the 7-day median untouched, while a steady 1 GiB/day leak lowers the median by ~7 GiB across 14 days and exits `1` so your alert wrapper notifies you early.
+
 ## Failure modes and honest limits
 
 - **Cloud trash quota traps:** `rclone about` can show plenty of free space while uploads fail if `--drive-use-trash=false` was omitted and old purged files sit in remote trash.
 - **Reflink illusions:** Plain `du -sh` double-counts reflinked Btrfs blocks across files and snapshots. Verify with `btrfs filesystem du -s` first.
 - **Hold-outs do not un-leak pushed secrets:** Holding out a `.git` repo protects future cloud backups, but if a secret already entered a public Git push earlier, rotate the credential immediately.
 
+## Copy-Paste Prompt Templates
+
+Use this prompt to set up repeatable restore drills and trend-based disk monitoring (adapted from Chapter 6 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch6)).
+
+### Backup Restore Drill & Disk Trend
+
+```text
+Build two small, reversible operational checks for this Linux host:
+1. A clean-container encrypted backup restore drill script that mounts only a read-only recovery `rclone.conf` into an ephemeral `--rm` container with `--tmpfs /tmp`, restores one canary file, compares its SHA-256 hash against the host file, prints PASS/FAIL, and leaves zero plaintext behind on disk.
+2. A daily standard-library Python disk-trend check that appends `(date, free_gib)` to `~/.local/state/disk-trend.csv` and exits non-zero only if free space drops below 40 GB or the 14-day rolling median falls by at least 5 GiB (ignoring 1-day VM or game spikes).
+Do not print or copy any credentials from `rclone.conf`. Run both scripts locally on synthetic or read-only inputs and show the raw exit codes and outputs.
+```
+
 ## Further reading
 
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md)
 - [Gaming Coexistence & cgroup Isolation](gaming-coexistence-and-x3d.md)
+- [Governing AI Agents: Chapter 6](https://lennertvhoy.github.io/governing-ai-agents/#ch6): operational resilience, restore drills, and prompt library.
 - [rclone cryptcheck documentation](https://rclone.org/commands/rclone_cryptcheck/)

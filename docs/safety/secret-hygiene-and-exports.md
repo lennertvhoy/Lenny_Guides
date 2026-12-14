@@ -202,6 +202,37 @@ chmod +x pre-push-audit.sh
 ./pre-push-audit.sh /tmp/public-stage/<repo> "<id>+<username>@users.noreply.github.com"
 ```
 
+## Container Digest Pinning and Oversized Asset Guards
+
+Two quiet supply-chain and repository-hygiene failures often slip past text-only secret scanners:
+
+1. **Floating container tags (`:latest`):** Pulling `FROM python:3.12-slim` or `FROM rclone/rclone:latest` in a `Dockerfile` or Continuous Integration (CI) workflow lets an upstream tag silently change underneath an audited build. Pin every base image to its immutable **SHA-256** (Secure Hash Algorithm 256-bit) cryptographic digest so repeated builds pull the exact same image bytes.
+2. **Oversized committed PNGs and binary assets (`>500 KB`):** Raw screenshots and unoptimized binaries permanently bloat Git clone sizes and frequently contain uncropped terminal sidebars, browser tabs, or stray identifiers.
+
+Resolve an image digest before writing a `Dockerfile`:
+
+```bash
+# Fetch the current immutable SHA-256 digest for a container tag
+docker buildx imagetools inspect python:3.12-slim --format '{{json .Manifest.Digest}}'
+```
+
+Then pin both the human-readable tag and the exact digest:
+
+```dockerfile
+# Avoid floating tags:
+# FROM python:3.12-slim
+
+# Pin the exact immutable digest (replace with the digest returned above):
+FROM python:3.12-slim@sha256:0000000000000000000000000000000000000000000000000000000000000000
+```
+
+Before pushing a staged export, flag any tracked PNG or binary asset larger than 500 KB so you can compress, crop, or exclude it before it enters public Git history:
+
+```bash
+# Flag staged files larger than 500 KB (512000 bytes) before pushing
+find "$STAGE" -path "$STAGE/.git" -prune -o -type f -size +500k -exec ls -lh {} +
+```
+
 ## Failure modes and honest limits
 
 - **Regexes produce false positives on doc examples:** RFC 1918 subnets (`192.168.0.0/16`) or `user:pass` examples in Markdown trigger `PRIVATE_NET` or `DSN_CRED`. Use RFC 5737 documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and `${DB_PASSWORD}` placeholders so real leaks never hide behind noisy exceptions.
@@ -209,9 +240,36 @@ chmod +x pre-push-audit.sh
 - **Squashing history never revokes a leaked secret:** If a token was ever pushed to a remote, even briefly, assume it was scraped. Rotate the credential before cleaning Git history.
 - **Scanners cannot judge business sensitivity:** A clean `gitleaks` run does not verify that a dataset is synthetic or approved for public release.
 
+## Copy-Paste Prompt Templates
+
+Use these prompts before publishing a repository or turning private working notes into public docs (see also [Data Isolation & Crash-Safe Outbox](data-isolation-and-crash-safe-outbox.md) and Chapter 7 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch7)).
+
+### Audit Hidden Errors & Boundary Leaks
+
+```text
+Audit this repository before a public push. Do not echo any secret values if you find them; print only file path, line number, and rule category.
+1. Check for forbidden files (.env*, private keys, SQLite databases, HAR/PCAP captures, local agent state directories).
+2. Scan tracked files and full git history for hardcoded home paths, private LAN or Tailscale/CGNAT IPs, personal emails, and API tokens.
+3. Check Dockerfiles and CI workflows for unpinned floating container tags (missing `@sha256:...` digests) and scripts for silent error-hiding (`|| true` without a justification comment).
+4. List any committed PNG or binary file larger than 500 KB.
+Return a concise pass/fail table with exact file:line findings.
+```
+
+### Scrub Private Note for Publication
+
+```text
+Rewrite this private engineering note into a clean public guide for a cold reader who knows nothing about my workstation or other repos.
+1. Strip all local paths, private tool names, internal task IDs, personal hostnames, and employer or student details.
+2. Replace any real IPs, emails, or credentials with RFC 5737 documentation IPs (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`), `example.com` addresses, and `${ENV_VAR}` placeholders.
+3. Define every specialist acronym on first use and ensure every shell command runs cleanly from a fresh directory.
+4. Keep the technical numbers and failure lessons concrete, with zero filler hype.
+```
+
 ## Further reading
 
 - [Safety Boundaries](boundaries.md): separating hard safety limits from agent red tape.
+- [Data Isolation & Crash-Safe Outbox](data-isolation-and-crash-safe-outbox.md): isolating private datasets and preventing partial external sends.
 - [Headless Hyprland Desktop for GUI Agents](headless-agent-desktop.md): keeping GUI agents off your live screens.
 - [ProjectState](../workflows/projectstate.md): separating versioned project state from product code.
+- [Governing AI Agents: Chapter 7](https://lennertvhoy.github.io/governing-ai-agents/#ch7): fail-closed export hygiene and prompt library.
 - [Gitleaks documentation](https://github.com/gitleaks/gitleaks): rule configuration and allowlists.

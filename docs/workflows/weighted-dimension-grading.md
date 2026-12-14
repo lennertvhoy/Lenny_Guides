@@ -246,8 +246,25 @@ for r in ranked[:10]:
 - **Weight drift over time:** Weights reflect today's goals. Re-weight whenever a project changes phase (for example, moving from initial build to classroom distribution or open-source maintenance).
 - **Borderline thresholds:** Splitting quadrants at `w = 0.70` is a visual aid, not a hard wall. Always rank work by continuous `deficit = w * (1 - g/10)` so a `w = 0.68, g = 4.5` gap is not hidden behind an arbitrary cutoff.
 
+## Copy-paste prompt templates
+
+Replace the text inside `[square brackets]` with your own surface, dimension count, and safe context files. These prompts work in any coding CLI or chat session without custom tooling, and pair naturally with the **Blueprint Forge &rarr; Expensive Render** pattern (score a plain-text spec or blueprint cheaply before paying for an expensive build or presentation render).
+
+### 1. Run a weighted-dimension quality audit
+
+```text
+Audit [project surface or blueprint] using a five-step weighted-dimension pass. (1) Map every file, page, or artifact in scope. (2) Define [number of dimensions, e.g., 20 or 50] concrete, measurable quality dimensions grouped by theme, each scorable from 0.0 to 10.0 by a probe or cold-reader check. (3) Read ONLY safe project context from [safe local docs to read] (exclude secrets, credentials, and private/employer folders) to assign independent 0.00-1.00 importance weights per dimension without forcing them to sum to 1.00. (4) Grade each dimension from real checks and probes, not impressions. (5) Compute weighted deficit = weight * (1 - grade/10) with a realistic 9.5/10 ceiling, and sort every dimension into four quadrants: Q1 Optimize Now (weight >= 0.70, grade < 8.0), Q2 Protect (weight >= 0.70, grade >= 8.0), Q3 Freeze Polishing (weight < 0.70, grade >= 8.0), and Q4 Defer. Print the top 10 deficits to fix first and the explicit Q3 Freeze list to stop touching.
+```
+
+### 2. Fix top Q1 deficits only and freeze Q3 polishing
+
+```text
+Using [dimensions.json or audit table], plan one focused optimization pass that targets ONLY the top [3 to 5] dimensions ranked by weighted deficit = weight * (1 - grade/10), starting with Q1 (weight >= 0.70, grade < 8.0). Do NOT touch any dimension in Q3 Freeze Polishing (weight < 0.70, grade >= 8.0). For each targeted fix: state the objective probe that currently fails or scores low, apply the smallest change, re-run the probe, and verify zero regressions on Q2 Protect dimensions. Report the before/after scores, weighted composite delta, and remaining maximum deficit.
+```
+
 ## Further reading
 
+- [Governing AI Agents, Chapter 3: Everyday Steering & Multi-Agent Patterns](https://lennertvhoy.github.io/governing-ai-agents/#ch3): how weighted-dimension scoring fits with the 20-question 0–10 interview and the Blueprint Forge pattern.
 - [ProjectState v6](projectstate.md): keeping project state and verification receipts in plain files.
 - [Wave Orchestration & Compute Routing](wave-orchestration.md): pairing deterministic scripts with independent verification.
 - [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md): why self-reported grades miss real bugs.

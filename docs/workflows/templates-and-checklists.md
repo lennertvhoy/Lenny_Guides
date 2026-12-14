@@ -120,10 +120,149 @@ Run through this before making any repository public or publishing a release:
 Run before every `git push` to a public or shared remote:
 
 - [ ] **Commit author identity:** Confirm `git log -1 --format="%an <%ae>"` uses your intended public or noreply address.
-- [ ] **Fail-closed privacy and secret scan on the staged diff:** Check `git diff --cached` and tracked files for local home directories (`/home/<user>`), private hostnames, Tailscale/VPN or LAN IPs, API tokens, employer names, or unredacted logs.
+- [ ] **Fail-closed privacy and secret scan on the staged diff:** Check `git diff --cached` and tracked files for local home directories (`/home/<user>`), private hostnames, Tailscale/**VPN** (Virtual Private Network) or **LAN** (local area network) IPs, **API** (application programming interface) tokens, employer names, or unredacted logs.
 - [ ] **Dirty-tree isolation:** Confirm `git status` contains only files you intended to change; never discard edits left by another session without inspecting them.
-- [ ] **Strict build and tests after final edit:** Run the repository's real verification commands (`pytest`, `ruff check`, `mkdocs build --strict`, or `agent_privacy_check.py` if using StudyState) **after** your last edit and inspect the actual exit code.
+- [ ] **Strict build and tests after final edit:** Run the repository's real verification commands (`pytest`, `ruff check`, `mkdocs build --strict`, or `agent_privacy_check.py` if using [StudyState](studystate.md), a plain-file study workflow) **after** your last edit and inspect the actual exit code.
 - [ ] **No `force-push` to shared branches:** Use normal forward commits unless explicitly rewriting an isolated staging branch you own.
+
+### 6. Four Compact 5-Line Starter Templates
+
+If you want plain-file session memory in a small repository without installing full [ProjectState v6](projectstate.md), drop these four compact templates at the repository root (alongside `AGENTS.md` above). Keeping `HANDOFF.md` explicit about external permissions and dropped theories prevents fresh sessions from acting on stale assumptions.
+
+**`PROJECT.md`**
+
+```markdown
+# Project: [Name]
+Goal: [One sentence on what this does]
+Non-goals: [What not to touch]
+Done means: [Exact observable output]
+Verify command: pytest -q
+```
+
+**`STATE.yaml`**
+
+```yaml
+task: "Fix CSV export missing header"
+scope: ["src/export.py", "tests/test_export.py"]
+status: in_progress
+verify: "pytest tests/test_export.py"
+next: "Run blind diff review in a fresh session"
+```
+
+**`LOG.md`** (append-only; search with `rg` or read the tail instead of loading the full file)
+
+```markdown
+## YYYY-MM-DD: Initialized plain-file state
+- Scope: src/export.py header fix.
+- Verify: pytest tests/test_export.py (exit 0).
+- Traps: keep legacy delimiter untouched.
+- Commit: <verified-short-sha>.
+```
+
+**`HANDOFF.md`** (write around turn 100 or before opening a fresh session; keep under 6 KB)
+
+```markdown
+# Handoff (YYYY-MM-DD)
+Verified HEAD: <branch> @ <short-sha> (tests: <command + exit code>)
+Authorized external actions: none
+Dead guesses dropped: <disproved theory 1>; <disproved theory 2>
+Exact next step: <single concrete action + target file paths>
+```
+
+### 7. Standalone DIY `<=6 KB` Post-Compaction Brief Hook
+
+Long chats lose rules written 50 turns earlier once the **CLI** (command-line interface) compacts earlier history. Readers who do not install full `ProjectState_Template` (a plain-file governance scaffold) can get the same protection with one small read-only shell script (`scripts/session_brief.sh`) wired into their coding agent's startup and compaction hooks.
+
+Save `scripts/session_brief.sh` (`chmod +x scripts/session_brief.sh`):
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Emit a concise, verified <=6 KB project brief for session start or post-compaction
+MAX_BYTES=6144
+out=$(
+  {
+    echo "=== SESSION BRIEF (disk truth) ==="
+    echo "Branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'no-git') @ $(git rev-parse --short HEAD 2>/dev/null || echo 'none')"
+    echo "Dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+    for f in PROJECT.md STATE.yaml AGENTS.md HANDOFF.md; do
+      if [[ -f "$f" ]]; then
+        echo ""
+        echo "--- $f ---"
+        head -n 30 "$f"
+      fi
+    done
+  } | head -c "$MAX_BYTES"
+)
+printf '%s\n' "$out"
+```
+
+Verify the byte budget from your terminal:
+
+```bash
+bytes=$(bash scripts/session_brief.sh | wc -c)
+test "$bytes" -le 6144 && echo "OK: brief is ${bytes} bytes (<= 6144)"
+```
+
+Wire the script into your coding CLI's hook config (example for Claude Code in `.claude/settings.json`; adapt the event names if your CLI uses `onSessionStart` / `onCompact`):
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/session_brief.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Four-Point Cold-Reader Public Text Gate { #cold-reader-gate }
+
+Coding agents share your session context, so they routinely write READMEs, docs, diagrams, and guides that make sense only to someone who already knows your machine and earlier drafts. Run every human-facing page through this four-point gate before publishing:
+
+- [ ] **1. First-use definitions & zero private leaks:** Explain every project name, brand name, and specialist acronym in plain words where it first appears on that page. Strip all local home paths, internal ticket IDs, and private workstation helper names.
+- [ ] **2. Upfront scope & prerequisites:** State within the first screen what the tool or page does, who it is for, exact OS/hardware/account requirements, the UI language, and whether anything is archived, read-only, or unmeasured.
+- [ ] **3. Cold-runnable commands & UI/diagram parity:** Confirm every copy-paste quickstart runs in order (`git clone`, `cd`, dependency installs) with zero undefined variables, and confirm every chart, diagram, or interactive widget defines its metrics and matches real UI labels and colors.
+- [ ] **4. Cross-surface parity with a fresh session:** Verify that body prose, diagrams, printable PDFs, metadata dates, and release notes agree with each other, and check that zero links point to deleted pages or archived-repo issue trackers.
+
+Paste this audit prompt into a **fresh read-only session** (zero prior history) before pushing public text, replacing `[file or URL]` and `[companion files]`:
+
+```text
+Read [file or URL] as a complete stranger with zero knowledge of my machine, other repos, or earlier drafts. Audit it strictly against this four-point gate and quote every failing line: (1) First-use definitions: flag every project name, brand name, or specialist acronym not explained in plain English where it first appears on this page, plus any leaked local paths, ticket IDs, or private workstation tool names. (2) Upfront scope and prerequisites: verify that the first screen states what this does, who it is for, exact OS/hardware/account requirements, the UI language, and whether anything is archived, read-only, or unmeasured. (3) Cold-runnable commands and UI/chart parity: check that every copy-paste quickstart runs in order (git clone, cd, dependency installs) with zero undefined variables, and that every chart, diagram, or interactive widget defines its metrics and matches actual UI colors and layout. (4) Cross-surface parity: compare this page against [companion files, e.g., PDFs, SVGs, metadata dates, release notes] and list every contradiction or dead link. Output a numbered list of concrete fixes with exact quotes.
+```
+
+## Reusable Monday-Morning Checklist & 30-Minute First AI-Assisted Project
+
+Use this weekly checklist alongside the 30-minute hands-on starter exercise from [Governing AI Agents, Chapter 9](https://lennertvhoy.github.io/governing-ai-agents/#ch9).
+
+### Reusable Monday-Morning Checklist
+
+- [ ] **Before starting:** Are the goal, non-goals, and exact test command written in `PROJECT.md` and `AGENTS.md`?
+- [ ] **During work:** Are chats staying under ~100 turns, and are live usage quotas below 90% before spawning parallel workers?
+- [ ] **Before trusting green tests:** Did the real app run end to end, and did a deliberate planted bug make the test suite fail?
+- [ ] **Before pushing or sending:** Did a fresh session inspect the raw diff, did any public text pass the [cold-reader gate](#cold-reader-gate), and did a secret scan pass with zero work or personal data leaks?
+- [ ] **Before closing:** Are verified facts, explicit external-action permissions, and the exact next step saved to plain files so tomorrow's session starts clean?
+
+### 30-Minute First AI-Assisted Project (5-Step Exercise)
+
+Do not overhaul fifty repositories on day one. Pick one real 30-minute bug fix or small utility in a Git repository you already own and run these five steps in order:
+
+1. **Scope & Acceptance Test (~5 min):** Write three plain sentences describing the exact input, expected output, and one terminal command that verifies the fix and fails before the fix is applied. List what is explicitly out of scope.
+2. **Plain-File State (~5 min):** Add the four compact root files (`PROJECT.md`, `AGENTS.md`, `STATE.yaml`, and `LOG.md` from section 6 above) and tell the coding agent to read them first instead of pasting long paragraphs into chat.
+3. **Diff Review (~5 min):** When the agent finishes, run `git diff` and read every changed line yourself. Reject edits outside `STATE.yaml` scope, unrequested `DRY_RUN` switches, bare `|| true` fallbacks, or weakened test assertions. If the agent loops twice on the same bug, close the chat and start fresh with only the raw error and file paths.
+4. **Independent Proof (~10 min):** Run the real build or CLI end to end. Plant one tiny deliberate boundary bug in the changed logic, run your test command to confirm it actually fails, revert the bug, and hand **only** the raw `git diff` (zero chat history) to a fresh model session asked to find ways the change could break.
+5. **Durable Memory (~5 min):** Append a 5-line dated entry to `LOG.md` (commit hash, exact verify command, trap to avoid), update `STATE.yaml` with the next concrete step, drop dead guesses, and close the chat so tomorrow's session starts fresh.
+
+For copy-paste prompts matching each of these five steps, see [Governing AI Agents, Chapter 9](https://lennertvhoy.github.io/governing-ai-agents/#ch9).
 
 ## Failure modes and honest limits
 
@@ -132,8 +271,10 @@ Run before every `git push` to a public or shared remote:
 
 ## Further reading
 
+- [Governing AI Agents, Chapter 9](https://lennertvhoy.github.io/governing-ai-agents/#ch9): full 30-minute exercise, step-by-step prompts, and Monday-morning checklist.
 - [ProjectState v6](projectstate.md): full governance workflow.
 - [StudyState](studystate.md): plain-file learning workflow.
+- [Shared SQLite Memory via MCP](../local-ai/shared-sqlite-memory-mcp.md): sharing plain-file memory across multiple coding CLIs over **MCP** (Model Context Protocol, a standard for connecting AI models to external tools).
 - [Reusable Skills](reusable-skills.md): skill distribution and smoke tests.
 - [Wave Orchestration & Compute Routing](wave-orchestration.md): multi-agent wave rules.
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md): detailed secret scrubbing.

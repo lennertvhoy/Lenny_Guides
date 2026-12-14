@@ -110,9 +110,24 @@ echo "PASS: my-skill smoke test"
 - **Personal data leaking into shared skills:** Never embed personal home paths, credentials, student records, or client details inside `SKILL.md` or `tests/test.sh`; use synthetic fixtures only.
 - **Writing skills too early:** Do not author a skill before a workflow has succeeded end-to-end on a real task. Package what already worked, including the traps that actually bit you.
 
+## Copy-Paste Prompt Template
+
+Use this prompt right after a workflow succeeds end-to-end on a real task (adapted from Chapter 2 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch2)).
+
+### Turn a Workflow Into a Skill
+
+```text
+Package the workflow we just completed into one canonical reusable skill under `~/.agents/skills/<skill-name>/`:
+1. Write `SKILL.md` with strict YAML frontmatter (`name` matching the folder name and a double-quoted `description` under 1024 characters stating exact trigger phrases and negative scope: "Do NOT use for...").
+2. Keep the body concise: exact ordered steps, real failure traps we hit, and paths to helper scripts in `scripts/`.
+3. Move any deterministic checks or transforms into `scripts/` with zero hardcoded user home paths, secrets, or personal/client data.
+4. Add a fast `tests/test.sh` smoke test on synthetic input that exits `0`, symlink the folder into `~/.claude/skills/<skill-name>` and `~/.gemini/skills/<skill-name>`, validate the YAML with PyYAML, and run `bash tests/test.sh`.
+```
+
 ## Further reading
 
 - [Starter Templates & Checklists](templates-and-checklists.md): copy-paste `SKILL.md` skeleton.
 - [Wave Orchestration & Compute Routing](wave-orchestration.md): running skills inside multi-agent waves.
 - [ProjectState v6](projectstate.md) and [StudyState](studystate.md): repo-first workflows.
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md): keeping secrets out of shared skills.
+- [Governing AI Agents: Chapter 2](https://lennertvhoy.github.io/governing-ai-agents/#ch2): reusable skill engineering and prompt library.

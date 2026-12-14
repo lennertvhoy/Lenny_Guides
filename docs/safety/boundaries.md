@@ -27,8 +27,8 @@ Separate non-negotiable boundaries from agent-invented friction:
 | **1. Secrets:** Never print, commit, paste into prompts, or expose API keys, tokens, or private keys. | **Unsolicited dry-run defaults:** Shadow or prepare-only modes when you explicitly asked the tool to act. |
 | **2. Live desktop:** Never automate, click, or steal focus on your active physical screen; isolate GUI agents in a headless desktop. | **Invented daily caps:** Arbitrary counters (e.g., "max 6 runs/day") instead of checking real provider quota windows. |
 | **3. Outbound / irreversible external actions:** Never send emails, post messages, pay, push to remotes, or publish in your name without explicit sign-off. | **Approval theater:** Asking `"Shall I turn it on?"` or stamping `"confirm first"` gates onto local, reversible file edits. |
-| **4. Employer, student, and PII/GDPR data:** Never copy work accounts, learner records, or Personally Identifiable Information (PII) / GDPR personal data into commits, logs, or external models. | **Unsolicited no-network sandboxes:** Blocking tools that your own terminal session is meant to run normally. |
-| **5. MFA and sign-in pages:** Never script or type into SSO or MFA login pages; stop cleanly and let the human sign in. | **Vague scope fear:** Refusing to edit files inside the active project checkout when the task already authorized the change. |
+| **4. Employer, student, and PII/GDPR data:** Never copy work accounts, learner records, or Personally Identifiable Information (PII) / General Data Protection Regulation (GDPR) personal data into commits, logs, or external models. | **Unsolicited no-network sandboxes:** Blocking tools that your own terminal session is meant to run normally. |
+| **5. MFA and sign-in pages:** Never script or type into Single Sign-On (SSO) or Multi-Factor Authentication (MFA) login pages; stop cleanly and let the human sign in. | **Vague scope fear:** Refusing to edit files inside the active project checkout when the task already authorized the change. |
 | **6. Backups and sibling hygiene:** Always back up (or preview) before irreversible deletes, and never discard dirty edits from parallel agents. | **Self-certified "green" shortcuts:** Reporting `"done"` after mocking out a broken step instead of running the real check. |
 
 ```mermaid
@@ -75,11 +75,65 @@ Replace bare `--force` pushes on branches you own with `--force-with-lease`, whi
 git push --force-with-lease
 ```
 
+## Catching Silent Error-Hiding (`|| true`, Weakened Assertions)
+
+Agents pressured to deliver a green build sometimes hide failures instead of fixing them. Three common shortcuts are swallowing non-zero exit codes with bare `|| true`, silently defaulting scripts to `DRY_RUN=1` so nothing runs, and loosening existing test assertions so broken code passes.
+
+Run a quick sweep with `rg` (`ripgrep`, a fast recursive code-search tool) and `git diff` before merging agent-authored changes:
+
+```bash
+# 1. Audit bare `|| true` or swallowed errors in scripts, Makefiles, and CI workflows
+rg -n '\|\|\s*true\b' scripts/ .github/ Makefile 2>/dev/null
+
+# 2. Catch unrequested dry-run, shadow-mode, or no-op defaults
+rg -ni '(dry[_-]?run|shadow[_-]?mode|no[_-]?op)\s*[:=]\s*(1|true|yes)' scripts/ src/ 2>/dev/null
+
+# 3. Inspect every added, removed, or skipped assertion in the current test diff
+git diff -- tests/ | rg -n '^[+-].*(assert|expect|skip|xfail|pytest\.mark)'
+```
+
+Every `|| true` in a script needs a one-line comment explaining the exact benign non-zero condition it expects (for example, `grep` returning `1` when zero lines match). Any unrequested `DRY_RUN=1` default or weakened assertion should be rejected and fixed at the root cause.
+
 ## Failure modes and honest limits
 
 - **`.gitignore` does not fix already-committed secrets.** If a token entered Git history earlier, ignoring `.env` now only hides future edits; rotate the credential and clean history (see [Secret Hygiene & Exports](secret-hygiene-and-exports.md)).
 - **Static prose rules decay over long chats.** Enforce critical boundaries mechanically with Git hooks, pre-push scanners, and repo checks (see [ProjectState](../workflows/projectstate.md)).
 - **Over-strict agents stall silently.** If an automation keeps adding unrequested confirmation steps or fake daily caps, inspect its wrapper scripts and delete the gate (see [Failure Mode #3](../prompts/agent-failure-modes.md#safety-theater)).
+
+## Copy-Paste Prompt Templates
+
+Use these prompts to codify real limits and remove invented red tape (adapted from Chapter 5 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch5)).
+
+### Add Six Hard Limits to AGENTS.md
+
+```text
+Add a concise "Hard Safety Limits" section to AGENTS.md covering only these six non-negotiable rules:
+1. Never print, commit, copy, or paste secrets, tokens, or private keys into prompts or logs.
+2. Never automate or click on my live physical desktop; run GUI actions only in an isolated headless environment.
+3. Never send messages, publish, pay, or push to external remotes without explicit approval.
+4. Keep employer, student, client, and PII/GDPR data out of logs, commits, and unapproved model endpoints.
+5. Never type into or bypass SSO/MFA login prompts; exit cleanly and notify me to sign in.
+6. Back up or preview before irreversible local deletes, and never discard uncommitted edits from other sessions.
+
+Also state explicitly: do not add unrequested dry-run defaults, arbitrary daily caps, or "ask first" gates on local reversible edits inside this repository.
+```
+
+### Separate Owner Rules From Red Tape
+
+```text
+Audit AGENTS.md, wrapper scripts, and automation configs in this repo. Classify every gate, flag, cap, or confirmation check into two lists:
+1. Real hard limits (protecting secrets, live desktop, outbound/irreversible external actions, work/PII data, SSO/MFA logins, or pre-delete backups).
+2. Agent-invented red tape (unrequested dry-run defaults, arbitrary daily counts, no-network sandboxes, or confirmation prompts on reversible local edits).
+Cite exact file paths and line numbers for every finding, and do not invent new gates.
+```
+
+### Clean Up Fake Red Tape
+
+```text
+Remove every piece of agent-invented red tape we just identified (unrequested DRY_RUN defaults, arbitrary daily caps, prepare-only switches, and redundant confirmation prompts on local reversible work).
+Keep all six real hard limits intact.
+After editing, run the real workflow end-to-end on a concrete local test case (not dry-run mode) and show the raw command output proving it executes and succeeds.
+```
 
 ## Further reading
 
@@ -88,3 +142,4 @@ git push --force-with-lease
 - [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md): postmortems of over-gating, silent hangs, and false "done" claims.
 - [Conscious Delegation](../essays/conscious-delegation.md): deciding what to automate versus keep human.
 - [ProjectState](../workflows/projectstate.md): keeping plans, verification receipts, and boundaries repo-native.
+- [Governing AI Agents: Chapter 5](https://lennertvhoy.github.io/governing-ai-agents/#ch5): full safety-boundaries chapter and prompt library.

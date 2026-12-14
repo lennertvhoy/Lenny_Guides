@@ -150,10 +150,35 @@ codex exec \
 - **Static contract decay:** Across `n=3` controlled multi-turn chains (30 distracting prompts), static `AGENTS.md` instructions retained **0/3** chat-only constraints on smaller models, while lightweight host hooks raised retention to **3/3**.
 - **Local VRAM ceiling:** On a 16 GB GPU, a 2B neural TTS model (`~8.2–10 GiB` VRAM) and a large quantized local LLM cannot stay resident together without unloading; enforce mutual exclusion via a VRAM admission check.
 
+## Copy-Paste Prompt Templates
+
+Use these prompts to keep model routing centralized and isolate expensive frontier consultations (see also [Queue Scheduling & Anti-Stall Guards](../workflows/queue-scheduling-and-anti-stall.md) for scheduling multi-worker waves cleanly).
+
+### Centralize Model Config & Quotas
+
+```text
+Audit this repository for hardcoded LLM model IDs and unguarded fan-out loops.
+1. List every script or config that hardcodes a model name, and consolidate them into one `models.yaml` manifest separating cheap bulk workers from frontier verifiers.
+2. Add a pre-launch quota check that reads real provider usage telemetry, treats readings older than 30 minutes as `STALE` (never `0%`), and holds new worker spawns at 90% of any rolling window.
+3. Ensure every non-interactive CLI worker invocation closes stdin (`< /dev/null`) and computes counts or totals in Python/Bash rather than in model prose.
+Show the diff and run a syntax and smoke test on the updated scripts.
+```
+
+### Prep a Zero-Tool Second Opinion
+
+```text
+Compress our current architectural question into a single sanitized brief under 400 words so we can run a zero-tool, read-only max-reasoning consultation in an empty temporary directory:
+1. State the exact problem, interface contracts, measured numbers, and hard constraints.
+2. List the two or three candidate designs and the specific trade-offs we need judged.
+3. Strip all secrets, PII (Personally Identifiable Information), internal hostnames, local home paths, and private repo names.
+4. Do not attach Model Context Protocol (MCP) tool servers or live repo access; I will verify the consultant's recommendations against the real code locally afterward.
+```
+
 ## Further reading
 
 - [ROCm Local TTS & VRAM](rocm-local-tts-and-vram.md): socket activation and `/sys/class/drm` VRAM guards.
 - [Zero-Dependency Python MCP Servers](building-zero-dep-mcp-servers.md): avoiding the 20% MCP schema tax.
 - [Wave Orchestration](../workflows/wave-orchestration.md): capped parallel waves and independent verifiers.
+- [Queue Scheduling & Anti-Stall Guards](../workflows/queue-scheduling-and-anti-stall.md): keeping automated queues bounded and responsive.
 - [Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md): model transcript-resending burn interactively.
 - [Field Prompting Techniques (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant): zero-tool consultant drill.

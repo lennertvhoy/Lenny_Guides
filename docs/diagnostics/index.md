@@ -1,6 +1,6 @@
 ---
 title: Diagnose a Problem
-description: Symptom-first diagnostic index mapping 11 concrete agent, verification, Linux/ROCm, and teaching failures to their first check and exact guide section.
+description: Symptom-first diagnostic index mapping 19 concrete agent, verification, Linux/ROCm, and teaching failures to their first check and exact guide section.
 lang: en
 translation_key: diagnostics-index
 ---
@@ -22,6 +22,8 @@ Measured and reproduced runs carry the date they were recorded (`Measured` or `R
 | **Rules disappear mid-session** | Replay the same task with host-level enforcement hooks toggled off vs. on | [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md#hooks) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
 | **Tiny edit consumes huge context** | Compare resent (uncached) input tokens against newly generated output tokens | [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md#resends) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
 | **Isolated review model asks for full repo access** | Check whether your sanitized architecture brief included exact schemas, constraints, and measurements | [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md#zero-tool) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **Dashboard is green while approved tasks sit stuck** | Measure oldest approved wait age and 7-day completed job count instead of daemon liveness | [Queue Scheduling & Anti-Stall Health](../workflows/queue-scheduling-and-anti-stall.md#anti-stall-metrics) | <span class="ev-badge ev-measured">Measured · 2026-12-14</span> |
+| **Chat keeps looping after two failed fix attempts** | Stop patching in the same thread and hand only the raw error log and relevant file paths to a fresh zero-history session | [Field Prompting Techniques](../prompts/field-prompting-techniques.md#6-fresh-eyes-escalation) | <span class="ev-badge ev-heuristic">Heuristic</span> |
 
 ## Verification & Shipping { #verification-shipping }
 
@@ -30,6 +32,9 @@ Measured and reproduced runs carry the date they were recorded (`Measured` or `R
 | **Green locally, broken remotely** | Compare the remote commit SHA and file list against a fresh clean clone | [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md#delivery) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 | **Valid CSV output fails tests** | Run the assertion against both minimal-quoting and always-quoted valid CSV outputs | [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md#brittleness) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 | **Two reviewers miss the identical defect** | Check whether both reviewers read the same narrative or fixture instead of inspecting artifacts independently | [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md#anchoring) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **Test runner exits green while silently skipping new tests** | Plant one deliberately failing assertion in the new test file and confirm your exact test command actually fails | [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md#test-runner-check) | <span class="ev-badge ev-heuristic">Heuristic</span> |
+| **Public README, guide, or diagram confuses a first-time reader** | Run a zero-context cold-reader check for undefined acronyms, missing prerequisites, unrunnable commands, and private tool leaks | [Starter Templates & Checklists](../workflows/templates-and-checklists.md#cold-reader-gate) | <span class="ev-badge ev-heuristic">Heuristic</span> |
+| **Agent crashes mid-request and risks sending duplicate messages or API writes** | Inspect rows stuck in `NEEDS_CHECK` and verify remote state read-only inside the key retention window before any retry | [Data Isolation & Crash-Safe Outboxes](../safety/data-isolation-and-crash-safe-outbox.md#crash-safe-outbox) | <span class="ev-badge ev-heuristic">Heuristic</span> |
 
 ## Local Systems { #local-systems }
 
@@ -38,6 +43,9 @@ Measured and reproduced runs carry the date they were recorded (`Measured` or `R
 | **GUI agent window opens invisibly or steals desktop focus** | Inspect `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` to confirm which compositor receives the window | [Headless Hyprland Desktop for GUI Agents](../safety/headless-agent-desktop.md#display) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 | **Local AMD GPU (Linux/ROCm) remains idle or hits VRAM contention** | Check `rocminfo` GPU devices and free GPU memory under `/sys/class/drm/card*/device/mem_info_vram_*` | [ROCm Local TTS & VRAM](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
 | **MCP server works only in an interactive shell** | Compare `PATH` and `XDG_RUNTIME_DIR` in the non-interactive launcher against your login shell | [Zero-Dep MCP Servers](../local-ai/building-zero-dep-mcp-servers.md#environment) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **Cleanup script deleted a rarely used script or container image still needed later** | Check whether untouched scripts move to a 14-day quarantine with auto-restoring stubs and whether container images are checked against pinned digests | [Safe Parallel Merges & Quarantine](../workflows/parallel-git-merges-and-quarantine.md#quarantine-cleanup) | <span class="ev-badge ev-heuristic">Heuristic</span> |
+| **Parallel agent merge clobbered dirty edits or broke combined code after a clean text merge** | Build the merged tree with `git merge-tree --write-tree`, run full combined tests in a detached worktree, and advance the branch with compare-and-swap | [Safe Parallel Merges & Quarantine](../workflows/parallel-git-merges-and-quarantine.md#object-store-merge) | <span class="ev-badge ev-heuristic">Heuristic</span> |
+| **Deleted secret still shows up inside local SQLite search database** | Delete the row, run `VACUUM` and `PRAGMA wal_checkpoint(TRUNCATE)`, then scan the database and WAL files with `strings` | [Shared SQLite Memory & Session Brief MCP](../local-ai/shared-sqlite-memory-mcp.md#sqlite-vacuum) | <span class="ev-badge ev-heuristic">Heuristic</span> |
 
 ## Teaching { #teaching }
 

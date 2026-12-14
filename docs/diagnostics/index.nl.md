@@ -1,6 +1,6 @@
 ---
 title: Probleem diagnosticeren
-description: Symptoomgerichte diagnose-index die 11 concrete agent-, verificatie-, Linux/ROCm- en onderwijsproblemen koppelt aan de eerste controle en exacte sectie.
+description: Symptoomgerichte diagnose-index die 19 concrete agent-, verificatie-, Linux/ROCm- en onderwijsproblemen koppelt aan de eerste controle en exacte sectie.
 lang: nl
 translation_key: diagnostics-index
 ---
@@ -22,6 +22,8 @@ Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld
 | **Regels verdwijnen midden in een sessie** | Draai dezelfde taak opnieuw zonder en daarna met afdwingende host-hooks | [Seven Real AI Agent Failure Modes [EN]](../prompts/agent-failure-modes.md#hooks) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
 | **Kleine aanpassing vreet enorm veel context** | Vergelijk de opnieuw meegestuurde inputtokens met de pas gegenereerde outputtokens | [Seven Real AI Agent Failure Modes [EN]](../prompts/agent-failure-modes.md#resends) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
 | **Afgeschermd reviewmodel vraagt toegang tot de hele repository** | Kijk na of je opgeschoonde architectuursamenvatting de nodige schema's, grenzen en meetcijfers bevatte | [Local vs. Cloud Routing [EN]](../local-ai/local-vs-cloud-routing.md#zero-tool) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
+| **Dashboard staat op groen terwijl goedgekeurde taken blijven staan** | Meet hoe lang de oudste goedgekeurde taak wacht en hoeveel taken de voorbije 7 dagen echt zijn afgerond | [Queue Scheduling & Anti-Stall Health [EN]](../workflows/queue-scheduling-and-anti-stall.md#anti-stall-metrics) | <span class="ev-badge ev-measured">Gemeten · 2026-12-14</span> |
+| **Chat blijft in rondjes draaien na twee mislukte fixes** | Stop met patchen in dezelfde chat en geef enkel de ruwe foutlog en betrokken bestanden aan een verse sessie zonder chatgeschiedenis | [Field Prompting Techniques [EN]](../prompts/field-prompting-techniques.md#6-fresh-eyes-escalation) | <span class="ev-badge ev-heuristic">Vuistregel</span> |
 
 ## Verificatie & oplevering { #verification-shipping }
 
@@ -30,6 +32,9 @@ Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld
 | **Lokaal groen, maar stuk op de remote** | Vergelijk de remote commit-SHA en bestandenlijst met een verse clone | [The Correlated Verifier Problem [EN]](../prompts/correlated-verifier-problem.md#delivery) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
 | **Geldige CSV-uitvoer laat tests falen** | Test de assertion op geldige CSV met minimale aanhalingstekens en op CSV waarbij elk veld tussen aanhalingstekens staat | [Halen je tests deze fouten eruit? [EN]](../interactive/mutation-testing-lab.md#brittleness) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
 | **Twee reviewers missen exact dezelfde fout** | Ga na of beide reviewers hetzelfde verslag of dezelfde testdata lazen in plaats van los de bestanden te bekijken | [The Correlated Verifier Problem [EN]](../prompts/correlated-verifier-problem.md#anchoring) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
+| **Testrunner eindigt groen maar slaat nieuwe tests stilletjes over** | Zet een opzettelijk falende assertion in het nieuwe testbestand en kijk na of je exacte testcommando echt faalt | [The Correlated Verifier Problem [EN]](../prompts/correlated-verifier-problem.md#test-runner-check) | <span class="ev-badge ev-heuristic">Vuistregel</span> |
+| **Publieke README, gids of schema is onduidelijk voor nieuwe lezers** | Loop de tekst zonder voorkennis na op onverklaarde afkortingen, ontbrekende vereisten, niet-werkende commando's en lokale toolnamen | [Starter Templates & Checklists [EN]](../workflows/templates-and-checklists.md#cold-reader-gate) | <span class="ev-badge ev-heuristic">Vuistregel</span> |
+| **Agent crasht midden in een verzending met risico op dubbele berichten of API-calls** | Bekijk rijen met status `NEEDS_CHECK` en controleer de remote status read-only binnen de bewaartijd van de sleutel voor je iets opnieuw verstuurt | [Data Isolation & Crash-Safe Outboxes [EN]](../safety/data-isolation-and-crash-safe-outbox.md#crash-safe-outbox) | <span class="ev-badge ev-heuristic">Vuistregel</span> |
 
 ## Lokale systemen { #local-systems }
 
@@ -38,6 +43,9 @@ Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld
 | **GUI-venster van een agent opent onzichtbaar of kaapt je schermfocus** | Controleer `WAYLAND_DISPLAY` en `HYPRLAND_INSTANCE_SIGNATURE` om te zien op welke compositor het venster opent | [Headless Hyprland Desktop for GUI Agents [EN]](../safety/headless-agent-desktop.md#display) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
 | **Lokale AMD-GPU (Linux/ROCm) blijft ongebruikt of loopt vast op VRAM** | Controleer de GPU's in `rocminfo` en het vrije VRAM onder `/sys/class/drm/card*/device/mem_info_vram_*` | [ROCm Local TTS & VRAM [EN]](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
 | **MCP-server werkt alleen in een interactieve shell** | Vergelijk `PATH` en `XDG_RUNTIME_DIR` van de niet-interactieve launcher met je gewone shell | [Zero-Dep MCP Servers [EN]](../local-ai/building-zero-dep-mcp-servers.md#environment) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
+| **Opruimactie verwijderde een weinig gebruikt script of een containerimage dat later nog nodig bleek** | Kijk na of ongebruikte scripts eerst 14 dagen in quarantaine gaan met een herstelstub en of containerimages worden vergeleken met vastgepinde digests | [Safe Parallel Merges & Quarantine [EN]](../workflows/parallel-git-merges-and-quarantine.md#quarantine-cleanup) | <span class="ev-badge ev-heuristic">Vuistregel</span> |
+| **Parallelle merge overschreef lokale wijzigingen of brak de samengevoegde code na een conflictloze merge** | Bouw de merge met `git merge-tree --write-tree`, draai de volledige testsuite in een aparte worktree en schuif de branch pas daarna op | [Safe Parallel Merges & Quarantine [EN]](../workflows/parallel-git-merges-and-quarantine.md#object-store-merge) | <span class="ev-badge ev-heuristic">Vuistregel</span> |
+| **Verwijderd wachtwoord of token blijft leesbaar in de lokale SQLite-zoekdatabase** | Verwijder de rij, draai `VACUUM` en `PRAGMA wal_checkpoint(TRUNCATE)` en doorzoek daarna de database en WAL-bestanden met `strings` | [Shared SQLite Memory & Session Brief MCP [EN]](../local-ai/shared-sqlite-memory-mcp.md#sqlite-vacuum) | <span class="ev-badge ev-heuristic">Vuistregel</span> |
 
 ## Onderwijs { #teaching }
 

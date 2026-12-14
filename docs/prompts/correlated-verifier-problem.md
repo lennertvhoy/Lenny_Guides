@@ -52,6 +52,9 @@ Below are three recurring ways green checks mislead you: one **artifact-boundary
 | [2. Mocks mirror implementation assumptions](#mocks) | Real serialization/quoting edge cases shared by code and mock | `consumer-cases.tsv` (independently authored inputs + expected outputs) | Inject a comma-quoting defect into the real CSV exporter |
 | [3. Same-session reviewer inherits fixer's narrative](#anchoring) | Unmentioned regressions outside the author's framing | `claim.md` + raw artifact handed to a zero-history verifier writing `challenge.md` | Plant an undisclosed regression alongside an unrelated fix |
 
+!!! note "Quick Independence Sanity Math"
+    Suppose your primary test suite misses **20%** of subtle edge-case bugs, and a truly independent second check misses **10%**. If their blind spots are uncorrelated, the probability that both miss the same bug is `20% x 10% = 2%`. Now suppose both checks share a **5%** blind spot (for example, both test the local working directory instead of a fresh clone, or both reuse the same mock fixture). Even if the second check were 100% accurate everywhere else, the combined miss rate can never drop below that **5%** shared floor, more than double the independent **2%** rate.
+
 ---
 
 ## 1. Local Tree Mistaken for the Delivered Artifact { #delivery }
@@ -144,6 +147,17 @@ whitespace_keep	8	 x 	8	 x
 
 *What it still cannot prove:* Unmodeled quirks in third-party spreadsheet apps (such as Excel formula injection or date reformatting) or streaming memory limits on multi-gigabyte exports.
 
+### Test the Test Runner First { #test-runner-check }
+
+A green `0 failed` report is worthless if the runner never discovered or executed your test files. A classic silent mismatch happens when a repository switches to `pytest`-style plain functions (`def test_quoting(): assert ...`) while a Continuous Integration (CI) script or agent still invokes `python3 -m unittest discover`. Because `unittest` only executes methods inside `unittest.TestCase` subclasses, it exits `0` with `Ran 0 tests` and reports a clean pass.
+
+Before trusting a new or refactored suite, plant one deliberately failing assertion (`assert False, "runner-check"`), run the exact test command from your build script, confirm it fails loudly with a non-zero exit code, and then revert the planted line.
+
+<!-- check-procedure -->
+- **Check:** Plant one temporary failing assertion inside a test file you expect to run, execute the exact test command used in CI or your verification script, and inspect both the exit code and the reported test count.
+- **Expected:** The runner exits non-zero, names the exact file and test function containing the planted assertion, and reports a non-zero count of executed tests.
+- **If different:** If the command exits `0` or reports `Ran 0 tests`, fix the framework mismatch, filename glob, or working directory before trusting any green result from that suite.
+
 ---
 
 ## 3. Same-Session Reviewer Inheriting the Fixer's Narrative { #anchoring }
@@ -193,6 +207,9 @@ Enforce information isolation with two plain files:
 
 *What it still cannot prove:* Shared model-family priors when builder and verifier use the same LLM, or whether `claim.md` matches what human users actually need.
 
+!!! warning "Watch Out for Reassuring Inline Code Comments"
+    Stripping the builder's chat summary is not enough if the builder left reassuring comments inside the diff itself (for example, `// verified race-free` or `# safe: validated upstream`). Even a zero-history reviewer treats authoritative inline comments as anchors and skips checking the surrounding lines. Instruct blind reviewers to treat explanatory comments in the diff as unverified claims to falsify, not as evidence.
+
 ---
 
 ## When to Pay for Uncorrelated Verification
@@ -203,10 +220,35 @@ Skip fresh clones and zero-history verifiers for a typo fix in private notes. Pa
 - Whenever a serializer, parser, or migration crosses a process or format boundary (`consumer-cases.tsv`).
 - After two failed fix attempts in one session or any overnight autonomous run (`claim.md` → `challenge.md`).
 
+## Copy-Paste Prompt Templates
+
+Use these prompts directly in a coding-agent session to enforce uncorrelated verification (adapted from Chapter 4 of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch4)).
+
+### Test Runner & Mutation Check
+
+```text
+Before telling me the tests pass, prove the test runner and assertions actually catch bugs:
+1. Run the exact test command and show the raw command, exit code, and test count.
+2. Temporarily plant one failing assertion in the target test file, re-run the same command to prove it exits non-zero, then revert that line.
+3. Temporarily inject one realistic single-line bug into the code under test (for example, skipping a boundary check or quoting rule), run the suite to confirm at least one test fails, then revert the injected bug.
+4. Report the exact output of all three runs. Do not summarize away failures.
+```
+
+### Blind Raw-Diff Code Review
+
+```text
+Review this change with zero prior context. I am giving you only the claim list, the raw `git diff`, and the files it touches.
+1. Ignore any reassuring inline comments inside the diff (such as "safe" or "verified race-free"); treat comments as unverified claims.
+2. Run the verification commands yourself and inspect raw stdout and exit codes.
+3. Probe at least one boundary case outside the happy path (empty input, special characters, concurrency, or missing files).
+4. Write a short challenge report with a verdict per claim (`CONFIRMED`, `WRONG`, or `NOT PROVEN`), exact file:line citations for any defect, and a list of unchecked gaps.
+```
+
 ## Further Reading
 
 - [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md): browser lab reproducing all 8 CSV mutants and false-positive detection.
-- [Diagnose a Problem](../diagnostics/index.md): symptom-first index mapping 11 failures to their first check.
+- [Diagnose a Problem](../diagnostics/index.md): symptom-first index mapping 19 failures to their first check.
 - [Seven Real AI Agent Failure Modes](agent-failure-modes.md): blind-verifier ledger and `0/3 → 3/3` host-hook measurements.
 - [Secret Hygiene & Exports](../safety/secret-hygiene-and-exports.md): fail-closed export rules and history-clean release checks.
 - [Wave Orchestration](../workflows/wave-orchestration.md): separating writers from independent artifact-only verifiers.
+- [Governing AI Agents: Chapter 4](https://lennertvhoy.github.io/governing-ai-agents/#ch4): full verification handbook and prompt library.

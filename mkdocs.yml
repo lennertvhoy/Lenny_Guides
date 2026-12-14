@@ -94,6 +94,8 @@ plugins:
             AI Workflows & Safety: AI-workflows & Veiligheid
             Workflows: Werkwijzen
             Wave Orchestration: Wave Orchestration [EN]
+            Safe Parallel Merges & Quarantine: Safe Parallel Merges & Quarantine [EN]
+            Queue Scheduling & Anti-Stall Health: Queue Scheduling & Anti-Stall Health [EN]
             Weighted Dimension Grading: Weighted Dimension Grading [EN]
             Reusable Skills: Reusable Skills [EN]
             Starter Templates & Checklists: Starter Templates & Checklists [EN]
@@ -104,12 +106,14 @@ plugins:
             Safety: Veiligheid
             Safety Boundaries: Veiligheidsgrenzen
             Secret Hygiene & Exports: Secret Hygiene & Exports [EN]
+            Data Isolation & Crash-Safe Outboxes: Data Isolation & Crash-Safe Outboxes [EN]
             Headless Hyprland Desktop: Headless Hyprland Desktop [EN]
             Linux & Local AI: Linux & Lokale AI
             Local AI: Lokale AI
             Local vs. Cloud Routing: Local vs. Cloud Routing [EN]
             ROCm Local TTS & VRAM: ROCm Local TTS & VRAM [EN]
             Zero-Dep MCP Servers: Zero-Dep MCP Servers [EN]
+            Shared SQLite Memory & Session Brief MCP: Shared SQLite Memory & Session Brief MCP [EN]
             Linux & Networking: Linux & Netwerken
             Mullvad & Tailscale: Mullvad & Tailscale [EN]
             Backups & Disk Survival: Backups & Disk Survival [EN]
@@ -136,6 +140,8 @@ nav:
           - ProjectState: workflows/projectstate.md
           - StudyState: workflows/studystate.md
           - Wave Orchestration: workflows/wave-orchestration.md
+          - Safe Parallel Merges & Quarantine: workflows/parallel-git-merges-and-quarantine.md
+          - Queue Scheduling & Anti-Stall Health: workflows/queue-scheduling-and-anti-stall.md
           - Weighted Dimension Grading: workflows/weighted-dimension-grading.md
           - Reusable Skills: workflows/reusable-skills.md
           - Starter Templates & Checklists: workflows/templates-and-checklists.md
@@ -147,12 +153,14 @@ nav:
       - Safety:
           - Safety Boundaries: safety/boundaries.md
           - Secret Hygiene & Exports: safety/secret-hygiene-and-exports.md
+          - Data Isolation & Crash-Safe Outboxes: safety/data-isolation-and-crash-safe-outbox.md
           - Headless Hyprland Desktop: safety/headless-agent-desktop.md
   - Linux & Local AI:
       - Local AI:
           - Local vs. Cloud Routing: local-ai/local-vs-cloud-routing.md
           - ROCm Local TTS & VRAM: local-ai/rocm-local-tts-and-vram.md
           - Zero-Dep MCP Servers: local-ai/building-zero-dep-mcp-servers.md
+          - Shared SQLite Memory & Session Brief MCP: local-ai/shared-sqlite-memory-mcp.md
       - Linux & Networking:
           - Mullvad & Tailscale: linux/mullvad-and-tailscale.md
           - Backups & Disk Survival: linux/backups-and-disk-survival.md

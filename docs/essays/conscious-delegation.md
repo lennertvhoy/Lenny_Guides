@@ -149,10 +149,33 @@ Keep the separation sharp:
 
 When boilerplate gets cheap, the bottleneck moves up one rung: scoping clean slices, designing checks that cannot be gamed, spotting subtle drift, and deciding what deserves to be built at all. Automating the lower rung does not shrink human value; it moves it to the point where judgment actually bites.
 
+## Two Starter Prompts to Practice Layer 9
+
+In the accompanying handbook, **Layer 9** is the governance layer above everyday coding: instead of hand-patching the same generated output twice, you turn recurring mistakes into enforceable rules and fix the source files that produce the output. Start with these two copy-paste prompts (from the full [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library)).
+
+### Turn a Mistake Into a Rule
+
+```text
+We just caught a recurring bug in this session: <describe the exact mistake and file:line>.
+1. Identify the underlying failure class, not just this single instance.
+2. Add the smallest mechanical check (a unit test, linter rule, or pre-push script check) that would have failed loudly on this mistake.
+3. Add one plain-language line to AGENTS.md or the relevant checklist pointing to that check.
+4. Prove the new check fails against the broken behavior and passes after the fix.
+```
+
+### Update Source Files, Then Re-Run
+
+```text
+Do not hand-edit the generated output file (<output-path>) directly.
+1. Locate the canonical source file, template, or generator script that produced it.
+2. Apply the fix in the source file so future runs stay consistent.
+3. Re-run the generator and inspect `git diff` to verify that the regenerated output matches the intended change with zero unintended drift.
+```
+
 ## Further Reading
 
 - [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md)
 - [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md)
 - [Safety Boundaries](../safety/boundaries.md)
 - [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md)
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) (8-chapter handbook and PDF)
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) (9-chapter handbook and PDF)
