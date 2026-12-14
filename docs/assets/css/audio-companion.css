@@ -265,25 +265,48 @@
 
 .md-typeset .lvh-audio-guide + details > summary,
 .md-typeset details.lvh-audio-transcript > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   cursor: pointer;
-  padding: 0.55rem 0.95rem;
-  font-size: 0.76rem;
+  margin: 0;
+  padding: 0.6rem 2.2rem 0.6rem 0.95rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--md-default-fg-color--light);
   background-color: transparent;
   list-style: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.md-typeset .lvh-audio-guide + details > summary:hover,
+.md-typeset details.lvh-audio-transcript > summary:hover,
+.md-typeset .lvh-audio-guide + details > summary:focus-visible,
+.md-typeset details.lvh-audio-transcript > summary:focus-visible {
+  background-color: var(--md-accent-fg-color--transparent);
+  color: var(--md-default-fg-color);
 }
 
 .md-typeset .lvh-audio-guide + details > summary::before,
 .md-typeset details.lvh-audio-transcript > summary::before {
-  content: "+ ";
+  content: "+";
+  position: static;
+  top: auto;
+  left: auto;
+  width: auto;
+  height: auto;
+  background-color: transparent;
+  mask-image: none;
+  -webkit-mask-image: none;
   font-family: "Roboto Mono", ui-monospace, monospace;
+  font-weight: 700;
   color: var(--md-accent-fg-color);
+  flex-shrink: 0;
 }
 
 .md-typeset .lvh-audio-guide + details[open] > summary::before,
 .md-typeset details.lvh-audio-transcript[open] > summary::before {
-  content: "- ";
+  content: "−";
 }
 
 .md-typeset .lvh-audio-guide + details > summary::-webkit-details-marker,
