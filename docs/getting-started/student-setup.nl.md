@@ -21,9 +21,9 @@ Bouw een veilige, mobielvriendelijke werkplek om te leren en te ontwikkelen met 
 
 Je hebt nodig:
 
-- Een computer met Linux, macOS of WSL.
+- Een computer met Linux, macOS of WSL (verderop in deze gids gebruiken we `studybox` als voorbeeldnaam voor die machine).
 - Een Android-gsm (optioneel als je enkel op een laptop werkt).
-- Een GitHub- of GitLab-account.
+- Een GitHub- of GitLab-account, een gratis Tailscale-account en (voor stap 4) een API-sleutel of abonnement bij een AI-aanbieder naar keuze (of een lokaal model).
 - Ongeveer 45 minuten voor de eerste opstelling.
 
 !!! warning "Zet SSH nooit open op het publieke internet"
@@ -63,16 +63,24 @@ xcode-select --install
 brew install tmux
 ```
 
-Schakel daarna **Remote Login** in via Systeeminstellingen als je SSH-toegang wilt.
+Schakel daarna **Remote Login** in via Systeeminstellingen als je SSH-toegang wil.
 
 ## 2. Installeer Tailscale
 
-Op de host:
+### Linux
 
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up
 ```
+
+### macOS
+
+Installeer de Tailscale-app via de Mac App Store of via Homebrew (`brew install --cask tailscale`), open de app en meld je aan.
+
+### Windows / WSL
+
+Installeer Tailscale voor Windows via [tailscale.com/download](https://tailscale.com/download) (aanbevolen, zodat zowel Windows als WSL via hetzelfde tailnet werken), of draai het Linux-script hierboven binnen WSL2 als `systemd` actief is.
 
 Controleer de verbinding en noteer je `100.x.y.z`-adres:
 
@@ -81,7 +89,7 @@ tailscale status
 tailscale ip -4
 ```
 
-Optioneel kan je Tailscale SSH inschakelen als je tailnet-beleid dat toelaat:
+Optioneel kan je Tailscale SSH inschakelen op Linux als je tailnet-beleid dat toelaat:
 
 ```bash
 sudo tailscale up --ssh
@@ -91,10 +99,12 @@ sudo tailscale up --ssh
 
 Met `tmux` blijven builds, shells en codingagents gewoon doorlopen wanneer je terminal sluit of je gsm wisselt tussen wifi en 4G.
 
-Start een benoemde sessie in je projectmap:
+Maak eerst een projectmap aan met Git en start daarin een benoemde sessie:
 
 ```bash
+mkdir -p ~/Projects/mijn-project
 cd ~/Projects/mijn-project
+git init
 tmux new -s werk
 ```
 
@@ -135,12 +145,12 @@ pkg update && pkg upgrade -y
 pkg install -y openssh git nano
 ```
 
-Test SSH naar je host met je eigen Linux-gebruikersnaam en Tailscale-IP (of MagicDNS-naam):
+Test SSH naar je host met je eigen Linux/macOS-gebruikersnaam en Tailscale-IP (of de **MagicDNS**-naam van je toestel, Tailscales ingebouwde toestel-DNS; vervang `studybox` door jouw toestelnaam):
 
 ```bash
-ssh gebruikersnaam@studybox
+ssh gebruikersnaam@studybox     # vervang studybox door jouw MagicDNS-naam
 # of
-ssh gebruikersnaam@100.x.y.z
+ssh gebruikersnaam@100.x.y.z    # vervang door jouw Tailscale-IP uit stap 2
 ```
 
 ## 6. Maak een stabiele mobiele SSH-config
@@ -197,13 +207,15 @@ mijn-project/
 
 ```text
 mijn-vak/
-  STUDY.md            # Vakinhoud en examendatum
-  STATE.yaml          # Onderwerpen, FSRS-5-herhaaldata en beheersing
-  AGENTS.md           # Regels voor de AI-tutor (geen antwoorden weggeven voor recall)
-  logs/               # Gedateerde oefenchecks en labobewijzen
+  PROJECT.md                 # Vakinhoud, leerdoelen en examendatum
+  state/STUDYSTATE_MODE.yaml # Scheidt de publieke mal van je eigen studierepo
+  state/SKILL_MAP.yaml       # Onderwerpen, vaardigheden en beheersingsstatus
+  reviews/REVIEW_STATE.yaml  # FSRS-5-herhaaldata en intervallen
+  AGENTS.md                  # Regels voor de AI-tutor (geen antwoorden weggeven voordat je zelf probeert)
+  evidence/                  # Gedateerde oefenchecks en labobewijzen
 ```
 
-Basisregel: elke nieuwe agentsessie leest eerst `PROJECT.md` (of `STUDY.md`), `STATE.yaml` en `AGENTS.md`, en werkt `STATE.yaml` plus `evidence/` bij voordat ze iets als klaar meldt.
+Basisregel: elke nieuwe agentsessie leest eerst `PROJECT.md`, `STATE.yaml` (of `state/SKILL_MAP.yaml` en `reviews/REVIEW_STATE.yaml` in `StudyState`) en `AGENTS.md`, en werkt de status plus `evidence/` bij voordat ze iets als klaar meldt.
 
 ## 9. Eerste volledige praktijkopdracht
 
@@ -219,7 +231,7 @@ Toon aan dat je een taak met een coding agent veilig kan starten, controleren en
 ## Verder lezen
 
 - [Tailscale](../guides/tailscale.md) en [Termux](../guides/termux.md) voor `tailscale serve`, loopback-beveiliging en SSH-sleutels.
-- [ProjectState](../workflows/projectstate.md) en [StudyState](../workflows/studystate.md) voor volledige schemas en voorbeelden.
+- [ProjectState](../workflows/projectstate.md) en [StudyState](../workflows/studystate.md) voor volledige schema's en voorbeelden.
 - [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) `[EN]` als je een commerciële VPN naast Tailscale gebruikt.
 - [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md) `[EN]` en [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md) `[EN]` voor lesmateriaal.
 - [Veiligheidsgrenzen](../safety/boundaries.md) voordat je een agent aan echte code laat werken.

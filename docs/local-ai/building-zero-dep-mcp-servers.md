@@ -1,11 +1,11 @@
 ---
-title: Zero-Dependency Python MCP Servers
-description: Build zero-dependency Python stdlib MCP servers over 0600 Unix domain sockets with JSON-RPC 2.0, SHA-1 undo conflict guards, and bubblewrap + Xvfb integration tests.
+title: Zero-Dependency Python MCP Bridge (krita-mcp Case Study)
+description: Case study and stdlib JSON-RPC 2.0 skeleton for bridging desktop GUI apps over 0600 Unix domain sockets with SHA-1 undo conflict guards and bubblewrap + Xvfb tests.
 ---
 
-# Toolsmithing: Zero-Dependency Python MCP Servers
+# Toolsmithing: Zero-Dependency Python MCP Bridge (`krita-mcp` Case Study)
 
-How to bridge desktop GUI applications (such as Krita 6 with Qt6/PyQt6) over `0600` Unix domain sockets using Python's standard library alone, with bridge-side undo journals, SHA-1 pixel-diff checks, isolated `Xvfb` + `bubblewrap` integration tests, and lean tool schemas.
+This guide is a case study of [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp), a zero-dependency Python bridge for Krita 6 (Qt6/PyQt6), paired with a minimal standard-library JSON-RPC 2.0 `stdio` skeleton you can reuse for any desktop app. It uses user-private (`0600`, owner read/write only) Unix domain sockets, bridge-side undo journals with SHA-1 pixel-diff checks, isolated `Xvfb` (X Virtual Framebuffer headless display) + `bubblewrap` (unprivileged Linux namespace sandbox) integration tests, and lean tool schemas.
 
 ## Problem
 
@@ -35,6 +35,37 @@ Five engineering boundaries keep `krita-mcp` predictable:
 5. **Lean, scoped tool catalogs:** Keep each MCP server focused on one domain (`26` `krita_*` tools), truncate oversized payloads at the broker boundary, and attach desktop/GUI MCPs only to sessions explicitly doing GUI work.
 
 ## Config and commands
+
+### Minimal stdlib JSON-RPC 2.0 `stdio` skeleton
+
+Any local zero-dependency MCP server can start with ~25 lines of Python standard library reading newline-delimited JSON-RPC 2.0 messages from `stdin` and writing responses to `stdout`:
+
+```python
+#!/usr/bin/env python3
+import json, sys
+
+TOOLS = [{"name": "ping", "description": "Verify bridge health", "inputSchema": {"type": "object", "properties": {}}}]
+
+def handle(req):
+    method, req_id = req.get("method"), req.get("id")
+    if method == "initialize":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "stdlib-mcp", "version": "0.1"}}}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
+    if method == "tools/call":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": "pong"}]}}
+    return None if req_id is None else {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": "Method not found"}}
+
+for line in sys.stdin:
+    if not line.strip():
+        continue
+    resp = handle(json.loads(line))
+    if resp is not None:
+        sys.stdout.write(json.dumps(resp) + "\n")
+        sys.stdout.flush()
+```
+
+### Installing and checking `krita-mcp`
 
 Verify the socket bridge with zero third-party Python dependencies:
 
@@ -87,7 +118,7 @@ Krita 6.0.4 segfaults under `QT_QPA_PLATFORM=offscreen` because Qt's clipboard o
 
 - Fresh `tmpfs` over `/tmp` (hides host single-instance locks) and `/run/user/<uid>`.
 - `--unshare-net`, `--unshare-ipc`, and `--unshare-pid` so all child processes die cleanly when `bwrap` exits.
-- Private temp `HOME`, `XDG_*` directories, and a short `/tmp/kmcp-*` root (keeping `AF_UNIX` paths well under the ~100-byte kernel limit).
+- Private temp `HOME`, `XDG_*` directories, and a short `/tmp/kmcp-*` root (keeping `AF_UNIX` local Unix-socket paths well under the ~100-byte kernel limit).
 - Private `Xvfb` display (`QT_QPA_PLATFORM=xcb`, `DISPLAY=:77`).
 
 ```bash
@@ -103,7 +134,7 @@ python3 -B -m unittest -v tests.test_integration
 - **Sequential GUI-thread execution:** `agent_bridge` runs all calls sequentially on Krita's main Qt event loop to avoid thread-safety crashes; heavy filters block subsequent calls until finished.
 - **Interleaved manual strokes vs. `krita_undo`:** Painting manually between agent edits intentionally triggers the SHA-1 mismatch guard rather than silently wiping your brushstroke.
 - **No auto-launch:** If Krita is not running with `agent_bridge` enabled, tool calls fail cleanly with a short error instead of spawning GUI windows unexpectedly.
-- **Zero-dep scope boundary:** Pure stdlib fits local `stdio` + Unix-socket bridges cleanly; remote HTTP/SSE transport or OAuth justifies external libraries or a compiled binary once complexity grows.
+- **Zero-dep scope boundary:** Pure stdlib fits local `stdio` + Unix-socket bridges cleanly; remote HTTP/SSE (HTTP with Server-Sent Events) transport or OAuth justifies external libraries or a compiled binary once complexity grows.
 
 ## Further reading
 

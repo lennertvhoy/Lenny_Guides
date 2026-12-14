@@ -5,7 +5,10 @@ description: Sanitize a private repo into a clean public GitHub release by stagi
 
 # Fail-Closed Public Exports & Secret Hygiene
 
-Sanitizing a private working repository into a clean public GitHub release by staging allowlisted files into an orphan root commit, scrubbing secrets and binary metadata, and running a fail-closed pre-push audit.
+Sanitizing a private working repository into a clean public GitHub release by staging allowlisted files into an **orphan root commit** (a fresh commit with no parent history), scrubbing secrets and binary metadata, and running a fail-closed pre-push audit.
+
+!!! info "Required CLI tools"
+    `git`, `rsync`, `gitleaks`, and `python3` (plus `exiftool` or ImageMagick `mogrify`, and `tesseract` if your repository includes screenshots or images).
 
 ## Problem
 
@@ -13,8 +16,8 @@ Running `git push` straight from a private working repository onto public GitHub
 
 - **Committed secrets and `.env` slips:** Even if `.env` is ignored today, older commits, fixtures, or `*.sqlite` files often retain real API keys, webhooks, or passwords.
 - **Dirty Git metadata:** Local commit histories expose personal email addresses, internal hostnames, and automated agent trailers (`Co-authored-by: <local-agent>@localhost`).
-- **Leaked network and filesystem context:** Hardcoded paths (`/home/<user>/...`), Tailscale/CGNAT addresses, private LAN subnets, and internal domains sit inside scripts, comments, and logs.
-- **Hidden binary metadata:** Screenshots hold PNG `tEXt` chunks or visible terminal text; `.pptx` and `.docx` files embed author names, company fields, and speaker notes; JPEGs carry EXIF camera and GPS tags.
+- **Leaked network and filesystem context:** Hardcoded paths (`/home/<user>/...`), Tailscale/**CGNAT** (Carrier-Grade NAT, `100.64.0.0/10`) addresses, private LAN subnets, and internal domains sit inside scripts, comments, and logs.
+- **Hidden binary metadata:** Screenshots hold PNG **`tEXt` chunks** (embedded text metadata blocks) or visible terminal text; `.pptx` and `.docx` files embed author names, company fields, and speaker notes; JPEGs carry EXIF camera and GPS tags.
 
 Blocklisting files inside a live working checkout is fragile. One missed file or forgotten commit exposes everything.
 
@@ -43,9 +46,9 @@ flowchart LR
 
 ## Config and commands
 
-### 1. Stage a clean orphan-root release
+### 1. Stage a clean orphan-root release (allowlist copy + fail-closed exclusions)
 
-Copy reviewed files into a staging directory (never `.git/`). Notice that `rsync` evaluates include/exclude rules in order, so `--include='.env.example'` **must** come before `--exclude='.env.*'`:
+Write an explicit allowlist of top-level paths you want to publish (so untracked scratch folders and private notes are never copied), then apply matching safety exclusions aligned with Rule #3 and Audit Check #3 below (notice `--include='.env.example'` comes before `--exclude='.env.*'`):
 
 ```bash
 SRC=~/Projects/<repo>
@@ -53,16 +56,35 @@ STAGE=/tmp/public-stage/<repo>
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
-# Copy tracked/reviewed source without .git or local secret/runtime dirs
+# Explicit allowlist of reviewed public paths (edit to match your repo)
+cat <<'EOF' > /tmp/export-allowlist.txt
+README.md
+LICENSE
+.env.example
+src/
+docs/
+tests/
+EOF
+
+# Copy only allowlisted paths while also excluding secrets, keys, DBs, and agent state
 rsync -av \
-  --exclude='.git/' \
+  --files-from=/tmp/export-allowlist.txt \
   --include='.env.example' \
+  --exclude='.git/' \
   --exclude='.env' \
   --exclude='.env.*' \
   --exclude='*.pem' \
   --exclude='*.key' \
+  --exclude='*.p12' \
+  --exclude='*.pfx' \
+  --exclude='*.kdbx' \
   --exclude='*.sqlite*' \
+  --exclude='*.db' \
+  --exclude='.claude/' \
+  --exclude='.opencode/' \
   --exclude='.worktrees/' \
+  --exclude='WORKLOG.md' \
+  --exclude='STATE.yaml' \
   --exclude='evidence/' \
   "$SRC/" "$STAGE/"
 
@@ -76,7 +98,7 @@ git commit -m "Initial public release"
 
 ### 2. Strip image EXIF/tEXt chunks and OCR-check screenshots
 
-Enable `shopt -s globstar` in Bash before expanding `**/*.png` so nested image folders are actually scanned:
+Enable `shopt -s globstar nullglob` in Bash so `**/*.{png,jpg,jpeg}` scans every nested folder in the staged tree:
 
 ```bash
 # Strip all EXIF / XMP / PNG tEXt metadata in-place (requires exiftool or imagemagick)
@@ -84,11 +106,11 @@ find "$STAGE" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) 
   -exec exiftool -overwrite_original -all= {} +
 
 # Optional fallback with ImageMagick:
-# find "$STAGE" -type f \( -iname '*.png' -o -iname '*.jpg' \) -exec mogrify -strip {} +
+# find "$STAGE" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -exec mogrify -strip {} +
 
-# OCR scan screenshots recursively for stray hostnames, tokens, or emails
+# OCR scan all staged screenshots recursively for stray hostnames, tokens, or emails
 shopt -s globstar nullglob
-for img in "$STAGE"/docs/**/*.png; do
+for img in "$STAGE"/**/*.{png,jpg,jpeg}; do
   [ -f "$img" ] || continue
   tesseract "$img" stdout 2>/dev/null | grep -iE '(@|sk-|ghp_|token|password|192\.168\.)' && echo "CHECK OCR: $img"
 done
@@ -183,7 +205,7 @@ chmod +x pre-push-audit.sh
 ## Failure modes and honest limits
 
 - **Regexes produce false positives on doc examples:** RFC 1918 subnets (`192.168.0.0/16`) or `user:pass` examples in Markdown trigger `PRIVATE_NET` or `DSN_CRED`. Use RFC 5737 documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and `${DB_PASSWORD}` placeholders so real leaks never hide behind noisy exceptions.
-- **High-entropy strings in lockfiles or SVGs:** Base64 assets, SRI hashes, and long SVG paths can mimic tokens under entropy checks; keep bundled binary assets minimal and inspect exceptions manually.
+- **High-entropy strings in lockfiles or SVGs:** Base64 assets, **SRI** (Subresource Integrity) hashes, and long SVG paths can mimic tokens under entropy checks; keep bundled binary assets minimal and inspect exceptions manually.
 - **Squashing history never revokes a leaked secret:** If a token was ever pushed to a remote, even briefly, assume it was scraped. Rotate the credential before cleaning Git history.
 - **Scanners cannot judge business sensitivity:** A clean `gitleaks` run does not verify that a dataset is synthetic or approved for public release.
 

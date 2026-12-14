@@ -20,11 +20,11 @@ ProjectState v6 herleidt projectopvolging tot **vier bestanden**, laat een echt 
 ```mermaid
 flowchart TD
     owner["Menselijke eigenaar<br/>(PROJECT.md & Owner directives)"] --> slice["Actieve slice<br/>(STATE.yaml + kernflow)"]
-    hooks["Host-hooks<br/>(owner-log + 6k opstartbrief)"] -. injecteert regels & openstaande opdrachten .-> agent["Codingagent"]
+    hooks["Host-hooks<br/>(owner-log + 6k opstartsamenvatting)"] -. injecteert regels & openstaande opdrachten .-> agent["Codingagent"]
     slice --> agent
     agent --> impl["Implemented"]
     impl --> verify["Onafhankelijke run<br/>(projectstate_verify.py --receipt --run)"]
-    verify -- "2 fouten op dezelfde grens" --> simplify["Two-strike vereenvoudiging:<br/>1 bewegend deel weg & opnieuw draaien"]
+    verify -- "2 fouten op dezelfde grens" --> simplify["Two-strike vereenvoudiging:<br/>1 extra schakel weg & opnieuw draaien"]
     simplify --> impl
     verify -- "kernflow geslaagd" --> gate["projectstate_gate.py<br/>(exit 0)"]
     gate --> decide["Menselijke beslissing<br/>(projectstate_decide.py accept/reject/waive)"]
@@ -69,7 +69,7 @@ Status volgt drie vaste treden waarbij een lagere stap nooit een hogere overschr
 2. `validated`: de vastgelegde kernflow heeft echt gedraaid en is geslaagd in de doelomgeving.
 3. `accepted`: een expliciete menselijke beslissing (`accept`, `reject` of `waive`) staat vastgelegd in `evidence/<slice-id>/summary.md` en `STATE.yaml`.
 
-Unittests, linters of een schone Git-boom kunnen wel blokkades melden als ze falen, maar ze kunnen een niet-uitgevoerde of gefaalde kernflow **nooit** op groen zetten.
+Unittests, linters of een propere Git-status kunnen wel blokkades melden als ze falen, maar ze kunnen een niet-uitgevoerde of gefaalde kernflow **nooit** op groen zetten.
 
 ### Extern testbewijs buiten de repo
 
@@ -103,7 +103,7 @@ Rapporten vergelijken dat externe bestand met de repo en geven elke slice een ee
 Door de host-hooks van ProjectState te installeren (Claude Code via `.claude/settings.json` en OpenCode via `.opencode/plugins/projectstate.js`) dwingt de runtime zelf geheugen af:
 
 1. **Woordelijk promptlog:** Elke opdracht van de eigenaar komt in een door Git genegeerd lokaal logboek (`.projectstate/owner-log.md`) met automatische filtering van geheimen.
-2. **Compacte opstart- en post-compressiebrief (`<= 6.000` tekens):** Vers opgebouwd uit bestanden en Git, met vaste beperkingen, de actieve slice, de status van het externe bewijs, openstaande beslissingen en de laatste drie verzoeken.
+2. **Compacte samenvatting bij start en na contextcompressie (`<= 6.000` tekens):** Vers opgebouwd uit bestanden en Git, met vaste beperkingen, de actieve slice, de status van het externe bewijs, openstaande beslissingen en de laatste drie verzoeken.
 3. **Stop-hook-check:** Vraagt bij afsluiten om blijvende regels met datum onder `## Durable constraints` vast te leggen, en draait `projectstate_gate.py` zodat zelfverklaarde `validated`-claims meteen falen:
 
 ```text
@@ -121,14 +121,17 @@ $ python3 scripts/projectstate_gate.py
 
 ### Two-strike vereenvoudiging en runtime-onafhankelijkheid
 
-- **Two-strike vereenvoudiging:** Na **twee aangetoonde fouten** op dezelfde grens stop je met patches stapelen. Noteer welke aanname niet klopt, schrap of omzeil één bewegend onderdeel en draai de kleinste echte kernflow opnieuw.
+- **Two-strike vereenvoudiging:** Na **twee aangetoonde fouten** op dezelfde grens stop je met patches stapelen. Noteer welke aanname niet klopt, schrap of omzeil één extra schakel en draai de kleinste echte kernflow opnieuw.
 - **Runtime-onafhankelijkheid:** Je applicatiecode mag `PROJECT.md`, `STATE.yaml`, `AGENTS.md` of `evidence/` nooit importeren of nodig hebben. Als je die vier bestanden verwijdert, moet je product gewoon blijven draaien.
 
 ## Configuratie en commando's
 
-Start een nieuwe repo of neem een bestaande op vanuit [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template):
+Clone eerst [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template) en start een nieuwe repo of neem een bestaande op:
 
 ```bash
+git clone https://github.com/lennertvhoy/ProjectState_Template.git
+cd ProjectState_Template
+
 # Nieuw project
 python3 scripts/init_template.py new --name "Your Project" --target /path/to/your-project
 
@@ -137,12 +140,12 @@ python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/y
 python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
 ```
 
-Installeer hooks, verifieer de kernflow naar een extern bewijsbestand, draai de check en leg je beslissing vast:
+Installeer hooks, verifieer de kernflow naar een extern bewijsbestand, draai de check in een subshell (zodat je huidige map `ProjectState_Template` blijft) en leg je beslissing vast:
 
 ```bash
 python3 scripts/projectstate_hooks.py install --root /path/to/your-project --host all
 python3 scripts/projectstate_verify.py --root /path/to/your-project --receipt --run
-cd /path/to/your-project && python3 scripts/projectstate_gate.py
+(cd /path/to/your-project && python3 scripts/projectstate_gate.py)
 python3 scripts/projectstate_decide.py /path/to/your-project accept "CLI-uitvoer geverifieerd op schone clone"
 ```
 

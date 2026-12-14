@@ -19,10 +19,10 @@ Keep **one canonical folder** per proven workflow under `~/.agents/skills/<name>
 flowchart TD
     src["Canonical skill folder<br/>~/.agents/skills/&lt;name&gt;/"] -->|"SKILL.md + scripts/ + reference/ + tests/test.sh"| check["Skill validator<br/>(YAML, length &lt;1024, parity, smoke test)"]
     src -->|"symlink per skill"| claude["Claude Code<br/>~/.claude/skills/&lt;name&gt;"]
-    src -->|"symlink per skill"| gemini["Gemini / Antigravity<br/>~/.gemini/skills/&lt;name&gt;"]
+    src -->|"symlink per skill"| gemini["Gemini CLI<br/>~/.gemini/skills/&lt;name&gt;"]
     src -->|"native read"| opencode["OpenCode &amp; Codex<br/>(~/.agents/skills)"]
     src -->|"strict YAML parse"| copilot["GitHub Copilot CLI<br/>(~/.agents/skills)"]
-    src -->|"BM25 SQLite FTS5 index<br/>(porter stemming + redaction)"| search["Local skill search"]
+    src -->|"SQLite full-text search index<br/>(FTS5)"| search["Local skill search"]
 ```
 
 ### Canonical folder layout
@@ -45,7 +45,7 @@ The `description` field is the discovery interface. Write it for the model decid
 ### Cross-agent discovery and verification
 
 - **Symlinks over copies:** OpenCode, Codex, and Copilot CLI read `~/.agents/skills` natively. Claude Code and Gemini read their own skill directories via per-skill symlinks (`ln -s ~/.agents/skills/<name> ~/.claude/skills/<name>` and `~/.gemini/skills/<name>`).
-- **Automated weekly validation:** Run a small validation script on a schedule to check folder-to-`name` parity, strict YAML parsing, `< 1024`-character description length, live symlinks, and every skill's `tests/test.sh`. For GPU or audio tools, have `test.sh` render a minimal sample clip and verify duration with `ffprobe`.
+- **Automated weekly validation:** Run a small validation script on a schedule to check folder-to-`name` parity, strict YAML parsing, `< 1024`-character description length, live symlinks, and every skill's `tests/test.sh`. For GPU or audio tools, have `test.sh` render a minimal sample clip and verify duration with `ffprobe` (from FFmpeg).
 - **Local full-text search:** Indexing `SKILL.md` files into a local SQLite FTS5 table lets any agent find the right skill in milliseconds without loading every skill body into context.
 
 ## Config and commands
@@ -57,10 +57,15 @@ Create a new skill skeleton, symlink it into agent directories, and verify stric
 mkdir -p ~/.agents/skills/my-skill/{scripts,reference,tests}
 
 # 2. Link into Claude Code and Gemini skill directories
+mkdir -p ~/.claude/skills ~/.gemini/skills
 ln -s ~/.agents/skills/my-skill ~/.claude/skills/my-skill
 ln -s ~/.agents/skills/my-skill ~/.gemini/skills/my-skill
 
+# Create ~/.agents/skills/my-skill/SKILL.md and tests/test.sh first
+# (see Starter Templates & Checklists for the SKILL.md skeleton).
+
 # 3. Verify YAML frontmatter length/syntax and run the skill smoke test
+# Requires PyYAML (pip install pyyaml)
 python3 -c '
 import pathlib, yaml
 p = pathlib.Path.home() / ".agents/skills/my-skill/SKILL.md"
@@ -82,7 +87,7 @@ codex debug prompt-input hi | grep my-skill
 copilot skill list
 
 # OpenCode (close stdin so non-interactive run does not hang)
-opencode run "List the exact names of every skill your skill tool offers" -m <free-model> < /dev/null
+opencode run "List the exact names of every skill your skill tool offers" --agent <profile> < /dev/null
 ```
 
 Example `tests/test.sh` smoke test structure (fast, deterministic, zero secrets):

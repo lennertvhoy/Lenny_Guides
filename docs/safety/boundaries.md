@@ -27,7 +27,7 @@ Separate non-negotiable boundaries from agent-invented friction:
 | **1. Secrets:** Never print, commit, paste into prompts, or expose API keys, tokens, or private keys. | **Unsolicited dry-run defaults:** Shadow or prepare-only modes when you explicitly asked the tool to act. |
 | **2. Live desktop:** Never automate, click, or steal focus on your active physical screen; isolate GUI agents in a headless desktop. | **Invented daily caps:** Arbitrary counters (e.g., "max 6 runs/day") instead of checking real provider quota windows. |
 | **3. Outbound / irreversible external actions:** Never send emails, post messages, pay, push to remotes, or publish in your name without explicit sign-off. | **Approval theater:** Asking `"Shall I turn it on?"` or stamping `"confirm first"` gates onto local, reversible file edits. |
-| **4. Employer, student, and PII/GDPR data:** Never copy work accounts, learner records, or personal data into commits, logs, or external models. | **Unsolicited no-network sandboxes:** Blocking tools that your own terminal session is meant to run normally. |
+| **4. Employer, student, and PII/GDPR data:** Never copy work accounts, learner records, or Personally Identifiable Information (PII) / GDPR personal data into commits, logs, or external models. | **Unsolicited no-network sandboxes:** Blocking tools that your own terminal session is meant to run normally. |
 | **5. MFA and sign-in pages:** Never script or type into SSO or MFA login pages; stop cleanly and let the human sign in. | **Vague scope fear:** Refusing to edit files inside the active project checkout when the task already authorized the change. |
 | **6. Backups and sibling hygiene:** Always back up (or preview) before irreversible deletes, and never discard dirty edits from parallel agents. | **Self-certified "green" shortcuts:** Reporting `"done"` after mocking out a broken step instead of running the real check. |
 
@@ -43,7 +43,7 @@ flowchart TD
 ### How the six hard limits hold in practice
 
 1. **Secrets stay out of Git and prompts.** Real credentials live in `.env` or a secret manager; Git tracks only `.env.example` with obvious placeholder strings.
-2. **Your physical desktop is off-limits.** GUI-capable agents run inside a [headless nested Hyprland compositor](headless-agent-desktop.md) so they cannot hijack your cursor, paste into your active chat window, or steal focus.
+2. **Your physical desktop is off-limits.** Run GUI-capable agents in an isolated virtual session (for example, on Linux, inside a [headless nested Hyprland compositor](headless-agent-desktop.md) or a container/VM) so they cannot hijack your cursor, paste into your active chat window, or steal focus.
 3. **Nothing leaves your machine in your name unasked.** Agents can draft replies, stage sanitized exports, and prepare commits locally. Sending emails, pushing to public remotes, spending money, or publishing requires explicit sign-off.
 4. **Work and regulated data never cross boundaries.** Keep employer accounts, student records, client names, and GDPR personal data out of shared logs, public repos, and unapproved model endpoints.
 5. **Authentication stays human.** If a token or browser session expires and hits an SSO or MFA prompt, the tool exits cleanly and tells you to sign in yourself.
@@ -69,7 +69,7 @@ find ~/Projects/<repo> -name "*.log" -print
 find ~/Projects/<repo> -name "*.log" -delete
 ```
 
-Replace bare `--force` pushes on branches you own with lease checks so you never overwrite upstream commits blindly:
+Replace bare `--force` pushes on branches you own with `--force-with-lease`, which refuses to push if the remote branch changed since your last fetch so you never overwrite someone else's commits blindly:
 
 ```bash
 git push --force-with-lease

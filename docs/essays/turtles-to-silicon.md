@@ -49,9 +49,9 @@ flowchart TD
     L1["1. Chat UI & Agent Runtime<br/>(HTTP loop, system prompt, tools, history replay)"]
     L2["2. Tokenizer<br/>(Text sliced into subword integer IDs)"]
     L3["3. Embeddings & Geometry<br/>(IDs looked up as dense float vectors)"]
-    L4["4. Transformer Layers & Attention<br/>(Q/K/V context weighting + MLPs -> next-token probs)"]
-    L5["5. Matrix Math & GPU Kernels<br/>(GEMM/GEMV streaming weights from VRAM)"]
-    L6["6. Logic Gates & Silicon<br/>(ISA micro-ops, MAC units, transistors, watts & heat)"]
+    L4["4. Transformer Layers & Attention<br/>(Q/K/V context weighting + feed-forward layers -> next-token probs)"]
+    L5["5. Matrix Math & GPU Kernels<br/>(Matrix multiplication streaming weights from GPU memory)"]
+    L6["6. Logic Gates & Silicon<br/>(Hardware instructions, multiply-accumulate units, transistors, watts & heat)"]
     L7["7. The Return Trip<br/>(Sampled token -> decoded text -> human judgment)"]
 
     L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
@@ -94,7 +94,7 @@ A word like `"bank"` or `"run"` changes meaning depending on surrounding tokens.
 
 1. Each token vector projects into three roles: a **Query** (*what am I looking for?*), a **Key** (*what do I offer?*), and a **Value** (*what signal do I pass forward if matched?*).
 2. Comparing every Query against prior Keys produces attention weights, deciding how strongly `"it"` at position 40 should pull context from `"server"` at position 4.
-3. After attention mixes context across positions, a feed-forward network (MLP) transforms each position independently and adds the result back onto a running **residual stream**.
+3. After attention mixes context across positions, a feed-forward network (a multi-layer perceptron, or **MLP**) transforms each position independently and adds the result back onto a running **residual stream**.
 
 Repeat that block 32, 64, or 80+ times. At the final layer, the last token's vector is multiplied against the vocabulary matrix to score every possible next token. A sampler picks one token (greedily or with temperature/top-p randomness), appends it to the sequence, **and runs the entire forward pass again** for the next token.
 
@@ -102,22 +102,22 @@ Notice what is *not* in that loop: there is no separate truth-checker, no live s
 
 ## Layer 5: Matrix Multiplication and GPU Kernels
 
-To a GPU, inference is almost entirely large matrix multiplications (`GEMM` during prompt ingestion, `GEMV` during one-token-at-a-time generation) over billions of 16-bit, 8-bit, or 4-bit floats.
+To a GPU, inference is almost entirely large matrix multiplications (general matrix-matrix multiplication, or `GEMM`, during prompt ingestion, and matrix-vector multiplication, or `GEMV`, during one-token-at-a-time generation) over billions of 16-bit, 8-bit, or 4-bit floats.
 
 Here is the hardware bottleneck that surprises many software developers: **generating text is usually memory-bandwidth bound, not compute bound.**
 
-Every time the model emits *one single token*, the GPU has to stream tens of gigabytes of weights from VRAM through its compute units, perform relatively few math operations per weight, and append one new slice to the **KV cache** (the stored Keys and Values of earlier tokens so they do not have to be recomputed).
+Every time the model emits *one single token*, the GPU has to stream tens of gigabytes of weights from **VRAM** (GPU video memory) through its compute units, perform relatively few math operations per weight, and append one new slice to the **KV cache** (the stored Keys and Values of earlier tokens so they do not have to be recomputed).
 
 That is why:
 
-- Quantizing a model from FP16 to Q4 speeds up local tokens/sec sharply, not because 4-bit math is exotic, but because you cut VRAM traffic by half to three-quarters.
+- Quantizing a model from 16-bit floating point (`FP16`) to 4-bit weights (`Q4`) speeds up local tokens/sec sharply, not because 4-bit math is exotic, but because you cut VRAM traffic by half to three-quarters.
 - Frameworks (`PyTorch`, `llama.cpp`, `ROCm`/`HIP`, `CUDA`) fuse operations into tight **GPU kernels** so thousands of threads stay busy instead of stalling on memory reads.
 
 ## Layer 6: Logic Gates, Silicon, and Heat
 
-Strip away the GPU kernel and you hit instruction scheduling, hardware multiply-accumulate (MAC) units, and SRAM caches: millions of tiny switches built out of NAND, NOR, and flip-flop logic gates etched onto silicon.
+Strip away the GPU kernel and you hit instruction scheduling, hardware multiply-accumulate (MAC) units, and **SRAM** (fast on-chip static RAM) caches: millions of tiny switches built out of NAND, NOR, and flip-flop logic gates etched onto silicon.
 
-Every floating-point addition inside an attention head flips physical CMOS transistors between voltage states at gigahertz speeds. Every state change moves charge, overcomes resistance, and turns electrical power into heat.
+Every floating-point addition inside an attention head flips physical **CMOS** (complementary metal-oxide-semiconductor) transistors between voltage states at gigahertz speeds. Every state change moves charge, overcomes resistance, and turns electrical power into heat.
 
 This shows up directly in local diagnostics. When a GPU hits thermal throttling because paste dried out, or when system RAM runs at a slow fallback profile instead of its rated bandwidth, local inference speed drops for purely physical reasons. At the bottom layer, software abstractions still answer to thermodynamics and copper traces.
 
@@ -125,7 +125,7 @@ This shows up directly in local diagnostics. When a GPU hits thermal throttling 
 
 Follow the stack back up: flipped transistors execute matrix kernels, kernels update residual vectors, vectors sample one subword token, a stateless API streams JSON chunks, a runner edits a file or runs a test, and a human inspects the diff.
 
-Tracing all six layers down pays off in three practical ways:
+Tracing the six layers beneath the chat box (before the return trip back to human judgment) pays off in three practical ways:
 
 1. **You stop expecting magic from prompts.** Knowing the model is a stateless next-token sampler with a finite context window explains why prompt-only rules decay and why external verifiers, plain-text state files, and hard checks matter ([Conscious Delegation](conscious-delegation.md)).
 2. **You stop mystifying failures.** Hallucinations are not "lying personalities"; they are high-probability continuations when ground-truth evidence is absent from context.

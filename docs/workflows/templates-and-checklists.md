@@ -19,13 +19,13 @@ Keep minimal, plain-text skeletons that declare explicit ownership, deterministi
 
 ### 1. Minimal `AGENTS.md`
 
-Use this minimal project contract when adopting a lightweight repository without full [ProjectState v6](projectstate.md) vendoring (or place project-local rules below `<!-- projectstate:managed:end -->` when using the template):
+Use this minimal project contract when adopting a lightweight repository without full [ProjectState v6](projectstate.md) vendoring (or place project-local rules below `<!-- projectstate:managed:end -->` when using the template). Throughout this template, a **primary journey** (or **primary user journey**) means the real end-to-end command or user flow that proves the active slice works:
 
 ```markdown
 # AGENTS.md
 
 ## Session read order
-1. Read `PROJECT.md` (user, outcome, non-goals, durable constraints).
+1. Read `PROJECT.md` (user, outcome, non-goals, `## Durable constraints`).
 2. Read `STATE.yaml` (active slice, primary journey, blockers, exact next action).
 3. Inspect the latest `evidence/<slice-id>/summary.md` before changing code.
 
@@ -42,6 +42,7 @@ Use this minimal project contract when adopting a lightweight repository without
 - Never commit secrets, `.env` files, personal paths, or internal scratch logs.
 
 ## Owner directives
+<!-- File project-wide durable constraints in PROJECT.md under ## Durable constraints; keep repo-local agent directives here. -->
 - YYYY-MM-DD: <standing instruction copied verbatim from owner>
 ```
 
@@ -119,9 +120,9 @@ Run through this before making any repository public or publishing a release:
 Run before every `git push` to a public or shared remote:
 
 - [ ] **Commit author identity:** Confirm `git log -1 --format="%an <%ae>"` uses your intended public or noreply address.
-- [ ] **Fail-closed privacy and secret scan on the staged diff:** Check `git diff --cached` and tracked files for local home directories (`/home/<user>`), private hostnames, tailnet/LAN IPs, API tokens, employer names, or unredacted logs.
+- [ ] **Fail-closed privacy and secret scan on the staged diff:** Check `git diff --cached` and tracked files for local home directories (`/home/<user>`), private hostnames, Tailscale/VPN or LAN IPs, API tokens, employer names, or unredacted logs.
 - [ ] **Dirty-tree isolation:** Confirm `git status` contains only files you intended to change; never discard edits left by another session without inspecting them.
-- [ ] **Strict build and tests after final edit:** Run the repository's real verification commands (`pytest`, `ruff check`, `mkdocs build --strict`, or `agent_privacy_check.py`) **after** your last edit and inspect the actual exit code.
+- [ ] **Strict build and tests after final edit:** Run the repository's real verification commands (`pytest`, `ruff check`, `mkdocs build --strict`, or `agent_privacy_check.py` if using StudyState) **after** your last edit and inspect the actual exit code.
 - [ ] **No `force-push` to shared branches:** Use normal forward commits unless explicitly rewriting an isolated staging branch you own.
 
 ## Failure modes and honest limits

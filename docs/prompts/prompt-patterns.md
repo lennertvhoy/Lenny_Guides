@@ -8,11 +8,11 @@ description: Copy-paste prompt templates and concrete before/after prompt diffs 
 Reusable prompt templates and concrete **before/after diffs** for repo-first coding agents, built to prevent sycophancy, scope drift, and unverified "done" claims across CLI and chat workflows.
 
 !!! tip "Looking for live mid-session steering moves?"
-    Use this page when starting a slice, subagent, or audit with a formal Turn-0 contract. For short 10 to 35 word mid-session steering moves mined from 129 real sessions, see **[Field Prompting Techniques](field-prompting-techniques.md)**.
+    Use this page when starting a **slice** (a small, self-contained deliverable), subagent, or audit with a formal **Turn-0** contract (the opening prompt that frames a session). For short 10 to 35 word mid-session steering moves mined from 129 real sessions, see **[Field Prompting Techniques](field-prompting-techniques.md)**.
 
 ## Problem
 
-Open-ended prompts ("fix the auth bug and clean up anything else you see") fail predictably. Without explicit boundaries, agents guess missing architecture, rewrite unrelated files, agree with flawed assumptions, and declare victory after one narrow unit test while the real app stays broken.
+Open-ended prompts ("fix the auth bug and clean up anything else you see") fail predictably. Without explicit boundaries, agents guess missing architecture, rewrite unrelated files, agree with flawed assumptions, and declare victory after one narrow unit test while the real app stays broken. Several examples below reference **MCP** (Model Context Protocol, a standard for connecting AI models to external tools).
 
 For the measured failure data behind these patterns, see [Seven Real AI Agent Failure Modes](agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks).
 
@@ -88,7 +88,7 @@ Rules:
 - Reject any claim backed only by unit tests or mocks when the primary user journey was not run against the real runtime.
 
 Return strictly:
-1. Verdict: accepted | conditionally accepted | rejected
+1. Verdict: ready-for-human-acceptance | needs-changes | rejected
 2. Missing proof (exact commands, logs, or artifacts absent)
 3. Contradictions or silent scope drift
 4. Repo hygiene (clean | dirty | unknown)
@@ -213,7 +213,7 @@ Stop after reporting the diagnosis and wait before modifying code.
 
 ### 6. State-Check Bootstrap
 
-**When to use:** First message in any repository so the agent reads existing state instead of inventing architecture.
+**When to use:** First message in any repository using the 4-file [ProjectState](../workflows/projectstate.md) layout (`AGENTS.md`, `PROJECT.md`, `STATE.yaml`, `evidence/`) so the agent reads existing state instead of inventing architecture.
 
 ```text
 Read the repository state files first in this order (skip any that do not exist, and report them as `not found`):

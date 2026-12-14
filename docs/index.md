@@ -51,9 +51,9 @@ Pick the section that matches what broke or what you want to set up:
 
 - **Something broke right now and you want the first check:** Open **[Diagnose a Problem](diagnostics/index.md)** to map 11 common failures straight to the first deterministic check.
 - **An agent is burning quota, ignoring rules, or passing weak tests:** Read [Seven Real AI Agent Failure Modes](prompts/agent-failure-modes.md) and [The Correlated Verifier Problem](prompts/correlated-verifier-problem.md), then use [Copy-Paste Prompt Patterns](prompts/prompt-patterns.md) and [Field Prompting Techniques](prompts/field-prompting-techniques.md).
-- **You want agents to keep project or study state in plain files:** Pick [ProjectState](workflows/projectstate.md) for software projects, [StudyState](workflows/studystate.md) for FSRS-5 spaced repetition, [Wave Orchestration](workflows/wave-orchestration.md) for parallel worker batches, or [Starter Templates & Checklists](workflows/templates-and-checklists.md).
-- **You need clear rules on what to delegate and what to lock down:** Read [Conscious Delegation](essays/conscious-delegation.md), [Safety Boundaries](safety/boundaries.md), [Secret Hygiene & Exports](safety/secret-hygiene-and-exports.md), and [Headless Hyprland Desktop for GUI Agents](safety/headless-agent-desktop.md).
-- **You are tuning Linux, VPNs, local GPU TTS, or MCP servers:** Start with [Local vs. Cloud Routing](local-ai/local-vs-cloud-routing.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md), [Zero-Dep MCP Servers](local-ai/building-zero-dep-mcp-servers.md), [Mullvad VPN & Tailscale](linux/mullvad-and-tailscale.md), [Backups & Disk Survival](linux/backups-and-disk-survival.md), or [Gaming Coexistence & cgroup Isolation](linux/gaming-coexistence-and-x3d.md).
+- **You want agents to keep project or study state in plain files:** Pick [ProjectState](workflows/projectstate.md) for software projects, [StudyState](workflows/studystate.md) for **FSRS-5** (Free Spaced Repetition Scheduler, an open-source spaced-repetition model), [Wave Orchestration](workflows/wave-orchestration.md) for parallel worker batches, [Reusable Skills](workflows/reusable-skills.md) for shared CLI workflows, [Weighted Dimension Grading](workflows/weighted-dimension-grading.md) for prioritizing multi-repo quality gaps, or [Starter Templates & Checklists](workflows/templates-and-checklists.md).
+- **You need clear rules on what to delegate, how models work underneath, and what to lock down:** Read [Conscious Delegation](essays/conscious-delegation.md), [Turtles All the Way Down](essays/turtles-to-silicon.md) (tracing prompts down to GPU memory bandwidth and logic gates), [Safety Boundaries](safety/boundaries.md), [Secret Hygiene & Exports](safety/secret-hygiene-and-exports.md), and [Headless Hyprland Desktop for GUI Agents](safety/headless-agent-desktop.md).
+- **You are tuning Linux, VPNs, local GPU text-to-speech (TTS), or Model Context Protocol (MCP) servers:** Start with [Local vs. Cloud Routing](local-ai/local-vs-cloud-routing.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md) (AMD's open-source GPU compute stack and GPU video memory limits), [Zero-Dep MCP Servers](local-ai/building-zero-dep-mcp-servers.md), [Mullvad VPN & Tailscale](linux/mullvad-and-tailscale.md), [Backups & Disk Survival](linux/backups-and-disk-survival.md), or [Gaming Coexistence & cgroup Isolation](linux/gaming-coexistence-and-x3d.md) (Linux control groups for resource limits).
 - **You teach IT or want a clean student lab setup:** Start with [Classroom AI Toolkit](teaching/classroom-ai-toolkit.md), [Hands-On Labs & Checklists](teaching/hands-on-labs-and-checklists.md), [Student Setup](getting-started/student-setup.md), [Tailscale](guides/tailscale.md), and [Termux](guides/termux.md).
 
 ---
@@ -81,7 +81,7 @@ Four runnable browser tools that execute locally with no backend or tracking (se
   <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/">
     <span class="almanac-lab-kicker">Lab 04 · 3D Input Benchmark</span>
     <span class="almanac-lab-title">3D Aim Curve Benchmark</span>
-    <span class="almanac-lab-desc">Test custom mouse acceleration curves directly in a 3D WebGL target range built alongside wayland-raw-accel.</span>
+    <span class="almanac-lab-desc">Test custom mouse acceleration curves directly in a 3D WebGL target range built alongside wayland-raw-accel (a Linux Wayland mouse-acceleration utility).</span>
   </a>
 </div>
 
@@ -89,7 +89,7 @@ Four runnable browser tools that execute locally with no backend or tracking (se
 
 ## How These Guides Are Written
 
-1. **Concrete measurements over vague claims:** Timings, token counts, VRAM usage, and failure rates come from real runs.
+1. **Concrete measurements over vague claims:** Timings, token counts, GPU video memory (VRAM) usage, and failure rates come from real runs.
 2. **Public-safe examples:** No credentials, personal hostnames, or private routes appear in configs or scripts.
 3. **Failure-first explanations:** Every non-obvious flag or constraint explains what breaks when you omit it.
 

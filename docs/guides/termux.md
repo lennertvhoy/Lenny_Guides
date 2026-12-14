@@ -9,7 +9,7 @@ translation_key: guide-termux
 
 ## One-line summary
 
-Termux turns your Android phone into a small Linux terminal so you can SSH into your study machine, reattach to `tmux`, and check Git repositories on the go.
+Termux turns your Android phone into a small Linux terminal so you can SSH into your study machine, reattach to `tmux` (a terminal multiplexer that keeps shells running after you disconnect), and check Git repositories on the go.
 
 ## What it does
 
@@ -26,7 +26,7 @@ It is not a replacement for a laptop or IDE, but it keeps you unblocked when you
 
 Use Termux for short, low-risk tasks away from your desk:
 
-- Running `git status` or `git log` in `~/Projects/study-project`.
+- Running `git status` or `git log` in `~/Projects/my-project`.
 - Reattaching to a `tmux` session to see whether a long build finished.
 - Reading short logs or status files on the go.
 - Approving a single bounded next step.
@@ -35,9 +35,9 @@ Leave large diffs, merges, security decisions, and installs for a full keyboard 
 
 ## What you need
 
-- An Android phone or tablet (`student-phone`).
+- An Android phone or tablet (referred to as `student-phone` in examples below).
 - Termux installed from **F-Droid** (the Google Play build is unmaintained and outdated).
-- Your host (`studybox`) reachable over LAN or [Tailscale](tailscale.md), with SSH enabled.
+- Your host computer (referred to as `studybox` in examples below) reachable over LAN or [Tailscale](tailscale.md), with SSH enabled.
 - About 15 minutes for initial setup.
 
 ## Install and verify
@@ -65,11 +65,21 @@ Leave large diffs, merges, security decisions, and installs for a full keyboard 
 Generate a dedicated key pair on the phone (or copy an existing private key into `~/.ssh/`):
 
 ```bash
-ssh-keygen -t ed25519 -C "lenny@student-phone"
-cat ~/.ssh/id_ed25519.pub
+ssh-keygen -t ed25519 -C "<your-username>@student-phone"
 ```
 
-Append the printed public key line to `~/.ssh/authorized_keys` on `studybox`.
+Copy the public key to `studybox` using `ssh-copy-id` (replacing `<your-username>` and `100.x.y.z` with your host username and Tailscale IP):
+
+```bash
+ssh-copy-id <your-username>@100.x.y.z
+```
+
+If `ssh-copy-id` is not available or password login is disabled on `studybox`, print the public key with `cat ~/.ssh/id_ed25519.pub` and append that single line to `~/.ssh/authorized_keys` on `studybox`, then lock permissions on the host:
+
+```bash
+# Run on studybox if you copied the key manually
+mkdir -p ~/.ssh && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+```
 
 ### 2. Add mobile SSH keepalives (`~/.ssh/config`)
 
@@ -77,8 +87,8 @@ Mobile carriers and Wi-Fi handoffs drop idle TCP connections quietly. Add `Serve
 
 ```sshconfig
 Host studybox
-  HostName 100.x.y.z
-  User lenny
+  HostName 100.x.y.z       # replace with your Tailscale IP (or MagicDNS name)
+  User <your-username>     # replace with your Linux/macOS username
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -94,7 +104,7 @@ chmod 600 ~/.ssh/config ~/.ssh/id_ed25519
 
 ```bash
 ssh studybox
-cd ~/Projects/study-project
+cd ~/Projects/my-project
 git status
 ```
 
@@ -105,7 +115,7 @@ If you run background tasks or coding agents inside `tmux` on `studybox`, reatta
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `ssh: command not found` | OpenSSH is not installed. | Run `pkg install -y openssh`. |
-| `Connection refused` | SSH server stopped on `studybox` or firewall blocks port 22. | Check `sudo systemctl status sshd` on `studybox` and confirm Tailscale is up. |
+| `Connection refused` | SSH server stopped on `studybox` or firewall blocks port 22. | Check `sudo systemctl status sshd` (`ssh` on Debian/Ubuntu) on `studybox` and confirm Tailscale is up. |
 | `Permission denied (publickey)` | Public key missing on `studybox` or key permissions too open. | Add the `.pub` line to `~/.ssh/authorized_keys`; run `chmod 600 ~/.ssh/id_ed25519` in Termux. |
 | Termux freezes or closes when switching apps | Android battery optimization or an old Play Store build. | Reinstall from F-Droid and exempt Termux from battery optimization in Android settings. |
 | SSH hangs after switching Wi-Fi to 4G/5G | Idle NAT table dropped without keepalive packets. | Add `ServerAliveInterval 30` and `ServerAliveCountMax 3` to `~/.ssh/config`. |

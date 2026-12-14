@@ -11,6 +11,9 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
 
 
 <div class="fs-lab" id="fs-app">
+  <p class="fs-panel-sub" style="margin: 0 0 0.65rem 0; line-height: 1.5;">
+    <strong>Key terms:</strong> <code>R(t)</code> = predicted recall probability on day <code>t</code> &middot; <code>S</code> = stability, days until recall drops from 100% to 90% &middot; <code>Gate</code> = StudyState's anti-false-green readiness check.
+  </p>
   <!-- Mode Switcher: Exam-Day Schedule Duel first -->
   <div class="fs-mode-tabs" role="tablist" aria-label="FSRS visualizer mode">
     <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-selected="true">Exam-Day Schedule Duel (Cramming vs Spaced)</button>
@@ -40,6 +43,13 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
         <input class="fs-range" id="fs-duel-exam" type="range" min="14" max="120" step="1" value="45">
       </div>
       <div class="fs-duel-ctrl">
+        <div class="fs-slider-row">
+          <label class="fs-slider-label" for="fs-duel-ret">Target Retention</label>
+          <span class="fs-slider-val" id="fs-duel-ret-val">90%</span>
+        </div>
+        <input class="fs-range" id="fs-duel-ret" type="range" min="80" max="95" step="1" value="90">
+      </div>
+      <div class="fs-duel-ctrl">
         <label class="fs-slider-label" for="fs-duel-profile">Assumed Rating Profile</label>
         <select class="fs-select" id="fs-duel-profile">
           <option value="good">All Good (correct · medium)</option>
@@ -51,22 +61,22 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
 
     <div class="fs-duel-kpis" aria-live="polite">
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Exam-Day R(exam)</span>
+        <span class="fs-duel-kpi-k">Exam-Day Recall R(exam)</span>
         <span class="fs-duel-kpi-v" id="fs-duel-exam-r">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-exam-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Minimum R(t) in Window</span>
+        <span class="fs-duel-kpi-k">Lowest Recall R(t) Before Exam</span>
         <span class="fs-duel-kpi-v" id="fs-duel-min-r">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-min-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Final Stability S</span>
+        <span class="fs-duel-kpi-k">Final Stability S (90% Window)</span>
         <span class="fs-duel-kpi-v" id="fs-duel-stab">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-stab-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Total Workload &amp; Gate</span>
+        <span class="fs-duel-kpi-k">Total Workload &amp; Readiness Gate</span>
         <span class="fs-duel-kpi-v" id="fs-duel-work">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-work-sub">--</span>
       </div>
@@ -84,6 +94,8 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
     <p class="fs-duel-note" id="fs-duel-note" aria-live="polite"></p>
   </div>
 
+  <!-- Single Timeline & Readiness Gate Panel (hidden while Duel tab is active) -->
+  <div id="fs-single-panel" hidden>
   <!-- 1. Realistic Learner Presets -->
   <div class="fs-presets-bar" role="group" aria-label="Realistic learner presets">
     <span class="fs-eyebrow">Presets:</span>
@@ -98,7 +110,7 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
   <!-- 2. Live Metric Readout Cards -->
   <div class="fs-kpi-grid" aria-live="polite">
     <div class="fs-kpi">
-      <span class="fs-kpi-label">Current Retrievability R(t)</span>
+      <span class="fs-kpi-label">Current Recall R(now)</span>
       <span class="fs-kpi-value" id="fs-kpi-rnow">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-rnow-sub">--</span>
     </div>
@@ -113,17 +125,17 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
       <span class="fs-kpi-sub" id="fs-kpi-difficulty-sub">--</span>
     </div>
     <div class="fs-kpi">
-      <span class="fs-kpi-label">Next Optimal Review</span>
+      <span class="fs-kpi-label">Next Scheduled Review</span>
       <span class="fs-kpi-value" id="fs-kpi-nextdue">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-nextdue-sub">--</span>
     </div>
     <div class="fs-kpi">
-      <span class="fs-kpi-label">Exam-Day Predicted R(t)</span>
+      <span class="fs-kpi-label">Exam-Day Recall R(exam)</span>
       <span class="fs-kpi-value" id="fs-kpi-examr">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-examr-sub">--</span>
     </div>
     <div class="fs-kpi fs-kpi-verdict" id="fs-kpi-verdict-card" data-tier="exam-ready">
-      <span class="fs-kpi-label">Readiness Verdict</span>
+      <span class="fs-kpi-label">Readiness Gate Verdict</span>
       <span class="fs-kpi-value" id="fs-kpi-verdict">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-verdict-sub">--</span>
     </div>
@@ -201,8 +213,11 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
         </select>
         <button type="button" class="fs-btn-subtle" id="fs-skip-btn" title="Log a StudyState review override without clearing debt">Skip Due (Override)</button>
         <button type="button" class="fs-btn-subtle" id="fs-undo-btn">Undo</button>
-        <button type="button" class="fs-btn-subtle" id="fs-reset-btn">Reset</button>
+        <button type="button" class="fs-btn-subtle" id="fs-reset-btn">Clear All</button>
       </div>
+      <p class="fs-panel-sub" style="margin: 0.35rem 0 0.5rem 0; font-size: 0.78rem;">
+        <em>Evidence modes</em> require at least 2 task types (not flashcards alone) for confirmed readiness. <em>Skip Due (Override)</em> simulates postponing a due review while keeping overdue debt open.
+      </p>
 
       <div class="fs-history-list" id="fs-history-list" aria-label="Recorded review events"></div>
     </div>
@@ -283,6 +298,7 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
       </div>
     </div>
   </details>
+  </div> <!-- /#fs-single-panel -->
 
   <!-- 6. Share & Export Toolbar below main simulator -->
   <div class="li-toolbar" role="toolbar" aria-label="Experiment sharing and evidence export" style="margin-top: 1rem;">

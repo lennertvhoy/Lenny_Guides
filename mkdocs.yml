@@ -80,18 +80,44 @@ plugins:
           name: Nederlands
           build: true
           nav_translations:
+            Home: Start
             Guides Home: Startpagina
             Conscious Delegation: Bewust delegeren
+            Turtles to Silicon: Turtles to Silicon [EN]
             Interactive Labs: Interactieve labs
             All Interactive Labs: Alle interactieve labs
-            Would Your Tests Catch This?: Halen je tests deze fouten eruit?
+            Would Your Tests Catch This?: Halen je tests deze fouten eruit? [EN]
+            FSRS-5 Readiness Visualizer: FSRS-5 Readiness Visualizer [EN]
+            Context-Burn & Quota Simulator: Context-Burn & Quota Simulator [EN]
+            "3D Aim Curve Benchmark (wayland-raw-accel)": "3D Aim Curve Benchmark (wayland-raw-accel) [EN]"
             Diagnose: Diagnose
             AI Workflows & Safety: AI-workflows & Veiligheid
+            Workflows: Werkwijzen
+            Wave Orchestration: Wave Orchestration [EN]
+            Weighted Dimension Grading: Weighted Dimension Grading [EN]
+            Reusable Skills: Reusable Skills [EN]
+            Starter Templates & Checklists: Starter Templates & Checklists [EN]
+            Seven Real AI Agent Failure Modes: Seven Real AI Agent Failure Modes [EN]
+            Copy-Paste Prompt Patterns: Copy-Paste Prompt Patterns [EN]
+            Field Prompting Techniques: Field Prompting Techniques [EN]
+            The Correlated Verifier Problem: The Correlated Verifier Problem [EN]
             Safety: Veiligheid
             Safety Boundaries: Veiligheidsgrenzen
+            Secret Hygiene & Exports: Secret Hygiene & Exports [EN]
+            Headless Hyprland Desktop: Headless Hyprland Desktop [EN]
+            Linux & Local AI: Linux & Lokale AI
+            Local AI: Lokale AI
+            Local vs. Cloud Routing: Local vs. Cloud Routing [EN]
+            ROCm Local TTS & VRAM: ROCm Local TTS & VRAM [EN]
+            Zero-Dep MCP Servers: Zero-Dep MCP Servers [EN]
             Linux & Networking: Linux & Netwerken
+            Mullvad & Tailscale: Mullvad & Tailscale [EN]
+            Backups & Disk Survival: Backups & Disk Survival [EN]
+            Gaming Coexistence & cgroup Isolation: Gaming Coexistence & cgroup Isolation [EN]
             Teaching & Setup: Onderwijs & Opstelling
             Student Setup: Studentenopstelling
+            Classroom AI Toolkit: Classroom AI Toolkit [EN]
+            Hands-On Labs & Checklists: Hands-On Labs & Checklists [EN]
 
 nav:
   - Home:

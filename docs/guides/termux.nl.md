@@ -26,7 +26,7 @@ Het vervangt geen laptop of IDE, maar het voorkomt dat je vastloopt wanneer je a
 
 Gebruik Termux voor korte, veilige checks weg van je bureau:
 
-- `git status` of `git log` draaien in `~/Projects/study-project`.
+- `git status` of `git log` draaien in `~/Projects/mijn-project`.
 - Terug aankoppelen aan een `tmux`-sessie om te zien of een lange build klaar is.
 - Korte logs of configuratiebestanden nakijken.
 - Eén afgebakende vervolgstap goedkeuren.
@@ -65,20 +65,20 @@ Laat grote diffs, merges, beveiligingsbeslissingen en pakketinstallaties voor ee
 Genereer een eigen sleutelpaar op je gsm (of kopieer een bestaande privésleutel naar `~/.ssh/`):
 
 ```bash
-ssh-keygen -t ed25519 -C "lenny@student-phone"
-cat ~/.ssh/id_ed25519.pub
+ssh-keygen -t ed25519 -C "<gebruikersnaam>@student-phone"
+ssh-copy-id <gebruikersnaam>@100.x.y.z
 ```
 
-Voeg de getoonde publieke sleutel toe aan `~/.ssh/authorized_keys` op `studybox`.
+Gebruik je geen wachtwoordlogin op `studybox`, bekijk de publieke sleutel dan met `cat ~/.ssh/id_ed25519.pub` en voeg die regel handmatig toe aan `~/.ssh/authorized_keys` op `studybox` (met `chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys` op de host).
 
 ### 2. Stel mobiele SSH-keepalives in (`~/.ssh/config`)
 
-Mobiele netwerken en schakelen tussen wifi en 4G/5G breken inactieve TCP-sessies stilzwijgend af. Met `ServerAliveInterval` en `ServerAliveCountMax` in `~/.ssh/config` blijft je sessie levend of sluit ze proper af zonder vast te lopen:
+Mobiele netwerken en schakelen tussen wifi en 4G/5G breken inactieve TCP-verbindingen zonder foutmelding af. Met `ServerAliveInterval` en `ServerAliveCountMax` in `~/.ssh/config` blijft je sessie actief of sluit ze proper af zonder vast te lopen:
 
 ```sshconfig
 Host studybox
   HostName 100.x.y.z
-  User lenny
+  User <gebruikersnaam>
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -94,7 +94,7 @@ chmod 600 ~/.ssh/config ~/.ssh/id_ed25519
 
 ```bash
 ssh studybox
-cd ~/Projects/study-project
+cd ~/Projects/mijn-project
 git status
 ```
 
@@ -124,5 +124,5 @@ Draaien er achtergrondtaken of agents in `tmux` op `studybox`, koppel dan terug 
 ## Verder lezen
 
 - [Tailscale](tailscale.md): bereik `studybox` van overal en stel lokale web-UI's veilig beschikbaar via `tailscale serve`.
-- [Student Setup](../getting-started/student-setup.md): stel SSH, Git en `tmux` in op je hoofdmachine.
+- [Studentenopstelling](../getting-started/student-setup.md): stel SSH, Git en `tmux` in op je hoofdmachine.
 - [Veiligheidsgrenzen](../safety/boundaries.md): afspraken tussen snelle gsm-checks en echt werk op je laptop.

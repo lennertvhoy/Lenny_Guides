@@ -1,5 +1,6 @@
 # Audio Companion Script: Turtles All the Way Down
 # Target page: docs/essays/turtles-to-silicon.md (~5-6 min, 4 chapters)
+# [hoofdstuk Title] marks chapter boundaries for the TTS builder
 
 [hoofdstuk Stateless APIs and Goldfish With PhDs]
 

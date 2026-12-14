@@ -7,11 +7,11 @@ translation_key: workflow-projectstate
 
 # ProjectState v6
 
-A repo-native coordination workflow that keeps coding agents anchored to one human-owned outcome, one active **slice** (a small, self-contained deliverable), and one **primary user journey** (the real end-to-end command or user flow that proves the slice works) across sessions.
+A repo-native coordination workflow (now in its sixth revision, `v6`, trimmed down to a four-file core) that keeps coding agents anchored to one human-owned outcome, one active **slice** (a small, self-contained deliverable), and one **primary user journey** (the real end-to-end command or user flow that proves the slice works) across sessions.
 
 ## Problem
 
-Coding agents lose track of conversation constraints as context windows fill and compact, and they routinely declare work "done" based on unit tests or clean `git status` while the actual product flow stays broken. Without host hooks, static `AGENTS.md` prose decays over multi-turn sessions (see [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
+Coding agents lose track of conversation constraints as context windows fill and trigger **compaction** (automatic context summarization when a chat nears its token limit), and they routinely declare work "done" based on unit tests or clean `git status` while the actual product flow stays broken. Without host hooks, static `AGENTS.md` prose decays over multi-turn sessions (see [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
 ## What actually works
 
@@ -36,9 +36,9 @@ Every file has one clear job, and `README.md` stays product documentation rather
 
 | Path | Sole responsibility | Who owns changes |
 | :--- | :--- | :--- |
-| `PROJECT.md` | Target user, product outcome, scope, non-goals, and durable constraints | Human owner (agents propose only) |
+| `PROJECT.md` | Target user, product outcome, scope, non-goals, and `## Durable constraints` | Human owner (agents propose only) |
 | `STATE.yaml` | One current slice, acceptance criteria, primary user journey, blockers, exact next action | Agent updates status; human owns acceptance |
-| `AGENTS.md` | One checksummed managed block (`projectstate:managed:start/end`) plus project-local rules and dated owner directives | Template updates managed block; project owns the rest |
+| `AGENTS.md` | One **checksummed managed block** (a template-owned section bounded by `projectstate:managed:start/end` markers whose hash is checked before automated updates) plus project-local rules and dated `## Owner directives` | Template updates managed block; project owns the rest |
 | `evidence/<slice-id>/summary.md` | Commands run, environment, observed outputs, artifacts, owner decision, and open limits | Agent records runs; tool appends human decision |
 
 #### Sample `STATE.yaml` (Active Slice)
@@ -104,7 +104,7 @@ Installing ProjectState's host hooks (for Claude Code via `.claude/settings.json
 
 1. **Verbatim prompt log:** Every owner prompt is appended to a git-ignored local log (`.projectstate/owner-log.md`) with best-effort secret redaction.
 2. **Bounded startup and post-compaction brief (`<= 6,000` chars):** Built fresh from files and git, covering durable constraints, the active slice, receipt status, pending owner decisions, and the last three requests.
-3. **Stop-hook gate:** Prompts once on exit to file standing instructions under `## Durable constraints` with a date, and runs `projectstate_gate.py` so self-certified `validated` claims fail immediately:
+3. **Stop-hook gate:** Prompts once on exit to file standing instructions with a date (project-wide constraints under `## Durable constraints` in `PROJECT.md`, or repo-local agent directives under `## Owner directives` in `AGENTS.md`), and runs `projectstate_gate.py` so self-certified `validated` claims fail immediately:
 
 ```text
 # Before running external verification (agent set status=validated after pytest only):
@@ -129,6 +129,9 @@ $ python3 scripts/projectstate_gate.py
 Initialize a new repository or adopt an existing one from [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_Template):
 
 ```bash
+git clone https://github.com/lennertvhoy/ProjectState_Template.git
+cd ProjectState_Template
+
 # New project
 python3 scripts/init_template.py new --name "Your Project" --target /path/to/your-project
 
@@ -137,12 +140,12 @@ python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/y
 python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
 ```
 
-Install hooks, verify the primary journey into an external receipt, run the gate, and record your decision:
+Install hooks, verify the primary journey into an external receipt, run the gate (in a subshell so you stay in `ProjectState_Template`), and record your decision:
 
 ```bash
 python3 scripts/projectstate_hooks.py install --root /path/to/your-project --host all
 python3 scripts/projectstate_verify.py --root /path/to/your-project --receipt --run
-cd /path/to/your-project && python3 scripts/projectstate_gate.py
+(cd /path/to/your-project && python3 scripts/projectstate_gate.py)
 python3 scripts/projectstate_decide.py /path/to/your-project accept "Verified CLI output on clean clone"
 ```
 

@@ -5,9 +5,9 @@ description: Interactive browser mutation-testing lab with 2 valid RFC-4180 CSV 
 
 # Interactive Lab: Would Your Tests Catch This?
 
-A green CI badge only proves your code passed the assertions you remembered to write. This browser lab tests your test suite itself against **two valid RFC-4180 CSV exporters** and **eight realistic single-defect mutants**.
+A green CI badge only proves your code passed the assertions you remembered to write. This browser lab tests your test suite itself against **two valid RFC-4180 CSV exporters** and **eight pre-injected single-defect mutants** (copies of Reference A with one deliberate bug each). A mutant is **killed** when a valid assertion fails on it, and **survived** when it slips past your suite unnoticed.
 
-**Exporter contract:** UTF-8, comma delimiter, `id,value` header, CRLF (`\r\n`) record terminators, strict string preservation, and duplicate IDs permitted in input order.
+**Exporter contract:** UTF-8, comma delimiter, `id,value` header, CRLF (`\r\n`) record terminators, strict string preservation (including decomposed Unicode **NFD** forms such as `e` + combining accent `\u0301` for `é`), and duplicate IDs permitted in input order.
 
 - **Reference A** quotes minimally (only fields containing `,`, `"`, `\r`, or `\n`, doubling embedded `"`).
 - **Reference B** quotes every field unconditionally (also doubling embedded `"`).
@@ -97,10 +97,12 @@ Every assertion runs against **both valid references first**. Any check that rej
         <svg id="mt-matrix-svg" class="mt-matrix-svg" role="img" aria-label="Mutation testing kill matrix"></svg>
       </div>
       <div class="mt-matrix-legend" aria-hidden="true">
+        <span><span class="mt-pill mt-pill--good">OK</span> Valid reference passed check</span>
         <span><span class="mt-pill mt-pill--good">KILL</span> Mutant caught by valid check</span>
         <span><span class="mt-pill mt-pill--danger">PASS</span> Mutant survived check</span>
         <span><span class="mt-pill mt-pill--warn">EXCL</span> Excluded brittle assertion</span>
         <span><span class="mt-pill mt-pill--danger">FP!</span> Valid Ref A/B rejected</span>
+        <span><strong>SMK</strong> = baseline smoke test</span>
       </div>
     </div>
   </div>

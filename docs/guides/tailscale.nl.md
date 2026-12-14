@@ -20,7 +20,7 @@ In de praktijk betekent dat: je `student-phone` maakt via internet een SSH-verbi
 ## Wanneer je het gebruikt
 
 - **SSH op afstand:** Verbind vanaf je gsm, een tweede laptop of een VM met `studybox`.
-- **Git en bestanden synchroniseren:** Haal wijzigingen binnen of duw commits vanaf een ander toestel.
+- **Git en bestanden synchroniseren:** Haal wijzigingen binnen of commits pushen vanaf een ander toestel.
 - **Lokale web-UI's veilig bereiken:** Open een lokale devserver of agent-interface via `tailscale serve` zonder die aan het publieke internet bloot te stellen.
 - **Terug aankoppelen aan `tmux`:** Laat builds of coding agents op `studybox` doorlopen en volg ze op via je gsm.
 - **Geen port forwarding:** Poort 22 blijft netjes dicht op je router.
@@ -33,7 +33,7 @@ Zitten beide toestellen op hetzelfde vertrouwde thuisnetwerk, dan kan je Tailsca
 - Een Android-gsm (`student-phone`).
 - Beheerdersrechten op `studybox` (`sudo`).
 - Een Tailscale-account (Google, Microsoft, GitHub of e-mail).
-- Een draaiende SSH-server op `studybox` (zie [Student Setup](../getting-started/student-setup.md)).
+- Een draaiende SSH-server op `studybox` (zie [Studentenopstelling](../getting-started/student-setup.md)).
 - Een SSH-client op je gsm (zie [Termux](termux.md)).
 
 ## Installeren en controleren
@@ -42,9 +42,14 @@ Voer deze stappen uit op `studybox`, tenzij anders vermeld.
 
 ### 1. Installeer Tailscale
 
+- **Linux:**
+
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 ```
+
+- **macOS:** Installeer via de Mac App Store of `brew install --cask tailscale`.
+- **Windows / WSL:** Installeer Tailscale voor Windows via [tailscale.com/download](https://tailscale.com/download) (of draai het Linux-script hierboven in WSL2 met `systemd`).
 
 ### 2. Start Tailscale en meld aan
 
@@ -85,10 +90,10 @@ Krijg je langs beide kanten antwoord, dan werkt je tailnet.
 
 ## Je eerste echte workflow
 
-Open Termux op `student-phone` en verbind via SSH met `studybox` (vervang `lenny` en `100.x.y.z` door je eigen gebruikersnaam en Tailscale-IP):
+Open Termux op `student-phone` en verbind via SSH met `studybox` (vervang `<gebruikersnaam>` en `100.x.y.z` door je eigen gebruikersnaam en Tailscale-IP):
 
 ```bash
-ssh lenny@100.x.y.z
+ssh <gebruikersnaam>@100.x.y.z
 whoami
 hostname
 tailscale status
@@ -98,7 +103,7 @@ tailscale status
 
 ## Lokale web-UI's veilig beschikbaar maken (`127.0.0.1` + `tailscale serve`) { #loopback-hardening }
 
-Bind een lokale agent-UI of devserver nooit aan `0.0.0.0` en zet geen routerpoorten open om hem op je gsm te kunnen bekijken. Bind strikt aan loopback (`127.0.0.1`), bescherm de toegang met een wachtwoord in een `0600`-bestand plus `UMask=0077`, en laat `tailscale serve` het verkeer uitsluitend binnen je versleutelde tailnet doorsturen.
+Bind een lokale agent-UI of devserver nooit aan `0.0.0.0` en zet geen routerpoorten open om hem op je gsm te kunnen bekijken. Bind strikt aan loopback (`127.0.0.1`), bescherm de toegang met een wachtwoord in een `0600`-bestand plus `UMask=0077` (zodat nieuwe bestanden alleen lees- en schrijfrechten voor je eigen gebruiker krijgen), en laat `tailscale serve` het verkeer uitsluitend binnen je versleutelde tailnet doorsturen.
 
 ### 1. Laat de service enkel op loopback luisteren
 
@@ -114,7 +119,7 @@ Type=simple
 UMask=0077
 EnvironmentFile=%h/.config/agent-serve/env
 ExecStartPre=/bin/sh -c 'mkdir -p "%h/.local/share/agent-ui" && chmod 700 "%h/.local/share/agent-ui"'
-ExecStart=/usr/bin/env <your-server-cmd> --hostname 127.0.0.1 --port 4096
+ExecStart=/usr/bin/env <jouw-servercommando> --hostname 127.0.0.1 --port 4096
 Restart=on-failure
 RestartSec=5
 
@@ -122,9 +127,11 @@ RestartSec=5
 WantedBy=default.target
 ```
 
-Bewaar je wachtwoord in `~/.config/agent-serve/env` met `chmod 600` (commit dat bestand nooit), start de service en controleer dat enkel loopback luistert en ongeauthenticeerde verzoeken geweigerd worden:
+Maak `~/.config/agent-serve/env` aan met je wachtwoordvariabele (bijvoorbeeld `AGENT_UI_PASSWORD=<sterk-wachtwoord>`), zet de rechten op `chmod 600` (commit dat bestand nooit), start de service en controleer dat enkel loopback luistert en ongeauthenticeerde verzoeken geweigerd worden:
 
 ```bash
+mkdir -p ~/.config/agent-serve
+printf 'AGENT_UI_PASSWORD=<sterk-wachtwoord>\n' > ~/.config/agent-serve/env
 chmod 600 ~/.config/agent-serve/env
 systemctl --user daemon-reload
 systemctl --user enable --now local-ui.service
@@ -136,14 +143,14 @@ curl -i http://127.0.0.1:4096/
 # Verwacht: HTTP/1.1 401 Unauthorized
 ```
 
-### 2. Proxy alleen binnen je tailnet (geen Funnel)
+### 2. Stuur alleen binnen je tailnet door (geen Funnel)
 
 ```bash
 tailscale serve --bg 4096
 tailscale serve status
 ```
 
-Wacht een nieuwe node nog op een HTTPS-certificaat, dan kan je tijdelijk HTTP binnen de WireGuard-tunnel proxyn (`tailscale serve --bg --http=80 4096`). Schakel `tailscale funnel` **niet** in tenzij je de service bewust publiek op het internet wil zetten.
+Wacht een nieuwe node nog op een HTTPS-certificaat, dan kan je tijdelijk HTTP binnen de WireGuard-tunnel doorsturen (`tailscale serve --bg --http=80 4096`). Schakel `tailscale funnel` **niet** in tenzij je de service bewust publiek op het internet wil zetten.
 
 ## Veelvoorkomende problemen en oplossingen
 
@@ -151,11 +158,11 @@ Wacht een nieuwe node nog op een HTTPS-certificaat, dan kan je tijdelijk HTTP bi
 |---|---|---|
 | `tailscale up` blijft hangen of zegt `NeedsLogin` | Een captive portal, andere VPN of firewall blokkeert de aanmeldservers. | Rond de login af in een browser, of draai `sudo tailscale up --operator=$USER` en open de link op een ander toestel. |
 | Toestellen zien elkaar niet in `tailscale status` | Aangemeld met verschillende Tailscale-accounts. | Meld je af op je gsm en meld opnieuw aan met exact hetzelfde account. |
-| `ssh` faalt met `Connection refused` of `Connection timed out` | SSH-server draait niet, lokale firewall blokkeert poort 22, of Mullvad VPN blokkeert antwoorden. | Controleer `sudo systemctl status sshd` en je ACL's. Gebruik je Mullvad VPN, pas dan de table-52-regel uit [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) toe. |
-| `tailscale status` toont verbonden, maar `ping` faalt | Firewall blokkeert rechtstreeks UDP (`41641`). | Laat uitgaand UDP toe; Tailscale schakelt automatisch terug naar een DERP-relay als rechtstreeks verkeer geblokkeerd is. |
+| `ssh` faalt met `Connection refused` of `Connection timed out` | SSH-server draait niet, lokale firewall blokkeert poort 22, of Mullvad VPN blokkeert antwoorden. | Controleer `sudo systemctl status sshd` en je ACL's. Gebruik je Mullvad VPN, pas dan de table-52-regel uit [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) `[EN]` toe. |
+| `tailscale status` toont verbonden, maar `ping` faalt | Firewall blokkeert rechtstreeks UDP (`41641`). | Laat uitgaand UDP toe; Tailscale schakelt automatisch terug naar een **DERP-relay** (Tailscales versleutelde relayserver) als rechtstreeks verkeer geblokkeerd is. |
 | De MagicDNS-naam `studybox` werkt niet | MagicDNS staat uit of de DNS-cache is nog niet ververst. | Gebruik rechtstreeks het `100.x.y.z`-IP-adres, of zet MagicDNS aan in je Tailscale-console. |
 | Tailscale valt weg zodra het scherm vergrendelt | Android-batterijoptimalisatie pauzeert de app op de achtergrond. | Zet batterijoptimalisatie voor Tailscale uit in de Android-instellingen. |
-| Tailscale SSH blokkeert gewone SSH-sleutels | Tailscale SSH neemt de login op de `tailscale0`-interface over. | Gebruik `tailscale ssh user@host`, of zet Tailscale SSH uit als je gewone `sshd`-sleutels wilt gebruiken. |
+| Tailscale SSH blokkeert gewone SSH-sleutels | Tailscale SSH neemt de login op de `tailscale0`-interface over. | Gebruik `tailscale ssh user@host`, of zet Tailscale SSH uit als je gewone `sshd`-sleutels wil gebruiken. |
 
 ## Veiligheidsopmerkingen
 
@@ -169,6 +176,6 @@ Wacht een nieuwe node nog op een HTTPS-certificaat, dan kan je tijdelijk HTTP bi
 
 ## Verder lezen
 
-- [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) `[EN]`: los verbroken antwoorden en opstart-races op wanneer Mullvad naast Tailscale draait.
+- [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) `[EN]`: los geblokkeerde antwoorden en opstartproblemen op wanneer Mullvad naast Tailscale draait.
 - [Termux](termux.md): stel SSH-sleutels en mobiele keepalives in op Android.
 - [Veiligheidsgrenzen](../safety/boundaries.md): heldere afspraken over wat op je gsm hoort en wat op je laptop blijft.

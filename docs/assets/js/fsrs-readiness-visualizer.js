@@ -430,63 +430,63 @@
       skillStatus = "pending";
       score = 0;
       reason = "No graded evidence recorded yet. Reading notes never counts as readiness.";
-      selectorRule = "Rule 5 · Focused Retrieval / Baseline Diagnostic";
+      selectorRule = "Focused Retrieval / Baseline Diagnostic";
     } else if (lastWasLapse) {
       tier = "blocked";
       skillStatus = "weak";
       score = Math.min(30, Math.max(15, Math.round(rNow * 30)));
       reason = "Unresolved lapse on Day " + formatDay(latest.day) + " (Again). StudyState clamps readiness <= 30 until repaired by fresh spaced recall.";
-      selectorRule = "Rule 1 · Due/Overdue FSRS Remediation Review";
+      selectorRule = "Due/Overdue FSRS Remediation Review";
     } else if (overrideCount > 0 && (dueStatus === "due" || dueStatus === "overdue")) {
       tier = "blocked";
       skillStatus = "weak";
       score = 35;
       reason = "Due review skipped (" + overrideCount + " override" + (overrideCount > 1 ? "s" : "") + " logged). StudyState logs the override and refuses to advance readiness.";
-      selectorRule = "Rule 1 · Overridden Due Review (Debt Open)";
+      selectorRule = "Overridden Due Review (Debt Open)";
     } else if (dueStatus === "overdue" && rNow < Math.max(0.55, desiredRetention - 0.2)) {
       tier = "blocked";
       skillStatus = "weak";
       score = Math.min(35, Math.max(20, Math.round(rNow * 50)));
       reason = "Overdue & stale: estimated R(now) fell to " + Math.round(rNow * 100) + "% past due Day " + formatDay(latest.dueDay) + ". Re-verify before trusting readiness.";
-      selectorRule = "Rule 1 · Overdue FSRS Review (Highest Priority)";
+      selectorRule = "Overdue FSRS Review (Highest Priority)";
     } else if (totalCorrect < 2) {
       tier = "fragile";
       skillStatus = "practiced";
       score = 55;
       reason = "Capped at practiced (55/100): 1 correct answer NEVER proves mastery — StudyState requires >= 2 distinct, varied evidence items for confirmed.";
       selectorRule = dueStatus === "scheduled"
-        ? "Rule 4 · Varied Mode Transfer Check (avoid single-item false green)"
-        : "Rule 1 · Due FSRS Review First";
+        ? "Varied Mode Transfer Check (avoid single-item false green)"
+        : "Due FSRS Review First";
     } else if (modeCount < 2) {
       tier = "fragile";
       skillStatus = "practiced";
       score = 55;
       reason = "Single-mode evidence only (recall). StudyState caps readiness at 55 until demonstrated across >= 2 activity modes (e.g. scenario / troubleshoot).";
       selectorRule = dueStatus === "scheduled"
-        ? "Rule 3/4 · Switch Review Mode (Scenario / Explain-Back)"
-        : "Rule 1 · Due FSRS Review in New Mode";
+        ? "Switch Review Mode (Scenario / Explain-Back)"
+        : "Due FSRS Review in New Mode";
     } else if (spanDays < 3) {
       tier = "fragile";
       skillStatus = "practiced";
       score = 52;
       reason = "Crammed within " + formatDay(spanDays) + "d (short-term memory only; S = " + latest.stability.toFixed(1) + "d). Multi-day spacing required before trusting readiness.";
       selectorRule = dueStatus === "scheduled"
-        ? "Rule 5 · Wait for Multi-Day Spaced Retrieval (Day " + formatDay(latest.dueDay) + ")"
-        : "Rule 1 · Due Spaced Retrieval";
+        ? "Wait for Multi-Day Spaced Retrieval (Day " + formatDay(latest.dueDay) + ")"
+        : "Due Spaced Retrieval";
     } else if (latest.lapses > 0 && cleanStreak < 2) {
       tier = "fragile";
       skillStatus = "practiced";
       score = 55;
       reason = "Recent lapse recovery in progress (" + cleanStreak + "/2 clean spaced recalls since lapse). One recovery pass stays at practiced.";
       selectorRule = dueStatus === "scheduled"
-        ? "Rule 1/4 · Confirm Post-Lapse Retention on Day " + formatDay(latest.dueDay)
-        : "Rule 1 · Due Post-Lapse Confirmation Review";
+        ? "Confirm Post-Lapse Retention on Day " + formatDay(latest.dueDay)
+        : "Due Post-Lapse Confirmation Review";
     } else if (dueStatus === "overdue" || rNow < desiredRetention - 0.12) {
       tier = "fragile";
       skillStatus = "practiced";
       score = Math.min(58, Math.max(42, Math.round(rNow * 68)));
       reason = "Overdue at Day " + formatDay(nowDay) + " (due Day " + formatDay(latest.dueDay) + ", R(now) = " + Math.round(rNow * 100) + "%). Complete due review to restore readiness.";
-      selectorRule = "Rule 1 · Overdue FSRS Review Before New Material";
+      selectorRule = "Overdue FSRS Review Before New Material";
     } else if (
       snapshots.length >= 3 &&
       spanDays >= 14 &&
@@ -501,8 +501,8 @@
       score = Math.min(98, Math.max(88, Math.round(rExam * 90) + bonus));
       reason = "Confirmed across " + snapshots.length + " spaced reviews (" + modeCount + " modes, " + formatDay(spanDays) + "d span). S = " + latest.stability.toFixed(1) + "d keeps Exam-Day R = " + Math.round(rExam * 100) + "% >= " + Math.round(desiredRetention * 100) + "%.";
       selectorRule = dueStatus === "due"
-        ? "Rule 1 · Due Maintenance Review (Day " + formatDay(latest.dueDay) + ")"
-        : "Rule 5 · Maintenance Only — New Material Allowed";
+        ? "Due Maintenance Review (Day " + formatDay(latest.dueDay) + ")"
+        : "Maintenance Only — New Material Allowed";
     } else {
       tier = "progressing";
       var examGap = rExam < desiredRetention;
@@ -514,8 +514,8 @@
         reason = "Progressing well across " + modeCount + " modes (S = " + latest.stability.toFixed(1) + "d), but needs >= 3 spaced reviews over >= 14 days to lock confirmed exam readiness.";
       }
       selectorRule = dueStatus === "due"
-        ? "Rule 1 · Due FSRS Review Today"
-        : "Rule 4 · Exam-Style Checkpoint / Scheduled Review Day " + formatDay(latest.dueDay);
+        ? "Due FSRS Review Today"
+        : "Exam-Style Checkpoint / Scheduled Review Day " + formatDay(latest.dueDay);
     }
 
     var falseGreenRisk = naive.tier === "exam-ready" && tier !== "exam-ready";
@@ -1060,7 +1060,7 @@
           svg.appendChild(svgEl("text", {
             x: ox + 6, y: padT + plotH - 8,
             class: "fs-svg-pill-text fs-svg-pill-text--red"
-          }, "OVERDUE ZONE"));
+          }, "OVERDUE (30d StudyState cap)"));
         }
       }
     }
@@ -1312,10 +1312,13 @@
       exportJsonBtn: root.querySelector("#fs-export-json"),
       toolbarStatus: root.querySelector("#fs-toolbar-status"),
       duelPanel: root.querySelector("#fs-duel-panel"),
+      singlePanel: root.querySelector("#fs-single-panel"),
       duelCount: root.querySelector("#fs-duel-count"),
       duelCountVal: root.querySelector("#fs-duel-count-val"),
       duelExam: root.querySelector("#fs-duel-exam"),
       duelExamVal: root.querySelector("#fs-duel-exam-val"),
+      duelRet: root.querySelector("#fs-duel-ret"),
+      duelRetVal: root.querySelector("#fs-duel-ret-val"),
       duelProfile: root.querySelector("#fs-duel-profile"),
       duelSvg: root.querySelector("#fs-duel-svg"),
       duelExamR: root.querySelector("#fs-duel-exam-r"),
@@ -1420,6 +1423,9 @@
       for (var mt = 0; mt < modeTabs.length; mt++) {
         modeTabs[mt].setAttribute("aria-selected", modeTabs[mt].getAttribute("data-mode") === state.viewMode ? "true" : "false");
       }
+      if (els.singlePanel) {
+        els.singlePanel.hidden = state.viewMode !== "single";
+      }
       if (els.duelPanel) {
         els.duelPanel.hidden = state.viewMode !== "duel";
         var duel = runScheduleDuel({
@@ -1433,6 +1439,8 @@
         if (els.duelCountVal) els.duelCountVal.textContent = duel.reviewCount + " reviews";
         if (els.duelExam) els.duelExam.value = String(duel.examDay);
         if (els.duelExamVal) els.duelExamVal.textContent = "Day " + duel.examDay;
+        if (els.duelRet) els.duelRet.value = String(Math.round(state.desiredRetention * 100));
+        if (els.duelRetVal) els.duelRetVal.textContent = Math.round(state.desiredRetention * 100) + "%";
         if (els.duelProfile) els.duelProfile.value = duel.profile;
         if (els.duelExamR) {
           els.duelExamR.textContent = formatPct(duel.spaced.examR) + " vs " + formatPct(duel.cram.examR);
@@ -1446,7 +1454,7 @@
         if (els.duelStab) {
           els.duelStab.textContent = duel.spaced.stability.toFixed(1) + "d vs " + duel.cram.stability.toFixed(1) + "d";
           var sRatio = duel.cram.stability > 0 ? (duel.spaced.stability / duel.cram.stability).toFixed(1) : "—";
-          els.duelStabSub.textContent = sRatio + "x longer 90% memory half-window";
+          els.duelStabSub.textContent = sRatio + "x longer 90%-retention window";
         }
         if (els.duelWork) {
           els.duelWork.textContent = duel.reviewCount + " = " + duel.reviewCount + " reviews";
@@ -1495,9 +1503,9 @@
         els.kpiDifficulty.textContent = latest.difficulty.toFixed(2) + " / 10";
         els.kpiDifficultySub.textContent = latest.difficulty >= 7 ? "Hard item (slow S growth)" : (latest.difficulty <= 4.5 ? "Easy item (fast S growth)" : "Moderate item difficulty");
 
-        els.kpiNextDue.textContent = "Day " + formatDay(latest.optimalDueDay);
+        els.kpiNextDue.textContent = "Day " + formatDay(latest.dueDay);
         var optNote = latest.uncapped_interval_days > DEFAULT_MAX_INTERVAL_DAYS
-          ? "Optimal +" + latest.uncapped_interval_days + "d (StudyState 30d cap -> D" + formatDay(latest.dueDay) + ")"
+          ? "30d StudyState cap (+" + latest.interval_days + "d) · Uncapped FSRS optimal: Day " + formatDay(latest.optimalDueDay)
           : "Interval +" + latest.interval_days + "d at " + Math.round(state.desiredRetention * 100) + "% target";
         els.kpiNextDueSub.textContent = optNote;
 
@@ -1686,6 +1694,12 @@
     if (els.duelExam) {
       els.duelExam.addEventListener("input", function () {
         state.duelExamDay = Number(els.duelExam.value);
+        render();
+      });
+    }
+    if (els.duelRet) {
+      els.duelRet.addEventListener("input", function () {
+        state.desiredRetention = Number(els.duelRet.value) / 100;
         render();
       });
     }

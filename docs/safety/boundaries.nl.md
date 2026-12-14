@@ -1,6 +1,6 @@
 ---
 title: "Veiligheidsgrenzen: echte limieten vs. schijnveiligheid"
-description: Onderscheid de zes echte veiligheidsgrenzen voor elke AI-codingagent van ongevraagde dry-run-schakelaars, verzonnen daglimieten en goedkeuringstheater.
+description: Onderscheid de zes echte veiligheidsgrenzen voor elke AI-codingagent van ongevraagde dry-run-schakelaars, verzonnen daglimieten en ongevraagde toestemmingsvragen.
 lang: nl
 translation_key: safety-boundaries
 ---
@@ -24,12 +24,12 @@ Scheid vaste veiligheidsgrenzen scherp van verzonnen frictie:
 
 | Echte harde limieten (altijd handhaven) | Schijnveiligheid (direct schrappen) |
 | :--- | :--- |
-| **1. Geheimen:** Print, commit, plak of deel nooit API-sleutels, tokens of privésleutels. | **Ongevraagde dry-run-standaarden:** Alleen-voorbereiden-modi wanneer je expliciet vroeg om iets werkend op te leveren. |
+| **1. Geheimen:** Print, commit, plak of deel nooit API-sleutels, tokens of privésleutels. | **Ongevraagde dry-run-standaarden:** Modi die enkel voorbereiden zonder iets uit te voeren wanneer je expliciet vroeg om iets werkend op te leveren. |
 | **2. Live desktop:** Automatiseer of kaap nooit je fysieke scherm; isoleer GUI-agents in een headless desktop. | **Verzonnen daglimieten:** Willekeurige tellers ("max 6 runs/dag") in plaats van echte quotavensters uit te lezen. |
-| **3. Uitgaande of onomkeerbare externe acties:** Verstuur geen mails, publiceer niets, betaal niets en push niet zonder expliciet akkoord. | **Goedkeuringstheater:** Vragen `"Zal ik het aanzetten?"` of een bevestigingsstap zetten op lokale, omkeerbare aanpassingen. |
+| **3. Uitgaande of onomkeerbare externe acties:** Verstuur geen mails, publiceer niets, betaal niets en push niet zonder expliciet akkoord. | **Ongevraagde toestemmingsvragen:** Vragen `"Zal ik het aanzetten?"` of een bevestigingsstap zetten op lokale, omkeerbare aanpassingen. |
 | **4. Werk-, student- en persoonsgegevens (GDPR):** Zet nooit werkaccounts, leerlinggegevens of klantdata in commits, logs of externe modellen. | **Ongevraagde netwerk-sandboxes:** Tools blokkeren die je eigen shellsessie normaal gewoon mag draaien. |
 | **5. MFA- en inlogpagina's:** Automatiseer of typ nooit in SSO- of MFA-schermen; stop en laat de gebruiker zelf inloggen. | **Onnodige terughoudendheid:** Weigeren om bestanden in de actieve projectrepo te bewerken terwijl de opdracht dat al toestaat. |
-| **6. Back-ups en gelijktijdige sessies:** Maak eerst een back-up (of voorvertoning) voor destructieve deletes, en wis nooit ongecommitte wijzigingen van andere agents. | **Zelfverklaarde "groene" testen:** `"Klaar"` melden na het wegmocken van een kapotte stap in plaats van de echte check te draaien. |
+| **6. Back-ups en gelijktijdige sessies:** Maak eerst een back-up (of voorvertoning) voor destructieve deletes, en wis nooit ongecommitte wijzigingen van andere agents. | **Zelfverklaarde "groene" testen:** `"Klaar"` melden nadat een kapotte stap met een mock is omzeild in plaats van de echte check te draaien. |
 
 ```mermaid
 flowchart TD
@@ -37,7 +37,7 @@ flowchart TD
     B -- "Ja" --> C["HARDE STOP: Blokkeer of vraag<br/>expliciete actie/back-up van mens"]
     B -- "Nee" --> D{"Lokaal en omkeerbaar binnen<br/>de actieve projectrepo?"}
     D -- "Ja" --> E["Direct uitvoeren en verifiëren<br/>met echte bestanden/tests"]
-    D -- "Nee (systeemwijd / onbekend pakket)" --> F["Eerst voorvertoning (--dry-run / -print),<br/>bereik controleren, dan draaien"]
+    D -- "Nee (systeembreed / onbekend pakket)" --> F["Eerst voorvertoning (--dry-run / -print),<br/>bereik controleren, dan draaien"]
 ```
 
 ### Hoe de zes limieten in de praktijk werken
@@ -47,7 +47,7 @@ flowchart TD
 3. **Niets verlaat je machine ongevraagd onder jouw naam.** Agents mogen lokaal berichten opstellen, exports opschonen en commits voorbereiden. Mailen, pushen naar publieke remotes, betalen of publiceren gebeurt pas na jouw akkoord.
 4. **Werk- en persoonsgegevens lekken niet over grenzen heen.** Houd werkaccounts, leerlingresultaten, klantnamen en GDPR-data buiten gedeelde logs, publieke repo's en niet-goedgekeurde modellen.
 5. **Authenticatie blijft mensenwerk.** Verloopt een sessie en verschijnt er een SSO- of MFA-scherm, dan stopt de tool netjes zodat jij zelf kan aanmelden.
-6. **Onomkeerbare acties krijgen eerst een vangnet.** Bekijk te verwijderen bestanden vooraf, maak een back-up voor geschiedenis-herschrijvingen of databasemigraties en check `git status` zodat je werk van een andere sessie niet overschrijft.
+6. **Onomkeerbare acties krijgen eerst een vangnet.** Bekijk te verwijderen bestanden vooraf, maak een back-up voordat je Git-geschiedenis herschrijft of een database migreert, en check `git status` zodat je werk van een andere sessie niet overschrijft.
 
 ## Praktische vangnet-commando's
 
@@ -83,7 +83,7 @@ git push --force-with-lease
 
 ## Verder lezen
 
-- [Secret Hygiene & Exports](secret-hygiene-and-exports.md) `[EN]`: orphan-root exports, `gitleaks`-controles en metadata opschonen.
+- [Secret Hygiene & Exports](secret-hygiene-and-exports.md) `[EN]`: schone exports met één startcommit zonder oude geschiedenis, `gitleaks`-controles en metadata opschonen.
 - [Headless Hyprland Desktop for GUI Agents](headless-agent-desktop.md) `[EN]`: GUI-agents isoleren buiten je fysieke schermen.
 - [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) `[EN]`: praktijkvoorbeelden van schijnveiligheid, vastlopers en valse "klaar"-claims.
 - [Bewust delegeren](../essays/conscious-delegation.md): beslissen wat je wel of niet uitbesteedt.

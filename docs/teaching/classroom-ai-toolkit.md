@@ -26,7 +26,7 @@ An educator playbook of ready-to-use exercises, oral assessments, a six-criterio
   <h4>Short Oral Checks and the Six-Criterion Rubric</h4>
   <p>How do you catch over-delegation in five minutes without turning class into an interrogation? Pair short oral checks with a transparent six-criterion rubric.</p>
   <p>Four oral formats fit normal lab time. The Three-Why Drill takes three to five minutes: pick one decision in submitted work and ask why up to three times. Saying I chose a hash table because it is fast stays on the surface; explaining ten thousand exact user-ID lookups per second where range queries are not needed shows real trade-off grasp.</p>
-  <p>Cold Adaptation transfers an explained principle to a new domain on the spot, like applying subscription pricing logic to a nonprofit clinic. Devils Advocate raises one factual, one logical, and one practical objection to test whether the student concedes real limits honestly. And the Walk-Through traces code or a router config step by step with sudden what-if probes, where saying I am not sure, here is how I would verify it counts as a strong answer.</p>
+  <p>Cold Adaptation transfers an explained principle to a new domain on the spot, like applying subscription pricing logic to a nonprofit clinic. Devil&#x27;s Advocate raises one factual, one logical, and one practical objection to test whether the student concedes real limits honestly. And the Walk-Through traces code or a router config step by step with sudden what-if probes, where saying I am not sure, here is how I would verify it counts as a strong answer.</p>
   <p>Grade AI-permitted work on six criteria scored one to four: Understanding, Defense, and Critical Evaluation at twenty percent each, Transfer and Metacognition at fifteen percent each, and Original Contribution at ten percent. Schedule this through a Process Portfolio across the term, or a Two-Stage Exam splitting credit fifty-fifty between an AI-permitted take-home project and a closed-book oral defense.</p>
   <p>Takeaway: five minutes of structured follow-up questions reveals more real learning than a ten-page take-home essay.</p>
   <h4>Choosing an AI Policy and Running Week One</h4>
@@ -163,7 +163,7 @@ AI handles replication and synthesis well. It cannot perform genuine transfer un
 2. Test core reasoning only: explaining concepts, solving canonical problems, deriving from first principles, and making trade-off calls. Skip trivia lookups and formatting drills.
 3. After collecting the manual work, let students compare their work with an AI solution and write a 200-word reflection on the differences.
 
-**Watch for:** Large gaps between AI-assisted homework and manual performance, which reveal accumulated cognitive debt early enough to fix.
+**Watch for:** Large gaps between AI-assisted homework and manual performance, which reveal accumulated **cognitive debt** (the gap between what a student can ship with AI and what they actually understand independently) early enough to fix.
 
 ---
 
@@ -244,7 +244,7 @@ Use this rubric on any assignment where AI assistance is permitted. Score each c
 
 ## Peer-Teaching Prompt Cards (25-Minute Format)
 
-Run a 25-minute classroom loop: 2 min pairing, 5 min no-AI prep, 8 min Round 1, 1 min swap, 8 min Round 2, 1 min written takeaway ("I understood ___ better after teaching it").
+A faster, **25-minute closed-book variant of Exercise #4 (Teach the Back Row)** with no-AI prep: 2 min pairing, 5 min no-AI prep, 8 min Round 1, 1 min swap, 8 min Round 2, 1 min written takeaway ("I understood ___ better after teaching it").
 
 **Prompts for the student teaching:**
 
@@ -309,7 +309,7 @@ Copy and adapt the level that fits your institution and course load.
 >
 > **Disclosure box:** Used AI for `[ ] Ideas  [ ] Research  [ ] Drafting  [ ] Code  [ ] Grammar  [ ] None`. Completed without AI: `[ ] Analysis  [ ] Verification  [ ] Conclusions  [ ] Defense`.
 >
-> **Consequences:** First minor omission: redo plus review meeting. AI use on a Red-Light task: zero plus integrity report. Repeat violation: course failure and formal referral. When unsure, ask before submitting.
+> **Consequences:** First minor omission: redo plus review meeting. AI use on a "No AI" task: zero plus integrity report. Repeat violation: course failure and formal referral. When unsure, ask before submitting.
 
 *Trade-off:* Stands up cleanly to formal committee review, with slightly more grading overhead.
 
@@ -339,9 +339,9 @@ Two grading structures work well alongside these exercises:
 |------|-------------------|------|---------------|
 | Test real comprehension | Explain It Three Ways | 15–25 min | Study only |
 | Test structural understanding | Variable Swap | 20–30 min | Base only |
-| Build verification habits | Critique & Correct | 20–30 min | Comparison only |
+| Build verification habits | Critique & Correct | 20–30 min | After first pass |
 | Expose hidden gaps fast | Teach the Back Row | 25–35 min | Prep only |
-| Build debugging depth | Failure Autopsy | 25–35 min | After submission |
+| Build debugging depth | Failure Autopsy | 25–35 min | After initial autopsy |
 | Protect manual fluency | Blank Paper Protocol | 45–75 min | None |
 | Build prompting awareness | Prompt Archaeology | 25–35 min | Required |
 | Quick comprehension spot-check | Three-Why Drill | 3–5 min | None |

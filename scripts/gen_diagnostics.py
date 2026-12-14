@@ -66,6 +66,14 @@ def _group_entries(entries: list[dict[str, Any]]) -> OrderedDict[str, list[dict[
     return groups
 
 
+EVIDENCE_LABELS_NL = {
+    "Measured": "Gemeten",
+    "Reproduced": "Gereproduceerd",
+    "Heuristic": "Vuistregel",
+    "Hypothesis": "Hypothese",
+}
+
+
 def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
     groups = _group_entries(entries)
     count = len(entries)
@@ -76,7 +84,7 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
             [
                 "---",
                 "title: Diagnose a Problem",
-                f"description: Symptom-first diagnostic index mapping {count} concrete agent, verification, Linux/ROCm, and teaching failures to their first check and exact field-manual anchor.",
+                f"description: Symptom-first diagnostic index mapping {count} concrete agent, verification, Linux/ROCm, and teaching failures to their first check and exact guide section.",
                 "lang: en",
                 "translation_key: diagnostics-index",
                 "---",
@@ -87,7 +95,7 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "Start from what broke, not from the table of contents. Every row below pairs an observable symptom with the **first deterministic check** to run and links straight to the exact guide section or interactive lab.",
                 "",
-                "Measured and reproduced runs carry an ISO date (`Measured` or `Reproduced`); general practice guidelines are labeled `Heuristic` without a synthetic date.",
+                "Measured and reproduced runs carry the date they were recorded (`Measured` or `Reproduced`); general practice guidelines are labeled `Heuristic`.",
                 "",
                 "---",
                 "",
@@ -110,7 +118,7 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "Vertrek vanuit wat stukloopt, niet vanuit een inhoudstafel. Elke rij koppelt een waarneembaar symptoom aan de **eerste controle** en linkt rechtstreeks naar de juiste sectie of het interactieve lab.",
                 "",
-                "Gemeten en gereproduceerde incidenten dragen een datum (`Measured` of `Reproduced`); algemene vuistregels krijgen het label `Heuristic` zonder kunstmatige datum.",
+                "Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld (`Gemeten` of `Gereproduceerd`); algemene praktijkregels krijgen het label `Vuistregel`.",
                 "",
                 "---",
                 "",
@@ -133,12 +141,13 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
             target = str(item["target"]).strip().lstrip("/")
             anchor = str(item["anchor"]).strip().lstrip("#")
             ev_level = str(item["evidence_level"]).strip()
+            ev_label = EVIDENCE_LABELS_NL.get(ev_level, ev_level) if lang == "nl" else ev_level
             ev_date = str(item.get("evidence_date", "") or "").strip()
             href = f"../{target}#{anchor}"
             if ev_date and ev_level in {"Measured", "Reproduced"}:
-                badge = f'<span class="ev-badge ev-{ev_level.lower()}">{ev_level} · {ev_date}</span>'
+                badge = f'<span class="ev-badge ev-{ev_level.lower()}">{ev_label} · {ev_date}</span>'
             else:
-                badge = f'<span class="ev-badge ev-{ev_level.lower()}">{ev_level}</span>'
+                badge = f'<span class="ev-badge ev-{ev_level.lower()}">{ev_label}</span>'
             lines.append(f"| **{symptom}** | {check} | [{dest_label}]({href}) | {badge} |")
         lines.append("")
 

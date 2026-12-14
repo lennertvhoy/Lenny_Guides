@@ -36,7 +36,11 @@ import gen_diagnostics  # noqa: E402
 REPO_ROOT = SCRIPTS_DIR.parent
 DOCS_DIR = REPO_ROOT / "docs"
 
-VALID_EVIDENCE_LEVELS = {"Measured", "Reproduced", "Heuristic", "Hypothesis"}
+VALID_EVIDENCE_LEVELS = {
+    "Measured", "Reproduced", "Heuristic", "Hypothesis",
+    "Gemeten", "Gereproduceerd", "Vuistregel", "Hypothese",
+}
+DATED_EVIDENCE_LEVELS = {"Measured", "Reproduced", "Gemeten", "Gereproduceerd"}
 
 # Patterns for stripping fenced code blocks and inline code when checking prose
 FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
@@ -221,7 +225,7 @@ def check_evidence_badges(md_files: list[Path], errors: list[str]) -> None:
                 date_match = ISO_DATE_RE.search(inner)
                 if not matched_levels:
                     errors.append(f"[badge] {rel}:{line_no}: ev-badge missing valid level: '{inner}'")
-                elif any(lvl in {"Measured", "Reproduced"} for lvl in matched_levels):
+                elif any(lvl in DATED_EVIDENCE_LEVELS for lvl in matched_levels):
                     if not date_match or not is_valid_iso_date(date_match.group(1)):
                         errors.append(
                             f"[badge] {rel}:{line_no}: ev-badge missing valid ISO date (YYYY-MM-DD): '{inner}'"

@@ -13,7 +13,7 @@ This guide documents a repeatable five-step workflow that replaces gut-feel audi
 
 Ordinary site and repository audits fail in three predictable ways:
 
-- **Flat checklists treat every flaw as equal.** A missing `prefers-reduced-motion` rule gets the same visual urgency as an accidental third-party font tracker on a site that promises zero tracking.
+- **Flat checklists treat every flaw as equal.** A missing `prefers-reduced-motion` rule (a CSS media query that respects a visitor's OS setting to turn off animations) gets the same visual urgency as an accidental third-party font tracker on a site that promises zero tracking.
 - **Generic rubrics ignore the author's real goals.** A standard web-agency rubric penalizes inline fonts for adding 300 KiB even when offline single-file portability is a deliberate requirement.
 - **Unweighted averages hide misallocated effort.** A project can score 81/100 overall while over-investing in low-importance polish and under-delivering on core user journeys.
 
@@ -55,10 +55,10 @@ Measure as many dimensions as possible directly against the live site and reposi
 
 - HTTP status, latency, and payload bytes per endpoint
 - Third-party network requests (`fonts.googleapis.com`, analytics beacons, external CDNs)
-- Navigation version markers, link integrity, and inbound-link orphan checks
+- Shared navigation consistency, link integrity, and inbound-link orphan checks
 - Content Security Policy (`CSP`), `skip-to-content`, `prefers-reduced-motion`, and `@media print` checks
 - Same-origin theme persistence across sub-sites (`localStorage` key coverage)
-- Automated prose hygiene checks (jargon leaks, em-dash density, translation calques)
+- Automated prose hygiene checks (jargon leaks, em-dash density, and translation calques, meaning literal word-for-word translations that sound unnatural in the target language)
 
 ### Step 5: Compute alignment and work the 4-quadrant matrix
 
@@ -71,58 +71,60 @@ Given weights `w_i` in `[0.00, 1.00]` and grades `g_i` in `[0.0, 10.0]`:
 
 ```text
 deficit_i = w_i * (1 - g_i / 10)
-gain_to_9.5_i = p_i * max(0, 9.5 - g_i) * 10   # points gained on 0-100 composite
+gain_to_9.5_i = p_i * max(0, 9.5 - g_i) * 10   # points gained on 0-100 composite (9.5/10 = realistic high-craft ceiling)
 ```
 
-Sort descending by `deficit_i` and classify every dimension into four action quadrants (using thresholds `w >= 0.70` and `g >= 8.0`):
+Using `9.5/10` as the target ceiling avoids chasing diminishing returns from 9.5 to 10.0 on already-strong dimensions. Sort descending by `deficit_i` and classify every dimension into four action quadrants (using thresholds `w >= 0.70` and `g >= 8.0`):
 
 | Quadrant | Rule | Action |
 | :--- | :--- | :--- |
 | **Q1: Optimize Now** | `w >= 0.70` and `g < 8.0` | Fix first. Highest real impact per hour spent. |
 | **Q2: Protect** | `w >= 0.70` and `g >= 8.0` | Core strengths. Lock in with CI checks so they never regress. |
 | **Q3: Freeze** | `w < 0.70` and `g >= 8.0` | Already above target. Stop spending cycles polishing these. |
-| **Q4: Deliberate Debt** | `w < 0.70` and `g < 8.0` | Consciously defer until Q1 (and top borderline deficits) are cleared. |
+| **Q4: Defer** | `w < 0.70` and `g < 8.0` | Consciously defer until Q1 (and top borderline deficits) are cleared. |
 
-## Worked example: grading `lennertvhoy.github.io` (2026-12-13)
+## Case study: grading `lennertvhoy.github.io` (2026-12-13 snapshot)
 
-Applying this exact five-step workflow across all seven repositories serving `https://lennertvhoy.github.io/` produced a concrete baseline:
+*Note: This section records a point-in-time baseline and first optimization pass from 2026-12-13. Later that same day, the remaining audio gap was closed when eight chaptered English audio companions shipped across `Lenny_Guides`.*
+
+Applying this five-step workflow across all seven repositories serving `https://lennertvhoy.github.io/` produced the following initial baseline:
 
 - **Dimensions graded:** `50` (raw weight sum `33.86`, mean weight `0.677`)
-- **Unweighted mean:** `80.7 / 100`
+- **Unweighted mean:** `80.7 / 100` (`80.68` unrounded)
 - **Weighted composite:** `82.1 / 100` (`+1.4` points above unweighted, showing past work already favored core priorities)
 - **Weight-grade alignment:** Pearson `r = +0.348`, Spearman `rho = +0.489` (moderate positive alignment, held back by six specific gaps)
 - **Quadrant split:** `1` in Q1 (Optimize Now), `24` in Q2 (Protect), `13` in Q3 (Freeze), `12` in Q4 (Defer)
 
-### Top 6 optimization targets surfaced by the math
+### Top 6 optimization targets surfaced by the baseline math
 
-| Rank | Dimension | Weight | Grade | Deficit | Gain to 9.5 | Concrete finding on live site |
+| Rank | Dimension | Weight | Grade | Deficit | Gain to 9.5 | Concrete finding at baseline |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | 1 | **Audio Reliability** | `0.67` | `2.0` | `0.536` | `+1.48 pts` | `0/10` live pages served audio while new multi-site MP3 companions were still rendering locally. |
-| 2 | **Theme Persistence** | `0.68` | `4.5` | `0.374` | `+1.00 pts` | Only `3/7` surfaces synced `lvh-theme`; switching themes on the Hub reset when entering `Lenny_Guides` or `StatePort-Site`. |
-| 3 | **Zero-Tracking Purity** | `0.80` | `6.2` | `0.304` | `+0.78 pts` | **#1 Q1 bottleneck.** `6/7` surfaces made 0 third-party calls, but `Lenny_Guides` fetched Google Fonts on all 41 pages. |
-| 4 | **Security Posture** | `0.52` | `4.8` | `0.270` | `+0.72 pts` | Only `1/7` surfaces (`StatePort-Site`) shipped a `Content-Security-Policy` meta header. |
-| 5 | **Search Reach** | `0.60` | `5.8` | `0.252` | `+0.66 pts` | Search was split across three separate indexes (Hub JSON, MkDocs search, StatePort filter). |
-| 6 | **Orphan Rate** | `0.55` | `6.0` | `0.220` | `+0.57 pts` | One live sub-site (`/sumi-cosmos/`) had zero inbound links from the Hub or navigation. |
+| 2 | **Theme Persistence** | `0.68` | `4.5` | `0.374` | `+1.00 pts` | Only `3/7` sub-sites synced a shared `localStorage` theme key; switching themes on the homepage reset when entering `Lenny_Guides` or the tool directory sub-site. |
+| 3 | **Zero-Tracking Purity** | `0.80` | `6.2` | `0.304` | `+0.78 pts` | **#1 Q1 bottleneck.** `6/7` sub-sites made 0 third-party calls, but `Lenny_Guides` fetched Google Fonts on all 41 pages. |
+| 4 | **Security Posture** | `0.52` | `4.8` | `0.270` | `+0.72 pts` | Only `1/7` sub-sites shipped a `Content-Security-Policy` meta header. |
+| 5 | **Search Reach** | `0.60` | `5.8` | `0.252` | `+0.66 pts` | Search was split across three separate indexes (homepage JSON, MkDocs search, and a separate tool filter). |
+| 6 | **Orphan Rate** | `0.55` | `6.0` | `0.220` | `+0.57 pts` | One standalone interactive sub-site had zero inbound links from the homepage or navigation. |
 
-Fixing just those top six items raises the weighted composite by **+5.2 points** and pushes weight-grade alignment above `r = +0.60`.
+Fixing just those top six items was projected to raise the weighted composite by **+5.2 points** and push weight-grade alignment above `r = +0.60`.
 
-### Measured delta after Wave 1 optimization (2026-12-13)
+### Measured delta after the first optimization pass (2026-12-13)
 
-After running a parallel optimization wave across six repositories (guided by an isolated architecture review and verified in headless Chromium across all seven live surfaces), five of the top six gaps plus four quick wins shipped live:
+After running a parallel first optimization pass across six repositories (guided by an isolated architecture review and verified in headless Chromium across all seven live sub-sites), five of the top six gaps plus four quick wins shipped live (publishing this grading guide itself brought `Lenny_Guides` from 41 to 42 pages):
 
-| Metric | Baseline | After Wave 1 | Delta |
-| :--- | :---: | :---: | :---: |
+| Metric | Baseline | After first pass | Delta |
+| :--- | :---: | :---: | :--- |
 | **Weighted composite** | `82.1 / 100` | **`86.4 / 100`** | **`+4.3 pts`** |
-| **Unweighted mean** | `80.7 / 100` | **`85.7 / 100`** | **`+5.1 pts`** |
+| **Unweighted mean** | `80.7 / 100` | **`85.7 / 100`** | **`+5.0 pts`** (`+5.1` unrounded) |
 | **Q1 (Optimize Now: `w >= 0.70, g < 8.0`)** | `1` | **`0`** | **Cleared (`25/25` high-weight dims >= 8.2)** |
-| **Zero-Tracking Purity (`w = 0.80`)** | `6.2` | **`9.6`** | `7/7` surfaces make 0 third-party requests (Google Fonts removed, Mermaid vendored locally) |
-| **Theme Persistence (`w = 0.68`)** | `4.5` | **`8.8`** | `5/5` themeable surfaces sync `lvh-theme` pre-paint and across tabs (including MkDocs Material bridge) |
-| **Security Posture (`w = 0.52`)** | `4.8` | **`9.2`** | `7/7` surfaces ship `<meta>` CSP with SHA-256 script hashes (0 `unsafe-inline` scripts) |
-| **Search Reach (`w = 0.60`)** | `5.8` | **`8.6`** | Hub `⌘K` lazily federates all 42 `Lenny_Guides` pages (197 indexed entries, 1 memoized fetch) |
-| **Orphan Rate (`w = 0.55`)** | `6.0` | **`9.0`** | `0/7` orphaned sub-sites (`/sumi-cosmos/` linked from Hub footer, `⌘K`, and `llms.txt` + `CreativeWork` JSON-LD) |
-| **Keyboard Usability (`w = 0.54`)** | `7.0` | **`8.8`** | `7/7` surfaces ship accessible first-focusable skip-to-content links |
+| **Zero-Tracking Purity (`w = 0.80`)** | `6.2` | **`9.6`** | `7/7` sub-sites made 0 third-party requests (Google Fonts removed, Mermaid vendored locally) |
+| **Theme Persistence (`w = 0.68`)** | `4.5` | **`8.8`** | `5/5` themeable sub-sites synced a shared `localStorage` theme key pre-paint and across tabs |
+| **Security Posture (`w = 0.52`)** | `4.8` | **`9.2`** | `7/7` sub-sites shipped `<meta>` CSP with SHA-256 script hashes (0 `unsafe-inline` scripts) |
+| **Search Reach (`w = 0.60`)** | `5.8` | **`8.6`** | Homepage `⌘K` search lazily federated all 42 `Lenny_Guides` pages (197 indexed entries, one cached fetch per browser session) |
+| **Orphan Rate (`w = 0.55`)** | `6.0` | **`9.0`** | `0/7` orphaned sub-sites (the standalone sub-site was linked from the homepage footer, `⌘K` search, `llms.txt`, and structured JSON-LD metadata) |
+| **Keyboard Usability (`w = 0.54`)** | `7.0` | **`8.8`** | `7/7` sub-sites shipped accessible first-focusable skip-to-content links |
 
-**Note on Pearson `r` after convergence:** After Wave 1, Pearson `r` moved from `+0.348` to `+0.205` even though every single high-weight dimension is now `>= 8.2/10`. That is a classic range-restriction effect: once 49 of 50 dimensions cluster in a narrow high band (`7.2` to `9.6`), a single unshipped outlier (`Audio Reliability`, `w = 0.67, g = 2.0`, still rendering in a separate pass) dominates the correlation variance. Once Q1 hits zero, track **maximum remaining deficit** (`max(deficit_i)`) rather than raw correlation alone.
+**Note on Pearson `r` after convergence:** After that first pass, Pearson `r` moved from `+0.348` to `+0.205` even though every single high-weight dimension sat at `>= 8.2/10`. That is a classic range-restriction effect: once 49 of 50 dimensions clustered in a narrow high band (`7.2` to `9.6`), the single unshipped outlier (`Audio Reliability`, `w = 0.67, g = 2.0`, whose eight English audio companions shipped later that same day) dominated the correlation variance. Once Q1 hits zero, track **maximum remaining deficit** (`max(deficit_i)`) rather than raw correlation alone.
 
 ### What the math told us to stop polishing (Q3 Freeze)
 
@@ -188,12 +190,32 @@ Several dimensions were already scoring `8.5` to `9.6` despite moderate weights 
 
 ## Copy-pasteable scorer (Python standard library only)
 
-Save your dimensions in `dimensions.json` as a list of `{"name": "...", "weight": 0.80, "grade": 6.2}` entries, then run this script to compute the weighted score, Pearson alignment, and top leverage queue:
+Save your dimensions in `dimensions.json` as a list of `{"name": "...", "weight": 0.80, "grade": 6.2}` entries, then run this script to compute the weighted score, Pearson `r` and Spearman `rho` alignment, and top leverage queue:
 
 ```python
 #!/usr/bin/env python3
 import json, math, sys
 from pathlib import Path
+
+def rank_avg(values: list[float]) -> list[float]:
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    ranks = [0.0] * len(values)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        avg_rank = (i + j) / 2.0 + 1.0
+        for k in range(i, j + 1):
+            ranks[order[k]] = avg_rank
+        i = j + 1
+    return ranks
+
+def pearson(xs: list[float], ys: list[float]) -> float:
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    denom = math.sqrt(sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys))
+    return cov / denom if denom else 0.0
 
 rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 w_sum = sum(r["weight"] for r in rows)
@@ -202,13 +224,13 @@ grades = [r["grade"] for r in rows]
 
 weighted_100 = 10.0 * sum(r["weight"] * r["grade"] for r in rows) / w_sum
 unweighted_100 = 10.0 * sum(grades) / len(grades)
+pearson_r = pearson(weights, grades)
+spearman_rho = pearson(rank_avg(weights), rank_avg(grades))
 
-mw, mg = sum(weights) / len(weights), sum(grades) / len(grades)
-cov = sum((w - mw) * (g - mg) for w, g in zip(weights, grades))
-denom = math.sqrt(sum((w - mw) ** 2 for w in weights) * sum((g - mg) ** 2 for g in grades))
-pearson_r = cov / denom if denom else 0.0
-
-print(f"Unweighted: {unweighted_100:.1f}/100 | Weighted: {weighted_100:.1f}/100 | Alignment r: {pearson_r:+.3f}")
+print(
+    f"Unweighted: {unweighted_100:.1f}/100 | Weighted: {weighted_100:.1f}/100 | "
+    f"Pearson r: {pearson_r:+.3f} | Spearman rho: {spearman_rho:+.3f}"
+)
 print("\nTop optimization targets (deficit = weight * (1 - grade/10)):")
 ranked = sorted(rows, key=lambda r: -(r["weight"] * (1.0 - r["grade"] / 10.0)))
 for r in ranked[:10]:

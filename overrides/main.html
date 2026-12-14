@@ -43,6 +43,19 @@
   {%- set nl_url = site_base ~ '/nl/' ~ en_rel -%}
   {%- set is_home = (page.is_homepage if page and page.is_homepage is defined else false) or raw_url in ['', 'nl/', 'index.html', 'nl/index.html'] -%}
   {%- set src_path = (page.file.src_path if page and page.file is defined and page.file and page.file.src_path is defined else '') -%}
+  {%- set native_nl_rels = [
+    '', 'index.html',
+    'diagnostics/',
+    'essays/conscious-delegation/',
+    'getting-started/student-setup/',
+    'guides/tailscale/',
+    'guides/termux/',
+    'interactive/',
+    'safety/boundaries/',
+    'workflows/projectstate/',
+    'workflows/studystate/'
+  ] -%}
+  {%- set has_native_nl = src_path.endswith('.nl.md') or (en_rel in native_nl_rels) -%}
   {%- set is_nl_fallback = (locale == 'nl') and (src_path != '') and (not src_path.endswith('.nl.md')) -%}
   {%- set canonical_url = en_url if is_nl_fallback else (page.canonical_url if page and page.canonical_url else (nl_url if locale == 'nl' else en_url)) -%}
   {%- set page_meta = (page.meta if page and page.meta is defined and page.meta else {}) -%}
@@ -72,7 +85,9 @@
   <link rel="canonical" href="{{ canonical_url | e }}">
   {% endif %}
   <link rel="alternate" hreflang="en" href="{{ en_url | e }}">
+  {% if has_native_nl %}
   <link rel="alternate" hreflang="nl" href="{{ nl_url | e }}">
+  {% endif %}
   <link rel="alternate" hreflang="x-default" href="{{ en_url | e }}">
   <link rel="alternate" type="application/atom+xml" title="{{ (config.site_name or 'Lenny Guides') | e }} — Feed" href="{{ site_base | e }}/feed.xml">
   <link rel="alternate" type="application/atom+xml" title="Lennert Van Hoyweghen — Feed" href="https://lennertvhoy.github.io/feed.xml">
@@ -158,7 +173,7 @@
 {%- set eco_sections = [
   ('guides', 'Gidsen' if eco_is_nl else 'Guides', 'EN & NL', 'AI agents, Linux, troubleshooting & teaching' if not eco_is_nl else 'AI-agents, Linux, probleemoplossing & onderwijs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/'),
   ('labs', 'Interactieve labs' if eco_is_nl else 'Interactive Labs', '4 Tools', '4 browser-native engineering simulators' if not eco_is_nl else '4 interactieve browserlabs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
-  ('tools', 'Tools', 'Open Source', 'Open-source templates, utilities & StatePort' if not eco_is_nl else 'Open-source templates, utilities & StatePort', 'https://lennertvhoy.github.io/#tools')
+  ('tools', 'Tools', 'Open Source', 'Open-source templates, Linux utilities & local tools' if not eco_is_nl else 'Open-source templates, Linux-utilities & lokale tools', 'https://lennertvhoy.github.io/#tools')
 ] -%}
 {%- set eco_active_label = '' -%}
 {%- set eco_active_url = 'https://lennertvhoy.github.io/' -%}
@@ -207,8 +222,8 @@
           <span class="lvh-eco-shortcuts-label">{{ 'Snelkoppelingen:' if eco_is_nl else 'Quick links:' }}</span>
           <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents</a>
           <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/field-notes/tor-routed-agent/">Tor-Routed Agent</a>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">{{ 'Probleem diagnosticeren' if eco_is_nl else 'Diagnose a Problem' }}</a>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/nl/">Nederlands</a>
+          <a class="lvh-eco-shortcut" href="{{ 'https://lennertvhoy.github.io/Lenny_Guides/nl/diagnostics/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/diagnostics/' }}">{{ 'Probleem diagnosticeren' if eco_is_nl else 'Diagnose a Problem' }}</a>
+          <a class="lvh-eco-shortcut" href="{{ 'https://lennertvhoy.github.io/Lenny_Guides/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/nl/' }}">{{ 'English' if eco_is_nl else 'Nederlands' }}</a>
           <a class="lvh-eco-shortcut" href="https://github.com/lennertvhoy">GitHub</a>
         </div>
       </div>
@@ -232,7 +247,7 @@
 {%- set eco_sections = [
   ('guides', 'Gidsen' if eco_is_nl else 'Guides', 'AI agents, Linux, troubleshooting & teaching' if not eco_is_nl else 'AI-agents, Linux, probleemoplossing & onderwijs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/'),
   ('labs', 'Interactieve labs' if eco_is_nl else 'Interactive Labs', '4 browser-native engineering simulators' if not eco_is_nl else '4 interactieve browserlabs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
-  ('tools', 'Tools', 'Open-source templates, utilities & StatePort' if not eco_is_nl else 'Open-source templates, utilities & StatePort', 'https://lennertvhoy.github.io/#tools')
+  ('tools', 'Tools', 'Open-source templates, Linux utilities & local tools' if not eco_is_nl else 'Open-source templates, Linux-utilities & lokale tools', 'https://lennertvhoy.github.io/#tools')
 ] -%}
 <!-- lvh-ecosystem-footer:start -->
 <section class="lvh-eco-footer" aria-label="Site directory" data-lvh-nav-version="2026-12-13.2" data-lvh-active="{{ eco_active }}">
@@ -243,7 +258,7 @@
         <a href="https://lennertvhoy.github.io/">{{ 'Overzicht' if eco_is_nl else 'Hub Home' }}</a>
         <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents</a>
         <a href="https://lennertvhoy.github.io/field-notes/tor-routed-agent/">Tor-Routed Agent</a>
-        <a href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">{{ 'Probleem diagnosticeren' if eco_is_nl else 'Diagnose a Problem' }}</a>
+        <a href="{{ 'https://lennertvhoy.github.io/Lenny_Guides/nl/diagnostics/' if eco_is_nl else 'https://lennertvhoy.github.io/Lenny_Guides/diagnostics/' }}">{{ 'Probleem diagnosticeren' if eco_is_nl else 'Diagnose a Problem' }}</a>
         <a href="https://github.com/lennertvhoy">GitHub</a>
       </div>
     </div>

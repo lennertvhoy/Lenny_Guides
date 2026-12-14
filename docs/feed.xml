@@ -20,6 +20,14 @@
   </entry>
 
   <entry>
+    <title>Weighted Dimension Grading &amp; Alignment Optimization</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/workflows/weighted-dimension-grading/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/workflows/weighted-dimension-grading/</id>
+    <updated>2026-12-13T15:00:00Z</updated>
+    <summary>A five-step quality-alignment workflow for defining measurable project dimensions, deriving 0.00-to-1.00 importance weights from real goals, grading from automated probes, and prioritizing high-leverage gaps with a Python standard-library scorer.</summary>
+  </entry>
+
+  <entry>
     <title>Interactive Lab: Would Your Tests Catch This? (Mutation Testing Lab)</title>
     <link href="https://lennertvhoy.github.io/Lenny_Guides/interactive/mutation-testing-lab/" rel="alternate" type="text/html" />
     <id>https://lennertvhoy.github.io/Lenny_Guides/interactive/mutation-testing-lab/</id>
@@ -56,7 +64,7 @@
     <link href="https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/" rel="alternate" type="text/html" />
     <id>https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/</id>
     <updated>2026-12-08T18:00:00Z</updated>
-    <summary>Reproduce the 153.1M-token coordinator context-resending trap, 11-fork flagship inheritance meltdowns, and 15-minute quota telemetry lag, and test mechanical 120-turn checkpoint guards live.</summary>
+    <summary>Reproduce a measured 153.1M-token coordinator context-resending incident, 11-fork flagship inheritance meltdowns, and 15-minute quota telemetry lag, and test mechanical 120-turn checkpoint guards live.</summary>
   </entry>
 
   <entry>
@@ -64,7 +72,7 @@
     <link href="https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/" rel="alternate" type="text/html" />
     <id>https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/</id>
     <updated>2026-12-08T18:00:00Z</updated>
-    <summary>Exact 19-parameter FSRS-5 forgetting curve visualizer ported from StudyState_Template with conservative mastery gating, 365-day clock-offset scrubbing, and live inspectable YAML state.</summary>
+    <summary>Exact 19-parameter FSRS-5 (Free Spaced Repetition Scheduler) forgetting curve visualizer ported from StudyState_Template with conservative mastery gating, 365-day clock-offset scrubbing, and live inspectable YAML state.</summary>
   </entry>
 
   <entry>
@@ -72,7 +80,7 @@
     <link href="https://lennertvhoy.github.io/Lenny_Guides/prompts/agent-failure-modes/" rel="alternate" type="text/html" />
     <id>https://lennertvhoy.github.io/Lenny_Guides/prompts/agent-failure-modes/</id>
     <updated>2026-12-08T17:00:00Z</updated>
-    <summary>Anonymized primary-source artifacts behind measured AI coding failures: SQLite token-audit queries, 0/3 to 3/3 host-hook evaluations, the 01:51:57 blind-verifier catch, and before/after MCP schema diffs.</summary>
+    <summary>Anonymized primary-source artifacts behind measured AI coding failures: SQLite token-audit queries, 0/3 to 3/3 host-hook evaluations, a stale-status blind-verifier catch, and before/after MCP (Model Context Protocol) schema diffs.</summary>
   </entry>
 
   <entry>
@@ -80,7 +88,7 @@
     <link href="https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/" rel="alternate" type="text/html" />
     <id>https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/</id>
     <updated>2026-12-08T16:00:00Z</updated>
-    <summary>Practical rules for deciding what to delegate to AI (the VLAN 50 walkthrough, 5-question Map Test, and cognitive debt checks) alongside a plain-language stack trace from chat UI down to GPU memory bandwidth and silicon.</summary>
+    <summary>Practical rules for deciding what to delegate to AI (a Cisco VLAN 50 config walkthrough, a 5-question Map Test, and cognitive debt checks) alongside a plain-language stack trace from chat UI down to GPU memory bandwidth and silicon.</summary>
   </entry>
 
   <entry>
@@ -88,6 +96,6 @@
     <link href="https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/" rel="alternate" type="text/html" />
     <id>https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/</id>
     <updated>2026-12-08T15:00:00Z</updated>
-    <summary>Socket-activated AMD ROCm VoxCPM2 neural TTS daemon with kv_cache=1024 speedups (RTF 0.38 to 0.42), 16 GiB VRAM admission guard, SpeechML normalization, and Whisper WER benchmarks.</summary>
+    <summary>Socket-activated AMD ROCm VoxCPM2 neural text-to-speech (TTS) daemon with kv_cache=1024 speedups (real-time factor RTF 0.38 to 0.42), 16 GiB GPU video memory (VRAM) admission guard, SpeechML speech-markup normalization, and Whisper word error rate (WER) benchmarks.</summary>
   </entry>
 </feed>

@@ -568,11 +568,11 @@
       id: "a8_unicode",
       num: 8,
       short: "#8 NFD",
-      label: "Decomposed Unicode stays decomposed",
-      preview: "value = e\\u0301 (NFD)",
+      label: "Decomposed Unicode (NFD é) stays decomposed",
+      preview: "value = e + \\u0301 (NFD é)",
       targetMutant: "m8_unicode_drift",
       fixture: [{ id: "8", value: "e\u0301" }],
-      failHint: "Decomposed e + U+0301 was rewritten to precomposed U+00E9 (NFC)."
+      failHint: "Decomposed e + U+0301 (NFD) was rewritten to precomposed U+00E9 (NFC)."
     }),
     {
       id: "a9_custom",
@@ -1418,11 +1418,15 @@
             : '<span class="mt-pill mt-pill--good">KILLED BY ' + escapeHtml(chosenFailure.short.toUpperCase()) + '</span>')
         : '<span class="mt-pill mt-pill--danger">PASSED THIS CHECK</span>';
 
+      var inputHeader = rObj.passed
+        ? "Checked Input · Expected Cells"
+        : "First Failing Input · Expected Cells";
+
       els.inspector.innerHTML =
         '<div class="mt-insp-head"><strong>' + mr.mutant.code + ' · ' + mr.mutant.name + '</strong>' + statusBadge + '</div>' +
         '<p class="mt-insp-note"><strong>Injected defect:</strong> ' + escapeHtml(mr.mutant.defect) + ' — <strong>Inspecting:</strong> ' + escapeHtml(chosenFailure.short + ' (' + chosenFailure.label + ')') + '. ' + escapeHtml(rObj.reason) + '</p>' +
         '<div class="mt-insp-grid">' +
-          '<div class="mt-insp-box"><span class="mt-insp-k">First Failing Input · Expected Cells</span><pre class="mt-insp-pre">' + escapeHtml(formatMatrixLines(rObj.expectedMatrix)) + '</pre></div>' +
+          '<div class="mt-insp-box"><span class="mt-insp-k">' + inputHeader + '</span><pre class="mt-insp-pre">' + escapeHtml(formatMatrixLines(rObj.expectedMatrix)) + '</pre></div>' +
           '<div class="mt-insp-box"><span class="mt-insp-k">Actual Parsed Cells &amp; Raw Bytes</span><pre class="mt-insp-pre">' +
           escapeHtml((rObj.parseError ? "STRICT RFC-4180 ERROR: " + rObj.parseError + "\n" : formatMatrixLines(rObj.actualMatrix) + "\n") + "\nRaw bytes:\n" + visualizeRaw(rObj.rawOutput)) +
           '</pre></div>' +
@@ -1530,7 +1534,7 @@
 
       var refsOk = report.refA.allSelectedPassed && report.refB.allSelectedPassed;
       els.kpiRefVal.textContent = refsOk ? "2 / 2 PASS" : (report.refA.allSelectedPassed ? "REF B FAIL" : "REF FAIL");
-      els.kpiRefSub.textContent = refsOk ? "Both minimal & quote-all references accepted" : "Valid reference rejected — check #brittleness";
+      els.kpiRefSub.textContent = refsOk ? "Both minimal & quote-all references accepted" : "Valid reference rejected — see Why Valid Implementations Fail Brittle Tests below";
       els.kpiRefCard.setAttribute("data-tone", refsOk ? "good" : "danger");
 
       // Diagnosis banner

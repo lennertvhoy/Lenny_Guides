@@ -1,13 +1,14 @@
 # Audio Companion Script: Conscious Delegation
 # Target page: docs/essays/conscious-delegation.md (~4-5 min, 3 chapters)
+# [hoofdstuk Title] marks chapter boundaries for the TTS builder
 
 [hoofdstuk Why Looks Right Is Not Verification]
 
 Why is fluent AI output more dangerous in engineering than an obviously broken answer? Because a clean, well-commented file slips past a casual skim and breaks production quietly.
 
-Take a networking example. Someone prompts a model to configure a Cisco router with VLAN 50 for HR on ten dot fifty dot zero dot zero slash twenty-four, a DHCP pool, and an ACL restricting access to VLAN 10 management except for two approved IPs. The model returns neat syntax with subinterfaces, DHCP relay, an explicit ACL, and NAT exemption. On a quick read, it looks textbook.
+Take a networking example. Someone prompts a model to configure a Cisco router with VLAN 50 for HR on ten dot fifty dot zero dot zero, a DHCP pool, and an ACL restricting access to VLAN 10 management except for two approved IPs. The model returns neat syntax with subinterfaces, DHCP relay, an explicit ACL, and NAT exemption. On a quick read, it looks textbook.
 
-Tracing it line by line turns up four bugs. First, it uses GigabitEthernet zero slash one because that is a common default, while the actual trunk lives on zero slash two. Second, it obeys slash twenty-four while the campus runs slash twenty-three subnets, causing silent intermittent ARP timeouts for half the clients. Third, it reads restricting access backwards and permits the entire HR subnet into management instead of only the two approved hosts. Fourth, it configures NAT on a nonexistent two-slot interface instead of three-slot hardware naming. Only one of the four bugs even raises a router warning.
+Tracing it line by line turns up four bugs. First, it uses GigabitEthernet zero slash one because that is a common default, while the actual trunk lives on zero slash two. Second, it assumes slash twenty-four because that is the textbook default, while the campus runs slash twenty-three subnets, causing silent intermittent ARP timeouts for half the clients. Third, it reads restricting access backwards and permits the entire HR subnet into management instead of only the two approved hosts. Fourth, it configures NAT on a nonexistent two-slot interface instead of three-slot hardware naming. Only one of the four bugs even raises a router warning.
 
 Takeaway: reading checks whether syntax looks familiar; verification traces real hardware, packets, edge cases, and intent against your environment.
 
@@ -17,7 +18,7 @@ Before an agent touches a file, how do you decide whether to delegate, co-do, or
 
 A Map is your own working mental model of what good output looks like and how it breaks. Ask five questions: Can you describe good output in two sentences? Can you name three common ways this task fails? Have you done a similar task manually at least five times? Can you spot an AI error without asking another model? Would you stake your reputation on verifying it? If any answer is no, do not delegate execution yet. Keep AI as a tutor while you build manual fluency, because delegating without a Map is gambling.
 
-Once you hold a Map, apply four gates. First, never outsource medical, legal, safety-critical sign-off, grading finality, or irreversible outbound commitments. Second, never delegate without passing the Map Test. Third, protect core skills with co-do mode where you steer and check every piece. Fourth, delegate bounded, verifiable work only when verifying is faster than doing, and verify it blind from artifacts rather than trusting the worker's story.
+Apply four gates before delegating any task. First, never outsource medical, legal, safety-critical sign-off, grading finality, or irreversible outbound commitments. Second, never delegate without passing the five-question Map Test. Third, protect core skills with co-do mode where you steer and check every piece. Fourth, delegate bounded, verifiable work only when verifying is faster than doing, and verify it blind from artifacts rather than trusting the worker's story.
 
 Takeaway: if you cannot verify the output without consulting another model, you are not ready to delegate it.
 

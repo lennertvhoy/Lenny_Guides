@@ -7,7 +7,7 @@ translation_key: workflow-studystate
 
 # StudyState
 
-Een repo-first studiesysteem in platte Markdown en YAML dat codingagents aansturen met **FSRS-5** (Free Spaced Repetition Scheduler, een open-source geheugenmodel dat voorspelt wanneer je een onderwerp bijna vergeet en herhalingen net op tijd inplant), strenge beoordeling op echte beheersing en controles op verouderde bronnen.
+Een repo-first studiesysteem in platte Markdown en YAML waarmee je codingagents aanstuurt via **FSRS-5** (Free Spaced Repetition Scheduler, een open-source geheugenmodel dat voorspelt wanneer je een onderwerp bijna vergeet en herhalingen net op tijd inplant), strenge beoordeling op echte beheersing en controles op verouderde bronnen.
 
 !!! tip "Test FSRS-5 en de beheersingscheck live"
     Vergelijk blokken rechtstreeks met gespreid herhalen op examendag, zie waarom één juiste gok op `practiced` blijft hangen en spoel tot 365 dagen vooruit in de **[FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)** `[EN]` (1-op-1 geport vanuit `StudyState_Template/scripts/review_state.py`).
@@ -18,16 +18,16 @@ AI-tutoren zijn handig voor een snelle uitleg, maar over meerdere weken studeren
 
 ## Wat in de praktijk werkt
 
-StudyState maakt van een Git-repository een controleerbaar studiesysteem (`StudyState_Template`) dat elke codingagent kan bedienen. Je studeert nooit rechtstreeks in de template zelf, maar giet een persoonlijke kopie uit de mal zodat latere updates scripts bijwerken zonder aan je notities of scores te raken.
+StudyState maakt van een Git-repository een controleerbaar studiesysteem (`StudyState_Template`) dat elke codingagent kan bedienen. Je studeert nooit rechtstreeks in de template zelf, maar maakt een aparte persoonlijke kopie aan zodat latere updates scripts bijwerken zonder aan je notities of scores te raken.
 
 ```mermaid
 flowchart TD
     start["Sessiestart:<br/>lees contract + contextpakket + study_skill"] --> select["Deterministische activiteitkiezer"]
-    select -->|"1. vervallen of achterstallig"| rev["FSRS-5 gespreid herhalen"]
+    select -->|"1. gepland voor vandaag of achterstallig"| rev["FSRS-5 gespreid herhalen"]
     select -->|"2. verouderde/vluchtige bron"| fresh["recent_info_check"]
     select -->|"3. praktijk / conceptueel"| lab["Labo, diagram of papieren oefening"]
     select -->|"4. geoefende examenvaardigheid"| exam["Examenvraag"]
-    select -->|"5. overig"| ret["Gerichte recall / zelf uitleggen"]
+    select -->|"5. overig"| ret["Actief ophalen / zelf uitleggen"]
     rev & fresh & lab & exam & ret --> grade["Strenge beoordeling:<br/>1 goed antwoord -> practiced (nooit confirmed)"]
     grade -->|"zwak of terugval"| fsrs["Werk FSRS-5 stabiliteit & interval bij"]
     grade --> record["Leg bewijs + status vast<br/>& schrijf volgende actie"]
@@ -60,7 +60,7 @@ Elk beoordeeld antwoord (`grade` + `confidence`) vertaalt zich vast naar een FSR
 | `correct + low` | `2` (`Hard`) | Lichte winst in stabiliteit; eerste goede antwoord blijft `practiced` (max `50–55`) |
 | `correct + medium` | `3` (`Good`) | Standaard winst; `confirmed` (`>= 70`) vereist minstens 2 afzonderlijke bewijsmomenten |
 | `correct + high` | `4` (`Easy`) | Sterkste winst, maar kan na één enkel antwoord nog steeds niet naar `confirmed` springen |
-| `vervallen herhaling overslaan` | Geen | Logt expliciet `override_logged: true`; wist de wachtrij nooit stilletjes |
+| `geplande herhaling overslaan` | Geen | Logt expliciet `override_logged: true`; wist de wachtrij nooit stilletjes |
 
 #### Voorbeeld van een `REVIEW_STATE.yaml`-diff na een terugval op dag 18
 
@@ -86,11 +86,11 @@ Elk beoordeeld antwoord (`grade` + `confidence`) vertaalt zich vast naar een FSR
 ### Vaste prioriteitsvolgorde en compacte opstart
 
 - **Controleerbare activiteitskeuze:** Bij elke beurt geeft de agent aan welke regel de volgende oefening kiest:
-  1. Vervallen of achterstallige herhalingen gaan altijd eerst.
+  1. Herhalingen die vandaag aan de beurt of achterstallig zijn gaan altijd eerst.
   2. Verouderde of ontbrekende bronnen bij snel veranderende vakken starten eerst een `recent_info_check`.
   3. Praktische of conceptuele vaardigheden sturen naar een labo, schema of oefening op papier.
   4. Examendoelen met status `practiced` sturen naar examenvragen.
-  5. Al de rest stuurt naar actieve recall of zelf uitleggen.
+  5. Al de rest stuurt naar **active recall** (actief ophalen uit je geheugen zonder naar je notities te kijken) of zelf uitleggen.
 - **Compacte opstart:** Aan het begin van een sessie leest de agent een compact contextpakket en het bijbehorende `study_skills/<id>/SKILL.md`, in plaats van elke oude sessielog door te ploegen.
 
 ## Configuratie en commando's
@@ -120,14 +120,15 @@ python3 scripts/template_release.py check
 python3 scripts/projectstate_gate.py
 python3 scripts/check_studystate.py
 
-# Scan een persoonlijke studierepo op persoonsgegevens voor je iets deelt
+# Scan je persoonlijke studierepo op persoonsgegevens voor je iets deelt
+cd ../Study_Me
 python3 scripts/agent_privacy_check.py
 ```
 
 ## Valkuilen en eerlijke grenzen
 
 - **Persoonsgegevens in eigen kopieën:** Leerprofielen, zwakke plekken en notities zijn privégegevens. Push een `learner_instance` nooit publiek zonder `agent_privacy_check.py` te draaien en de diff na te kijken.
-- **Verse kopieën falen de gate bewust:** Een nieuw aangemaakte kopie faalt `projectstate_gate.py` totdat je het leerdoel in `PROJECT.md` invult en een eerste echte oefensessie logt.
+- **Verse kopieën zakken bewust voor de controle (gate):** Een nieuw aangemaakte kopie zakt voor `projectstate_gate.py` totdat je het leerdoel in `PROJECT.md` invult en een eerste echte oefensessie logt.
 - **Strenge beoordeling blijft mensenwerk:** Scripts controleren schema's, FSRS-intervallen en statusovergangen, maar geen enkel script kan een LLM streng laten verbeteren als je zelf tevreden bent met een vage uitleg.
 - **Afbakening:** StudyState dient om leerstof over weken te beheersen; softwareprojecten horen thuis in [ProjectState](projectstate.md).
 

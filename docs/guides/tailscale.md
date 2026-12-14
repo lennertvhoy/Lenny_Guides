@@ -13,7 +13,7 @@ Tailscale connects your devices into one private encrypted network, so your phon
 
 ## What it does
 
-Tailscale is a mesh VPN built on WireGuard. It installs a small daemon on each device and links them into a private "tailnet." Every device receives a stable `100.x.y.z` IP address and, if MagicDNS is enabled, a hostname like `studybox`. Traffic between your devices is encrypted end-to-end, with no public IP, static IP, or router port forwarding required.
+Tailscale is a mesh VPN built on WireGuard. It installs a small daemon on each device and links them into a private "tailnet." Every device receives a stable `100.x.y.z` IP address and, if **MagicDNS** (Tailscale's automatic device-name DNS) is enabled, a short hostname. Throughout this guide, `studybox` is an example placeholder for your host computer and `student-phone` is an example placeholder for your Android phone. Traffic between your devices is encrypted end-to-end, with no public IP, static IP, or router port forwarding required.
 
 For this guide, that means `student-phone` can SSH into `studybox` over the internet as if both devices sat on the same desk.
 
@@ -29,7 +29,7 @@ You can skip Tailscale when both devices share one trusted local network and you
 
 ## What you need
 
-- A host running Linux, macOS, or WSL (`studybox`).
+- A host running Linux, macOS, or WSL (Windows Subsystem for Linux) (`studybox`).
 - An Android phone (`student-phone`).
 - Admin rights on `studybox` (`sudo`).
 - A Tailscale account (Google, Microsoft, GitHub, or email).
@@ -42,11 +42,27 @@ Run these steps on `studybox` unless noted.
 
 ### 1. Install Tailscale
 
+**Linux:**
+
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 ```
 
-### 2. Start Tailscale and log in
+**macOS:**
+
+Install the official Tailscale app from [tailscale.com/download](https://tailscale.com/download) or via Homebrew:
+
+```bash
+brew install --cask tailscale
+```
+
+Open Tailscale from Applications, sign in, and skip to step 3.
+
+**WSL (Windows Subsystem for Linux):**
+
+For most setups, install the **Windows Tailscale app** on your Windows host so your machine joins the tailnet directly. If you run WSL2 with `systemd` enabled in `/etc/wsl.conf` and want Tailscale inside the Linux guest, use the Linux install command above.
+
+### 2. Start Tailscale and log in (Linux / WSL2 with systemd)
 
 ```bash
 sudo tailscale up
@@ -85,10 +101,10 @@ Replies on both sides confirm the tailnet is up.
 
 ## Your first real workflow
 
-Open Termux on `student-phone` and SSH into `studybox` (replacing `lenny` and `100.x.y.z` with your username and Tailscale IP):
+Open Termux on `student-phone` and SSH into `studybox` (replacing `<your-username>` and `100.x.y.z` with your actual username and Tailscale IP):
 
 ```bash
-ssh lenny@100.x.y.z
+ssh <your-username>@100.x.y.z
 whoami
 hostname
 tailscale status
@@ -98,11 +114,11 @@ tailscale status
 
 ## Exposing local web UIs safely (`127.0.0.1` + `tailscale serve`) { #loopback-hardening }
 
-Never bind a local agent UI or dev dashboard to `0.0.0.0` or forward router ports just to check it from your phone. Bind strictly to loopback (`127.0.0.1`), enforce password authentication with `0600` file permissions and `UMask=0077`, and let `tailscale serve` proxy traffic exclusively inside your encrypted tailnet.
+Never bind a local agent UI or dev dashboard to `0.0.0.0` or forward router ports just to check it from your phone. Bind strictly to loopback (`127.0.0.1`), enforce password authentication with `0600` file permissions and `UMask=0077` (a systemd setting that makes newly created files readable only by your user), and let `tailscale serve` proxy traffic exclusively inside your encrypted tailnet.
 
-### 1. Run the service strictly on loopback
+### 1. Run the service strictly on loopback (Linux / systemd)
 
-Example systemd user unit (`~/.config/systemd/user/local-ui.service`):
+Example systemd user unit (`~/.config/systemd/user/local-ui.service`). The `--hostname`, `--port`, and `HTTP/1.1 401 Unauthorized` checks below apply to local web UIs that support loopback binding and HTTP Basic Auth:
 
 ```ini
 [Unit]
@@ -122,10 +138,19 @@ RestartSec=5
 WantedBy=default.target
 ```
 
-Store your server password in `~/.config/agent-serve/env` with `chmod 600` (never commit it), then enable the service and verify it binds only to loopback and rejects unauthenticated requests:
+Create `~/.config/agent-serve/env` with standard `KEY=VALUE` entries (never commit it) and restrict permissions to `chmod 600`:
 
 ```bash
+mkdir -p ~/.config/agent-serve
+cat <<'EOF' > ~/.config/agent-serve/env
+SERVER_PASSWORD=replace-with-a-strong-password
+EOF
 chmod 600 ~/.config/agent-serve/env
+```
+
+Then enable the service and verify it binds only to loopback and rejects unauthenticated requests:
+
+```bash
 systemctl --user daemon-reload
 systemctl --user enable --now local-ui.service
 
@@ -133,7 +158,7 @@ ss -ltn | grep 4096
 # Expected: LISTEN ... 127.0.0.1:4096
 
 curl -i http://127.0.0.1:4096/
-# Expected: HTTP/1.1 401 Unauthorized
+# Expected: HTTP/1.1 401 Unauthorized (for servers with HTTP Basic Auth enabled)
 ```
 
 ### 2. Proxy only to your tailnet (never Funnel)
@@ -143,7 +168,7 @@ tailscale serve --bg 4096
 tailscale serve status
 ```
 
-If HTTPS certificate provisioning is still pending on a new node, you can temporarily proxy HTTP inside the WireGuard tunnel (`tailscale serve --bg --http=80 4096`). Do **not** enable `tailscale funnel` unless you intentionally want the service exposed on the public internet.
+If HTTPS certificate provisioning is still pending on a new node, you can temporarily proxy HTTP inside the WireGuard tunnel (`tailscale serve --bg --http=80 4096`). Do **not** enable `tailscale funnel` (Tailscale's public-internet exposure feature) unless you intentionally want the service reachable from outside your tailnet.
 
 ## Common problems and fixes
 
@@ -151,8 +176,8 @@ If HTTPS certificate provisioning is still pending on a new node, you can tempor
 |---|---|---|
 | `tailscale up` hangs or says `NeedsLogin` | A captive portal, VPN, or firewall blocks login servers. | Finish authentication in a browser, or run `sudo tailscale up --operator=$USER` and open the printed link on another device. |
 | Devices do not appear in each other's `tailscale status` | Signed into different Tailscale accounts or tailnets. | Sign out on the phone and sign back in with the exact same account. |
-| `ssh` fails with `Connection refused` or `Connection timed out` | SSH daemon stopped, local firewall blocks port 22, or Mullvad VPN lockdown mode drops replies. | Run `sudo systemctl status sshd` and check ACLs. If running Mullvad VPN, apply the table-52 rule in [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md). |
-| `tailscale status` shows connected, but `ping` fails | Firewall blocks UDP hole punching (`41641`). | Allow outbound UDP; Tailscale falls back to a DERP relay automatically when direct paths are blocked. |
+| `ssh` fails with `Connection refused` or `Connection timed out` | SSH daemon stopped, local firewall blocks port 22, or Mullvad VPN lockdown mode drops replies. | Run `sudo systemctl status sshd` (`ssh` on Debian/Ubuntu) and check ACLs. If running Mullvad VPN, apply the table-52 rule (Tailscale's Linux policy-routing table, numbered 52) in [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md). |
+| `tailscale status` shows connected, but `ping` fails | Firewall blocks UDP hole punching (`41641`). | Allow outbound UDP; Tailscale falls back to a DERP relay (Tailscale's encrypted fallback relay server) automatically when direct paths are blocked. |
 | MagicDNS name does not resolve | MagicDNS is off or DNS cache has not refreshed yet. | Use the `100.x.y.z` IP directly, or enable MagicDNS in the admin console. |
 | Tailscale disconnects when the phone screen locks | Android battery optimization pauses background VPNs. | Disable battery optimization for Tailscale in Android app settings. |
 | Tailscale SSH blocks normal SSH key login | Tailscale SSH takes over auth on the `tailscale0` interface. | Use `tailscale ssh user@host`, or disable Tailscale SSH if you want standard `sshd` key auth. |

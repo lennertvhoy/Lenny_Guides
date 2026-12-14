@@ -27,8 +27,8 @@ Split the stack into a zero-import ~20 ms stdlib client (`say`, `gpu-tts`, `tts-
 flowchart LR
     CLI["say / gpu-tts / tts-render (~20 ms stdlib)"] -->|"Unix socket ($XDG_RUNTIME_DIR/rocm-gpu-tts.sock)"| GUARD["Admission Guard (/proc/meminfo, /sys/class/drm VRAM, busy hook)"]
     GUARD -->|"Allowed"| DAEMON["VoxCPM2 Daemon (bf16, kv_cache=1024)"]
-    DAEMON -->|"Live s16le PCM (pre-empts batch ~0.15 s)"| PLAY["paplay / pw-cat / ffplay"]
-    DAEMON -->|"Batch 48 kHz WAV"| FFMPEG["ffmpeg loudnorm + chapter metadata"]
+    DAEMON -->|"Live s16le PCM (16-bit audio stream; pre-empts batch ~0.15 s)"| PLAY["paplay / pw-cat / ffplay"]
+    DAEMON -->|"Batch 48 kHz WAV"| FFMPEG["ffmpeg loudnorm (EBU R128 loudness) + chapter metadata"]
     CLI -.->|"Fallback 1 (optional, online)"| EDGE["Edge Neural TTS"]
     CLI -.->|"Fallback 2 (optional, offline CPU)"| PIPER["Piper CPU TTS"]
 ```
@@ -37,8 +37,8 @@ Four design choices keep this reliable on a shared desktop GPU:
 
 1. **Zero-idle socket activation + `/sys/class/drm` VRAM guard:** While idle, only the lightweight `systemd` socket listens (`0.0 GiB` VRAM, `0 MB` RAM). Before starting or serving GPU synthesis, the admission guard checks for a manual hold file (`gpu-tts hold`), runs an optional `busy_command` hook (for yielding to games or local LLMs), reads `/proc/meminfo` (`MemAvailable >= 3.0 GiB`), and checks `/sys/class/drm/card*/device/mem_info_vram_{total,used}` (`>= 10.0 GiB` free VRAM). When blocked, the client falls back cleanly along `gpu -> edge -> piper`.
 2. **Resize VoxCPM2's static KV cache from `8192` to `1024`:** Setting `kv_cache = 1024` alongside `MIOPEN_FIND_MODE=FAST` and `TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1` drops RTF from `~1.0` to **`0.38–0.42`** (~2.6× faster) while still supporting ~60-second chunks.
-3. **Interactive pre-emption:** While `tts-render` renders a long batch document, live `say` requests pre-empt at chunk boundaries with **TTFA** (time-to-first-audio) of **`0.12–0.17 s`**, and the batch job resumes cleanly afterward.
-4. **Pure-Python text normalization:** Markdown cleanup, Dutch/English number and currency expansion, an SSML subset (`<speak>`, `<break>`, `<sub>`, `<say-as>`, `<lang>`, `<prosody>`), plain-text shorthands (`[pause 800ms]`, `[chapter Title]`), and a hot-reloaded `lexicon.tsv` run before text hits the model.
+3. **Interactive pre-emption:** While `tts-render` renders a long batch document (mixing live `s16le PCM` — signed 16-bit little-endian uncompressed audio — with batch `ffmpeg loudnorm`, EBU R128 loudness normalization), live `say` requests pre-empt at chunk boundaries with **TTFA** (time-to-first-audio) of **`0.12–0.17 s`**, and the batch job resumes cleanly afterward.
+4. **Pure-Python text normalization:** Markdown cleanup, Dutch/English number and currency expansion, an **SSML** (Speech Synthesis Markup Language) subset (`<speak>`, `<break>`, `<sub>`, `<say-as>`, `<lang>`, `<prosody>`), plain-text shorthands (`[pause 800ms]`, `[chapter Title]`), and a hot-reloaded `lexicon.tsv` (tab-separated pronunciation dictionary) run before text hits the model.
 
 ### VRAM Budget States (16 GiB Test GPU)
 
@@ -61,11 +61,21 @@ Intelligibility was checked reproducibly by synthesizing fixed Dutch/English cor
 | 64-sentence set (40 NL, 24 EN): Edge Neural (`Arnaud` / `Andrew`) | 9.0% | 1.7% | n/a |
 | 64-sentence set: **VoxCPM2 (`kv_cache=1024`, ref + continuation)** | **8.6%** | **1.2%** | **0.38–0.42** |
 
+(*`ref + continuation`* feeds a short reference voice clip plus its matching transcript prefix so long batches keep one consistent voice and pacing.)
+
 Local VoxCPM2 matches cloud Edge neural voices on Dutch and English intelligibility with zero API calls.
 
 ## Config and commands
 
-Install the `systemd` user units so the socket listens immediately while Python stays unloaded until first use:
+First clone and install [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) (which sets up the ROCm virtualenv, downloads model weights, and installs the `say`, `gpu-tts`, and `tts-render` CLIs into `~/.local/bin`):
+
+```bash
+git clone https://github.com/lennertvhoy/rocm-gpu-tts.git
+cd rocm-gpu-tts
+./install.sh
+```
+
+Then install or inspect the `systemd` user units so the socket listens immediately while Python stays unloaded until first use:
 
 ```ini
 # ~/.config/systemd/user/rocm-gpu-tts.socket
@@ -169,6 +179,6 @@ When speech synthesis falls back to CPU/cloud or the GPU stays at `0%` utilizati
 
 ## Further reading
 
-- [lennertvhoy/rocm-gpu-tts](https://github.com/lennertvhoy/rocm-gpu-tts) (source code, SpeechML docs, and unit tests)
+- [lennertvhoy/rocm-gpu-tts](https://github.com/lennertvhoy/rocm-gpu-tts) (source code, SpeechML lightweight speech-markup docs, and unit tests)
 - [Gaming Coexistence & cgroup Isolation](../linux/gaming-coexistence-and-x3d.md)
 - [Local vs. Cloud Routing](local-vs-cloud-routing.md)

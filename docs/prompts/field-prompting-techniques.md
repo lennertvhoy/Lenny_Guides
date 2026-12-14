@@ -27,7 +27,7 @@ Introductory prompt guides teach you to write 400-word essays on every turn. Rea
   <p>First is the Forced Demo Trap, appearing in fourteen percent of turns across sixty-one sessions. Require screenshots or a short visual walkthrough of every core flow framed for a brand-new user, and require the agent to inspect every rendered frame itself before reporting back. Second is Error-Class Escalation. When your very first spot-check is wrong, never just say fix line forty-two. Have the agent list every error category uncovered so far, add two new categories you have not noticed yet, and sweep the whole project for sibling bugs. Third is the Authority Flip. When an assistant slips into passive coach mode or stops behind unrequested approval gates on local reversible work, tell it clearly: execute reversible local edits, builds, and verification end to end, and only stop for real external boundaries like secrets, publishing, or irreversible deletes.</p>
   <p>Takeaway: require rendered proof on visual work, escalate one bug into a repo-wide class sweep, and cut fake red tape while keeping real external boundaries firm.</p>
   <h4>Breaking Context Loops, Bloat, and Blast Radius</h4>
-  <p>What happens when a debugging thread spins after two failed fixes, or an agent tries to silence one stubborn test by relaxing a global linter rule? Four snapback moves restore control.</p>
+  <p>What happens when a debugging thread spins after two failed fixes, or an agent tries to silence one stubborn test by relaxing a global linter rule? Seven reset and snapback moves restore control.</p>
   <p>After two failed attempts, fire Fresh-Eyes Escalation: stop patching in the polluted context and spawn a zero-history sub-agent given only the failing command, exact error output, and relevant source files. When a long thread gets heavy before a big refactor, use the One Big Prompt move: ask the outgoing session to compress its map of dead ends into one copy-paste launch prompt for a fresh session, complete with exact files, non-goals, and proof checks. At phase boundaries between exploring, building, and auditing, use a Consolidate-and-Switch-Mode handoff to write verified state to disk and reset.</p>
   <p>When an agent reaches for a shared config to fix one component, use Blast-Radius Snapback to force a local override first. For scripts full of fixed sleeps and fragile regexes, run an Anti-Brittleness Pass stating explicitly that slower, boring deterministic checks are fine. For robotic prose or stat dumps, use an Editorial Snapback naming banned crutches and setting a plain builder-to-builder tone. And whenever the same mistake hits a second repo, run Upstream Immunity Capture so the guard lives permanently in a script, skill, or checklist.</p>
   <p>Takeaway: treat polluted context like a dirty workbench. Reset cleanly to disk, isolate bugs in fresh sessions, keep edits scoped locally, and encode recurring fixes into scripts.</p>
@@ -38,7 +38,7 @@ Introductory prompt guides teach you to write 400-word essays on every turn. Rea
   <p>Takeaway: gather context locally and cheaply, spend frontier reasoning on clean pre-digested questions, and verify every external recommendation against real code.</p>
 </details>
 
-Across **1,600 local transcripts** from three coding-agent CLIs, after filtering out automated worker briefs and tool payloads to isolate **129 interactive human sessions (566 human turns)**, the length distribution is sharp:
+Across **1,600 local transcripts** from one developer's work across three coding-agent CLIs, after filtering out automated worker briefs and tool payloads to isolate **129 interactive human sessions (566 human turns)**, the length distribution is sharp:
 
 - **Median human steering turn:** **17 words** (mean 135.3 words, pulled upward by pasted specs and logs).
 - **48.1%** of turns are **15 words or fewer**; **77.4%** are **60 words or fewer**.
@@ -73,18 +73,20 @@ Pick what is going wrong in your terminal right now and use the matching move.
 
 ### Observed Frequency in the 129-Session Corpus
 
-| Steering habit | Matching turns | Share of turns | Distinct sessions |
-|---|---:|---:|---:|
-| Live budget & capability-matched model steering | 87 | 15.4% | 46 |
-| Visual proof, live demo & real-run forcing | 79 | 14.0% | 61 |
-| Anti-red-tape authority flips & autonomy grants | 44 | 7.8% | 27 |
-| Fresh-eyes sanity checks & adversarial re-audits | 44 | 7.8% | 31 |
-| Multi-agent waves, meta-prompts & clean handoffs | 41 | 7.2% | 22 |
-| Mid-flight snapbacks & causal pushback | 38 | 6.7% | 27 |
-| Upstream immunity capture (templates, rules, scripts) | 36 | 6.4% | 29 |
-| Editorial voice, anti-slop & taste steering | 33 | 5.8% | 19 |
-| Anti-brittleness & minimum blast-radius scoping | 29 | 5.1% | 20 |
-| Session archaeology & prior-state lookup | 17 | 3.0% | 12 |
+| Steering habit | Mapped techniques | Matching turns | Share of turns | Distinct sessions |
+|---|---|---:|---:|---:|
+| Live budget & capability-matched model steering | [#12](#12-live-budget-steering) | 87 | 15.4% | 46 |
+| Visual proof, live demo & real-run forcing | [#3](#3-forced-demo-trap) | 79 | 14.0% | 61 |
+| Anti-red-tape authority flips & autonomy grants | [#5](#5-authority-flip) | 44 | 7.8% | 27 |
+| Fresh-eyes sanity checks & adversarial re-audits | [#4](#4-error-class-escalation), [#6](#6-fresh-eyes-escalation) | 44 | 7.8% | 31 |
+| Multi-agent waves, meta-prompts & clean handoffs | [#1](#1-one-big-prompt), [#2](#2-recon-then-synthesis), [#11](#11-consolidate-and-switch-mode) | 41 | 7.2% | 22 |
+| Mid-flight snapbacks & causal pushback | [#4](#4-error-class-escalation), [#9](#9-blast-radius-snapback) | 38 | 6.7% | 27 |
+| Upstream immunity capture (templates, rules, scripts) | [#10](#10-upstream-immunity-capture) | 36 | 6.4% | 29 |
+| Editorial voice, anti-slop & taste steering | [#7](#7-editorial-snapback) | 33 | 5.8% | 19 |
+| Anti-brittleness & minimum blast-radius scoping | [#8](#8-anti-brittleness-pass), [#9](#9-blast-radius-snapback) | 29 | 5.1% | 20 |
+| Session archaeology & prior-state lookup | [#11](#11-consolidate-and-switch-mode) | 17 | 3.0% | 12 |
+
+*Note: **Technique #13 ([Zero-Tool Frontier Consultant](#13-zero-tool-consultant))** was added from a newer workflow after the 129-session corpus audit, so it does not have a row in the historical frequency table above.*
 
 ---
 
@@ -98,7 +100,7 @@ Pick what is going wrong in your terminal right now and use the matching move.
 
 ```text
 Before we close this session: what is the SINGLE best prompt I could paste
-into a fresh high-reasoning session (running in orchestrator mode) to produce
+into a fresh high-reasoning session (acting as coordinator / planner) to produce
 the biggest, highest-value structural improvement to this project? Write that
 prompt ready to copy-paste, including exact files, non-goals, and proof checks.
 ```
@@ -329,17 +331,24 @@ isn't producing concrete value, kill it now.
 
 ### 13. The Zero-Tool Frontier Consultant (Pre-Digest, Isolate, Verify) { #13-zero-tool-consultant }
 
-**The Trap:** Pointing a max-reasoning frontier model directly at a live repository with MCP servers attached triggers 15 to 30 tool-call loops and burns **15% to 30% of a rolling quota window** on a single design review.
+**The Trap:** Pointing a max-reasoning frontier model directly at a live repository with **MCP** (Model Context Protocol, a standard for connecting AI models to external tools) servers attached triggers 15 to 30 tool-call loops and burns **15% to 30% of a rolling quota window** on a single design review.
 
 **The Move** (shown using `codex`, OpenAI's Codex CLI, though any non-interactive reasoning CLI works):
 
 ```text
 # Step 1 (Local worker / script): Pre-digest into a strict sanitized brief
 Distill the architecture, measured metrics, constraints, and 3 candidate
-trade-offs into a <=400-word standalone brief. Strip ALL secrets, PII, internal
-hostnames, file paths, and private repo names.
+trade-offs into a <=400-word standalone brief. Strip ALL secrets, PII
+(personally identifiable information), internal hostnames, file paths, and
+private repo names.
 
 # Step 2 (Isolated one-shot max-reasoning CLI, zero tools / empty dir):
+#   --ignore-user-config : skip personal rules and MCP tool configs
+#   --ephemeral          : do not save local session history
+#   --skip-git-repo-check: allow running inside a non-Git temp directory
+#   -s read-only         : disable file writes and shell edits
+#   -C "$EMPTY_DIR"      : isolate execution inside an empty folder
+#   -c model_reasoning_effort=max : spend full reasoning effort on one pass
 EMPTY_DIR=$(mktemp -d)
 trap 'rm -rf "$EMPTY_DIR"' EXIT
 codex exec --ignore-user-config --ephemeral --skip-git-repo-check \

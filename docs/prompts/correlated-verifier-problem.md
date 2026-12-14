@@ -73,11 +73,11 @@ Both local checks had passed only because both inspected the same incomplete bou
 Compare a deterministic SHA-256 manifest (`release-manifest.tsv`) against a **fresh clone of the remote ref**:
 
 ```tsv
-# release-manifest.tsv (tab-separated)
-path	sha256	bytes
-README.md	8e41c7b902f4d1a0b7e63c21f5a8d4e9c01b23a4f5e6d7c8b9a0f1e2d3c4b5a6	3412
-LICENSE	4b92a1e0c8d7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1	1074
-src/exporter.py	1f0e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0	4820
+# release-manifest.tsv (sha256 and path; drop bytes or compute consistently with sha256sum)
+sha256	path
+8e41c7b902f4d1a0b7e63c21f5a8d4e9c01b23a4f5e6d7c8b9a0f1e2d3c4b5a6	README.md
+4b92a1e0c8d7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1	LICENSE
+1f0e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0	src/exporter.py
 ```
 
 <!-- check-procedure -->
@@ -86,14 +86,15 @@ src/exporter.py	1f0e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0
 - **If different:** Block the release immediately, export cleanly into a clean history or branch, push the audited tree, and rerun the fresh-clone check.
 
 ```bash
-git ls-files -z | sort -z | xargs -0 sha256sum | awk '{print $2 "\t" $1}' > /tmp/expected-manifest.tsv
+# Direct sha256sum output preserves filenames with spaces safely (unlike awk column splitting)
+git ls-files -z | sort -z | xargs -0 sha256sum > /tmp/expected-manifest.sha256
 
 TMP_CLONE="$(mktemp -d)"
 trap 'rm -rf "$TMP_CLONE"' EXIT
 git clone --single-branch --branch main "$REMOTE_URL" "$TMP_CLONE"
-(cd "$TMP_CLONE" && git ls-files -z | sort -z | xargs -0 sha256sum | awk '{print $2 "\t" $1}') > /tmp/remote-manifest.tsv
+(cd "$TMP_CLONE" && git ls-files -z | sort -z | xargs -0 sha256sum) > /tmp/remote-manifest.sha256
 
-diff -u /tmp/expected-manifest.tsv /tmp/remote-manifest.tsv
+diff -u /tmp/expected-manifest.sha256 /tmp/remote-manifest.sha256
 git -C "$TMP_CLONE" log --all --format='%H | %an <%ae> | %cn <%ce>'
 ```
 
@@ -124,7 +125,7 @@ Decouple the test oracle from the exporter:
 2. Parse raw exporter bytes through an **independent strict CSV parser** and compare logical cells rather than asserting one byte-exact quoting style.
 
 ```tsv
-# consumer-cases.tsv
+# consumer-cases.tsv (test runner decodes literal \r and \n escapes before calling the exporter)
 case_id	input_id	input_value	expected_col_0	expected_col_1
 comma_only	1	a,b	1	a,b
 embedded_quotes	2	a"b"c	2	a"b"c

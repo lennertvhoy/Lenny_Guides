@@ -1,5 +1,6 @@
 # Audio Companion Script: Field Prompting Techniques
 # Target page: docs/prompts/field-prompting-techniques.md (~5-6 min, 4 chapters)
+# [hoofdstuk Title] marks chapter boundaries for the TTS builder
 
 [hoofdstuk Why 17 Words Beat 400-Word Essays]
 
@@ -21,7 +22,7 @@ Takeaway: require rendered proof on visual work, escalate one bug into a repo-wi
 
 [hoofdstuk Breaking Context Loops, Bloat, and Blast Radius]
 
-What happens when a debugging thread spins after two failed fixes, or an agent tries to silence one stubborn test by relaxing a global linter rule? Four snapback moves restore control.
+What happens when a debugging thread spins after two failed fixes, or an agent tries to silence one stubborn test by relaxing a global linter rule? Seven reset and snapback moves restore control.
 
 After two failed attempts, fire Fresh-Eyes Escalation: stop patching in the polluted context and spawn a zero-history sub-agent given only the failing command, exact error output, and relevant source files. When a long thread gets heavy before a big refactor, use the One Big Prompt move: ask the outgoing session to compress its map of dead ends into one copy-paste launch prompt for a fresh session, complete with exact files, non-goals, and proof checks. At phase boundaries between exploring, building, and auditing, use a Consolidate-and-Switch-Mode handoff to write verified state to disk and reset.
 

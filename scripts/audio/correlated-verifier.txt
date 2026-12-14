@@ -1,5 +1,6 @@
 # Audio Companion Script: The Correlated Verifier Problem
 # Target page: docs/prompts/correlated-verifier-problem.md (~4-5 min, 3 chapters)
+# [hoofdstuk Title] marks chapter boundaries for the TTS builder
 
 [hoofdstuk Testing the Local Tree Instead of What Ships]
 

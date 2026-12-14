@@ -11,7 +11,7 @@ translation_key: diagnostics-index
 
 Vertrek vanuit wat stukloopt, niet vanuit een inhoudstafel. Elke rij koppelt een waarneembaar symptoom aan de **eerste controle** en linkt rechtstreeks naar de juiste sectie of het interactieve lab.
 
-Gemeten en gereproduceerde incidenten dragen een datum (`Measured` of `Reproduced`); algemene vuistregels krijgen het label `Heuristic` zonder kunstmatige datum.
+Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld (`Gemeten` of `Gereproduceerd`); algemene praktijkregels krijgen het label `Vuistregel`.
 
 ---
 
@@ -19,32 +19,32 @@ Gemeten en gereproduceerde incidenten dragen een datum (`Measured` of `Reproduce
 
 | Symptoom | Eerste controle | Bestemming | Bewijs |
 |---|---|---|---|
-| **Regels verdwijnen midden in een sessie** | Draai dezelfde taak opnieuw met afdwingende host-hooks uit tegenover aan | [Seven Real AI Agent Failure Modes [EN]](../prompts/agent-failure-modes.md#hooks) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
-| **Kleine aanpassing vreet enorm veel context** | Vergelijk opnieuw verzonden inputtokens met pas gegenereerde outputtokens | [Seven Real AI Agent Failure Modes [EN]](../prompts/agent-failure-modes.md#resends) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
-| **Afgeschermd reviewmodel vraagt toegang tot de hele repository** | Kijk na of je opgeschoonde architectuursamenvatting de nodige schema's, grenzen en meetcijfers bevatte | [Local vs. Cloud Routing [EN]](../local-ai/local-vs-cloud-routing.md#zero-tool) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **Regels verdwijnen midden in een sessie** | Draai dezelfde taak opnieuw zonder en daarna met afdwingende host-hooks | [Seven Real AI Agent Failure Modes [EN]](../prompts/agent-failure-modes.md#hooks) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
+| **Kleine aanpassing vreet enorm veel context** | Vergelijk de opnieuw meegestuurde inputtokens met de pas gegenereerde outputtokens | [Seven Real AI Agent Failure Modes [EN]](../prompts/agent-failure-modes.md#resends) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
+| **Afgeschermd reviewmodel vraagt toegang tot de hele repository** | Kijk na of je opgeschoonde architectuursamenvatting de nodige schema's, grenzen en meetcijfers bevatte | [Local vs. Cloud Routing [EN]](../local-ai/local-vs-cloud-routing.md#zero-tool) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
 
 ## Verificatie & oplevering { #verification-shipping }
 
 | Symptoom | Eerste controle | Bestemming | Bewijs |
 |---|---|---|---|
-| **Lokaal groen, maar stuk op de remote** | Vergelijk de remote commit-SHA en bestandenlijst met een verse clone | [The Correlated Verifier Problem [EN]](../prompts/correlated-verifier-problem.md#delivery) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Geldige CSV-uitvoer laat tests falen** | Test de assertion op geldige CSV met minimale aanhalingstekens en met volledige aanhalingstekens | [Halen je tests deze fouten eruit? [EN]](../interactive/mutation-testing-lab.md#brittleness) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Twee reviewers missen exact dezelfde fout** | Ga na of beide reviewers hetzelfde verslag of dezelfde testdata lazen in plaats van los de bestanden te bekijken | [The Correlated Verifier Problem [EN]](../prompts/correlated-verifier-problem.md#anchoring) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **Lokaal groen, maar stuk op de remote** | Vergelijk de remote commit-SHA en bestandenlijst met een verse clone | [The Correlated Verifier Problem [EN]](../prompts/correlated-verifier-problem.md#delivery) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
+| **Geldige CSV-uitvoer laat tests falen** | Test de assertion op geldige CSV met minimale aanhalingstekens en op CSV waarbij elk veld tussen aanhalingstekens staat | [Halen je tests deze fouten eruit? [EN]](../interactive/mutation-testing-lab.md#brittleness) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
+| **Twee reviewers missen exact dezelfde fout** | Ga na of beide reviewers hetzelfde verslag of dezelfde testdata lazen in plaats van los de bestanden te bekijken | [The Correlated Verifier Problem [EN]](../prompts/correlated-verifier-problem.md#anchoring) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
 
 ## Lokale systemen { #local-systems }
 
 | Symptoom | Eerste controle | Bestemming | Bewijs |
 |---|---|---|---|
-| **GUI-venster van een agent opent onzichtbaar of kaapt je schermfocus** | Controleer WAYLAND_DISPLAY en HYPRLAND_INSTANCE_SIGNATURE om te zien op welke compositor het venster opent | [Headless Hyprland Desktop for GUI Agents [EN]](../safety/headless-agent-desktop.md#display) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Lokale GPU blijft ongebruikt of loopt vast op VRAM** | Controleer de GPU's in rocminfo en het vrije VRAM onder /sys/class/drm/card*/device/mem_info_vram_* | [ROCm Local TTS & VRAM [EN]](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
-| **MCP-server werkt alleen in een interactieve shell** | Vergelijk PATH en XDG_RUNTIME_DIR van de niet-interactieve launcher met je gewone shell | [Zero-Dep MCP Servers [EN]](../local-ai/building-zero-dep-mcp-servers.md#environment) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **GUI-venster van een agent opent onzichtbaar of kaapt je schermfocus** | Controleer `WAYLAND_DISPLAY` en `HYPRLAND_INSTANCE_SIGNATURE` om te zien op welke compositor het venster opent | [Headless Hyprland Desktop for GUI Agents [EN]](../safety/headless-agent-desktop.md#display) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
+| **Lokale AMD-GPU (Linux/ROCm) blijft ongebruikt of loopt vast op VRAM** | Controleer de GPU's in `rocminfo` en het vrije VRAM onder `/sys/class/drm/card*/device/mem_info_vram_*` | [ROCm Local TTS & VRAM [EN]](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
+| **MCP-server werkt alleen in een interactieve shell** | Vergelijk `PATH` en `XDG_RUNTIME_DIR` van de niet-interactieve launcher met je gewone shell | [Zero-Dep MCP Servers [EN]](../local-ai/building-zero-dep-mcp-servers.md#environment) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
 
 ## Onderwijs { #teaching }
 
 | Symptoom | Eerste controle | Bestemming | Bewijs |
 |---|---|---|---|
-| **Studenten denken dat groene tests gelijkstaan aan juiste code** | Tel hoeveel ingebouwde fouten de testsuite toch als groen laat passeren | [Halen je tests deze fouten eruit? [EN]](../interactive/mutation-testing-lab.md#survivors) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Lesdemo werkt bij jou maar faalt bij studenten** | Loop het volledige laboblad vooraf door in een lege map of een verse offline VM-snapshot | [Hands-On Labs & Checklists [EN]](../teaching/hands-on-labs-and-checklists.md#preflight) | <span class="ev-badge ev-heuristic">Heuristic</span> |
+| **Studenten denken dat groene tests gelijkstaan aan juiste code** | Tel hoeveel ingebouwde fouten de testsuite gewoon groen laat blijven | [Halen je tests deze fouten eruit? [EN]](../interactive/mutation-testing-lab.md#survivors) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
+| **Lesdemo werkt bij jou maar faalt bij studenten** | Loop het volledige laboblad vooraf door in een lege map of een verse offline VM-snapshot | [Hands-On Labs & Checklists [EN]](../teaching/hands-on-labs-and-checklists.md#preflight) | <span class="ev-badge ev-heuristic">Vuistregel</span> |
 
 ---
 

@@ -1,5 +1,6 @@
 # Audio Companion Script: Lenny Guides Overview
 # Target page: docs/index.md (~2.5-3 min, 3 chapters)
+# [hoofdstuk Title] marks chapter boundaries for the TTS builder
 
 [hoofdstuk Start With What Broke]
 

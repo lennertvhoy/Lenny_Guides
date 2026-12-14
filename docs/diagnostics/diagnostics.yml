@@ -11,7 +11,7 @@ symptoms:
     symptom_en: Rules disappear mid-session
     symptom_nl: Regels verdwijnen midden in een sessie
     check_en: Replay the same task with host-level enforcement hooks toggled off vs. on
-    check_nl: Draai dezelfde taak opnieuw met afdwingende host-hooks uit tegenover aan
+    check_nl: Draai dezelfde taak opnieuw zonder en daarna met afdwingende host-hooks
     destination_en: Seven Real AI Agent Failure Modes
     destination_nl: Seven Real AI Agent Failure Modes [EN]
     target: prompts/agent-failure-modes.md
@@ -26,7 +26,7 @@ symptoms:
     symptom_en: Tiny edit consumes huge context
     symptom_nl: Kleine aanpassing vreet enorm veel context
     check_en: Compare resent (uncached) input tokens against newly generated output tokens
-    check_nl: Vergelijk opnieuw verzonden inputtokens met pas gegenereerde outputtokens
+    check_nl: Vergelijk de opnieuw meegestuurde inputtokens met de pas gegenereerde outputtokens
     destination_en: Seven Real AI Agent Failure Modes
     destination_nl: Seven Real AI Agent Failure Modes [EN]
     target: prompts/agent-failure-modes.md
@@ -72,7 +72,7 @@ symptoms:
     symptom_en: Valid CSV output fails tests
     symptom_nl: Geldige CSV-uitvoer laat tests falen
     check_en: Run the assertion against both minimal-quoting and always-quoted valid CSV outputs
-    check_nl: Test de assertion op geldige CSV met minimale aanhalingstekens en met volledige aanhalingstekens
+    check_nl: Test de assertion op geldige CSV met minimale aanhalingstekens en op CSV waarbij elk veld tussen aanhalingstekens staat
     destination_en: Would Your Tests Catch This?
     destination_nl: Halen je tests deze fouten eruit? [EN]
     target: interactive/mutation-testing-lab.md
@@ -102,8 +102,8 @@ symptoms:
     group_nl: Lokale systemen
     symptom_en: GUI agent window opens invisibly or steals desktop focus
     symptom_nl: GUI-venster van een agent opent onzichtbaar of kaapt je schermfocus
-    check_en: Inspect WAYLAND_DISPLAY and HYPRLAND_INSTANCE_SIGNATURE to confirm which compositor receives the window
-    check_nl: Controleer WAYLAND_DISPLAY en HYPRLAND_INSTANCE_SIGNATURE om te zien op welke compositor het venster opent
+    check_en: Inspect `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` to confirm which compositor receives the window
+    check_nl: Controleer `WAYLAND_DISPLAY` en `HYPRLAND_INSTANCE_SIGNATURE` om te zien op welke compositor het venster opent
     destination_en: Headless Hyprland Desktop for GUI Agents
     destination_nl: Headless Hyprland Desktop for GUI Agents [EN]
     target: safety/headless-agent-desktop.md
@@ -115,10 +115,10 @@ symptoms:
     group_id: local-systems
     group_en: Local Systems
     group_nl: Lokale systemen
-    symptom_en: Local GPU remains idle or hits VRAM contention
-    symptom_nl: Lokale GPU blijft ongebruikt of loopt vast op VRAM
-    check_en: Check rocminfo GPU devices and free GPU memory under /sys/class/drm/card*/device/mem_info_vram_*
-    check_nl: Controleer de GPU's in rocminfo en het vrije VRAM onder /sys/class/drm/card*/device/mem_info_vram_*
+    symptom_en: Local AMD GPU (Linux/ROCm) remains idle or hits VRAM contention
+    symptom_nl: Lokale AMD-GPU (Linux/ROCm) blijft ongebruikt of loopt vast op VRAM
+    check_en: Check `rocminfo` GPU devices and free GPU memory under `/sys/class/drm/card*/device/mem_info_vram_*`
+    check_nl: Controleer de GPU's in `rocminfo` en het vrije VRAM onder `/sys/class/drm/card*/device/mem_info_vram_*`
     destination_en: ROCm Local TTS & VRAM
     destination_nl: ROCm Local TTS & VRAM [EN]
     target: local-ai/rocm-local-tts-and-vram.md
@@ -132,8 +132,8 @@ symptoms:
     group_nl: Lokale systemen
     symptom_en: MCP server works only in an interactive shell
     symptom_nl: MCP-server werkt alleen in een interactieve shell
-    check_en: Compare PATH and XDG_RUNTIME_DIR in the non-interactive launcher against your login shell
-    check_nl: Vergelijk PATH en XDG_RUNTIME_DIR van de niet-interactieve launcher met je gewone shell
+    check_en: Compare `PATH` and `XDG_RUNTIME_DIR` in the non-interactive launcher against your login shell
+    check_nl: Vergelijk `PATH` en `XDG_RUNTIME_DIR` van de niet-interactieve launcher met je gewone shell
     destination_en: Zero-Dep MCP Servers
     destination_nl: Zero-Dep MCP Servers [EN]
     target: local-ai/building-zero-dep-mcp-servers.md
@@ -149,7 +149,7 @@ symptoms:
     symptom_en: Students equate green tests with correctness
     symptom_nl: Studenten denken dat groene tests gelijkstaan aan juiste code
     check_en: Count surviving mutants after running the test suite against deliberate injected bugs
-    check_nl: Tel hoeveel ingebouwde fouten de testsuite toch als groen laat passeren
+    check_nl: Tel hoeveel ingebouwde fouten de testsuite gewoon groen laat blijven
     destination_en: Would Your Tests Catch This?
     destination_nl: Halen je tests deze fouten eruit? [EN]
     target: interactive/mutation-testing-lab.md

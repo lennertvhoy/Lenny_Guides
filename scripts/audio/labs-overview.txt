@@ -5,7 +5,7 @@
 
 Can a test suite report one hundred percent green and still ship broken code? The first browser lab, Would Your Tests Catch This, proves how easily that happens.
 
-You inject eight real boundary bugs into a CSV exporter, like skipping quotes around a field with a comma, trimming meaningful spaces, or dropping leading zeros from zero zero seven. Happy-path tests stay completely green. Meanwhile, a brittle test checking exact raw bytes rejects a valid alternate exporter that quotes every field.
+You pit ten selectable assertions against eight pre-injected boundary bugs in a CSV exporter, like skipping quotes around a field with a comma, trimming meaningful spaces, or dropping leading zeros from zero zero seven. Happy-path tests stay completely green. Meanwhile, a brittle test checking exact raw bytes rejects a valid alternate exporter that quotes every field.
 
 Takeaway: test consumer behavior through an independent parser, not happy-path examples and not exact formatting bytes.
 

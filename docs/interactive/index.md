@@ -21,7 +21,7 @@ Four interactive browser tools built to test concrete engineering trade-offs. Al
   <summary>Read full audio transcript</summary>
   <h4>Mutation Testing and False Green Suites</h4>
   <p>Can a test suite report one hundred percent green and still ship broken code? The first browser lab, Would Your Tests Catch This, proves how easily that happens.</p>
-  <p>You inject eight real boundary bugs into a CSV exporter, like skipping quotes around a field with a comma, trimming meaningful spaces, or dropping leading zeros from zero zero seven. Happy-path tests stay completely green. Meanwhile, a brittle test checking exact raw bytes rejects a valid alternate exporter that quotes every field.</p>
+  <p>You pit ten selectable assertions against eight pre-injected boundary bugs in a CSV exporter, like skipping quotes around a field with a comma, trimming meaningful spaces, or dropping leading zeros from zero zero seven. Happy-path tests stay completely green. Meanwhile, a brittle test checking exact raw bytes rejects a valid alternate exporter that quotes every field.</p>
   <p>Takeaway: test consumer behavior through an independent parser, not happy-path examples and not exact formatting bytes.</p>
   <h4>Cramming Against Spaced Repetition</h4>
   <p>Why does cramming feel productive the night before an exam yet collapse two weeks later? The second lab, the FSRS-5 Readiness Visualizer, puts memory decay on a real timeline.</p>
@@ -43,7 +43,7 @@ Four interactive browser tools built to test concrete engineering trade-offs. Al
   <a class="almanac-lab-card" href="mutation-testing-lab/">
     <span class="almanac-lab-kicker">Lab 01 · Mutation Testing</span>
     <span class="almanac-lab-title">Would Your Tests Catch This?</span>
-    <span class="almanac-lab-desc">Inject 8 real boundary bugs into two valid RFC-4180 CSV exporters, test 10 assertions (including a brittle exact-bytes trap), and watch weak suites stay green.</span>
+    <span class="almanac-lab-desc">Pit 10 selectable assertions against 8 pre-injected boundary bugs in a CSV exporter (including a brittle exact-bytes trap) and watch weak suites stay green.</span>
   </a>
   <a class="almanac-lab-card" href="fsrs-readiness-visualizer/">
     <span class="almanac-lab-kicker">Lab 02 · Spaced Repetition</span>
@@ -55,10 +55,10 @@ Four interactive browser tools built to test concrete engineering trade-offs. Al
     <span class="almanac-lab-title">Context-Burn &amp; Quota Simulator</span>
     <span class="almanac-lab-desc">Model why long coding chats burn tokens quadratically, compare pay-per-token API cost against rolling quotas, and test 120-turn resets and zero-tool consultations.</span>
   </a>
-  <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/">
-    <span class="almanac-lab-kicker">Lab 04 · 3D WebGL · Pointer Lock</span>
-    <span class="almanac-lab-title">3D Aim Curve Benchmark</span>
-    <span class="almanac-lab-desc">Playable 3D tracking benchmark with seeded A/B trial export for comparing mouse sensitivity and custom acceleration curves built alongside wayland-raw-accel.</span>
+  <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
+    <span class="almanac-lab-kicker">Lab 04 · 3D WebGL · Pointer Lock (captures cursor; press Esc to release)</span>
+    <span class="almanac-lab-title">3D Aim Curve Benchmark ↗</span>
+    <span class="almanac-lab-desc">Playable 3D tracking benchmark with seeded A/B trial export for comparing mouse sensitivity and custom acceleration curves, built alongside wayland-raw-accel (an open-source Linux Wayland mouse-curve tool).</span>
   </a>
 </div>
 

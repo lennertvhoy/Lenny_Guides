@@ -5,7 +5,7 @@ description: Design offline-first IT classroom labs, VM snapshot safety nets, sp
 
 # Hands-On Labs & Teaching Checklists
 
-Design offline-first technical labs, VM rollback safety nets, FSRS-5 spaced-repetition study loops, and classroom assessments that test real mental models rather than copy-pasted commands or AI output.
+Design offline-first technical labs, VM rollback safety nets, **FSRS-5** (Free Spaced Repetition Scheduler, an open-source spaced-repetition algorithm) study loops, and classroom assessments that test real mental models rather than copy-pasted commands or AI output.
 
 ## Problem
 
@@ -24,7 +24,7 @@ Start with intuition before introducing notation or shortcut tables: trace what 
 
 ### 2. Run labs offline-first with safe recovery
 
-- **Local deterministic practice tools:** Subnetting and VLSM drills work best when learners test edge cases locally without cloud dependencies. Pair pen-and-paper CIDR boundary splits with a local CLI tool such as [`LenniesAmazingCIDRConverter`](https://github.com/lennertvhoy/LenniesAmazingCIDRConverter) so learners compute network, broadcast, and host ranges offline and verify their own arithmetic immediately.
+- **Local deterministic practice tools:** Subnetting and **VLSM** (Variable Length Subnet Masking, splitting networks into different-sized subnets) drills work best when learners test edge cases locally without cloud dependencies. Pair pen-and-paper **CIDR** (Classless Inter-Domain Routing, IP subnet notation such as `/24`) boundary splits with a local CLI tool such as [`LenniesAmazingCIDRConverter`](https://github.com/lennertvhoy/LenniesAmazingCIDRConverter) (a PowerShell 7 CLI with a Dutch UI) so learners compute network, broadcast, and host ranges offline and verify their own arithmetic immediately.
 - **Local-mode AI demos:** When demonstrating AI workflows in class, keep a local model or pre-recorded deterministic trace ready so the lesson continues if external APIs throttle or school Wi-Fi drops.
 - **VM snapshots as safety nets:** Take a clean snapshot before any lab involving firewall rules, partitioning, or daemon edits. Encourage learners to break configs, inspect logs, and roll back cleanly in seconds rather than losing a session to recovery.
 
@@ -47,7 +47,7 @@ Design assignments where AI can assist during study, while final credit depends 
 
 For thirteen ready-to-run **5-minute AI-steering classroom drills**, see [Field Prompting Techniques](../prompts/field-prompting-techniques.md).
 
-## Config and commands
+## Checklists and Templates
 
 ### Pre-session lab readiness checklist { #preflight }
 

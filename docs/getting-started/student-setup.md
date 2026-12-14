@@ -11,7 +11,7 @@ Build a safe, mobile-friendly workspace for learning and building with AI coding
 
 ## What you will build
 
-- A Linux, macOS, or WSL host with SSH and Git.
+- A Linux, macOS, or WSL (Windows Subsystem for Linux) host with SSH and Git.
 - A private Tailscale network so your phone reaches your host without public port forwarding.
 - Standard `tmux` for persistent terminal sessions that survive SSH drops and laptop sleep.
 - Termux on Android as a lightweight mobile SSH client.
@@ -21,9 +21,11 @@ Build a safe, mobile-friendly workspace for learning and building with AI coding
 
 You need:
 
-- A computer running Linux, macOS, or WSL.
+- A computer running Linux, macOS, or WSL (Windows Subsystem for Linux).
 - An Android phone (optional if you only work on a laptop).
 - A GitHub or GitLab account.
+- A free Tailscale account (sign in with GitHub, Google, Microsoft, or email).
+- An AI model provider or API account for your coding agent (such as an OpenCode, Anthropic, or OpenAI account).
 - About 45 minutes for initial setup.
 
 !!! warning "Do not expose SSH to the public internet"
@@ -58,6 +60,8 @@ sudo systemctl enable --now sshd
 
 ### macOS
 
+Requires [Homebrew](https://brew.sh/) for `brew install tmux`:
+
 ```bash
 xcode-select --install
 brew install tmux
@@ -67,21 +71,42 @@ Then enable **Remote Login** in System Settings if you want SSH access.
 
 ## 2. Install Tailscale
 
-On the host:
+### Linux
 
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up
 ```
 
-Verify connection and note your `100.x.y.z` address:
+### macOS
+
+Install the official Tailscale app from [tailscale.com/download](https://tailscale.com/download) or via Homebrew:
+
+```bash
+brew install --cask tailscale
+```
+
+Open the Tailscale app from Applications and sign in.
+
+### WSL (Windows Subsystem for Linux)
+
+For most setups, install the **Windows Tailscale app** on your Windows host so your machine joins the tailnet directly. If you prefer running Tailscale inside WSL2 itself (requires `systemd` enabled in `/etc/wsl.conf`), use the Linux install command above:
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+```
+
+### Verify connection
+
+Check status and note your `100.x.y.z` Tailscale IP address:
 
 ```bash
 tailscale status
 tailscale ip -4
 ```
 
-Optional Tailscale SSH (only if your tailnet policy allows it):
+Optional Tailscale SSH on Linux (only if your Tailscale policy allows it):
 
 ```bash
 sudo tailscale up --ssh
@@ -91,10 +116,10 @@ sudo tailscale up --ssh
 
 `tmux` keeps coding agents, builds, and shells alive even when your terminal closes or your phone switches from Wi-Fi to 4G.
 
-Start a named session inside your project folder:
+Create your project folder, initialize Git, and start a named session inside it:
 
 ```bash
-cd ~/Projects/my-project
+mkdir -p ~/Projects/my-project && cd ~/Projects/my-project && git init
 tmux new -s work
 ```
 
@@ -108,7 +133,7 @@ Key `tmux` shortcuts:
 
 ## 4. Install a coding agent
 
-Example with OpenCode:
+This walkthrough uses **OpenCode** (a terminal AI coding agent; Claude Code and OpenAI Codex CLI work similarly inside `tmux`):
 
 ```bash
 curl -fsSL https://opencode.ai/install | bash
@@ -120,6 +145,8 @@ Start it inside one of your `tmux` panes:
 cd ~/Projects/my-project
 opencode
 ```
+
+On first launch, follow the on-screen setup prompt to sign in to your AI provider (or enter your API key) and select your default model.
 
 ## 5. Set up Termux on Android
 
@@ -135,12 +162,12 @@ pkg update && pkg upgrade -y
 pkg install -y openssh git nano
 ```
 
-Test SSH to your host using your actual Linux username and Tailscale IP (or MagicDNS name):
+Test SSH to your host using your actual Linux/macOS username and your host's Tailscale IP (`100.x.y.z`). Throughout this guide, `studybox` is an example placeholder for your computer's Tailscale hostname (resolved automatically when **MagicDNS**, Tailscale's built-in device-name DNS, is enabled):
 
 ```bash
-ssh your-username@studybox
+ssh your-username@studybox     # replace studybox with your host's MagicDNS name
 # or
-ssh your-username@100.x.y.z
+ssh your-username@100.x.y.z    # replace with your Tailscale IP from step 2
 ```
 
 ## 6. Add a mobile-safe SSH config
@@ -154,8 +181,8 @@ nano ~/.ssh/config
 
 ```sshconfig
 Host studybox
-  HostName studybox
-  User your-linux-user
+  HostName 100.x.y.z           # replace with your Tailscale IP (or MagicDNS name)
+  User your-linux-user         # replace with your username on the host
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -181,14 +208,14 @@ You see the exact terminal session running on your laptop. Press `Ctrl+B` then `
 
 ## 8. Add `ProjectState` or `StudyState` to your repo
 
-Instead of scattering notes across chat histories, keep project or study state in a minimal set of version-controlled files at the repo root:
+Instead of scattering notes across chat histories, keep project or study state in a minimal set of version-controlled files at the repo root. In `ProjectState`, work is broken into one **slice** (a small, self-contained deliverable) at a time; in `StudyState`, topic reviews are scheduled with **FSRS-5** (Free Spaced Repetition Scheduler, an open-source algorithm that schedules spaced-repetition review dates right before you forget).
 
 **For software projects ([ProjectState](../workflows/projectstate.md)):**
 
 ```text
 my-project/
   PROJECT.md          # Goal, scope, and non-goals
-  STATE.yaml          # Current slice, status, blockers, next step
+  STATE.yaml          # Current slice (bounded task), status, blockers, next step
   AGENTS.md           # Repo rules and verification commands
   evidence/           # Receipts and command outputs proving work passed
 ```
@@ -197,17 +224,19 @@ my-project/
 
 ```text
 my-course/
-  STUDY.md            # Course scope and exam date
-  STATE.yaml          # Topics, FSRS-5 review dates, readiness status
-  AGENTS.md           # Tutor rules (no giving away answers before recall)
-  logs/               # Dated recall checks and lab evidence
+  PROJECT.md                # Course scope, goals, and exam date
+  state/STUDYSTATE_MODE.yaml # Separates template from your personal learner repo
+  state/SKILL_MAP.yaml      # Topics, skills, and readiness status
+  reviews/REVIEW_STATE.yaml # FSRS-5 spaced-repetition review dates and intervals
+  AGENTS.md                 # Tutor rules (no giving away answers before recall)
+  evidence/                 # Dated recall checks and lab evidence
 ```
 
-Rule of thumb: every new agent session reads `PROJECT.md` (or `STUDY.md`), `STATE.yaml`, and `AGENTS.md` first, and updates `STATE.yaml` plus `evidence/` before claiming work is done.
+Rule of thumb: every new agent session reads `PROJECT.md`, `STATE.yaml` (or `state/SKILL_MAP.yaml` and `reviews/REVIEW_STATE.yaml` in `StudyState`), and `AGENTS.md` first, and updates state plus `evidence/` before claiming work is done.
 
-## 9. First complete lab assignment
+## 9. First complete lab assignment (for coursework or solo self-check)
 
-Prove you can start, verify, and close an agent-assisted task cleanly:
+Whether you are submitting this for a course or checking your own setup solo, prove you can start, verify, and close an agent-assisted task cleanly:
 
 1. Screenshot or log of a `tmux` session running your agent and shell side by side.
 2. Output of `git status --short` and `git diff --stat` showing only scoped files changed.

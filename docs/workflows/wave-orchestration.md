@@ -5,7 +5,7 @@ description: Run multi-agent coding work in bounded specialist waves with one-wr
 
 # Wave Orchestration & Compute Routing
 
-Run multi-agent work in bounded specialist waves with one-writer-per-worktree isolation, single-source model configs, real quota gates, and independent artifact-only verification.
+Run multi-agent coding work in bounded specialist **waves** (focused batches of parallel agents that run to a clean checkpoint before the next stage starts) with one-writer-per-worktree isolation, single-source model configs, real quota gates, and independent artifact-only verification.
 
 ## Problem
 
@@ -14,7 +14,7 @@ Unstructured parallel delegation burns flat-rate subscriptions and produces unve
 - **Flagship model inheritance:** Sub-agents inheriting a parent's flagship model multiply rolling 5-hour quota spend linearly ([Failure Mode #2](../prompts/agent-failure-modes.md#2-the-11-fork-70-minute-quota-burn)).
 - **Long-thread context resending:** Unbounded coordinator chats resend 100k+ tokens every turn (`408:1` input-to-output ratio) until weekly quota collapses ([Failure Mode #1](../prompts/agent-failure-modes.md#1-the-1531m-token-context-resending-trap)).
 - **Open-stdin subprocess hangs:** Headless CLI invocations block indefinitely waiting for EOF unless `< /dev/null` is passed ([Failure Mode #5](../prompts/agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)).
-- **Hidden MCP schema bloat and lying totals:** Unneeded MCP schemas add ~20% input-token waste per call, and bulk workers miscount their own summary totals ([Failure Modes #6 and #7](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total)).
+- **Hidden MCP schema bloat and lying totals:** Attaching unneeded **MCP** (Model Context Protocol, a standard for connecting AI models to external tools) schemas adds ~20% input-token waste per call, and bulk workers miscount their own summary totals ([Failure Modes #6 and #7](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total)).
 
 ## What actually works
 
@@ -38,18 +38,22 @@ flowchart LR
 
 ### The 4-lane compute routing ladder
 
+This matches the four compute lanes in [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md), followed by an independent verification stage for LLM-produced changes:
+
 | Lane | Use for | Rules & safeguards |
 | :--- | :--- | :--- |
-| **1. Deterministic scripts** | Inventories, file sweeps, counting, sorting, regex, YAML/JSON checks, local search | Zero LLM tokens. Always compute counts and totals in code after worker labeling. |
-| **2. Cheap bulk worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (`-20%` input tokens), pass names/paths only, never secrets or PII. |
-| **3. Frontier judgment** | Architecture, causal debugging, UI polish, teaching design | Keep high reasoning enabled; cap session length mechanically instead of downgrading reasoning depth. |
-| **4. Independent verifier** | Closing slices and validating wave outputs | Separate context from the builder; reads diffs, artifacts, and real command exits only. |
+| **1. Deterministic Scripts** | Inventories, file sweeps, counting, sorting, regex, YAML/JSON checks, local search | Zero LLM tokens. Always compute counts and totals in code after worker labeling. |
+| **2. Local GPU Inference** | Local text-to-speech, OCR, offline/privacy-sensitive drafting (Ollama, `llama.cpp`) | Keeps restricted data off cloud APIs and keeps drafts moving when cloud quotas hit a 90% hold. |
+| **3. Cheap Bulk Worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (`-20%` input tokens), pass names/paths only, never secrets or PII. |
+| **4. Frontier Model** | Architecture, causal debugging, UI polish, teaching design | Keep high reasoning enabled; cap session length mechanically instead of downgrading reasoning depth. |
+
+**Verification stage (Independent Verifier):** Close non-trivial work from Lanes 3 and 4 with a separate verifier context that reads only diffs, artifacts, and real command exit codes, never the builder's summary.
 
 ### Single-source model manifest and quota-window discipline
 
 - **One manifest for model IDs:** Hardcoding model names across scripts causes silent breakage whenever providers rename or retire a model. Store `workers.model`, `verifier.model`, and effort tiers in one shared YAML manifest and add a lint check that fails if any script hardcodes a model string.
-- **Two-timestamp quota freshness:** Compute staleness from the **older** of `limitsFetchedAt` and `updatedAt` so a local heartbeat never masks a dead upstream fetch. Readings older than 30 minutes or past `resetsAt` report `STALE`/`unknown`, never `0%`.
-- **Hard 60% / 90% thresholds:** At `>= 60%`, skip speculative fan-outs. At `>= 90%` of any rolling window, **hold** all new forks, let running workers wrap up cleanly, and drop back to deterministic scripts.
+- **Two-timestamp quota freshness:** Compute staleness from the **older** of the upstream fetch timestamp and the local update timestamp so a ticking local heartbeat never masks a dead upstream fetch. Readings older than 30 minutes or past the window reset time report `STALE`/`unknown`, never `0%`.
+- **Hard 60% / 90% thresholds:** At `>= 60%`, skip speculative fan-outs. At `>= 90%` of any rolling window, **hold** all new forks, let running workers wrap up cleanly, and drop back to deterministic scripts and local inference.
 - **Mechanical context-size guard:** Pause any coordinator crossing **120 turns or 6M fresh input tokens**, write a handoff file, and restart fresh.
 
 ## Config and commands
@@ -59,7 +63,7 @@ Run a non-interactive cheap bulk worker cleanly with closed stdin so it returns 
 ```bash
 # Always close stdin (< /dev/null) when calling non-interactive worker CLIs
 <agent-cli> run "Classify these filenames into backup|code|docs: <file-list>" \
-  --profile <cheap-worker-profile> --format json < /dev/null
+  --agent <cheap-worker-profile> --format json < /dev/null
 ```
 
 Isolate parallel writers with `git worktree` (one writer per worktree):
@@ -94,7 +98,7 @@ verifier:
 
 - **Unrequested safety gates freeze throughput:** Agents left to invent safety rules often add arbitrary daily task caps or `"your go first"` queues ([Failure Mode #3](../prompts/agent-failure-modes.md#safety-theater)). Throttle on real quota telemetry instead.
 - **Workers still miscount and over-claim:** Use bulk models for semantic labeling or small bounded edits, never arithmetic totals, and always read raw test output.
-- **Stale CLI flags across upgrades:** Wrapper scripts that hardcode old TUI flags fail immediately after upstream upgrades; run a one-shot smoke check before fanning out a wave.
+- **Stale CLI flags across upgrades:** Wrapper scripts that hardcode old terminal user interface (TUI) flags fail immediately after upstream upgrades; run a one-shot smoke check before fanning out a wave.
 - **Cost of broad briefs:** Sending a broad repo survey brief to five sub-agents reads every file five times. Keep briefs narrow: exact paths, exact goal, explicit negative constraints, and one report output path.
 
 ## Further reading

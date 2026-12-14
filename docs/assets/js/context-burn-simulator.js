@@ -21,7 +21,7 @@
 
   var PRESETS = {
     monolith: {
-      label: "153.1M Monolith",
+      label: "Long Unbounded Chat (623 turns)",
       turns: 623,
       basePrompt: 14500,
       mcpServers: 3,
@@ -39,7 +39,7 @@
       view: "cumulative"
     },
     forks11: {
-      label: "11-Fork Meltdown Replay",
+      label: "11 Parallel Flagship Sub-Agents",
       turns: 46,
       basePrompt: 14500,
       mcpServers: 2,
@@ -57,7 +57,7 @@
       view: "fiveh"
     },
     lag9: {
-      label: "9-Fork Quota-Lag Overshoot",
+      label: "Stale Quota Gauge (15m lag)",
       turns: 50,
       basePrompt: 20000,
       mcpServers: 3,
@@ -75,7 +75,7 @@
       view: "fiveh"
     },
     consultant: {
-      label: "Zero-Tool Consultant vs Live Loop",
+      label: "Pre-Digested Brief vs Live Tool Loop",
       turns: 160,
       basePrompt: 14500,
       mcpServers: 3,
@@ -93,7 +93,7 @@
       view: "head2head"
     },
     split: {
-      label: "Clean Guarded Run",
+      label: "Guarded Reset + Cheap-Lane Split",
       turns: 623,
       basePrompt: 12000,
       mcpServers: 0,
@@ -127,6 +127,13 @@
   function fmtPct(v) {
     if (v >= 100) return v.toFixed(1) + "%";
     return v.toFixed(1) + "%";
+  }
+
+  function fmtWeeklyQuota(v) {
+    if (v > 100) {
+      return (v / 100).toFixed(2) + "× weekly cap (" + v.toFixed(1) + "%)";
+    }
+    return v.toFixed(1) + "% wk";
   }
 
   function thinkingTierLabel(pct) {
@@ -1404,6 +1411,9 @@
       exportCsvBtn: root.querySelector("#cb-export-csv"),
       toolbarStatus: root.querySelector("#cb-toolbar-status"),
       h2hBar: root.querySelector("#cb-h2h-bar"),
+      fivehBar: root.querySelector("#cb-fiveh-bar"),
+      inLagInline: root.querySelector("#cb-in-lag-inline"),
+      valLagInline: root.querySelector("#cb-val-lag-inline"),
       h2hPinBtn: root.querySelector("#cb-pin-a"),
       h2hA: root.querySelector("#cb-h2h-a"),
       h2hB: root.querySelector("#cb-h2h-b"),
@@ -1474,6 +1484,8 @@
       el.readouts.forks.textContent = Math.round(state.forks) + (Math.round(state.forks) === 1 ? " session" : " forks");
       el.readouts.cheapOffload.textContent = Math.round(state.cheapOffload) + "% bulk";
       el.readouts.lagMin.textContent = Math.round(state.lagMin) + " min";
+      if (el.inLagInline) el.inLagInline.value = String(Math.round(state.lagMin));
+      if (el.valLagInline) el.valLagInline.textContent = Math.round(state.lagMin) + " min";
       el.readouts.cacheHitPct.textContent = Math.round(state.cacheHitPct) + "% cached";
 
       for (var s = 0; s < el.segBtns.length; s++) {
@@ -1558,20 +1570,19 @@
           "API ~" + apiStr + " (@$3/1M) · wk +" + fmtPct(active.weeklyPct) + (state.lagMin > 0 ? " · lagged " + fh.endLaggedFiveH.toFixed(0) + "%" : "");
         el.kpiQuotaCard.setAttribute("data-tone", fh.endFiveH >= HARD_HOLD_PCT ? "danger" : (fh.endFiveH >= CAUTION_PCT ? "warn" : "good"));
       } else {
-        el.kpiQuotaVal.textContent = fmtPct(active.weeklyPct) + " wk";
+        el.kpiQuotaVal.textContent = fmtWeeklyQuota(active.weeklyPct);
         el.kpiQuotaSub.textContent = "API ~" + apiStr + " (@$3/1M) · 5h burst " + fmtPct(fh.endFiveH);
         el.kpiQuotaCard.setAttribute("data-tone", active.weeklyPct >= HARD_HOLD_PCT ? "danger" : (active.weeklyPct >= CAUTION_PCT ? "warn" : "good"));
       }
 
-      // KPI 4: Effective Cost Multiplier
+      // KPI 4: Savings vs Baseline (consistent direction: always savings relative to unbounded monolith)
       if (sim.hasUserGuards) {
-        var frac = sim.costMultiplier > 0 ? 1 / sim.costMultiplier : 1;
-        el.kpiMultVal.textContent = frac.toFixed(2) + "x";
-        el.kpiMultSub.textContent = sim.costMultiplier.toFixed(1) + "x cheaper than monolith";
+        el.kpiMultVal.textContent = sim.savingsPct.toFixed(1) + "% saved";
+        el.kpiMultSub.textContent = sim.costMultiplier.toFixed(1) + "× leaner than unbounded baseline";
         el.kpiMultCard.setAttribute("data-tone", "good");
       } else {
-        el.kpiMultVal.textContent = sim.costMultiplier.toFixed(1) + "x";
-        el.kpiMultSub.textContent = "vs Plain-File + Split Lane";
+        el.kpiMultVal.textContent = "0.0% saved";
+        el.kpiMultSub.textContent = "Unbounded baseline (" + sim.costMultiplier.toFixed(1) + "× costlier than guarded ref)";
         el.kpiMultCard.setAttribute("data-tone", sim.costMultiplier >= 4 ? "danger" : (sim.costMultiplier >= 2 ? "warn" : "accent"));
       }
 
@@ -1584,6 +1595,7 @@
       renderLegend(sim);
       el.tooltip.setAttribute("data-visible", "false");
       if (el.h2hBar) el.h2hBar.hidden = state.view !== "head2head";
+      if (el.fivehBar) el.fivehBar.hidden = state.view !== "fiveh";
       if (state.view === "cumulative") {
         activeChartHandle = renderCumulativeChart(el.svg, sim, state);
       } else if (state.view === "head2head") {
@@ -1709,6 +1721,21 @@
       el.resetBtn.addEventListener("click", function () {
         pinnedCurveA = null;
         applyPreset("monolith");
+      });
+    }
+
+    if (el.inLagInline) {
+      el.inLagInline.addEventListener("input", function () {
+        if (animFrame) {
+          cancelAnimationFrame(animFrame);
+          animFrame = null;
+        }
+        state.lagMin = Number(el.inLagInline.value);
+        if (state.lagMin >= 10 && state.forks >= 4) {
+          state.windowMin = 20;
+        }
+        activePresetKey = null;
+        render();
       });
     }
 

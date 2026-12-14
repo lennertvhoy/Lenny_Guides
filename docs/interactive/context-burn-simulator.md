@@ -14,29 +14,32 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
 
   <div class="cb-presets-head">
     <span class="cb-section-eyebrow">Scenario Presets (Measured Incidents &amp; Counterfactuals)</span>
-    <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Preset: 153.1M Monolith</span>
+    <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Preset: Long Unbounded Chat (623 turns)</span>
   </div>
+  <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
+    <strong>Try this first:</strong> Click <strong>Guarded Reset + Cheap-Lane Split</strong> or switch Checkpoint Cadence to <strong>120 turns / 6M guard</strong> to watch quadratic token burn collapse.
+  </p>
 
   <div class="cb-presets" role="group" aria-label="Scenario presets">
     <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
-      <span class="cb-preset-title">153.1M Monolith</span>
-      <span class="cb-preset-sub">623 turns · 408:1 I/O · measured baseline</span>
+      <span class="cb-preset-title">Long Unbounded Chat (623 turns)</span>
+      <span class="cb-preset-sub">153.1M monolith · 408:1 I/O · measured baseline</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11-Fork Meltdown Replay</span>
-      <span class="cb-preset-sub">11 frontier forks · 11% → 89% in 70m</span>
+      <span class="cb-preset-title">11 Parallel Flagship Sub-Agents</span>
+      <span class="cb-preset-sub">11 inheriting forks · 11% → 89% 5h window in 70m</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
-      <span class="cb-preset-title">9-Fork Quota-Lag Overshoot</span>
-      <span class="cb-preset-sub">15m stale gauge · blind past 90% hold</span>
+      <span class="cb-preset-title">Stale Quota Gauge (15m lag)</span>
+      <span class="cb-preset-sub">9 frontier forks · blind past 90% hold gate</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
-      <span class="cb-preset-title">Zero-Tool Consultant vs Live Loop</span>
-      <span class="cb-preset-sub">Head-to-head: brief + isolated call vs repo loop</span>
+      <span class="cb-preset-title">Pre-Digested Brief vs Live Tool Loop</span>
+      <span class="cb-preset-sub">Zero-tool consultant calls vs repo tool-loop replay</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
-      <span class="cb-preset-title">Clean Guarded Run</span>
-      <span class="cb-preset-sub">120t / 6M guard · 75% bulk offload</span>
+      <span class="cb-preset-title">Guarded Reset + Cheap-Lane Split</span>
+      <span class="cb-preset-sub">120t / 6M checkpoint · 75% bulk offload</span>
     </button>
   </div>
 
@@ -52,14 +55,14 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
       <span class="cb-kpi-sub" id="cb-kpi-io-sub">avg per turn · peak ctx</span>
     </div>
     <div class="cb-kpi" id="cb-kpi-quota" data-tone="danger">
-      <span class="cb-kpi-label">Quota Burn % &amp; API Est.</span>
-      <span class="cb-kpi-val" id="cb-kpi-quota-val">255.1% wk</span>
-      <span class="cb-kpi-sub" id="cb-kpi-quota-sub">600k = 1% weekly · ~$3/1M API</span>
+      <span class="cb-kpi-label">Quota Burn &amp; API Est.</span>
+      <span class="cb-kpi-val" id="cb-kpi-quota-val">2.55&times; weekly cap</span>
+      <span class="cb-kpi-sub" id="cb-kpi-quota-sub">255.1% weekly · ~$3/1M API</span>
     </div>
     <div class="cb-kpi" id="cb-kpi-mult" data-tone="danger">
-      <span class="cb-kpi-label">Effective Cost Multiplier</span>
+      <span class="cb-kpi-label">Savings vs Baseline</span>
       <span class="cb-kpi-val" id="cb-kpi-mult-val">—</span>
-      <span class="cb-kpi-sub" id="cb-kpi-mult-sub">vs Plain-File + Split Lane</span>
+      <span class="cb-kpi-sub" id="cb-kpi-mult-sub">unbounded monolith baseline</span>
     </div>
   </div>
 
@@ -83,10 +86,19 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
       <div class="cb-tooltip" id="cb-tooltip" data-visible="false" aria-hidden="true"></div>
     </div>
 
+    <div class="cb-h2h-bar" id="cb-fiveh-bar" hidden>
+      <div class="cb-h2h-ctrls">
+        <label class="cb-h2h-ctrl">
+          <span class="cb-h2h-ctrl-top"><span>Telemetry Meter Lag (synced with Advanced)</span><span id="cb-val-lag-inline">0 min</span></span>
+          <input class="cb-range" id="cb-in-lag-inline" type="range" min="0" max="20" step="1" value="0">
+        </label>
+      </div>
+    </div>
+
     <div class="cb-h2h-bar" id="cb-h2h-bar" hidden>
       <div class="cb-h2h-top">
         <span class="cb-h2h-title">Head-to-Head: Curve A (Live Tool Loop in Repo) vs Curve B (Pre-Digested Brief + Zero-Tool Consultant + Local Verification)</span>
-        <button type="button" class="cb-pin-btn" id="cb-pin-a" aria-pressed="false">Pin Curve A</button>
+        <button type="button" class="cb-pin-btn" id="cb-pin-a" aria-pressed="false" title="Freeze the current Curve A baseline so you can tweak parameters and compare against it">Pin Curve A</button>
       </div>
       <div class="cb-h2h-metrics" aria-live="polite">
         <div class="cb-h2h-stat">
@@ -101,8 +113,8 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
           <span class="cb-h2h-k">Token Savings / Mult</span>
           <span class="cb-h2h-v" id="cb-h2h-save">—</span>
         </div>
-        <div class="cb-h2h-stat">
-          <span class="cb-h2h-k">Crossover Turn</span>
+        <div class="cb-h2h-stat" title="First turn where cumulative Live Loop burn overtakes the upfront brief + consultant calls">
+          <span class="cb-h2h-k">Crossover Turn (break-even)</span>
           <span class="cb-h2h-v" id="cb-h2h-cross">—</span>
         </div>
       </div>
@@ -125,7 +137,6 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
 
   <div class="cb-controls-head">
     <span class="cb-section-eyebrow">Core Workload &amp; Guard Parameters</span>
-    <button type="button" class="cb-reset-btn" id="cb-reset-btn">Reset to Monolith</button>
   </div>
 
   <div class="cb-controls-grid">
@@ -234,6 +245,7 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
       <span class="cb-config-title">Copyable Mechanical Guard Policy</span>
       <button type="button" class="cb-copy-btn" id="cb-copy-btn">Copy guard config</button>
     </div>
+    <p class="cb-ctrl-hint" style="margin: 0 0 0.5rem 0;">Reference policy schema for your own wrapper scripts or agent hooks (not a native CLI config file).</p>
     <pre class="cb-config-pre" id="cb-config-pre"></pre>
   </div>
 
@@ -256,15 +268,16 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
 <noscript>
 <div class="admonition info">
 <p class="admonition-title">Static Calibration Table (JavaScript Disabled)</p>
-<p>The interactive SVG simulator requires JavaScript, but the four measured production scenarios and their exact calibrated outcomes are summarized below.</p>
+<p>The interactive SVG simulator requires JavaScript, but all five presets and their exact calibrated outcomes are summarized below.</p>
 </div>
 
 | Scenario | Workload Shape | Fresh Input Burn | I/O Ratio | Quota Impact | Structural Takeaway |
 |---|---|---:|---:|---:|---|
-| **153.1M Monolith** | 623 turns, 14.5k base + 3 MCP (+13.5k), 0.70k/turn growth, no checkpoints | `153.1M` | `408 : 1` | `255.1%` weekly | Quadratic history replay dominates; cutting reasoning `max → high` saves only ~8% |
-| **11-Fork 70-Min Burn** | 11 inheriting frontier forks, 46 turns/fork, 2 MCP servers, 70 min burst | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` turns fan-out into an 11&times; multiplier; split lane keeps same burst under 35% |
-| **9-Fork Quota-Lag Overshoot** | 9 frontier forks, 50 turns/fork, 3 MCP servers, 15-min stale gauge (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Crosses 90% Hard Hold at 19m while 15m lagged gauge still reads 25.4% |
-| **Plain-File + Cheap-Lane Split** | 623 turns, lean 12k base, 0 idle MCP, `120t / 6M` guard + 75% cheap-lane offload | `10.8M` eq. | `29 : 1` | `18.0%` weekly | **92.4% burn reduction** (~13.2&times; leaner) while keeping reasoning effort at `max` |
+| **Long Unbounded Chat (623 turns)** | 623 turns, 14.5k base + 3 MCP (+13.5k), 0.70k/turn growth, no checkpoints | `153.1M` | `408 : 1` | `2.55x weekly cap (255.1%)` | Quadratic history replay dominates; cutting reasoning `max → high` saves only ~8% |
+| **11 Parallel Flagship Sub-Agents** | 11 inheriting frontier forks, 46 turns/fork, 2 MCP servers, 70 min burst | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` turns fan-out into an 11&times; multiplier; split lane keeps same burst under 35% |
+| **Stale Quota Gauge (15m lag)** | 9 frontier forks, 50 turns/fork, 3 MCP servers, 15-min stale gauge (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Crosses 90% Hard Hold at 19m while 15m lagged gauge still reads 25.4% |
+| **Pre-Digested Brief vs Live Tool Loop** | 160 turns, 2 isolated zero-tool consultant calls (10k each) + cheap local execution vs live repo loop | `0.4M` vs `13.4M` | `140 : 1` (A) | `0.7%` vs `22.3%` wk | Isolating judgment into brief-only calls skips MCP/history replay (~30&times; leaner after early crossover) |
+| **Guarded Reset + Cheap-Lane Split** | 623 turns, lean 12k base, 0 idle MCP, `120t / 6M` guard + 75% cheap-lane offload | `10.8M` eq. | `29 : 1` | `18.0%` weekly | **92.4% burn reduction** (~13.2&times; leaner) while keeping reasoning effort at `max` |
 </noscript>
 
 

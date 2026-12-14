@@ -13,17 +13,17 @@
 - [Diagnose a Problem](https://lennertvhoy.github.io/Lenny_Guides/diagnostics/): Symptom-first diagnostic index mapping 11 concrete agent, verification, Linux/ROCm, and teaching failures to their first deterministic check and exact guide anchor (EN + NL parity).
 - [All Interactive Labs](https://lennertvhoy.github.io/Lenny_Guides/interactive/): Landing overview of four runnable zero-tracking browser labs (with chaptered audio companion).
 - [Would Your Tests Catch This?](https://lennertvhoy.github.io/Lenny_Guides/interactive/mutation-testing-lab/): Interactive CSV exporter mutation-testing lab with 8 injected defects, dual reference checks, surviving-mutant scoring, and brittle exact-byte false-positive detection.
-- [FSRS-5 Readiness Visualizer](https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/): Exact 19-parameter FSRS-5 memory decay curves, conservative mastery gates, and 365-day clock-offset scrubbing with live YAML preview.
-- [Context-Burn & Quota Simulator](https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/): Dual-curve simulator reproducing the 153.1M-token coordinator trap, 11-fork meltdowns, 15-minute telemetry lag, and 120-turn checkpoint guards.
-- [3D Aim Curve Benchmark](https://lennertvhoy.github.io/wayland-raw-accel/): External playable 3D WebGL tracking benchmark for mouse acceleration curves built alongside `wayland-raw-accel`.
+- [FSRS-5 Readiness Visualizer](https://lennertvhoy.github.io/Lenny_Guides/interactive/fsrs-readiness-visualizer/): Exact 19-parameter FSRS-5 (Free Spaced Repetition Scheduler) memory decay curves, conservative mastery gates, and 365-day clock-offset scrubbing with live YAML preview.
+- [Context-Burn & Quota Simulator](https://lennertvhoy.github.io/Lenny_Guides/interactive/context-burn-simulator/): Dual-curve simulator reproducing a measured 153.1M-token coordinator context-resending incident, 11-fork flagship inheritance meltdowns, 15-minute telemetry lag, and 120-turn checkpoint guards.
+- [3D Aim Curve Benchmark](https://lennertvhoy.github.io/wayland-raw-accel/): External playable 3D WebGL tracking benchmark for mouse acceleration curves built alongside `wayland-raw-accel` (a Linux Wayland mouse-acceleration utility).
 
 ## Core Essays, Failure Modes & Prompting
 
-- [Conscious Delegation](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/): Practical rules for deciding what to delegate to AI, the VLAN 50 walkthrough, the 5-question Map Test, cognitive debt checks, and real boundaries vs. fake red tape (EN + NL, audio companion).
+- [Conscious Delegation](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/): Practical rules for deciding what to delegate to AI, a Cisco VLAN 50 config walkthrough, a 5-question Map Test, cognitive debt checks, and real boundaries vs. fake red tape (EN + NL, audio companion).
 - [Turtles All the Way Down](https://lennertvhoy.github.io/Lenny_Guides/essays/turtles-to-silicon/): Plain-language stack trace from stateless chat APIs and tokens through attention, GPU memory bandwidth, and silicon transistors (audio companion).
-- [Seven Real AI Agent Failure Modes](https://lennertvhoy.github.io/Lenny_Guides/prompts/agent-failure-modes/): Primary-source SQLite token audits, blind-verifier claim ledgers, host-hook evaluations (`0/3 -> 3/3`), and before/after MCP schema diffs (audio companion).
+- [Seven Real AI Agent Failure Modes](https://lennertvhoy.github.io/Lenny_Guides/prompts/agent-failure-modes/): Primary-source SQLite token audits, blind-verifier claim ledgers, host-hook evaluations (`0/3 -> 3/3`), and before/after MCP (Model Context Protocol) schema diffs (audio companion).
 - [The Correlated Verifier Problem](https://lennertvhoy.github.io/Lenny_Guides/prompts/correlated-verifier-problem/): Evidence-first postmortem covering local-vs-delivered release drift (`release-manifest.tsv`), shared mock assumptions (`consumer-cases.tsv`), and same-session narrative anchoring (`claim.md` / `challenge.md`) (audio companion).
-- [Field Prompting Techniques](https://lennertvhoy.github.io/Lenny_Guides/prompts/field-prompting-techniques/): Thirteen short mid-session steering moves mined from 129 real sessions (566 human turns, median 17 words) with 5-minute drills (audio companion).
+- [Field Prompting Techniques](https://lennertvhoy.github.io/Lenny_Guides/prompts/field-prompting-techniques/): Thirteen short mid-session steering moves mined from one developer's 129 real sessions (566 human turns, median 17 words) with 5-minute drills (audio companion).
 - [Copy-Paste Prompt Patterns](https://lennertvhoy.github.io/Lenny_Guides/prompts/prompt-patterns/): Formal Turn-0 agent briefs, subagent contracts, and before/after diffs.
 
 ## Repo-Native AI Workflows & Safety
@@ -40,8 +40,8 @@
 
 ## Linux, Networking & Local AI Systems
 
-- [Local vs. Cloud Routing](https://lennertvhoy.github.io/Lenny_Guides/local-ai/local-vs-cloud-routing/): Four-lane compute routing, real rolling quota telemetry, and the zero-tool frontier consultant pattern.
-- [ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/): Socket-activated AMD ROCm VoxCPM2 neural TTS with zero idle VRAM and Whisper WER benchmarks.
+- [Local vs. Cloud Routing](https://lennertvhoy.github.io/Lenny_Guides/local-ai/local-vs-cloud-routing/): Four-lane compute routing, real rolling quota telemetry, and a zero-tool frontier consultant pattern.
+- [ROCm Local TTS & VRAM](https://lennertvhoy.github.io/Lenny_Guides/local-ai/rocm-local-tts-and-vram/): Socket-activated AMD ROCm VoxCPM2 neural text-to-speech (TTS) with zero idle GPU video memory (VRAM) and Whisper word error rate (WER) benchmarks.
 - [Zero-Dep MCP Servers](https://lennertvhoy.github.io/Lenny_Guides/local-ai/building-zero-dep-mcp-servers/): Python stdlib JSON-RPC MCP bridge over `0600` Unix sockets with SHA-1 undo guards.
 - [Mullvad & Tailscale](https://lennertvhoy.github.io/Lenny_Guides/linux/mullvad-and-tailscale/): Split tunneling, VPN kill switch coexistence, and keeping Tailscale reachable.
 - [Backups & Disk Survival](https://lennertvhoy.github.io/Lenny_Guides/linux/backups-and-disk-survival/): Automated backups, restore drills, and storage health checks.

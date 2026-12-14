@@ -45,7 +45,7 @@ flowchart TD
 
 ### FSRS-5 scheduling and conservative readiness
 
-StudyState ports the 19-parameter **FSRS-5 (`fsrs-rs` v2.0.0)** power-law retrievability curve:
+StudyState ports the 19-parameter **FSRS-5** (`fsrs-rs` v2.0.0, the reference Rust implementation of FSRS-5) power-law retrievability curve:
 
 ```text
 R(t, S) = (1 + (19 / 81) * (t / S)) ^ (-0.5)
@@ -87,11 +87,11 @@ Every graded learner answer maps `(grade, confidence)` deterministically to an F
 
 - **Deterministic activity selection:** On every turn, the agent states which priority rule selected the task:
   1. Due or overdue reviews come first.
-  2. Stale, missing, or unknown sources on volatile targets trigger a `recent_info_check` before an authoritative question.
+  2. Stale, missing, or unknown sources on volatile targets trigger a **`recent_info_check`** (a built-in step that verifies fast-changing docs or exam objectives before quizzing you on them).
   3. Hands-on or conceptual skills route to a lab, diagram, or paper exercise.
   4. Certification targets with a `practiced` skill route to exam-style questions.
   5. Everything else routes to focused retrieval or explain-back.
-- **Context-pack startup:** At session start, the agent reads a compact generated context pack and the target's `study_skills/<id>/SKILL.md` instead of scanning every raw session log.
+- **Context-pack startup:** At session start, the agent reads a compact generated **context pack** (a short auto-generated startup summary of active targets, weak spots, and due reviews) and the target's `study_skills/<id>/SKILL.md` instead of scanning every raw session log.
 
 ## Config and commands
 
@@ -109,9 +109,10 @@ python3 scripts/update_instance.py --target ../Study_Me
 python3 scripts/update_instance.py --target ../Study_Me --apply
 ```
 
-Verify the full learning loop, FSRS-5 future-date scheduling, and privacy hygiene:
+Verify the template and your personal study repository (StudyState embeds [ProjectState](projectstate.md)'s read-only `projectstate_gate.py` so repo hygiene and session evidence follow the same deterministic check):
 
 ```bash
+# A. Inside StudyState_Template/ (verify the template and FSRS-5 scheduler)
 python3 scripts/run_demo_replay.py
 python3 scripts/test_instance_journey.py
 python3 scripts/run_tests.py
@@ -120,7 +121,11 @@ python3 scripts/template_release.py check
 python3 scripts/projectstate_gate.py
 python3 scripts/check_studystate.py
 
-# Inside a learner instance, scan for personal data before sharing
+# B. Inside your personal study repo (../Study_Me/)
+cd ../Study_Me
+python3 scripts/projectstate_gate.py
+python3 scripts/check_studystate.py
+# Scan for personal data before sharing
 python3 scripts/agent_privacy_check.py
 ```
 

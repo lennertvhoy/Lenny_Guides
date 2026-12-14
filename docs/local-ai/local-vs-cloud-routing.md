@@ -7,26 +7,39 @@ description: A practical 4-lane routing architecture combining deterministic scr
 
 A 4-lane compute routing setup built from real rolling quota telemetry, measured token-burn ratios, and clear boundaries between deterministic scripts, local GPU inference, cheap bulk workers, and frontier models.
 
+!!! info "Flat-rate plans vs. pay-per-token APIs"
+    The rolling 5-hour and weekly quota percentages below apply to flat-rate coding subscriptions. If you pay per API token instead, the exact same input-to-output ratios and turn multipliers translate straight to dollar spend.
+
 ## Problem
 
-Sending every task to a frontier chat model, or letting sub-agents inherit the parent's flagship model by default, produces three predictable failures:
+Sending every task to a frontier chat model, or letting sub-agents inherit the parent's flagship model by default, produces three predictable failures (documented in full in [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md)):
 
 1. **Sub-agent quota meltdowns:** Eleven parallel sub-agent forks inheriting a flagship model pushed a rolling 5-hour quota window from **11% to 89% in 70 minutes**. In a second run, nine workers burned **12% to 98% in 20 minutes** because upstream quota telemetry lagged ~15 minutes and the launcher only checked once.
-2. **Context-resending bloat:** Auditing a long-lived 623-turn coordinator session revealed **153.1M fresh (uncached) input tokens** (`408:1` input-to-output ratio; **102,817 fresh input tokens per turn** average). Re-sending a 100k+ token transcript every turn burned ~1% of a weekly quota per **~600,000 fresh input tokens**, while reasoning tokens accounted for only **6% to 25%** of total burn.
+2. **Context-resending bloat:** Auditing a long-lived 623-turn coordinator session revealed **153.1M fresh (uncached) input tokens** (`408:1` input-to-output ratio; **~246k fresh input tokens per turn** on that marathon session, alongside a **102,817/turn** weekly coordinator average). Re-sending a 100k+ token transcript every turn burned ~1% of a weekly quota per **~600,000 fresh input tokens**, while reasoning tokens accounted for only **6% to 25%** of total burn.
 3. **Wrong-lane reliability bugs:** Asking cheap bulk models to count files or self-certify completion fails quietly. A bulk worker given 31 backup patterns returned **31/31 exact semantic classifications in 9.0 s** yet miscounted its own summary dictionary, and static prompt contracts failed hidden checks in **3/3** chains on smaller models.
 
-## Quick Routing Table (Delegation + Compute Lane)
+## Quick Routing Table (Delegation + 4 Compute Lanes)
 
 Pick the first row whose trigger condition matches your task:
 
 | Priority | Trigger condition | Delegation verdict | Compute lane |
 | ---: | :--- | :--- | :--- |
 | 1 | Irreversible external action (send, publish, pay, delete unique data) | **Refuse Autonomous Execution** | Human-Only Gate (sanitized local draft max) |
-| 2 | Restricted data (secrets, tokens, PII, regulated work records) | **Refuse Cloud Delegation** | Local deterministic script or offline local model |
-| 3 | Purely deterministic rule (renames, counts, syntax transforms) and not high-stakes | **Delegate (No LLM)** | Deterministic Python / Bash / Makefile script |
-| 4 | You cannot verify the output manually yet (no working Map) | **DIY (Build the Map first)** | Human-Only (AI as concept tutor only) |
-| 5 | High stakes, costly rollback, novel causal debugging, or slow verification | **Co-Do (Human drives)** | Frontier Judgment Lane + Independent Verifier |
-| 6 | Reversible, repeatable, fast to verify via tests or `git diff` | **Delegate and Supervise** | Cheap Bulk Lane with scoped brief and diff check |
+| 2 | Restricted data (secrets, tokens, PII, regulated work records) | **Refuse Cloud Delegation** | **Lane 1** (Deterministic Scripts) or **Lane 2** (Local GPU Inference) |
+| 3 | Purely deterministic rule (renames, counts, syntax transforms) and not high-stakes | **Delegate (No LLM)** | **Lane 1: Deterministic Scripts** (Python / Bash / Makefile) |
+| 4 | You cannot verify the output manually yet (no working **Map**, i.e., mental model of how the system works and breaks; see [Conscious Delegation](../essays/conscious-delegation.md)) | **DIY (Build the Map first)** | Human-Only (AI as concept tutor only) |
+| 5 | High stakes, costly rollback, novel causal debugging, or slow verification | **Co-Do (Human drives)** | **Lane 4: Frontier Model** + Independent Verifier |
+| 6 | Reversible, repeatable, fast to verify via tests or `git diff` | **Delegate and Supervise** | **Lane 3: Cheap Bulk Worker** + Independent Verifier |
+
+### The 4 compute lanes (plus independent verification)
+
+| Lane | Use for | Safeguards |
+| :--- | :--- | :--- |
+| **1. Deterministic Scripts** | Inventories, file sweeps, counting, sorting, regex, YAML/JSON checks, local search | Zero LLM tokens. Compute all counts and totals in code after worker labeling. |
+| **2. Local GPU Inference** | Low-latency TTS, offline/private drafting (Ollama/`llama.cpp`), local OCR | Zero API cost and no cloud telemetry; enforce VRAM admission guards on shared GPUs. |
+| **3. Cheap Bulk Worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (`-20%` input), pass names/paths only, never secrets or PII. |
+| **4. Frontier Model** | Architecture, causal debugging, UI polish, teaching design | Keep high reasoning enabled; cap session length mechanically instead of downgrading reasoning depth. |
+| **Verification Stage: Independent Verifier** | Closing slices and validating worker or frontier outputs | Separate context from the producer; inspects diffs, artifacts, and real command outputs only. |
 
 ```mermaid
 flowchart TD
@@ -45,9 +58,9 @@ flowchart TD
 
 ## When local GPU inference beats cloud APIs
 
-- **Low-latency local speech and audio:** Streaming a 2B neural TTS model (`VoxCPM2`, `kv_cache=1024`) on a 16 GB AMD GPU reaches **0.1–0.35 s** time-to-first-audio with zero API cost, zero cloud telemetry, and full offline support for classroom sessions (see [ROCm Local TTS & VRAM](rocm-local-tts-and-vram.md)).
+- **Low-latency local speech and audio:** Streaming a 2B neural TTS model (`VoxCPM2`, with `kv_cache=1024`, shortening the attention key-value cache buffer from 8192 to 1024 tokens) on a 16 GB AMD GPU reaches **0.1–0.35 s** time-to-first-audio with zero API cost, zero cloud telemetry, and full offline support for classroom sessions (see [ROCm Local TTS & VRAM](rocm-local-tts-and-vram.md)).
 - **Privacy-sensitive and offline drafting:** Running current quantized local models through Ollama or `llama.cpp` (such as Qwen2.5-Coder or Llama 3.x families, sized to your VRAM) plus local OCR keeps sensitive files off third-party APIs and keeps drafts moving when cloud quotas hit a 90% hold.
-- **Zero-token search and frame gating:** Local SQLite FTS5 searches thousands of documentation chunks in **~60 ms**, and perceptual or MD5 image hashing skips redundant vision calls when a screen has not changed.
+- **Zero-token search and frame gating:** Local SQLite **FTS5** (SQLite's built-in full-text search engine) searches thousands of documentation chunks in **~60 ms**, and perceptual or MD5 image hashing skips redundant vision calls when a screen has not changed.
 
 ## When frontier cloud models are irreplaceable
 
@@ -60,7 +73,7 @@ flowchart TD
 When you need top-tier architectural judgment without paying the multi-turn tool-loop and MCP schema tax, split the review into three steps (**Pre-Digest -> Isolate -> Verify**):
 
 1. **Pre-digest locally:** Use a deterministic script or cheap worker to compress structure, measured metrics, constraints, and open trade-offs into one sanitized brief (zero secrets, PII, internal paths, or private repo names).
-2. **Isolate in an empty directory:** Invoke your max-reasoning CLI as a single read-only, ephemeral call inside a fresh `mktemp -d` folder with user configs and repo checks disabled (`--ignore-user-config --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR"`).
+2. **Isolate in an empty directory:** Invoke your max-reasoning CLI (for example, `codex exec`) as a single read-only, ephemeral call inside a fresh `mktemp -d` folder with user configs and repo checks disabled (`codex exec --ignore-user-config --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR"`).
 3. **Verify against real code locally:** Hand the resulting advice back to your local coding agent to check every assumption, symbol, and constraint against the actual repository before editing anything.
 
 In measured runs, **3 full architectural consultations cost ~1% of a 5-hour window and ~1% of a weekly window combined (~8.5k to 9k tokens per call)** with zero repo or MCP exposure, compared to burning **15% to 30%** of a rolling window when a max-reasoning model runs live tool loops inside a repository. See [Field Prompting Techniques (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) for the copy-paste move.
@@ -80,7 +93,7 @@ In measured runs, **3 full architectural consultations cost ~1% of a 5-hour wind
 | **Strip unrelated MCP tools per worker** | Exposing desktop-automation schemas added ~3k tokens/turn (**14.8k vs 11.9k**, **20% waste**) and widened blast radius. |
 | **Session-size guard (`120` turns or `6M` fresh input)** | Cuts the `408:1` transcript-resending tax without downgrading reasoning depth. |
 | **Single-source model manifest (`models.yaml`)** | Eliminates hardcoded model IDs scattered across scripts (prevented `110` model-unavailable failures/day after a provider rename). |
-| **Two-timestamp quota freshness + 60%/90% gates** | Uses `min(limitsFetchedAt, updatedAt)`; readings `>30 min` old report `STALE`/`unknown`, never a fake `0%`. |
+| **Two-timestamp quota freshness + 60%/90% gates** | Computes staleness from the older of the provider fetch timestamp and the local cache update timestamp; readings `>30 min` old report `STALE`/`unknown`, never a fake `0%`. |
 | **Deterministic counting in code** | Workers assign semantic labels; Python or Bash computes every sum, sort, and total. |
 | **Zero-tool isolated frontier consult** | Cuts architectural reviews from **15–30%** of a rolling window down to **~8.5–9k tokens/call**. |
 

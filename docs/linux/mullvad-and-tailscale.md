@@ -30,15 +30,15 @@ flowchart TD
     D -->|In net_cls:/mullvad-exclusions| F[Bypass tunnel via LAN/WAN]
 ```
 
-1. **Preempt Mullvad's policy rule for tailnet replies.** Mullvad's policy rule (`5199: not from all fwmark 0x6d6f6c65 lookup <vpn-table>`) sits above Tailscale's rule (`5200: from all lookup 52`). `tailscale ping` works only because `tailscaled`'s own socket runs inside the exclusion cgroup. Reply packets (`SYN-ACK`, HTTP, media streams) emitted by local daemons on `tailscale0` carry no `0x6d6f6c65` mark, hit rule `5199` first, and leave through `wg0-mullvad`. Adding an early rule (`ip rule add from all lookup 52 priority 100`) checks Tailscale's table `52` first. Because table `52` holds only tailnet peer and MagicDNS routes, all general internet traffic misses table `52` and falls straight through to Mullvad as intended.
+1. **Preempt Mullvad's policy rule for tailnet replies.** Linux evaluates `ip rule` entries from lowest priority number to highest, so rule `5199` always runs before rule `5200`. Mullvad's policy rule (`5199: not from all fwmark 0x6d6f6c65 lookup <vpn-table>`) sits above Tailscale's rule (`5200: from all lookup 52`). `tailscale ping` works only because `tailscaled`'s own socket runs inside the exclusion cgroup. Reply packets (`SYN-ACK`, HTTP, media streams) emitted by local daemons on `tailscale0` carry no `0x6d6f6c65` mark, hit rule `5199` first, and leave through `wg0-mullvad`. Adding an early rule (`ip rule add from all lookup 52 priority 100`) checks Tailscale's table `52` first. Because table `52` holds only tailnet peer and MagicDNS routes, all general internet traffic misses table `52` and falls straight through to Mullvad as intended.
 2. **Wait for the `net_cls` cgroup before starting `tailscaled`.** Order `tailscaled.service` after `mullvad-daemon.service` and poll briefly for `/sys/fs/cgroup/net_cls/mullvad-exclusions` in `ExecStartPre` before calling `mullvad-exclude`.
 
 ### Isolate split tunneling by browser profile, not binary
 
-Mullvad's exclusion mechanism uses `net_cls:/mullvad-exclusions`, which child processes inherit. Excluding a shared browser executable exposes every personal tab. Instead:
+Mullvad's exclusion mechanism uses `net_cls:/mullvad-exclusions`, which child processes inherit. Many corporate Single Sign-On (SSO) portals block shared commercial VPN exit IPs via conditional-access policies, yet excluding a shared browser executable exposes every personal tab. Instead:
 
 - **Dedicated web-app profile:** Launch SSO or employer web apps with an isolated `--user-data-dir` wrapped in a guarded `mullvad-exclude` launcher while your main browser stays inside the tunnel.
-- **Selective domain bypass inside a tunneled browser (PAC + local proxy):** Run a minimal HTTP proxy bound strictly to `127.0.0.1:18123` inside `mullvad-exclude` serving `/proxy.pac`, and point Firefox (`network.proxy.type = 2`, `network.proxy.autoconfig_url`) at it. Matching work/SSO domains return `PROXY 127.0.0.1:18123` (egressing via the local gateway); everything else returns `DIRECT` (staying inside `wg0-mullvad`).
+- **Selective domain bypass inside a tunneled browser (PAC + local proxy):** Run a minimal HTTP proxy bound strictly to `127.0.0.1:18123` inside `mullvad-exclude` serving a **PAC (Proxy Auto-Config)** script at `/proxy.pac`, and point Firefox (`network.proxy.type = 2`, `network.proxy.autoconfig_url`) at it. Matching work/SSO domains return `PROXY 127.0.0.1:18123` (egressing via the local gateway); everything else returns `DIRECT` (staying inside `wg0-mullvad`).
 
 ### Prefer IPv4 on dual-stack hosts without disabling IPv6
 
@@ -69,7 +69,7 @@ Leave `mullvad-early-boot-blocking` off unless you intentionally want to block p
 
 ### 2. Wait for the exclusion cgroup in `tailscaled`
 
-Create `/etc/systemd/system/tailscaled.service.d/10-mullvad-exclude.conf`:
+First verify the exact binary paths and default `ExecStart=` arguments on your distribution (`command -v mullvad-exclude tailscaled` and `systemctl cat tailscaled`), then create `/etc/systemd/system/tailscaled.service.d/10-mullvad-exclude.conf`:
 
 ```ini
 [Unit]
@@ -78,7 +78,7 @@ After=mullvad-daemon.service
 [Service]
 ExecStartPre=/bin/sh -c 'for i in $(seq 1 20); do [ -d /sys/fs/cgroup/net_cls/mullvad-exclusions ] && exit 0; sleep 0.5; done; exit 0'
 ExecStart=
-ExecStart=/usr/sbin/mullvad-exclude /usr/sbin/tailscaled --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock --port=${PORT} $FLAGS
+ExecStart=/usr/bin/mullvad-exclude /usr/bin/tailscaled --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock --port=${PORT} $FLAGS
 ```
 
 Reload and verify `tailscaled` sits inside `/mullvad-exclusions`:
@@ -177,7 +177,7 @@ Verify every listening and outbound socket binds strictly to `%wg0-mullvad`:
 ss -ltnup | grep qbittorrent
 ```
 
-### 7. Lock Windows Tailscale DNS policy
+### 7. Optional (for mixed Linux/Windows or corporate LAN tailnets): Lock Windows Tailscale DNS policy
 
 ```powershell
 reg add "HKLM\SOFTWARE\Policies\Tailscale" /v UseTailscaleDNSSettings /t REG_SZ /d never /f

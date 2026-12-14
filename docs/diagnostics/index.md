@@ -1,6 +1,6 @@
 ---
 title: Diagnose a Problem
-description: Symptom-first diagnostic index mapping 11 concrete agent, verification, Linux/ROCm, and teaching failures to their first check and exact field-manual anchor.
+description: Symptom-first diagnostic index mapping 11 concrete agent, verification, Linux/ROCm, and teaching failures to their first check and exact guide section.
 lang: en
 translation_key: diagnostics-index
 ---
@@ -11,7 +11,7 @@ translation_key: diagnostics-index
 
 Start from what broke, not from the table of contents. Every row below pairs an observable symptom with the **first deterministic check** to run and links straight to the exact guide section or interactive lab.
 
-Measured and reproduced runs carry an ISO date (`Measured` or `Reproduced`); general practice guidelines are labeled `Heuristic` without a synthetic date.
+Measured and reproduced runs carry the date they were recorded (`Measured` or `Reproduced`); general practice guidelines are labeled `Heuristic`.
 
 ---
 
@@ -35,9 +35,9 @@ Measured and reproduced runs carry an ISO date (`Measured` or `Reproduced`); gen
 
 | Symptom | First check | Destination | Evidence |
 |---|---|---|---|
-| **GUI agent window opens invisibly or steals desktop focus** | Inspect WAYLAND_DISPLAY and HYPRLAND_INSTANCE_SIGNATURE to confirm which compositor receives the window | [Headless Hyprland Desktop for GUI Agents](../safety/headless-agent-desktop.md#display) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
-| **Local GPU remains idle or hits VRAM contention** | Check rocminfo GPU devices and free GPU memory under /sys/class/drm/card*/device/mem_info_vram_* | [ROCm Local TTS & VRAM](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
-| **MCP server works only in an interactive shell** | Compare PATH and XDG_RUNTIME_DIR in the non-interactive launcher against your login shell | [Zero-Dep MCP Servers](../local-ai/building-zero-dep-mcp-servers.md#environment) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **GUI agent window opens invisibly or steals desktop focus** | Inspect `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` to confirm which compositor receives the window | [Headless Hyprland Desktop for GUI Agents](../safety/headless-agent-desktop.md#display) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
+| **Local AMD GPU (Linux/ROCm) remains idle or hits VRAM contention** | Check `rocminfo` GPU devices and free GPU memory under `/sys/class/drm/card*/device/mem_info_vram_*` | [ROCm Local TTS & VRAM](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
+| **MCP server works only in an interactive shell** | Compare `PATH` and `XDG_RUNTIME_DIR` in the non-interactive launcher against your login shell | [Zero-Dep MCP Servers](../local-ai/building-zero-dep-mcp-servers.md#environment) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 
 ## Teaching { #teaching }
 
