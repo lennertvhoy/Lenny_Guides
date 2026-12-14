@@ -131,7 +131,7 @@
 
   function fmtWeeklyQuota(v) {
     if (v > 100) {
-      return (v / 100).toFixed(2) + "× weekly cap (" + v.toFixed(1) + "%)";
+      return (v / 100).toFixed(2) + "× weekly";
     }
     return v.toFixed(1) + "% wk";
   }
@@ -1571,7 +1571,9 @@
         el.kpiQuotaCard.setAttribute("data-tone", fh.endFiveH >= HARD_HOLD_PCT ? "danger" : (fh.endFiveH >= CAUTION_PCT ? "warn" : "good"));
       } else {
         el.kpiQuotaVal.textContent = fmtWeeklyQuota(active.weeklyPct);
-        el.kpiQuotaSub.textContent = "API ~" + apiStr + " (@$3/1M) · 5h burst " + fmtPct(fh.endFiveH);
+        el.kpiQuotaSub.textContent =
+          (active.weeklyPct > 100 ? fmtPct(active.weeklyPct) + " of weekly cap · " : "") +
+          "API ~" + apiStr + " (@$3/1M) · 5h burst " + fmtPct(fh.endFiveH);
         el.kpiQuotaCard.setAttribute("data-tone", active.weeklyPct >= HARD_HOLD_PCT ? "danger" : (active.weeklyPct >= CAUTION_PCT ? "warn" : "good"));
       }
 

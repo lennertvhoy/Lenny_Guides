@@ -159,7 +159,7 @@
 /* --- KPI metric strip --- */
 .cb-kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
   margin-bottom: 0.9rem;
 }
@@ -202,13 +202,12 @@
 .cb-kpi-val {
   display: block;
   font-family: "Roboto Mono", ui-monospace, monospace;
-  font-size: 1.18rem;
+  font-size: clamp(0.96rem, 1.4vw, 1.12rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.25;
   color: var(--cb-fg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .cb-kpi[data-tone="danger"] .cb-kpi-val {
@@ -739,7 +738,6 @@
     padding: 0.85rem;
   }
   .cb-presets,
-  .cb-kpis,
   .cb-controls-grid,
   .cb-h2h-metrics,
   .cb-h2h-ctrls {
@@ -748,15 +746,18 @@
   .cb-ctrl--wide {
     grid-column: span 1;
   }
-  .cb-kpi-val {
-    font-size: 1.05rem;
-  }
   .cb-tabs {
     width: 100%;
     flex-wrap: wrap;
   }
   .cb-tab-btn {
     flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .cb-kpis {
+    grid-template-columns: 1fr;
   }
 }
 

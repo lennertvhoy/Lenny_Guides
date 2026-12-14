@@ -423,6 +423,10 @@
   color: var(--lvh-foam);
   background-color: var(--lvh-foam-soft);
   border-color: var(--lvh-foam-border);
+  overflow-wrap: break-word;
+  max-width: 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .md-typeset a > code {
