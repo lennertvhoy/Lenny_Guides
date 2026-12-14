@@ -296,7 +296,7 @@ Single prompt templates fix one step at a time. Real engineering tasks span scop
 
 ## Copy-Paste Prompt Templates
 
-Replace the text inside `[square brackets]` with your own paths, branches, and commands before pasting into any coding agent. The first nine templates match [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) verbatim; template 10 adds a pre-flight deterministic probe and quota gate before fanning out parallel workers.
+Replace the text inside `[square brackets]` with your own paths, branches, and commands before pasting into any coding agent. The core templates align with [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3), while keeping extended worktree and recovery variants here; template 10 adds a pre-flight deterministic probe and quota gate before fanning out parallel workers.
 
 ### 1. Choose the Right Execution Shape
 
@@ -370,7 +370,7 @@ Do NOT spawn parallel workers yet. First run a zero-token deterministic pre-flig
 
 ## Further reading
 
-- [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3): everyday steering, four execution shapes, and seven multi-agent patterns.
+- [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3): everyday steering, four execution shapes, and five durable multi-agent patterns.
 - [Weighted Dimension Grading](weighted-dimension-grading.md): five-step quality-alignment scoring paired with Blueprint Forge audits.
 - [Parallel Git Merges & Quarantine](parallel-git-merges-and-quarantine.md): object-store merges (`merge-tree --write-tree`) and 14-day cleanup quarantines.
 - [Queue Scheduling & Anti-Stall Metrics](queue-scheduling-and-anti-stall.md): pacing background queues by quota band and catching silent stalls.

@@ -296,7 +296,7 @@ Les modèles de prompts isolés règlent une étape à la fois. Les vraies tâch
 
 ## Modèles de prompts prêts à copier
 
-Remplacez le texte entre `[crochets]` par vos propres chemins, branches et commandes avant de coller dans n'importe quel agent de code. Les neuf premiers modèles reprennent à l'identique ceux de [Governing AI Agents, chapitre 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) `[EN]` ; le modèle 10 ajoute une sonde déterministe pré-vol et une porte de quota avant de déployer des workers parallèles.
+Remplacez le texte entre `[crochets]` par vos propres chemins, branches et commandes avant de coller dans n'importe quel agent de code. Les modèles centraux correspondent à [Governing AI Agents, chapitre 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) `[EN]`, tandis que cette page conserve les variantes étendues de worktrees et de reprise ; le modèle 10 ajoute une sonde déterministe pré-vol et une porte de quota avant de déployer des workers parallèles.
 
 ### 1. Choisir la bonne topologie d'exécution
 
@@ -370,7 +370,7 @@ Do NOT spawn parallel workers yet. First run a zero-token deterministic pre-flig
 
 ## Pour aller plus loin
 
-- [Governing AI Agents, chapitre 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) `[EN]` : guidage quotidien, quatre topologies d'exécution et sept modèles multi-agents.
+- [Governing AI Agents, chapitre 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) `[EN]` : guidage quotidien, quatre topologies d'exécution et cinq modèles multi-agents durables.
 - [Évaluation par dimensions pondérées](weighted-dimension-grading.md) : notation d'alignement qualité en cinq étapes couplée aux audits Forge à plans.
 - [Fusions Git parallèles et quarantaine](parallel-git-merges-and-quarantine.md) : fusions dans le store d'objets (`merge-tree --write-tree`) et quarantaines de nettoyage de 14 jours.
 - [Planification de file et métriques anti-blocage](queue-scheduling-and-anti-stall.md) : régulation des files d'arrière-plan par tranches de quota et détection des blocages silencieux.

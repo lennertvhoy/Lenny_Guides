@@ -297,7 +297,7 @@ Losse prompttemplates pakken één stap tegelijk aan. Echte programmeertaken lop
 
 ## Kopieerklare prompttemplates
 
-Vervang de tekst tussen `[vierkante haken]` door je eigen paden, branches en commando's voor je plakt in een codingagent. De eerste negen templates komen overeen met [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) `[EN]`; template 10 voegt een deterministische voorcontrole en quotapoort toe voordat je parallelle workers start.
+Vervang de tekst tussen `[vierkante haken]` door je eigen paden, branches en commando's voor je plakt in een codingagent. De kerntemplates sluiten aan bij [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) `[EN]`, met hier de uitgebreide worktree- en herstelvarianten; template 10 voegt een deterministische voorcontrole en quotapoort toe voordat je parallelle workers start.
 
 ### 1. Kies de juiste uitvoeringsvorm
 
@@ -371,7 +371,7 @@ Start nog GEEN parallelle workers. Draai eerst een deterministisch voorcontroles
 
 ## Verder lezen
 
-- [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) `[EN]`: dagelijks bijsturen, vier uitvoeringsvormen en zeven multi-agentpatronen.
+- [Governing AI Agents, Chapter 3](https://lennertvhoy.github.io/governing-ai-agents/#ch3) `[EN]`: dagelijks bijsturen, vier uitvoeringsvormen en vijf duurzame multi-agentpatronen.
 - [Gewogen beoordeling op dimensies](weighted-dimension-grading.md): vijf-staps kwaliteitsscore gekoppeld aan Blueprint Forge-audits.
 - [Parallelle Git-merges en quarantaine](parallel-git-merges-and-quarantine.md): object-store merges (`merge-tree --write-tree`) en 14-dagenquarantaines.
 - [Wachtrijplanning en anti-stilstandmetrieken](queue-scheduling-and-anti-stall.md): achtergrondwachtrijen sturen per quotaband en stille stilstand vangen.

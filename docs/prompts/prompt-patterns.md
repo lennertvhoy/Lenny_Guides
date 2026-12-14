@@ -63,7 +63,7 @@ For the measured failure data behind these patterns, see [Seven Real AI Agent Fa
 ## Copy-Paste Pattern Library
 
 !!! info "How to use these templates"
-    Before sending any prompt, replace placeholders inside `[square brackets]` with your own repository paths, commands, or error logs. Each template is self-contained and works in any CLI or chat coding agent without custom wrappers. For the full 65-template index organized across all nine chapters, see the [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library).
+    Before sending any prompt, replace placeholders inside `[square brackets]` with your own repository paths, commands, or error logs. Each template is self-contained and works in any CLI or chat coding agent without custom wrappers. For the curated 38-template index organized across all ten chapters, see the [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library).
 
 | Situation | Pattern | Primary guard |
 |---|---|---|
@@ -650,7 +650,7 @@ rg -n '(opencode run|claude -p|codex exec)' scripts/ | grep -v '/dev/null' || ec
 
 ## Further reading
 
-- [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library): complete 65-template index across all nine chapters.
+- [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library): curated 38-template index across all ten chapters.
 - [Field Prompting Techniques](field-prompting-techniques.md): 16 short mid-session steering moves mined from 129 real sessions plus a 966-prompt follow-up across four CLIs.
 - [Seven Real AI Agent Failure Modes](agent-failure-modes.md): primary-source audits and postmortems behind each guard.
 - [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md): 6-row delegation and compute-lane routing table.

@@ -63,7 +63,7 @@ Pour les données mesurées derrière ces modèles, voir [Sept modes de défaill
 ## Bibliothèque de modèles prêts à copier
 
 !!! info "Comment utiliser ces modèles"
-    Avant d'envoyer un prompt, remplacez les espaces réservés entre `[crochets]` par vos propres chemins de dépôt, commandes ou journaux d'erreurs. Chaque modèle est autonome et fonctionne dans n'importe quel agent de code CLI ou chat sans wrapper spécifique. Pour l'index complet de 65 modèles répartis sur les neuf chapitres, consultez la [bibliothèque de prompts Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
+    Avant d'envoyer un prompt, remplacez les espaces réservés entre `[crochets]` par vos propres chemins de dépôt, commandes ou journaux d'erreurs. Chaque modèle est autonome et fonctionne dans n'importe quel agent de code CLI ou chat sans wrapper spécifique. Pour l'index épuré de 38 modèles répartis sur les dix chapitres, consultez la [bibliothèque de prompts Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
 
 | Situation | Modèle | Garde-fou principal |
 |---|---|---|
@@ -650,7 +650,7 @@ rg -n '(opencode run|claude -p|codex exec)' scripts/ | grep -v '/dev/null' || ec
 
 ## Pour aller plus loin
 
-- [Bibliothèque de prompts Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]` : index complet de 65 modèles répartis sur les neuf chapitres.
+- [Bibliothèque de prompts Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]` : index épuré de 38 modèles répartis sur les dix chapitres.
 - [Techniques de guidage sur le terrain](field-prompting-techniques.md) : 16 manœuvres courtes en cours de session issues de 129 sessions réelles et d'une analyse complémentaire de 966 prompts sur quatre CLI.
 - [Sept modes de défaillance réels des agents IA](agent-failure-modes.md) : audits de sources primaires et retours d'incidents derrière chaque garde-fou.
 - [Routage local vs cloud](../local-ai/local-vs-cloud-routing.md) : tableau à 6 lignes de délégation et routage par voie de calcul.

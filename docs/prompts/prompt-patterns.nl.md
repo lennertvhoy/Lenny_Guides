@@ -64,7 +64,7 @@ Voor de gemeten faalcijfers achter deze patronen, zie [Zeven echte faalwijzen va
 ## Bibliotheek met kopieerklare patronen
 
 !!! info "Zo gebruik je deze templates"
-    Vervang voor je een prompt verstuurt de plaatsaanduiders tussen `[vierkante haken]` door je eigen repopaden, commando's of foutlogs. Elke template staat op zichzelf en werkt in elke CLI- of chat-codingagent zonder eigen wrappers. Voor de volledige index van 65 templates over alle negen hoofdstukken, zie de [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
+    Vervang voor je een prompt verstuurt de plaatsaanduiders tussen `[vierkante haken]` door je eigen repopaden, commando's of foutlogs. Elke template staat op zichzelf en werkt in elke CLI- of chat-codingagent zonder eigen wrappers. Voor de opgeschoonde index van 38 templates over alle tien hoofdstukken, zie de [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
 
 | Situatie | Patroon | Belangrijkste vangrail |
 |---|---|---|
@@ -651,7 +651,7 @@ rg -n '(opencode run|claude -p|codex exec)' scripts/ | grep -v '/dev/null' || ec
 
 ## Verder lezen
 
-- [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`: volledige index van 65 templates over alle negen hoofdstukken.
+- [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`: opgeschoonde index van 38 templates over alle tien hoofdstukken.
 - [Bijsturen vanuit de praktijk](field-prompting-techniques.md): 16 korte stuurbewegingen tijdens een sessie uit 129 echte sessies plus een vervolgonderzoek op 966 prompts over vier CLI's.
 - [Zeven echte faalwijzen van AI-agents](agent-failure-modes.md): bronanalyses en incidentrapporten achter elke vangrail.
 - [Lokale vs. cloud-routing](../local-ai/local-vs-cloud-routing.md): delegatietabel met 6 rijen en modelbanen.

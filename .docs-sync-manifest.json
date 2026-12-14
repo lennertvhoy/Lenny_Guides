@@ -315,15 +315,15 @@
       }
     },
     "docs/prompts/prompt-patterns.md": {
-      "sha256": "7a2ef8f108a5e3d006293833f0525fb2b48870fb7d9c3d864a7fedc8acf31e61",
+      "sha256": "138accf1499a0632677a5fae59d355d1e5e34eaee3f591dba9b332560b28279f",
       "translations": {
         "fr": {
           "path": "docs/prompts/prompt-patterns.fr.md",
-          "sha256": "77446fa220f39d2a748e578da39012160899dae2ea8a0cd617630ebcd8f29f06"
+          "sha256": "2a86edcf57da252ced22b6ce2b022a4ce6d12456fb3d24785b79033df5e13468"
         },
         "nl": {
           "path": "docs/prompts/prompt-patterns.nl.md",
-          "sha256": "209d9e3ac9980f8e0a739a8b95f821c70c98f3b0f85887ac4975fdc8007de8ee"
+          "sha256": "884dbe771cd787d8d73114795fa0bd9bdc24c3c4a0943fc2ccdf36d155cc792c"
         }
       }
     },
@@ -484,15 +484,15 @@
       }
     },
     "docs/workflows/wave-orchestration.md": {
-      "sha256": "9d6019bf5b473807eccdf9bb316755e9a57cd1d2eb178332c8501dbc990fa56a",
+      "sha256": "7d2c4e1980fa4452f2ebc0c500fa11061f6054e4bfb66fea42aa2440d311f3de",
       "translations": {
         "fr": {
           "path": "docs/workflows/wave-orchestration.fr.md",
-          "sha256": "b85e1a3772ee1c0ffc9bb6c479feedda0adeefb809e56dc3d8265a70a32518e8"
+          "sha256": "0070e002938f239ce81846888fa54e337f8f476cbddd19c08ed037c61353a1f0"
         },
         "nl": {
           "path": "docs/workflows/wave-orchestration.nl.md",
-          "sha256": "d735cb2fd0704961e589db1856108f298d2879f999ec76422910138453ac6a7c"
+          "sha256": "52d19f8b2463cf1e322c7ddff4676fb69460ddcd8375eab43da875f89619f916"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-14T14:38:43Z",
+  "updated_at": "2026-12-14T18:11:46Z",
   "version": 1
 }
