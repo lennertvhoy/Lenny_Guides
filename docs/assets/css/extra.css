@@ -147,6 +147,67 @@
   font-weight: 600;
 }
 
+/* Mobile/tablet left navigation drawer: keep above .lvh-eco-bar (z-index: 60)
+ * and make submenu back navigation (left arrow) immediately obvious. */
+@media screen and (max-width: 76.2344em) {
+  .md-overlay {
+    z-index: 70;
+  }
+
+  .md-sidebar--primary {
+    z-index: 75;
+  }
+
+  .md-nav--primary .md-nav__title {
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 3.2rem;
+    line-height: 1.35;
+    padding: 0.7rem 0.9rem;
+    white-space: normal;
+    border-bottom: 1px solid var(--editorial-border);
+  }
+
+  .md-nav--primary .md-nav__title[for="__drawer"] {
+    background-color: var(--md-primary-fg-color);
+    color: var(--md-default-fg-color);
+    font-weight: 700;
+  }
+
+  .md-nav--primary .md-nav__title[for^="__nav_"],
+  .md-nav--primary .md-nav__title[for="__toc"] {
+    background-color: var(--editorial-surface);
+    color: var(--md-default-fg-color);
+    font-weight: 700;
+    padding-left: 2.85rem;
+    border-left: 3px solid var(--md-accent-fg-color);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .md-nav--primary .md-nav__title[for^="__nav_"]:hover,
+  .md-nav--primary .md-nav__title[for^="__nav_"]:focus-visible,
+  .md-nav--primary .md-nav__title[for="__toc"]:hover,
+  .md-nav--primary .md-nav__title[for="__toc"]:focus-visible {
+    background-color: var(--md-accent-fg-color--transparent);
+    color: var(--md-accent-fg-color);
+  }
+
+  .md-nav--primary .md-nav__title[for^="__nav_"] .md-nav__icon,
+  .md-nav--primary .md-nav__title[for="__toc"] .md-nav__icon {
+    top: 50%;
+    left: 0.65rem;
+    transform: translateY(-50%);
+    margin: 0;
+    width: 1.55rem;
+    height: 1.55rem;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background-color: var(--md-accent-fg-color--transparent);
+    color: var(--md-accent-fg-color);
+  }
+}
+
 /* --- Footer contrast hardening --- */
 .md-footer {
   border-top: 1px solid var(--editorial-border);
