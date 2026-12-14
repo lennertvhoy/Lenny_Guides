@@ -97,7 +97,8 @@ Voeg de regel nu in en controleer beide routes:
 
 ```bash
 sudo ip rule add from all lookup 52 priority 100
-ip route get <tailnet-peer-ip>   # Expected: ... dev tailscale0 table 52
+TAILNET_PEER_IP="100.x.y.z"
+ip route get "$TAILNET_PEER_IP"   # Expected: ... dev tailscale0 table 52
 ip route get 1.1.1.1             # Expected: ... dev wg0-mullvad
 ```
 

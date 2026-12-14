@@ -52,7 +52,7 @@
   "canonical_locale": "en",
   "files": {
     "docs/diagnostics/diagnostics.yml": {
-      "sha256": "9d0ff461e5958ca46527f794116bad159a2f2a08018c3611b9a66d1118d39f70"
+      "sha256": "2f1e7085c6f7bf5b4a9927684c2781a6607df52f1b3728ac3d536a8fe7f2f2aa"
     },
     "docs/essays/conscious-delegation.md": {
       "sha256": "14a178dc7516d1858ba875ac70ea08e7c0e565335730276283468ba095f758f6",
@@ -68,15 +68,15 @@
       }
     },
     "docs/essays/turtles-to-silicon.md": {
-      "sha256": "4753b597971a687f18fabb176f41264d62940a9d472b479ebbb2a5232a6fc8c6",
+      "sha256": "d6320270d44a4e1b28da884e6916767cee8cca87c320bceddb8036e4cb2a6234",
       "translations": {
         "fr": {
           "path": "docs/essays/turtles-to-silicon.fr.md",
-          "sha256": "ce872a7d3749f089b3c4b08dd887ad20e267feff5ea4d78b885d6d8a71bc9402"
+          "sha256": "fc49b0f9f1683dd692da4f870342eceb4dda0a132fa68f3f0650b0166d9993f4"
         },
         "nl": {
           "path": "docs/essays/turtles-to-silicon.nl.md",
-          "sha256": "0b65b51b689d3ddef2d253c060776728a5df2f3febcc7c94fb4f45e4c1e5920c"
+          "sha256": "8a885c586b35c174ec2c4f500a1782d31e4d25c46818336c42e26591aabc8940"
         }
       }
     },
@@ -89,20 +89,20 @@
         },
         "nl": {
           "path": "docs/getting-started/student-setup.nl.md",
-          "sha256": "e87b23aa1f23cc53907f4c366b8564038203e835f72312550996db352e13f143"
+          "sha256": "94a8dfea291e742d327c33a3ec781993d3c353625e570ffbb50d963a1a6129a2"
         }
       }
     },
     "docs/guides/tailscale.md": {
-      "sha256": "684a4445c804ef0e923f9fec2a637592595396c17599fccf7c66755670824960",
+      "sha256": "35f4bef5f53aad7b13397512d95d543c5d8cf0112621a6a06dc013a364d7ba68",
       "translations": {
         "fr": {
           "path": "docs/guides/tailscale.fr.md",
-          "sha256": "2cffb29da1f2a91970a9149cfbc4b6bc8a70740f63149f9663a27ab5f448b1a5"
+          "sha256": "120b6552b2074839ad8684cd9d6e80a702533ed70671b5573810b30717813806"
         },
         "nl": {
           "path": "docs/guides/tailscale.nl.md",
-          "sha256": "91b3529db2b44281c3d1a964ee7e29f7160415006ad3691280c5d69d815ef58a"
+          "sha256": "cee16c74399760332973b5d3d5d76b4dabd657b5c86a870433929999643d2edd"
         }
       }
     },
@@ -133,15 +133,15 @@
       }
     },
     "docs/interactive/context-burn-simulator.md": {
-      "sha256": "916d518b0d989b6177ebc30cf141a90950290a7ae0921a20f5fdbbf5d3efc263",
+      "sha256": "774f9697074f9207b9d237aeaf60468762287e1201ce65cc6244143575cc0427",
       "translations": {
         "fr": {
           "path": "docs/interactive/context-burn-simulator.fr.md",
-          "sha256": "f19807703591f3c47f2aed098e65655c8911495788b00c3e7cc654ed40acaa33"
+          "sha256": "4853b13e4c1c38912fd02b9f683505ba2ab37c67644247cfddd31d620a3f1f48"
         },
         "nl": {
           "path": "docs/interactive/context-burn-simulator.nl.md",
-          "sha256": "7e6ebb4083ecb8ed9c00891a4ff645a159ff1b157a8868cc2518a593974554eb"
+          "sha256": "eb0c58060c674849edab19928a1cfe96ef73f92c458a5ef3fdc1223aeaa50bf9"
         }
       }
     },
@@ -198,28 +198,28 @@
       }
     },
     "docs/linux/gaming-coexistence-and-x3d.md": {
-      "sha256": "75ec25bff171c0a818c3f1ce8f1a366fd49d50bb54c179231cd3f9a5cc73ffe3",
+      "sha256": "22fb09947b91027cba0788c8d8685c8fc78a171a2f5fce73921fcbbb4d9e4603",
       "translations": {
         "fr": {
           "path": "docs/linux/gaming-coexistence-and-x3d.fr.md",
-          "sha256": "6db9c6d86f6d59c31aed328b322ba563a36bf6d9c03e658f1b3a04e809615788"
+          "sha256": "48df7db6f279b37e53df99386cb655d7f0048e89b2772df5215c22dae66c2f38"
         },
         "nl": {
           "path": "docs/linux/gaming-coexistence-and-x3d.nl.md",
-          "sha256": "b1e76f029cb6da2d6f959777c5f6aa95b6369cf7494cd7631e5eb59ceae267aa"
+          "sha256": "74fe5afa7fa67e1d56c02a10a75e18cc6d9732b0448ee394ddc9add8c4cf59b9"
         }
       }
     },
     "docs/linux/mullvad-and-tailscale.md": {
-      "sha256": "c76437321bfaa63ff08e934c80666854895200b6e6fc681e477b4e0ebcba3e14",
+      "sha256": "37b5199f9cf448c5ef7237cad91c579148ef601f48c83eeb49bcbec2a48d17f3",
       "translations": {
         "fr": {
           "path": "docs/linux/mullvad-and-tailscale.fr.md",
-          "sha256": "b50952752b58685e3d30e3560352b5f4631cfe5df3188a101e0c78f65c537cf7"
+          "sha256": "44f031938adbe793832c50aa1d75b4f52ee9d9a3dec175647064aa01f82961a4"
         },
         "nl": {
           "path": "docs/linux/mullvad-and-tailscale.nl.md",
-          "sha256": "e9bea6a6c9e6a6e4031774759921e67b088c6caad7340f16777b80efa14ad016"
+          "sha256": "fc591eab2b5e11849d96bb49650c71577d035ea865cfda7aa6a4b99c6b57e15b"
         }
       }
     },
@@ -250,15 +250,15 @@
       }
     },
     "docs/local-ai/rocm-local-tts-and-vram.md": {
-      "sha256": "bb0ee6e593ae139e0c7979809d511d7f90ae709923d6b12d88f071f783456926",
+      "sha256": "84fb93500ab4f099219df0bf708a1b8ac436b98dcb7547a9fdc900c473c99a9a",
       "translations": {
         "fr": {
           "path": "docs/local-ai/rocm-local-tts-and-vram.fr.md",
-          "sha256": "54defc6d17b61b3445f09ed9dbbd5ad7f31c8eb8816d6dfd85e77a7afc8d5539"
+          "sha256": "a2a94f0470bb1a43cec44a83e468b8e4788b17b6c73b356e2b2706410fb3e385"
         },
         "nl": {
           "path": "docs/local-ai/rocm-local-tts-and-vram.nl.md",
-          "sha256": "6d76218448ead903fe88918e834e13458bcd32f7321233cfa0349e95399171d3"
+          "sha256": "c2a1e27b340fad1297581819a084e108853f65a46bd64aab2d3e6e01660746a7"
         }
       }
     },
@@ -302,54 +302,54 @@
       }
     },
     "docs/prompts/field-prompting-techniques.md": {
-      "sha256": "aa4c32bc4db6ce550eeec21baafede56bc2317777c0c31e40a30233b92ddf728",
+      "sha256": "1af4690feb34333cadd4423951602442c67594de8be387b589620ad3b8e1c117",
       "translations": {
         "fr": {
           "path": "docs/prompts/field-prompting-techniques.fr.md",
-          "sha256": "2552c76f082c90ff14a97ec1c9bd63d968175eb2443c392fa2979d5cda1218cb"
+          "sha256": "a744cc5b6948e8c9b1b211fcdccdcd24a5502fddb28c106c7dcac6ef43aa4eda"
         },
         "nl": {
           "path": "docs/prompts/field-prompting-techniques.nl.md",
-          "sha256": "7039ebc411615869288139c4ba397b537621f3ded06dc5c68ec250fb0da78489"
+          "sha256": "6045078cd05c8f33d888438b33fb52de03a3e95300560cc76871208d5563e32d"
         }
       }
     },
     "docs/prompts/prompt-patterns.md": {
-      "sha256": "4f0c849485804cbd5d74c0ad82a39c092cc92a3f4ef7e05cc3b0dfc7f73dd341",
+      "sha256": "7a2ef8f108a5e3d006293833f0525fb2b48870fb7d9c3d864a7fedc8acf31e61",
       "translations": {
         "fr": {
           "path": "docs/prompts/prompt-patterns.fr.md",
-          "sha256": "edc57d4eca91913d8c6f3d7708a45a96d954137bf4aaf076610ef0995e7bf60e"
+          "sha256": "77446fa220f39d2a748e578da39012160899dae2ea8a0cd617630ebcd8f29f06"
         },
         "nl": {
           "path": "docs/prompts/prompt-patterns.nl.md",
-          "sha256": "a8751cb64610fa9823d0859a269bdb36ee00ebc03a0167535d03ea918b40bc09"
+          "sha256": "209d9e3ac9980f8e0a739a8b95f821c70c98f3b0f85887ac4975fdc8007de8ee"
         }
       }
     },
     "docs/safety/boundaries.md": {
-      "sha256": "6271b25d3318cd19ea934233247c2c21b577401a56385c464a9c21255b0ad9df",
+      "sha256": "3c5339ddce39fb3e4a14d552a64ae5570412faa373b3fd0e04112c63319d10ef",
       "translations": {
         "fr": {
           "path": "docs/safety/boundaries.fr.md",
-          "sha256": "0955f694db83f4764a4128399dab9721ab14c24f6acff9b914f68a57a742d955"
+          "sha256": "e29fdfed6d2e3ad274daabf80b75be3628654133e558fb96d568329ca999dc89"
         },
         "nl": {
           "path": "docs/safety/boundaries.nl.md",
-          "sha256": "73837d9151e327b6eb2459e0561b15d05f2e0af8153d042e434e52a78e40023a"
+          "sha256": "9452db1760db77cc202c07bc2e8b8446197cb37353c67c29c7bf9a35fb5ef6e4"
         }
       }
     },
     "docs/safety/data-isolation-and-crash-safe-outbox.md": {
-      "sha256": "7631e22d62ed62cef3123ee6997219adc049b3c7ff22eabf7c5b8d1d2f180aa9",
+      "sha256": "b3b7288bcf3b2f12dfa349a32973387ea835462cd30a711b746e5da60965b261",
       "translations": {
         "fr": {
           "path": "docs/safety/data-isolation-and-crash-safe-outbox.fr.md",
-          "sha256": "741906a986bd956f672f2d3a2d711b39c1dc623bbb736bdbf05c63d32d0944c9"
+          "sha256": "f6ae0294ef1a0cbefbd94e9f560d0e27f078f8f81ec9e89edbac08a1ad851529"
         },
         "nl": {
           "path": "docs/safety/data-isolation-and-crash-safe-outbox.nl.md",
-          "sha256": "203b4f0d7eae7587c92547c17804c76fdc38e5e43d4d02cddc867b03da9c5c87"
+          "sha256": "db6c10b9b9dbfcce36f973923e4e600cc166eef64732e019a08d90518b51704b"
         }
       }
     },
@@ -367,15 +367,15 @@
       }
     },
     "docs/safety/secret-hygiene-and-exports.md": {
-      "sha256": "7ac7693a155d685a3b1266ee65eab27e6490dad3c2aba2993853241284d0767d",
+      "sha256": "c9645509fe0f89ba289e896bc6651d60c2492b3ebaf9e47b98d3becd591465b8",
       "translations": {
         "fr": {
           "path": "docs/safety/secret-hygiene-and-exports.fr.md",
-          "sha256": "1d23fb3acd3af0211489a294283f1631973eda8862e7d8ae4a13145d393dbfb2"
+          "sha256": "243e17ff16e1e4a39355d67108fee7b359262f357af09395b49f2e0f526c61a6"
         },
         "nl": {
           "path": "docs/safety/secret-hygiene-and-exports.nl.md",
-          "sha256": "69e3e4c91bf9b21239e3437e6bde71751fde9b238133145df24d2fa246665ebe"
+          "sha256": "f97985d36195dafe7e38daeabe3b2e41d48ff49d73e3f0e76bd3a9e2c5b801cb"
         }
       }
     },
@@ -445,15 +445,15 @@
       }
     },
     "docs/workflows/reusable-skills.md": {
-      "sha256": "72b9fd96daa5ff1863331a7e84cf99724b921d0d037958d7f96abb0181fd024f",
+      "sha256": "7ee4181faca9db6e346efef6a2145564ec9f981c16a290fddc442362344b6302",
       "translations": {
         "fr": {
           "path": "docs/workflows/reusable-skills.fr.md",
-          "sha256": "5384585f4df34757918afcfed7d074fa53fd2c5c84f6c6b64e3a35ca5a9d18db"
+          "sha256": "4ae9f67c0427d0c259f22f4fada6061c1fb3a8130641a0089300865a9f921c08"
         },
         "nl": {
           "path": "docs/workflows/reusable-skills.nl.md",
-          "sha256": "ada955e8e6330074c48b679d99022cad53efe277a29a3183c86e4075a15fe22e"
+          "sha256": "8d905eb887423e69e86786dd9178175630136c2ef4f4d6defe5c94a0de380459"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-14T13:22:06Z",
+  "updated_at": "2026-12-14T14:30:40Z",
   "version": 1
 }

@@ -152,7 +152,7 @@ Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven ech
 
     <div class="cb-ctrl">
       <div class="cb-ctrl-top">
-        <label class="cb-ctrl-label" for="cb-in-mcp">Actieve MCP-servers</label>
+        <label class="cb-ctrl-label" for="cb-in-mcp">Actieve MCP-servers (Model Context Protocol)</label>
         <span class="cb-ctrl-val" id="cb-val-mcp">3 (+13.5k)</span>
       </div>
       <input class="cb-range" id="cb-in-mcp" type="range" min="0" max="8" step="1" value="3">

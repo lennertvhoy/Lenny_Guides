@@ -5,10 +5,10 @@ description: Synthèse vocale neuronale locale activée par socket sous Linux av
 
 # Synthèse vocale neuronale locale sur AMD ROCm (zéro VRAM au repos)
 
-Une architecture de synthèse vocale locale activée par socket sous Linux combinant activation de socket `systemd`, gardes d'admission VRAM `/sys/class/drm` et un client Python en bibliothèque standard de ~20 ms afin que la voix neuronale reste réactive à la demande tout en consommant **0 Gio de VRAM** au repos.
+Une architecture de synthèse vocale locale activée par socket sous Linux combinant activation de socket `systemd`, gardes d'admission VRAM (mémoire vidéo GPU) `/sys/class/drm` et un client Python en bibliothèque standard de ~20 ms afin que la voix neuronale reste réactive à la demande tout en consommant **0 Gio de VRAM** au repos.
 
 !!! note "Environnement de test"
-    Tous les temps et benchmarks ci-dessous ont été mesurés avec [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) [EN] sur Arch Linux avec une AMD Radeon RX 7800 XT (`gfx1101`, 16 Gio de VRAM), ROCm 7.2, PyTorch 2.14.1+rocm7.2 et OpenBMB VoxCPM2 (2 milliards de paramètres, `bf16`).
+    Tous les temps et benchmarks ci-dessous ont été mesurés avec [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) [EN] sur Arch Linux avec une AMD Radeon RX 7800 XT (`gfx1101`, 16 Gio de VRAM), ROCm 7.2 (la pile de calcul GPU d'AMD), PyTorch 2.14.1+rocm7.2 et OpenBMB VoxCPM2 (2 milliards de paramètres, `bf16`).
 
 ## Problème
 

@@ -112,7 +112,7 @@ Elke keer dat het model *één enkel token* uitstuurt, moet de GPU tientallen gi
 Dat verklaart waarom:
 
 - Een model kwantiseren van 16-bits zwevendekommavaarden (`FP16`) naar 4-bits gewichten (`Q4`) je lokale tokens per seconde zo sterk opkrikt: niet door exotische 4-bits wiskunde, maar omdat je het VRAM-verkeer met de helft tot drie kwart verkleint.
-- Frameworks (`PyTorch`, `llama.cpp`, `ROCm`/`HIP`, `CUDA`) bewerkingen samensmelten tot strakke **GPU-kernels** zodat duizenden threads bezig blijven in plaats van te wachten op geheugenlezingen.
+- Frameworks (`PyTorch`, `llama.cpp`, AMD's `ROCm`/`HIP`-GPU-stack, NVIDIA `CUDA`) bewerkingen samensmelten tot strakke **GPU-kernels** zodat duizenden threads bezig blijven in plaats van te wachten op geheugenlezingen.
 
 ## Laag 6: Logische poorten, silicium en warmte
 

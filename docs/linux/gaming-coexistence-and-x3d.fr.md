@@ -8,7 +8,7 @@ description: Éviter les interblocages par inversion de priorité Btrfs io.max, 
 Garder des temps de trame stables sur un poste de travail Linux qui exécute aussi des conteneurs, bases de données, builds et services d'IA locaux, grâce au placement dans les cgroups `systemd` et au gel par `cgroup.freeze`, sans provoquer d'interblocages Btrfs `io.max` ni d'arrêts forcés par `systemd-oomd`.
 
 !!! note "Environnement de test"
-    Les mesures ci-dessous ont été relevées sur Arch Linux avec une racine Btrfs sur NVMe, un processeur **dual-CCD** (deux Core Complex Dies sur un même boîtier CPU) AMD Ryzen 7900X3D (CCD0 cœurs 3D V-Cache `0-5,12-17` ; CCD1 cœurs fréquence `6-11,18-23`), une AMD Radeon RX 7800 XT et Hyprland. Les mécanismes de cgroup, `io.max` et `systemd-oomd` s'appliquent à n'importe quel bureau Linux moderne sous systemd.
+    Les mesures ci-dessous ont été relevées sur Arch Linux avec une racine Btrfs sur NVMe, un processeur **dual-CCD** (deux Core Complex Dies sur un même boîtier CPU) AMD Ryzen 7900X3D (CCD0 cœurs 3D V-Cache `0-5,12-17` ; CCD1 cœurs fréquence `6-11,18-23`), une AMD Radeon RX 7800 XT et Hyprland (un gestionnaire de fenêtres Wayland en mosaïque). Les mécanismes de cgroup, `io.max` et `systemd-oomd` s'appliquent à n'importe quel bureau Linux moderne sous systemd.
 
 ## Problème
 
@@ -139,7 +139,7 @@ done
 
 ### 4. Sécurité du sous-voltage GPU AMD par AppID (optionnel)
 
-Un sous-voltage stable pendant des dizaines d'heures dans un titre (`-60 mV`) peut déclencher un `ring gfx_0.0.0 timeout` et des réinitialisations avec perte de VRAM irrécupérable dans les jeux **`vkd3d-proton`** plus exigeants (la couche de traduction Direct3D 12 vers Vulkan de Proton). N'appliquez des décalages de tension que pour des **Steam AppIDs** vérifiés (les identifiants numériques de jeu Steam) et réinitialisez à la valeur d'origine (`0 mV`) au démarrage et à la sortie :
+Un sous-voltage stable pendant des dizaines d'heures dans un titre (`-60 mV`) peut déclencher un `ring gfx_0.0.0 timeout` et des réinitialisations avec perte de VRAM (mémoire vidéo GPU) irrécupérable dans les jeux **`vkd3d-proton`** plus exigeants (la couche de traduction Direct3D 12 vers Vulkan de Proton). N'appliquez des décalages de tension que pour des **Steam AppIDs** vérifiés (les identifiants numériques de jeu Steam) et réinitialisez à la valeur d'origine (`0 mV`) au démarrage et à la sortie :
 
 ```bash
 # Check across all boots for GPU resets (journalctl -k only checks the current boot)

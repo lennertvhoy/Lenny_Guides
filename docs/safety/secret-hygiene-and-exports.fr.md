@@ -52,8 +52,9 @@ flowchart LR
 Écrivez une liste blanche explicite des chemins de premier niveau à publier (afin que les dossiers de brouillons non suivis et notes privées ne soient jamais copiés), puis appliquez des exclusions de sécurité cohérentes avec la règle n°3 et le contrôle d'audit n°3 ci-dessous (notez que `--include='.env.example'` précède `--exclude='.env.*'`) :
 
 ```bash
-SRC=~/Projects/<repo>
-STAGE=/tmp/public-stage/<repo>
+REPO_NAME="my-project"
+SRC="$HOME/Projects/$REPO_NAME"
+STAGE="/tmp/public-stage/$REPO_NAME"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
@@ -200,7 +201,8 @@ Exécutez-le sur l'export assemblé :
 
 ```bash
 chmod +x pre-push-audit.sh
-./pre-push-audit.sh /tmp/public-stage/<repo> "<id>+<username>@users.noreply.github.com"
+REPO_NAME="my-project"
+./pre-push-audit.sh "/tmp/public-stage/$REPO_NAME" "123456+username@users.noreply.github.com"
 ```
 
 ## Épinglage par empreinte de conteneur et gardes contre les fichiers trop lourds

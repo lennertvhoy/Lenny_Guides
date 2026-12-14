@@ -111,7 +111,7 @@ Voici le goulet matériel qui surprend beaucoup de développeurs logiciels : **g
 C'est pour cela que :
 
 - Quantifier un modèle du flottant 16 bits (`FP16`) vers des poids 4 bits (`Q4`) accélère fortement les tokens/seconde en local, non pas parce que le calcul 4 bits serait magique, mais parce que vous réduisez le trafic VRAM de moitié aux trois quarts.
-- Les frameworks (`PyTorch`, `llama.cpp`, `ROCm`/`HIP`, `CUDA`) fusionnent les opérations en **noyaux GPU** compacts afin que des milliers de fils d'exécution restent actifs au lieu d'attendre des lectures mémoire.
+- Les frameworks (`PyTorch`, `llama.cpp`, la pile de calcul GPU `ROCm`/`HIP` d'AMD, NVIDIA `CUDA`) fusionnent les opérations en **noyaux GPU** compacts afin que des milliers de fils d'exécution restent actifs au lieu d'attendre des lectures mémoire.
 
 ## Couche 6 : Portes logiques, silicium et chaleur
 

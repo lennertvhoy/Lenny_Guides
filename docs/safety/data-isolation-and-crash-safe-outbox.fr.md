@@ -10,7 +10,7 @@ Gardez vos notes personnelles, dossiers employeur et identifiants strictement s�
 !!! info "Périmètre et prérequis"
     - **Public visé et ce que vous construisez :** Développeurs faisant tourner des agents IA entre contextes personnel et professionnel qui souhaitent des bases SQLite physiquement isolées (avec refus d'`ATTACH`), une porte de triage anti-injection sans outils et une boîte d'envoi SQLite résistante aux plantages.
     - **Code de base d'isolation et de boîte d'envoi :** Bibliothèque standard Python 3.11+ avec SQLite (`sqlite3`). Fonctionne sous Linux, macOS et Windows via WSL (Windows Subsystem for Linux).
-    - **Bac à sable OS optionnel :** Linux avec `bubblewrap` (`bwrap`, un bac à sable Linux non privilégié par espaces de noms) pour restreindre la visibilité du système de fichiers par domaine ; l'exemple ci-dessous encapsule `memory_mcp.py` de [Serveur MCP de mémoire partagée sur SQLite](../local-ai/shared-sqlite-memory-mcp.md) (ou n'importe quel binaire ouvrier local).
+    - **Bac à sable OS optionnel :** Linux avec `bubblewrap` (`bwrap`, un bac à sable Linux non privilégié par espaces de noms) pour restreindre la visibilité du système de fichiers par domaine ; l'exemple ci-dessous encapsule `memory_mcp.py` de [Serveur MCP (Model Context Protocol) de mémoire partagée sur SQLite](../local-ai/shared-sqlite-memory-mcp.md) (ou n'importe quel binaire ouvrier local).
     - **Isolation optionnelle du navigateur employeur :** Un profil de navigateur dédié en lecture seule ou brouillon uniquement avec connexion humaine manuelle (zéro identifiant **MFA**, authentification multifacteur, ou **SSO**, authentification unique, stocké).
 
 ## Le modèle des Deux Tours et du Toit de Secrets Scellé

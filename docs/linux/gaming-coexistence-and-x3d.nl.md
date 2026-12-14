@@ -9,7 +9,7 @@ lang: nl
 Interactieve frametijden strak houden op een Linux-werkstation waarop ook containers, databanken, builds en lokale AI-diensten draaien, met behulp van `systemd` cgroup-plaatsing en `cgroup.freeze`-pauzering zonder Btrfs `io.max`-deadlocks of `systemd-oomd`-kills uit te lokken.
 
 !!! note "Testomgeving"
-    De metingen hieronder zijn verzameld op Arch Linux met een NVMe Btrfs-rootpartitie, een **dual-CCD** AMD Ryzen 7900X3D (twee Core Complex Dies op één CPU-pakket: CCD0 met 3D V-Cache op kernen `0-5,12-17`; CCD1 met frequentiekernen `6-11,18-23`), een AMD Radeon RX 7800 XT en Hyprland. De mechanismen rond cgroups, `io.max` en `systemd-oomd` gelden voor elke moderne Linux-desktop met systemd.
+    De metingen hieronder zijn verzameld op Arch Linux met een NVMe Btrfs-rootpartitie, een **dual-CCD** AMD Ryzen 7900X3D (twee Core Complex Dies op één CPU-pakket: CCD0 met 3D V-Cache op kernen `0-5,12-17`; CCD1 met frequentiekernen `6-11,18-23`), een AMD Radeon RX 7800 XT en Hyprland (een Wayland-vensterbeheerder met tegels). De mechanismen rond cgroups, `io.max` en `systemd-oomd` gelden voor elke moderne Linux-desktop met systemd.
 
 ## Probleem
 
@@ -140,7 +140,7 @@ done
 
 ### 4. AMD GPU-undervolt-veiligheid per AppID (optioneel)
 
-Een undervolt die tientallen uren stabiel blijft in één spel (`-60 mV`) kan in zwaardere **`vkd3d-proton`**-games (Protons vertaallaag van Direct3D 12 naar Vulkan) een `ring gfx_0.0.0 timeout` en onherstelbare VRAM-resets uitlokken. Pas spanningsverlagingen alleen toe voor geverifieerde **Steam AppID's** (numerieke Steam-spelnummers) en zet ze bij opstarten en afsluiten weer op standaard (`0 mV`):
+Een undervolt die tientallen uren stabiel blijft in één spel (`-60 mV`) kan in zwaardere **`vkd3d-proton`**-games (Protons vertaallaag van Direct3D 12 naar Vulkan) een `ring gfx_0.0.0 timeout` en onherstelbare VRAM-resets (GPU-videogeheugen) uitlokken. Pas spanningsverlagingen alleen toe voor geverifieerde **Steam AppID's** (numerieke Steam-spelnummers) en zet ze bij opstarten en afsluiten weer op standaard (`0 mV`):
 
 ```bash
 # Check across all boots for GPU resets (journalctl -k only checks the current boot)

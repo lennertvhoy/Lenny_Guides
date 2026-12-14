@@ -8,7 +8,7 @@ description: Prevent Btrfs io.max priority-inversion deadlocks, systemd-oomd kil
 Keeping interactive frame times flat on a Linux workstation that also runs containers, databases, builds, and local AI services, using `systemd` cgroup placement and `cgroup.freeze` yielding without triggering Btrfs `io.max` deadlocks or `systemd-oomd` kills.
 
 !!! note "Test Environment"
-    Measurements below were collected on Arch Linux with an NVMe Btrfs root, a **dual-CCD** (two Core Complex Dies on one CPU package) AMD Ryzen 7900X3D (CCD0 3D V-Cache cores `0-5,12-17`; CCD1 frequency cores `6-11,18-23`), an AMD Radeon RX 7800 XT, and Hyprland. The cgroup, `io.max`, and `systemd-oomd` mechanisms apply to any modern Linux systemd desktop.
+    Measurements below were collected on Arch Linux with an NVMe Btrfs root, a **dual-CCD** (two Core Complex Dies on one CPU package) AMD Ryzen 7900X3D (CCD0 3D V-Cache cores `0-5,12-17`; CCD1 frequency cores `6-11,18-23`), an AMD Radeon RX 7800 XT, and Hyprland (a Wayland tiling window manager). The cgroup, `io.max`, and `systemd-oomd` mechanisms apply to any modern Linux systemd desktop.
 
 ## Problem
 
@@ -139,7 +139,7 @@ done
 
 ### 4. Per-AppID AMD GPU undervolt safety (optional)
 
-An undervolt stable across dozens of hours in one title (`-60 mV`) can trigger `ring gfx_0.0.0 timeout` and unrecoverable VRAM-loss resets in heavier **`vkd3d-proton`** (Proton's Direct3D 12 to Vulkan translation layer) games. Apply voltage offsets only for verified **Steam AppIDs** (numeric Steam game IDs) and reset to stock (`0 mV`) at boot and exit:
+An undervolt stable across dozens of hours in one title (`-60 mV`) can trigger `ring gfx_0.0.0 timeout` and unrecoverable VRAM (GPU video memory) resets in heavier **`vkd3d-proton`** (Proton's Direct3D 12 to Vulkan translation layer) games. Apply voltage offsets only for verified **Steam AppIDs** (numeric Steam game IDs) and reset to stock (`0 mV`) at boot and exit:
 
 ```bash
 # Check across all boots for GPU resets (journalctl -k only checks the current boot)

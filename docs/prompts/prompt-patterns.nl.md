@@ -623,7 +623,8 @@ Sluit standaard-invoer (`< /dev/null`) op elke headless CLI-runner zodat subproc
 
 ```bash
 # OpenCode (cheap bulk profile with stripped MCP tools)
-opencode run "$(cat brief.txt)" --agent <cheap-worker-profile> --format json < /dev/null > worker-raw.json
+WORKER_PROFILE="flash-bulk"
+opencode run "$(cat brief.txt)" --agent "$WORKER_PROFILE" --format json < /dev/null > worker-raw.json
 
 # Claude Code (non-interactive print mode with explicit model)
 claude -p "$(cat brief.txt)" --model sonnet --output-format json < /dev/null > worker-raw.json
@@ -632,7 +633,8 @@ claude -p "$(cat brief.txt)" --model sonnet --output-format json < /dev/null > w
 codex exec "$(cat brief.txt)" < /dev/null > worker-raw.txt
 
 # Local Ollama (offline zero-quota draft or classification)
-ollama run <local-model> < brief.txt > worker-raw.txt
+LOCAL_MODEL="qwen2.5-coder:7b"
+ollama run "$LOCAL_MODEL" < brief.txt > worker-raw.txt
 ```
 
 Snelle controle om niet-gesloten niet-interactieve runs in shellscripts te vangen:

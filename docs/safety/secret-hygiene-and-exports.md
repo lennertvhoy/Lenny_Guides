@@ -52,8 +52,9 @@ flowchart LR
 Write an explicit allowlist of top-level paths you want to publish (so untracked scratch folders and private notes are never copied), then apply matching safety exclusions aligned with Rule #3 and Audit Check #3 below (notice `--include='.env.example'` comes before `--exclude='.env.*'`):
 
 ```bash
-SRC=~/Projects/<repo>
-STAGE=/tmp/public-stage/<repo>
+REPO_NAME="my-project"
+SRC="$HOME/Projects/$REPO_NAME"
+STAGE="/tmp/public-stage/$REPO_NAME"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
@@ -200,7 +201,8 @@ Run it against the staged export:
 
 ```bash
 chmod +x pre-push-audit.sh
-./pre-push-audit.sh /tmp/public-stage/<repo> "<id>+<username>@users.noreply.github.com"
+REPO_NAME="my-project"
+./pre-push-audit.sh "/tmp/public-stage/$REPO_NAME" "123456+username@users.noreply.github.com"
 ```
 
 ## Container Digest Pinning and Oversized Asset Guards

@@ -62,11 +62,14 @@ git status
 Bekijk onbekende pakketten en opruimacties vooraf:
 
 ```bash
-python3 -m pip install --dry-run <pakketnaam>
+PACKAGE_NAME="pytest"
+REPO_NAME="my-project"
 
-find ~/Projects/<repo> -name "*.log" -print
+python3 -m pip install --dry-run "$PACKAGE_NAME"
+
+find "$HOME/Projects/$REPO_NAME" -name "*.log" -print
 # Controleer de uitvoer, draai daarna pas:
-find ~/Projects/<repo> -name "*.log" -delete
+find "$HOME/Projects/$REPO_NAME" -name "*.log" -delete
 ```
 
 Vervang blinde `--force`-pushes op eigen branches door lease-controles zodat je niemands commits overschrijft:

@@ -5,10 +5,10 @@ description: Socket-activated local neural text-to-speech on Linux using systemd
 
 # Local Neural TTS on AMD ROCm (Zero Idle VRAM)
 
-A socket-activated local text-to-speech architecture on Linux combining `systemd` socket activation, `/sys/class/drm` VRAM admission guards, and a ~20 ms Python stdlib client so neural speech stays fast when needed and uses **0 GiB of VRAM** when idle.
+A socket-activated local text-to-speech architecture on Linux combining `systemd` socket activation, `/sys/class/drm` VRAM (GPU video memory) admission guards, and a ~20 ms Python stdlib client so neural speech stays fast when needed and uses **0 GiB of VRAM** when idle.
 
 !!! note "Test Environment"
-    All timings and benchmarks below were measured with [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) on Arch Linux with an AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2, PyTorch 2.14.1+rocm7.2, and OpenBMB VoxCPM2 (2B parameters, `bf16`).
+    All timings and benchmarks below were measured with [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) on Arch Linux with an AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2 (AMD's GPU compute stack), PyTorch 2.14.1+rocm7.2, and OpenBMB VoxCPM2 (2B parameters, `bf16`).
 
 ## Problem
 

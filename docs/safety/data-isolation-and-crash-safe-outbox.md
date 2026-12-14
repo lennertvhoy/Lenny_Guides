@@ -10,7 +10,7 @@ Keep personal notes, employer records, and credentials strictly separated while 
 !!! info "Scope and prerequisites"
     - **Audience and what you build:** Developers running AI agents across personal and work contexts who want physically isolated SQLite stores (with `ATTACH` refusal), a zero-tool prompt-injection triage gate, and a crash-safe SQLite outbox.
     - **Core isolation and outbox code:** Python 3.11+ standard library with SQLite (`sqlite3`). Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
-    - **Optional OS-level sandboxing:** Linux with `bubblewrap` (`bwrap`, an unprivileged Linux namespace sandbox) to restrict filesystem visibility per domain; the example below wraps `memory_mcp.py` from [Shared SQLite Memory MCP Server](../local-ai/shared-sqlite-memory-mcp.md) (or any local worker binary).
+    - **Optional OS-level sandboxing:** Linux with `bubblewrap` (`bwrap`, an unprivileged Linux namespace sandbox) to restrict filesystem visibility per domain; the example below wraps `memory_mcp.py` from [Shared SQLite Memory MCP (Model Context Protocol) Server](../local-ai/shared-sqlite-memory-mcp.md) (or any local worker binary).
     - **Optional employer browser isolation:** A dedicated read-only or draft-only browser profile with manual human login (zero stored **MFA**, or Multi-Factor Authentication, or **SSO**, or Single Sign-On, credentials).
 
 ## The Two-Tower and Sealed Secret Roof model

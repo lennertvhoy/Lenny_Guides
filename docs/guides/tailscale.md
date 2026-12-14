@@ -94,7 +94,8 @@ Expected output lists `studybox` as connected and prints a single `100.x.y.z` ad
 From `studybox`, ping the phone's Tailscale IP, then reverse from Termux on the phone:
 
 ```bash
-ping -c 3 <peer-tailscale-ip>
+PEER_IP="100.x.y.z"
+ping -c 3 "$PEER_IP"
 ```
 
 Replies on both sides confirm the tailnet is up.

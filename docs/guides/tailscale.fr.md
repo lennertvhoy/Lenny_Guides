@@ -94,7 +94,8 @@ La sortie attendue liste `studybox` comme connecté et affiche une unique adress
 Depuis `studybox`, envoyez un ping vers l'IP Tailscale du téléphone, puis faites l'inverse depuis Termux sur le téléphone :
 
 ```bash
-ping -c 3 <peer-tailscale-ip>
+PEER_IP="100.x.y.z"
+ping -c 3 "$PEER_IP"
 ```
 
 Des réponses des deux côtés confirment que le tailnet fonctionne.

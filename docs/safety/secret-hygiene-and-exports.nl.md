@@ -53,8 +53,9 @@ flowchart LR
 Schrijf een expliciete allowlist van toppaden die je wil publiceren (zodat niet-getrackte kladmappen en privénotities nooit meegekopieerd worden), en pas daarna bijpassende veiligheidsuitsluitingen toe in lijn met Regel #3 en Auditcontrole #3 hieronder (merk op dat `--include='.env.example'` vóór `--exclude='.env.*'` staat):
 
 ```bash
-SRC=~/Projects/<repo>
-STAGE=/tmp/public-stage/<repo>
+REPO_NAME="my-project"
+SRC="$HOME/Projects/$REPO_NAME"
+STAGE="/tmp/public-stage/$REPO_NAME"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
@@ -201,7 +202,8 @@ Draai het op de verzamelde export:
 
 ```bash
 chmod +x pre-push-audit.sh
-./pre-push-audit.sh /tmp/public-stage/<repo> "<id>+<username>@users.noreply.github.com"
+REPO_NAME="my-project"
+./pre-push-audit.sh "/tmp/public-stage/$REPO_NAME" "123456+username@users.noreply.github.com"
 ```
 
 ## Containerdigests vastpinnen en te grote bestanden bewaken

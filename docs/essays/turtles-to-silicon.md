@@ -111,7 +111,7 @@ Every time the model emits *one single token*, the GPU has to stream tens of gig
 That is why:
 
 - Quantizing a model from 16-bit floating point (`FP16`) to 4-bit weights (`Q4`) speeds up local tokens/sec sharply, not because 4-bit math is exotic, but because you cut VRAM traffic by half to three-quarters.
-- Frameworks (`PyTorch`, `llama.cpp`, `ROCm`/`HIP`, `CUDA`) fuse operations into tight **GPU kernels** so thousands of threads stay busy instead of stalling on memory reads.
+- Frameworks (`PyTorch`, `llama.cpp`, AMD's `ROCm`/`HIP` GPU compute stack, NVIDIA `CUDA`) fuse operations into tight **GPU kernels** so thousands of threads stay busy instead of stalling on memory reads.
 
 ## Layer 6: Logic Gates, Silicon, and Heat
 

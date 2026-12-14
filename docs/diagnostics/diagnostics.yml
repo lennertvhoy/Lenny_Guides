@@ -246,9 +246,9 @@ symptoms:
     group_en: Local Systems
     group_nl: Lokale systemen
     group_fr: Systèmes locaux
-    symptom_en: Local AMD GPU (Linux/ROCm) remains idle or hits VRAM contention
-    symptom_nl: Lokale AMD-GPU (Linux/ROCm) blijft ongebruikt of loopt vast op VRAM
-    symptom_fr: Un GPU AMD local (Linux/ROCm) reste inactif ou sature la VRAM
+    symptom_en: Local AMD GPU (Linux/ROCm) remains idle or hits VRAM (video memory) contention
+    symptom_nl: Lokale AMD-GPU (Linux/ROCm) blijft ongebruikt of loopt vast op VRAM (videogeheugen)
+    symptom_fr: Un GPU AMD local (Linux/ROCm) reste inactif ou sature la VRAM (mémoire vidéo)
     check_en: Check `rocminfo` GPU devices and free GPU memory under `/sys/class/drm/card*/device/mem_info_vram_*`
     check_nl: Controleer de GPU's in `rocminfo` en het vrije VRAM onder `/sys/class/drm/card*/device/mem_info_vram_*`
     check_fr: Vérifiez les GPU détectés par `rocminfo` et la mémoire vidéo libre sous `/sys/class/drm/card*/device/mem_info_vram_*`
@@ -265,9 +265,9 @@ symptoms:
     group_en: Local Systems
     group_nl: Lokale systemen
     group_fr: Systèmes locaux
-    symptom_en: MCP server works only in an interactive shell
-    symptom_nl: MCP-server werkt alleen in een interactieve shell
-    symptom_fr: Un serveur MCP ne fonctionne que dans un shell interactif
+    symptom_en: MCP (Model Context Protocol) server works only in an interactive shell
+    symptom_nl: MCP-server (Model Context Protocol) werkt alleen in een interactieve shell
+    symptom_fr: Un serveur MCP (Model Context Protocol) ne fonctionne que dans un shell interactif
     check_en: Compare `PATH` and `XDG_RUNTIME_DIR` in the non-interactive launcher against your login shell
     check_nl: Vergelijk `PATH` en `XDG_RUNTIME_DIR` van de niet-interactieve launcher met je gewone shell
     check_fr: Comparez `PATH` et `XDG_RUNTIME_DIR` dans le lanceur non interactif avec ceux de votre shell de connexion

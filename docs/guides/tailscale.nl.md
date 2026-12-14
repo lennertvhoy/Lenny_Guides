@@ -49,7 +49,7 @@ curl -fsSL https://tailscale.com/install.sh | sh
 ```
 
 - **macOS:** Installeer via de Mac App Store of `brew install --cask tailscale`.
-- **Windows / WSL:** Installeer Tailscale voor Windows via [tailscale.com/download](https://tailscale.com/download) (of draai het Linux-script hierboven in WSL2 met `systemd`).
+- **Windows / WSL:** Installeer Tailscale voor Windows via [tailscale.com/download](https://tailscale.com/download) (of draai het Linux-script hierboven in WSL2 (Windows Subsystem for Linux 2) met `systemd`).
 
 ### 2. Start Tailscale en meld aan
 
@@ -83,7 +83,8 @@ Je ziet `studybox` als verbonden en krijgt één `100.x.y.z`-adres terug. Staat 
 Ping vanaf `studybox` naar het Tailscale-IP van je gsm, en daarna omgekeerd vanuit Termux:
 
 ```bash
-ping -c 3 <peer-tailscale-ip>
+PEER_IP="100.x.y.z"
+ping -c 3 "$PEER_IP"
 ```
 
 Krijg je langs beide kanten antwoord, dan werkt je tailnet.

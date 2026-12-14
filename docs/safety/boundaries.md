@@ -65,11 +65,14 @@ git status
 Preview unknown packages and scoped cleanup targets before writing or deleting:
 
 ```bash
-python3 -m pip install --dry-run <package-name>
+PACKAGE_NAME="pytest"
+REPO_NAME="my-project"
 
-find ~/Projects/<repo> -name "*.log" -print
+python3 -m pip install --dry-run "$PACKAGE_NAME"
+
+find "$HOME/Projects/$REPO_NAME" -name "*.log" -print
 # Inspect output, then run:
-find ~/Projects/<repo> -name "*.log" -delete
+find "$HOME/Projects/$REPO_NAME" -name "*.log" -delete
 ```
 
 Replace bare `--force` pushes on branches you own with `--force-with-lease`, which refuses to push if the remote branch changed since your last fetch so you never overwrite someone else's commits blindly:

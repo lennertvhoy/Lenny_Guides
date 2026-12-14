@@ -80,7 +80,7 @@ Installeer de Tailscale-app via de Mac App Store of via Homebrew (`brew install 
 
 ### Windows / WSL
 
-Installeer Tailscale voor Windows via [tailscale.com/download](https://tailscale.com/download) (aanbevolen, zodat zowel Windows als WSL via hetzelfde tailnet werken), of draai het Linux-script hierboven binnen WSL2 als `systemd` actief is.
+Installeer Tailscale voor Windows via [tailscale.com/download](https://tailscale.com/download) (aanbevolen, zodat zowel Windows als WSL via hetzelfde tailnet werken), of draai het Linux-script hierboven binnen WSL2 (Windows Subsystem for Linux 2) als `systemd` actief is.
 
 Controleer de verbinding en noteer je `100.x.y.z`-adres:
 

@@ -6,10 +6,10 @@ lang: nl
 
 # Lokale neurale TTS op AMD ROCm (nul idle-VRAM)
 
-Een socket-geactiveerde opzet voor lokale tekst-naar-spraak op Linux die `systemd`-socketactivatie, `/sys/class/drm` VRAM-toelatingsbewaking en een ~20 ms Python-standaardbibliotheekclient combineert, zodat neurale spraak snel start wanneer nodig en **0 GiB VRAM** verbruikt in ruststand.
+Een socket-geactiveerde opzet voor lokale tekst-naar-spraak op Linux die `systemd`-socketactivatie, `/sys/class/drm` VRAM-toelatingsbewaking (GPU-videogeheugen) en een ~20 ms Python-standaardbibliotheekclient combineert, zodat neurale spraak snel start wanneer nodig en **0 GiB VRAM** verbruikt in ruststand.
 
 !!! note "Testomgeving"
-    Alle tijden en metingen hieronder zijn vastgelegd met [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) `[EN]` op Arch Linux met een AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2, PyTorch 2.14.1+rocm7.2 en OpenBMB VoxCPM2 (2B parameters, `bf16`).
+    Alle tijden en metingen hieronder zijn vastgelegd met [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) `[EN]` op Arch Linux met een AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2 (AMD's GPU-rekenstack), PyTorch 2.14.1+rocm7.2 en OpenBMB VoxCPM2 (2B parameters, `bf16`).
 
 ## Probleem
 

@@ -65,11 +65,14 @@ git status
 Prévisualisez les paquets inconnus et les cibles de nettoyage bornées avant d'écrire ou de supprimer :
 
 ```bash
-python3 -m pip install --dry-run <package-name>
+PACKAGE_NAME="pytest"
+REPO_NAME="my-project"
 
-find ~/Projects/<repo> -name "*.log" -print
+python3 -m pip install --dry-run "$PACKAGE_NAME"
+
+find "$HOME/Projects/$REPO_NAME" -name "*.log" -print
 # Inspect output, then run:
-find ~/Projects/<repo> -name "*.log" -delete
+find "$HOME/Projects/$REPO_NAME" -name "*.log" -delete
 ```
 
 Remplacez les `git push --force` bruts sur les branches dont vous êtes propriétaire par `--force-with-lease`, qui refuse de pousser si la branche distante a bougé depuis votre dernier `fetch` afin de ne jamais écraser aveuglément les commits de quelqu'un d'autre :

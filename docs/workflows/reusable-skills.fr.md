@@ -90,7 +90,8 @@ codex debug prompt-input hi | grep my-skill
 copilot skill list
 
 # OpenCode (close stdin so non-interactive run does not hang)
-opencode run "List the exact names of every skill your skill tool offers" --agent <profile> < /dev/null
+AGENT_PROFILE="flash-bulk"
+opencode run "List the exact names of every skill your skill tool offers" --agent "$AGENT_PROFILE" < /dev/null
 ```
 
 Exemple de structure de test de fumée `tests/test.sh` (rapide, déterministe, zéro secret) :

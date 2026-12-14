@@ -11,7 +11,7 @@ Houd persoonlijke notities, werkgegevens en geheime sleutels strikt gescheiden t
 !!! info "Bereik en vereisten"
     - **Doelgroep en wat je bouwt:** Ontwikkelaars die AI-agents draaien over privé- en werkcontexten heen en fysiek gescheiden SQLite-opslag (met `ATTACH`-weigering), een triagepoort zonder tools tegen prompt-injectie en een crashbestendige SQLite-outbox willen.
     - **Kern voor isolatie en outbox:** Python 3.11+ standaardbibliotheek met SQLite (`sqlite3`). Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux).
-    - **Optionele sandbox op OS-niveau:** Linux met `bubblewrap` (`bwrap`, een niet-geprivilegieerde Linux-namespace-sandbox) om de zichtbaarheid van het bestandssysteem per domein in te perken; het voorbeeld hieronder verpakt `memory_mcp.py` uit [Gedeeld SQLite-geheugen als MCP-server](../local-ai/shared-sqlite-memory-mcp.md) (of elk lokaal worker-programma).
+    - **Optionele sandbox op OS-niveau:** Linux met `bubblewrap` (`bwrap`, een niet-geprivilegieerde Linux-namespace-sandbox) om de zichtbaarheid van het bestandssysteem per domein in te perken; het voorbeeld hieronder verpakt `memory_mcp.py` uit [Gedeeld SQLite-geheugen als MCP-server (Model Context Protocol)](../local-ai/shared-sqlite-memory-mcp.md) (of elk lokaal worker-programma).
     - **Optionele browserisolatie voor werkgeversdata:** Een apart alleen-lezen of alleen-concepten browserprofiel met handmatige menselijke aanmelding (nul opgeslagen **MFA**-, oftewel multifactorauthenticatie-, of **SSO**-, oftewel single sign-on-, gegevens).
 
 ## Het model met twee torens en een verzegeld geheimendak
