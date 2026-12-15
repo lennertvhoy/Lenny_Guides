@@ -7,7 +7,7 @@ translation_key: home-index
 
 # Lenny Guides
 
-Practical guides, troubleshooting notes, Linux configs, and browser labs from daily work with AI coding agents and teaching IT. Everything here is plain Markdown and YAML you can read, test, and adapt on your own machine.
+Neither blind hype nor blanket refusal: practical plain-file workflows, classroom drills, Linux configs, browser labs, and failure checks that keep human judgment in command while AI does real work. Everything here is plain Markdown and YAML you can read, test, and adapt on your own machine.
 
 <div class="almanac-hub-strip">
   <span>Part of <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Source on GitHub</a></span>
@@ -40,7 +40,8 @@ Practical guides, troubleshooting notes, Linux configs, and browser labs from da
 
 ## Featured Standalone Guides
 
-- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/):** 9-chapter practical handbook (plus printable PDF and audio walkthrough) on controlling coding agents with plain files, independent verifiers, and real quota limits.
+- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/):** 10-chapter practical handbook with 38 curated prompt templates (plus printable PDF and audio walkthrough) on controlling coding agents with plain files, independent verifiers, and real quota limits.
+- **[Conscious Delegation](essays/conscious-delegation.md) & [Classroom AI Toolkit](teaching/classroom-ai-toolkit.md):** The human-judgment and education pillar covering the 5-question Map Test, checks for cognitive debt (shipping fluent work you cannot explain or debug yourself), real boundaries vs. fake red tape, 7 classroom exercises, 4 oral checks, and 3 AI-use policy templates.
 - **[Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/):** Step-by-step field note on running a local autonomous agent on a consumer GPU with all outbound traffic routed strictly through Tor.
 
 ---

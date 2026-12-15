@@ -7,7 +7,7 @@ translation_key: home-index
 
 # Lenny Guides
 
-Praktische gidsen, labo-opstellingen, Linux-configuraties en kleine browserlabs uit dagelijks werk met AI-codingagents en praktijklessen IT. Alles staat in gewone Markdown- en YAML-bestanden die je rechtstreeks kan lezen, testen en aanpassen.
+Geen blinde hype en geen botte weigering: praktische workflows in platte bestanden, klasoefeningen, Linux-configuraties, browserlabs en foutcontroles waarmee het menselijk oordeel aan het stuur blijft terwijl AI echt werk verzet. Alles staat in gewone Markdown- en YAML-bestanden die je rechtstreeks kan lezen, testen en aanpassen.
 
 <div class="almanac-hub-strip">
   <span>Onderdeel van <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Broncode op GitHub</a> <code>[EN]</code></span>
@@ -40,7 +40,8 @@ Praktische gidsen, labo-opstellingen, Linux-configuraties en kleine browserlabs 
 
 ## Uitgelichte gidsen
 
-- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`:** Praktisch handboek in 9 hoofdstukken (met printbare PDF en audiogids) over het aansturen van codingagents met platte bestanden, onafhankelijke checks en echte quotalimieten.
+- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`:** Praktisch handboek in 10 hoofdstukken met 38 geselecteerde prompttemplates (met printbare PDF en audiogids) over het aansturen van codingagents met platte bestanden, onafhankelijke checks en echte quotalimieten.
+- **[Bewust delegeren](essays/conscious-delegation.md) & [AI-toolkit voor de klas](teaching/classroom-ai-toolkit.md):** De pijler rond menselijk oordeel en onderwijs met de kaarttest met vijf vragen, checks op cognitieve schuld (vlot uitziend werk afleveren dat je zelf niet meer kan uitleggen of debuggen), echte grenzen in plaats van schijnveiligheid, 7 klasoefeningen, 4 mondelinge checks en 3 sjablonen voor AI-beleid.
 - **[Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]`:** Stap-voor-stap praktijkverslag over het draaien van een lokale autonome agent op een gewone consumenten-GPU met al het uitgaand verkeer strikt via Tor.
 
 ---

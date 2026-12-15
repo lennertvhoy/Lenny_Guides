@@ -48,7 +48,7 @@ A classroom does not need to ban AI to protect real learning. It needs assignmen
 | 4 | Peer teaching | Explaining a concept to a confused classmate exposes gaps written tests miss. |
 | 5 | Metacognitive reflection | Students name what changed in their mental model and where they got stuck. |
 
-AI handles replication and synthesis well. It cannot perform genuine transfer under changing constraints, or adapt an explanation in real time to a specific classmate's confusion. The exercises below target those human skills directly.
+A language model can draft or rephrase an explanation on demand, and it handles replication and clean synthesis well. What it cannot do is read silent confusion in a live classroom, or prove that a student's own mind holds a transferable mental model during a closed-book Variable Swap or a no-notes peer exchange. The exercises below target those human skills directly.
 
 ---
 
@@ -354,4 +354,4 @@ Two grading structures work well alongside these exercises:
 - [Hands-On Labs & Checklists](hands-on-labs-and-checklists.md) for concrete IT classroom labs and spaced-repetition study setups.
 - [Conscious Delegation](../essays/conscious-delegation.md) for the Map Test, the Cisco VLAN 50 verification walkthrough, and cognitive-debt checks.
 - [Field Prompting Techniques](../prompts/field-prompting-techniques.md) and [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md) for 5-minute live classroom demos.
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) for the 8-chapter handbook and printable PDF.
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) for the 10-chapter handbook (with 38 curated prompt templates) and printable PDF.

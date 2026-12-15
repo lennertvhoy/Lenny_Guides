@@ -43,7 +43,7 @@ Concevez des devoirs où l'IA peut aider pendant l'étude, tandis que la note fi
 | **Expliquer de trois façons** | 15–25 min | L'apprenant explique un mécanisme à un jeune de 12 ans (sans jargon), à un pair expert (cas limites) et à un sceptique (objections). | Tuteur pour la recherche ; **interdite** pour rédiger |
 | **Enseigner au dernier rang** | 25–35 min | Des binômes inversent les rôles ; celui qui joue l'incompréhension sonde les cas limites pendant que l'autre explique sans notes. | Préparation uniquement ; **interdite** pendant l'explication |
 | **Exercice des Trois Pourquoi** | 3–5 min | L'enseignant demande *« Pourquoi ? »* jusqu'à trois fois sur un choix remis jusqu'à toucher les premiers principes. | Oral ; **interdite** |
-| **Protocole feuille blanche** | 45–75 min | Exécution périodique à livre fermé sur les mécanismes clés pour détecter tôt la dette cognitive. | **Interdite** |
+| **Protocole feuille blanche** | 45–75 min | Exécution périodique à livre fermé sur les mécanismes clés pour détecter tôt la **dette cognitive** (l'écart entre ce que l'IA vous aide à rendre et ce que vous savez réellement expliquer ou déboguer vous-même). | **Interdite** |
 
 Pour treize **exercices de 5 minutes en classe sur le pilotage d'IA** prêts à lancer, voir [Techniques de prompting sur le terrain](../prompts/field-prompting-techniques.md).
 

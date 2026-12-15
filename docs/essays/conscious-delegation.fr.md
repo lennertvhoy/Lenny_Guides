@@ -180,4 +180,5 @@ Do not hand-edit the generated output file ([output-path]) directly.
 - [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md)
 - [Limites de sécurité](../safety/boundaries.md)
 - [Boîte à outils IA pour la classe](../teaching/classroom-ai-toolkit.md)
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` (manuel en 9 chapitres et PDF)
+- [Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` (retour d'expérience montrant pourquoi des modèles locaux performants sur du matériel grand public rendent incontournable une automatisation défensive vérifiée et pilotée par l'humain)
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` (manuel en 10 chapitres avec 38 modèles de prompts sélectionnés et PDF)

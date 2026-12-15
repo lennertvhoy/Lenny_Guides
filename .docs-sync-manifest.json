@@ -55,15 +55,15 @@
       "sha256": "2f1e7085c6f7bf5b4a9927684c2781a6607df52f1b3728ac3d536a8fe7f2f2aa"
     },
     "docs/essays/conscious-delegation.md": {
-      "sha256": "14a178dc7516d1858ba875ac70ea08e7c0e565335730276283468ba095f758f6",
+      "sha256": "cac0752fa939dee348865a5fe697dc97dbed2f42dc442674461c7c111e7edbe1",
       "translations": {
         "fr": {
           "path": "docs/essays/conscious-delegation.fr.md",
-          "sha256": "470810287cdde96ec8b2997be3df7fb66eb01d42d2733f3df379ec92da954d51"
+          "sha256": "f31d9060a3831bc6f0e58e6a5cfa03f330e029b0d8b3ac8d75d6b5de4b55c1d3"
         },
         "nl": {
           "path": "docs/essays/conscious-delegation.nl.md",
-          "sha256": "a783621b32389a21a87221f6dd742e6fdf76f994c5edcbf7dcb893a7e53e5b0d"
+          "sha256": "be90d07758959bea5a9da4739f02b7ab1c58e7ab5f0975b1d84370db74f0e949"
         }
       }
     },
@@ -120,15 +120,15 @@
       }
     },
     "docs/index.md": {
-      "sha256": "405b7d4704cfed696c06e3a89c6c5f6f54a21fbaa5e4cc59721c31c9ed1bba4d",
+      "sha256": "efba606efb0bfbd5c41c4ff83da8c7f434740aa78aa784a3a21665ca88c919a8",
       "translations": {
         "fr": {
           "path": "docs/index.fr.md",
-          "sha256": "a20f73cb0a89ef75e295ca009b10f964275360fd402e97b30a08e25cf695a4fd"
+          "sha256": "67f3ef4e4314b88179c944330a6f611bafd89cdf03e3fb30d865c0e30d238a71"
         },
         "nl": {
           "path": "docs/index.nl.md",
-          "sha256": "6f9dbfe78a12efef54f6a30ff8851c1366d177512de0ea7b01bd39aefbf94083"
+          "sha256": "a5efbabb5d7b431e1800332d4a1829cfbd815f27ed662c382d988ebf0d5f4e1c"
         }
       }
     },
@@ -380,28 +380,28 @@
       }
     },
     "docs/teaching/classroom-ai-toolkit.md": {
-      "sha256": "0f9580367cf6607e8fa063dce32eab5104855c0464b63c64fe2b9da8f3ca6436",
+      "sha256": "5ab29051b77005acacee56ce15ca305b3522023dc846e72321b001fbadb2a6e8",
       "translations": {
         "fr": {
           "path": "docs/teaching/classroom-ai-toolkit.fr.md",
-          "sha256": "a215cfbacacff1045f2b06122fa519a10c6ce1c6a0417d2c0b2a57ca133b1e64"
+          "sha256": "ea8de93aaeedeec370ba6a1bb47e64fda42be0d641efb8281a6c32d2fe5f35b2"
         },
         "nl": {
           "path": "docs/teaching/classroom-ai-toolkit.nl.md",
-          "sha256": "9b8f1e1fbb52e501a09d271edf4e6ee59a660498a2a37114c0afe2d8e252c07a"
+          "sha256": "d6edad138553a8ce3ad08b9defbc852761b557cd2fa9d8f4b56b6af0518f5e3c"
         }
       }
     },
     "docs/teaching/hands-on-labs-and-checklists.md": {
-      "sha256": "944e80d9ae2d8c93c9966f9d53ac9ec5a566d129fb02042f5d0067bdc9c2e99f",
+      "sha256": "28fec52e2ead3d889c8867200aabb46070e94354ad0be4bb032f925d808cbee8",
       "translations": {
         "fr": {
           "path": "docs/teaching/hands-on-labs-and-checklists.fr.md",
-          "sha256": "c7047fae3b955ce44ca39d2659f96f29aef14e37ada6279e88846ae239417078"
+          "sha256": "024fdb8c6a00d902618d69ca841524e77f05f6580ff0779772060b97ab5c78fc"
         },
         "nl": {
           "path": "docs/teaching/hands-on-labs-and-checklists.nl.md",
-          "sha256": "fc10ff737738ea46904df3366dedf68099e1cc3eead55decef6680fb888b1155"
+          "sha256": "d3b80044894ef3c2d51faf469930245ce2c3408f07caa837096758e9f6c4c13d"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-14T18:11:46Z",
+  "updated_at": "2026-12-15T11:16:47Z",
   "version": 1
 }

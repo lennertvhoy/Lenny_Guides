@@ -61,5 +61,5 @@
 
 ## Sister Publications
 
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/): 9-chapter standalone handbook (with 65 copy-paste prompt templates), printable PDF, and chaptered audio guide on governing coding agents with plain files, independent verifiers, and real quota limits.
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/): 10-chapter standalone handbook (with 38 curated prompt templates), printable PDF, and chaptered audio guide on governing coding agents with plain files, independent verifiers, and real quota limits.
 - [Field Notes — Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/): Standalone static HTML field essay on running a local autonomous agent on a consumer GPU with outbound traffic routed through Tor.

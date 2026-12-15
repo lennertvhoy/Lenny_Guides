@@ -48,7 +48,7 @@ Une classe n'a pas besoin d'interdire l'IA pour protéger l'apprentissage réel.
 | 4 | Enseignement entre pairs | Expliquer un concept à un camarade perdu révèle des lacunes que les examens écrits manquent. |
 | 5 | Réflexion métacognitive | Les étudiants nomment ce qui a changé dans leur modèle mental et où ils ont bloqué. |
 
-L'IA gère bien la reproduction et la synthèse. Elle ne sait pas réaliser un vrai transfert sous contraintes changeantes, ni adapter une explication en temps réel à la confusion précise d'un camarade. Les exercices ci-dessous ciblent directement ces compétences humaines.
+Un modèle de langage peut rédiger ou reformuler une explication sur demande, et gère bien la reproduction et la synthèse propre. En revanche, il ne peut ni lire la confusion silencieuse dans une salle de classe, ni prouver que l'étudiant possède lui-même un modèle mental transférable lors d'un Échange de variable à livre fermé ou d'un échange entre pairs sans notes. Les exercices ci-dessous ciblent directement ces compétences humaines.
 
 ---
 
@@ -354,4 +354,4 @@ Deux structures de notation fonctionnent bien avec ces exercices :
 - [Travaux pratiques et listes de vérification](hands-on-labs-and-checklists.md) pour des TP informatiques concrets et l'organisation de révisions espacées.
 - [Délégation consciente](../essays/conscious-delegation.md) pour le test de la carte, l'exemple de vérification Cisco VLAN 50 et les contrôles de dette cognitive.
 - [Techniques de prompting sur le terrain](../prompts/field-prompting-techniques.md) et [Vos tests attraperaient-ils ceci ?](../interactive/mutation-testing-lab.md) pour des démonstrations de 5 minutes en classe.
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` pour le manuel en 8 chapitres et le PDF imprimable.
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` pour le manuel en 10 chapitres (avec 38 modèles de prompts sélectionnés) et le PDF imprimable.

@@ -7,7 +7,7 @@ translation_key: home-index
 
 # Lenny Guides
 
-Guides pratiques, notes de dépannage, configurations Linux et laboratoires dans le navigateur issus du travail quotidien avec des agents de codage IA et de l'enseignement informatique. Tout ici repose sur de simples fichiers Markdown et YAML que vous pouvez lire, tester et adapter sur votre propre machine.
+Ni enthousiasme aveugle ni refus en bloc : des workflows pratiques en fichiers simples, des exercices de classe, des configurations Linux, des laboratoires dans le navigateur et des contrôles de panne qui gardent le jugement humain aux commandes pendant que l'IA accomplit un vrai travail. Tout ici repose sur de simples fichiers Markdown et YAML que vous pouvez lire, tester et adapter sur votre propre machine.
 
 <div class="almanac-hub-strip">
   <span>Fait partie de <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Code source sur GitHub</a> <code>[EN]</code></span>
@@ -17,9 +17,9 @@ Guides pratiques, notes de dépannage, configurations Linux et laboratoires dans
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/guides-overview.mp3"
   data-key="lg-guides-overview"
-  data-title="How to use these guides, diagnostics, and workflows"
+  data-title="Comment utiliser ces guides, diagnostics et workflows [EN]"
   data-duration="180.75"
-  data-chapters='[{"title":"Start With What Broke","start":0.0,"end":57.15},{"title":"Plain Files Over Chat Memory","start":57.15,"end":119.17},{"title":"Test Assumptions With Concrete Proofs","start":119.17,"end":180.75}]'>
+  data-chapters='[{"title":"Partir de ce qui a cassé","start":0.0,"end":57.15},{"title":"Des fichiers simples plutôt que la mémoire du chat","start":57.15,"end":119.17},{"title":"Tester les hypothèses avec des preuves concrètes","start":119.17,"end":180.75}]'>
   <p class="lvh-audio-fallback">Compagnon audio (en anglais) : <a href="/Lenny_Guides/assets/audio/guides-overview.mp3">Télécharger le MP3</a> (activez JavaScript pour les contrôles par chapitre).</p>
 </section>
 <details class="lvh-audio-transcript">
@@ -40,7 +40,8 @@ Guides pratiques, notes de dépannage, configurations Linux et laboratoires dans
 
 ## Guides autonomes à la une
 
-- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` :** Manuel pratique en 9 chapitres (avec PDF imprimable et visite guidée audio) sur le pilotage des agents de codage par fichiers simples, vérificateurs indépendants et limites de quota réelles.
+- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` :** Manuel pratique en 10 chapitres avec 38 modèles de prompts sélectionnés (avec PDF imprimable et visite guidée audio) sur le pilotage des agents de codage par fichiers simples, vérificateurs indépendants et limites de quota réelles.
+- **[Délégation consciente](essays/conscious-delegation.md) et [Boîte à outils IA pour la classe](teaching/classroom-ai-toolkit.md) :** Le pilier consacré au jugement humain et à l'enseignement, avec le test de la carte en 5 questions, le contrôle de la dette cognitive (livrer du travail fluide que vous ne savez plus expliquer ni déboguer vous-même), les vraies limites face à la bureaucratie factice, 7 exercices en classe, 4 contrôles oraux et 3 modèles de politique IA.
 - **[Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` :** Retour d'expérience étape par étape sur l'exécution d'un agent autonome local sur un GPU grand public avec tout le trafic sortant routé strictement via Tor.
 
 ---

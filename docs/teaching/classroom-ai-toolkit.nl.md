@@ -49,7 +49,7 @@ Een klas hoeft AI niet te verbieden om echt leren te beschermen. Ze heeft opdrac
 | 4 | Peer teaching | Een begrip uitleggen aan een klasgenoot die het niet snapt legt gaten bloot die schriftelijke toetsen missen. |
 | 5 | Metacognitieve reflectie | Leerlingen benoemen wat er veranderde in hun mentale model en waar ze zelf vastliepen. |
 
-AI is sterk in herhalen en samenvatten. Het kan geen echte transfer uitvoeren onder veranderende randvoorwaarden, en geen uitleg ter plekke aanpassen aan de precieze verwarring van een klasgenoot. De oefeningen hieronder richten zich rechtstreeks op die menselijke vaardigheden.
+Een taalmodel kan op vraag een uitleg uitschrijven of herformuleren, en is sterk in herhalen en strak samenvatten. Wat het niet kan, is stille verwarring in een echte klas oppikken of bewijzen dat een leerling zelf een overdraagbaar mentaal model beheerst tijdens een Variabelenwissel met gesloten boek of een peer-teaching-gesprek zonder notities. De oefeningen hieronder richten zich rechtstreeks op die menselijke vaardigheden.
 
 ---
 
@@ -355,4 +355,4 @@ Twee beoordelingsvormen sluiten goed aan op deze oefeningen:
 - [Praktijklabo's & checklists](hands-on-labs-and-checklists.md) voor concrete IT-klaslabo's en studie-opstellingen met gespreid herhalen.
 - [Bewust delegeren](../essays/conscious-delegation.md) voor de Kaarttest, het Cisco VLAN 50-voorbeeld en checks op cognitieve schuld.
 - [Praktijktechnieken voor prompts](../prompts/field-prompting-techniques.md) en [Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md) voor korte live klasdemo's van 5 minuten.
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` voor het achtdelige handboek en de printbare PDF.
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` voor het handboek in 10 hoofdstukken (met 38 geselecteerde prompttemplates) en de printbare PDF.

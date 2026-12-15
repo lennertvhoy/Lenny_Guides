@@ -180,4 +180,5 @@ Do not hand-edit the generated output file ([output-path]) directly.
 - [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md)
 - [Safety Boundaries](../safety/boundaries.md)
 - [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md)
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) (9-chapter handbook and PDF)
+- [Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) (field note showing why capable local models on consumer hardware make verified, human-governed defensive automation unavoidable)
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) (10-chapter handbook with 38 curated prompt templates and PDF)

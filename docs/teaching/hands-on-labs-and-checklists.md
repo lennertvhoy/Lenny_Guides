@@ -43,7 +43,7 @@ Design assignments where AI can assist during study, while final credit depends 
 | **Explain It Three Ways** | 15–25 min | Learner explains one mechanism to a 12-year-old (no jargon), an expert peer (edge cases), and a skeptic (objections). | Tutor for research; **off** for writing |
 | **Teach the Back Row** | 25–35 min | Pairs swap roles; the learner playing confused probes edge cases while the explainer answers without notes. | Prep only; **off** during teaching |
 | **Three-Why Drill** | 3–5 min | Instructor asks *"Why?"* up to three times on a submitted choice until reasoning hits first principles. | Oral; **off** |
-| **Blank Paper Protocol** | 45–75 min | Periodic closed-book execution on core mechanics to detect cognitive debt early. | **Off** |
+| **Blank Paper Protocol** | 45–75 min | Periodic closed-book execution on core mechanics to detect **cognitive debt** (the gap between what AI helps you hand in and what you can actually explain or debug yourself) early. | **Off** |
 
 For thirteen ready-to-run **5-minute AI-steering classroom drills**, see [Field Prompting Techniques](../prompts/field-prompting-techniques.md).
 

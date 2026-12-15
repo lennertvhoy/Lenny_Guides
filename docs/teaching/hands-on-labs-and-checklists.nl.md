@@ -44,7 +44,7 @@ Ontwerp opdrachten waarbij AI tijdens de voorstudie mag helpen, terwijl eindpunt
 | **Leg het op drie manieren uit** | 15–25 min | Leerling legt één mechanisme uit aan een 12-jarige (geen jargon), een deskundige klasgenoot (randgevallen) en een scepticus (bezwaren). | Tutor voor opzoekwerk; **uit** bij schrijven |
 | **Geef les aan de achterste rij** | 25–35 min | Duo's wisselen van rol; de leerling die verwarring speelt prikt randgevallen door terwijl de uitlegger zonder notities antwoordt. | Alleen voorbereiding; **uit** tijdens uitleg |
 | **Drie-keer-waarom-oefening** | 3–5 min | Leerkracht vraagt tot drie keer *"Waarom?"* bij een ingeleverde keuze tot de redenering de basisprincipes raakt. | Mondeling; **uit** |
-| **Blanco-blad-protocol** | 45–75 min | Periodieke uitvoering zonder boek of toestellen op kernmechanieken om cognitieve schuld vroeg te spotten. | **Uit** |
+| **Blanco-blad-protocol** | 45–75 min | Periodieke uitvoering zonder boek of toestellen op kernmechanieken om **cognitieve schuld** (de kloof tussen wat je met AI kan inleveren en wat je zelf kan uitleggen of debuggen) vroeg op te merken. | **Uit** |
 
 Voor dertien kant-en-klare **5-minuten-oefeningen rond het aansturen van AI**, zie [Praktijktechnieken voor prompts](../prompts/field-prompting-techniques.md).
 

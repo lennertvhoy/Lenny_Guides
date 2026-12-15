@@ -152,4 +152,5 @@ Bewerk het gegenereerde uitvoerbestand ([pad naar uitvoerbestand]) niet rechtstr
 - [Het probleem van gekoppelde controles](../prompts/correlated-verifier-problem.md)
 - [Veiligheidsgrenzen](../safety/boundaries.md)
 - [AI-toolkit voor de klas](../teaching/classroom-ai-toolkit.md)
-- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` (handboek in 9 hoofdstukken en PDF)
+- [Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` (praktijkverslag over waarom sterke lokale modellen op gewone consumentenhardware defensieve automatisering met echte verificatie en menselijke controle onvermijdelijk maken)
+- [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` (handboek in 10 hoofdstukken met 38 geselecteerde prompttemplates en PDF)
