@@ -235,16 +235,29 @@ Idéal pour du code, des configurations réseau, des procédures de TP et des pr
 
 ## Grille d'évaluation à six critères
 
-Utilisez cette grille sur tout devoir où l'assistance IA est permise. Notez chaque critère de 1 à 4 (`1 = Surface`, `2 = En développement`, `3 = Compétent`, `4 = Maîtrise`).
+Utilisez cette grille sur tout devoir où l'assistance IA est permise. Notez chaque critère de 1 à 4.
+
+<div class="lesson-scale" markdown="1">
+
+- `1 = Surface`
+- `2 = En développement`
+- `3 = Compétent`
+- `4 = Maîtrise`
+
+</div>
+
+<div class="lesson-rubric" markdown="1">
 
 | Critère et poids | Indices pour chaque niveau |
 |---|---|
-| **Compréhension** 20% | **1** Répète un terme · **2** le définit · **3** explique le mécanisme · **4** prévoit un cas limite |
-| **Défense** 20% | **1** Affirme · **2** cite une propriété · **3** la relie au besoin · **4** évalue une autre solution |
-| **Évaluation critique** 20% | **1** Accepte tout · **2** émet un doute · **3** corrige avec une preuve · **4** conserve aussi ce qui tient |
-| **Transfert** 15% | **1** Copie · **2** ajuste un nombre · **3** adapte une étape dépendante · **4** vérifie ce qui reste valable |
-| **Métacognition** 15% | **1** Donne un résultat · **2** exprime un doute · **3** explique une révision · **4** teste la nouvelle hypothèse |
-| **Contribution originale** 10% | **1** Répète une idée · **2** ajoute un détail · **3** conçoit un test pertinent · **4** révise sa décision après le test |
+| **Compréhension** 20% | **1** Répète un terme<br>**2** le définit<br>**3** explique le mécanisme<br>**4** prévoit un cas limite |
+| **Défense** 20% | **1** Affirme<br>**2** cite une propriété<br>**3** la relie au besoin<br>**4** évalue une autre solution |
+| **Évaluation critique** 20% | **1** Accepte tout<br>**2** émet un doute<br>**3** corrige avec une preuve<br>**4** conserve aussi ce qui tient |
+| **Transfert** 15% | **1** Copie<br>**2** ajuste un nombre<br>**3** adapte une étape dépendante<br>**4** vérifie ce qui reste valable |
+| **Métacognition** 15% | **1** Donne un résultat<br>**2** exprime un doute<br>**3** explique une révision<br>**4** teste la nouvelle hypothèse |
+| **Contribution originale** 10% | **1** Répète une idée<br>**2** ajoute un détail<br>**3** conçoit un test pertinent<br>**4** révise sa décision après le test |
+
+</div>
 
 **Notez séparément.** « Une table de hachage trie automatiquement les clés » mérite **1 en défense**, même avec assurance. Chaque correcteur cite la phrase et précise quelle justification de l’ordre manque avant de comparer les notes. « Euh… je garde la table pour un numéro précis et j’ajoute un index ordonné pour les plages. Les mises à jour coûteront plus cher » mérite **4**. Le niveau 3 justifie le choix initial. Le niveau 4 tient aussi compte du nouveau besoin et du coût.
 

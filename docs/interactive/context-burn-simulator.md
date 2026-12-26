@@ -15,47 +15,20 @@ Runs in your browser with JavaScript. No account or installation needed.
 <div class="cb-wrap" id="cb-app" role="region" aria-label="Context-Burn and Quota-Trap Simulator">
 
   <div class="cb-presets-head">
-    <span class="cb-section-eyebrow">Try a scenario</span>
+    <span class="cb-section-eyebrow">Compare fresh input tokens</span>
     <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Preset: Long Unbounded Chat (623 turns)</span>
   </div>
-  <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
-    Try a handoff. “Keep the customer ID” loses the decision to preserve leading zeros. Would a new chat know that 007 must stay 007?
-  </p>
-
-    <div class="cb-ctrl cb-ctrl--wide">
-      <div class="cb-ctrl-top">
-        <span class="cb-ctrl-label">When should the chat restart?</span>
-        <span class="cb-ctrl-hint">Each restart keeps a 1,500-token summary. The last option uses whichever limit comes first.</span>
-      </div>
-      <div class="cb-seg-group" role="group" aria-label="Checkpoint cadence">
-        <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Off (Unbounded)</button>
-        <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 turns</button>
-        <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6M input tokens</button>
-        <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">120 turns or 6M tokens</button>
-      </div>
+  <div class="cb-ctrl cb-ctrl--wide">
+    <div class="cb-ctrl-top">
+      <span class="cb-ctrl-label">When should the chat restart?</span>
+      <span class="cb-ctrl-hint">Each restart keeps a 1,500-token summary. The last option uses whichever limit comes first. Only the restart rule varies across these four estimates.</span>
     </div>
-
-  <div class="cb-presets" role="group" aria-label="Scenario presets">
-    <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
-      <span class="cb-preset-title">Long Unbounded Chat (623 turns)</span>
-      <span class="cb-preset-sub">153.1M input tokens · no resets</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11 agents using the same model</span>
-      <span class="cb-preset-sub">11% → 89% in 70 minutes</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
-      <span class="cb-preset-title">Stale Quota Gauge (15m lag)</span>
-      <span class="cb-preset-sub">9 agents · start another job?</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
-      <span class="cb-preset-title">Brief or direct access?</span>
-      <span class="cb-preset-sub">Can an adviser spot missing evidence?</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
-      <span class="cb-preset-title">Reset and use a cheaper model</span>
-      <span class="cb-preset-sub">Shorter prompt · no tools · 75% at a discount</span>
-    </button>
+    <div class="cb-seg-group" role="group" aria-label="Checkpoint cadence">
+      <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Off (Unbounded)<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 turns<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6M input tokens<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">120 turns or 6M tokens<span class="cb-estimate"></span></button>
+    </div>
   </div>
 
   <p class="cb-ctrl-hint">Count text in tokens and cost in weighted units. One fresh token counts as 1 unit on the main model or 0.12 on the cheaper model. The example price is $3 per million units. Each scenario loads new settings.</p>
@@ -86,6 +59,34 @@ Runs in your browser with JavaScript. No account or installation needed.
   <div class="cb-diagnosis" id="cb-diagnosis" data-tone="danger" aria-live="polite">
     <span class="cb-diagnosis-tag">CHECKPOINT NOW</span>
     Enable JavaScript to inspect turn-by-turn burn curves, or use the calibrated comparison table below.
+  </div>
+
+  <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
+    Try a handoff. “Keep the customer ID” loses the decision to preserve leading zeros. Would a new chat know that 007 must stay 007?
+  </p>
+
+  <strong class="li-heading">Try another scenario</strong>
+  <div class="cb-presets" role="group" aria-label="Scenario presets">
+    <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
+      <span class="cb-preset-title">Long Unbounded Chat (623 turns)</span>
+      <span class="cb-preset-sub">153.1M input tokens · no resets</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
+      <span class="cb-preset-title">11 agents using the same model</span>
+      <span class="cb-preset-sub">11% → 89% in 70 minutes</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
+      <span class="cb-preset-title">Stale Quota Gauge (15m lag)</span>
+      <span class="cb-preset-sub">9 agents · start another job?</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
+      <span class="cb-preset-title">Brief or direct access?</span>
+      <span class="cb-preset-sub">Can an adviser spot missing evidence?</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
+      <span class="cb-preset-title">Reset and use a cheaper model</span>
+      <span class="cb-preset-sub">Shorter prompt · no tools · 75% at a discount</span>
+    </button>
   </div>
 
   <div class="cb-chart-card">
@@ -198,6 +199,8 @@ Runs in your browser with JavaScript. No account or installation needed.
 
 
   </div>
+
+  <output class="li-result" id="cb-workload-result"></output>
 
   <details style="margin: 0.85rem 0 1rem 0;">
     <summary><strong>Advanced Parameters</strong> (base prompt, per-turn growth, reasoning effort, telemetry lag, prompt cache)</summary>

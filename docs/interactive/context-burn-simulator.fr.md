@@ -15,47 +15,20 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 <div class="cb-wrap" id="cb-app" role="region" aria-label="Simulateur de consommation de contexte et de pièges de quota">
 
   <div class="cb-presets-head">
-    <span class="cb-section-eyebrow">Choisissez un scénario</span>
+    <span class="cb-section-eyebrow">Comparez les jetons hors cache</span>
     <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Préréglage : Long chat sans limite (623 tours)</span>
   </div>
-  <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
-    Testez le résumé. « Garder le numéro du client » oublie les zéros en tête. La nouvelle conversation saura-t-elle que 007 doit rester 007 ?
-  </p>
-
-    <div class="cb-ctrl cb-ctrl--wide">
-      <div class="cb-ctrl-top">
-        <span class="cb-ctrl-label">Quand recommencer la conversation ?</span>
-        <span class="cb-ctrl-hint">Chaque reprise conserve un résumé de 1 500 jetons. La dernière option applique la première limite atteinte.</span>
-      </div>
-      <div class="cb-seg-group" role="group" aria-label="Cadence des points de reprise">
-        <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Désactivé (sans limite)</button>
-        <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 tours</button>
-        <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6M tokens en entrée</button>
-        <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">120 tours ou 6 millions de jetons</button>
-      </div>
+  <div class="cb-ctrl cb-ctrl--wide">
+    <div class="cb-ctrl-top">
+      <span class="cb-ctrl-label">Quand recommencer la conversation ?</span>
+      <span class="cb-ctrl-hint">Chaque reprise conserve un résumé de 1 500 jetons. La dernière option applique la première limite atteinte. Seule la règle de redémarrage varie entre ces quatre estimations.</span>
     </div>
-
-  <div class="cb-presets" role="group" aria-label="Scénarios préréglés">
-    <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
-      <span class="cb-preset-title">Conversation de 623 tours</span>
-      <span class="cb-preset-sub">153,1 millions de jetons sans reprise</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11 agents sur le même modèle</span>
-      <span class="cb-preset-sub">11 % → 89 % en 70 minutes</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
-      <span class="cb-preset-title">Compteur avec 15 minutes de retard</span>
-      <span class="cb-preset-sub">9 agents · encore une tâche ?</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
-      <span class="cb-preset-title">Résumé ou accès aux fichiers ?</span>
-      <span class="cb-preset-sub">Le conseiller verra-t-il ce qui manque ?</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
-      <span class="cb-preset-title">Reprise avec un modèle moins cher</span>
-      <span class="cb-preset-sub">Consigne courte · aucun outil · 75 % à tarif réduit</span>
-    </button>
+    <div class="cb-seg-group" role="group" aria-label="Cadence des points de reprise">
+      <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Désactivé (sans limite)<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 tours<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6 millions de jetons<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">120 tours ou 6 millions de jetons<span class="cb-estimate"></span></button>
+    </div>
   </div>
 
   <p class="cb-ctrl-hint">Le volume se mesure en jetons et le coût en unités pondérées. Un jeton hors cache vaut 1 unité sur le modèle principal ou 0,12 sur le modèle économique. Le prix indicatif est de 3 dollars par million d’unités. Chaque scénario charge ses propres réglages.</p>
@@ -86,6 +59,34 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
   <div class="cb-diagnosis" id="cb-diagnosis" data-tone="danger" aria-live="polite">
     <span class="cb-diagnosis-tag">POINT DE REPRISE</span>
     Activez JavaScript pour inspecter les courbes tour par tour, ou consultez le tableau comparatif calibré ci-dessous.
+  </div>
+
+  <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
+    Testez le résumé. « Garder le numéro du client » oublie les zéros en tête. La nouvelle conversation saura-t-elle que 007 doit rester 007 ?
+  </p>
+
+  <strong class="li-heading">Essayez un autre scénario</strong>
+  <div class="cb-presets" role="group" aria-label="Scénarios préréglés">
+    <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
+      <span class="cb-preset-title">Conversation de 623 tours</span>
+      <span class="cb-preset-sub">153,1 millions de jetons sans reprise</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
+      <span class="cb-preset-title">11 agents sur le même modèle</span>
+      <span class="cb-preset-sub">11 % → 89 % en 70 minutes</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
+      <span class="cb-preset-title">Compteur avec 15 minutes de retard</span>
+      <span class="cb-preset-sub">9 agents · encore une tâche ?</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
+      <span class="cb-preset-title">Résumé ou accès aux fichiers ?</span>
+      <span class="cb-preset-sub">Le conseiller verra-t-il ce qui manque ?</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
+      <span class="cb-preset-title">Reprise avec un modèle moins cher</span>
+      <span class="cb-preset-sub">Consigne courte · aucun outil · 75 % à tarif réduit</span>
+    </button>
   </div>
 
   <div class="cb-chart-card">
@@ -198,6 +199,8 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
 
   </div>
+
+  <output class="li-result" id="cb-workload-result"></output>
 
   <details style="margin: 0.85rem 0 1rem 0;">
     <summary><strong>Paramètres avancés</strong> (prompt de base, croissance par tour, effort de raisonnement, retard télémétrie, cache de prompt)</summary>

@@ -235,16 +235,29 @@ Best for code, network configs, lab procedures, and proofs. Have the student tra
 
 ## Six-Criterion Assessment Rubric
 
-Use this rubric on any assignment where AI assistance is permitted. Score each criterion from 1 to 4 (`1 = Surface`, `2 = Developing`, `3 = Competent`, `4 = Insight`).
+Use this rubric on any assignment where AI assistance is permitted. Score each criterion from 1 to 4.
+
+<div class="lesson-scale" markdown="1">
+
+- `1 = Surface`
+- `2 = Developing`
+- `3 = Competent`
+- `4 = Insight`
+
+</div>
+
+<div class="lesson-rubric" markdown="1">
 
 | Criterion and weight | Evidence at each level |
 |---|---|
-| **Understanding** 20% | **1** Repeats a term · **2** defines it · **3** explains the mechanism · **4** predicts an edge case |
-| **Defense** 20% | **1** Makes a claim · **2** names a property · **3** links it to the task · **4** weighs an alternative |
-| **Critical Evaluation** 20% | **1** Accepts everything · **2** flags a doubt · **3** corrects it with evidence · **4** also preserves what holds |
-| **Transfer** 15% | **1** Copies · **2** changes a number · **3** adjusts a dependent step · **4** checks what stays valid |
-| **Metacognition** 15% | **1** Reports a result · **2** names a doubt · **3** explains a revision · **4** tests the revised belief |
-| **Original Contribution** 10% | **1** Repeats a suggestion · **2** adds a detail · **3** designs a relevant test · **4** uses its result to revise a decision |
+| **Understanding** 20% | **1** Repeats a term<br>**2** defines it<br>**3** explains the mechanism<br>**4** predicts an edge case |
+| **Defense** 20% | **1** Makes a claim<br>**2** names a property<br>**3** links it to the task<br>**4** weighs an alternative |
+| **Critical Evaluation** 20% | **1** Accepts everything<br>**2** flags a doubt<br>**3** corrects it with evidence<br>**4** also preserves what holds |
+| **Transfer** 15% | **1** Copies<br>**2** changes a number<br>**3** adjusts a dependent step<br>**4** checks what stays valid |
+| **Metacognition** 15% | **1** Reports a result<br>**2** names a doubt<br>**3** explains a revision<br>**4** tests the revised belief |
+| **Original Contribution** 10% | **1** Repeats a suggestion<br>**2** adds a detail<br>**3** designs a relevant test<br>**4** uses its result to revise a decision |
+
+</div>
 
 **Mark independently.** “Hash tables automatically keep keys sorted” earns **1 for Defense** even if delivered fluently. Each teacher should quote the claim and identify the missing reason why the keys would be ordered before comparing scores. A hesitant “Um… I’d keep the hash table for exact numbers, add an ordered index for ranges, and pay for extra updates” earns **4**. Level 3 explains the original fit. Level 4 also addresses the changed requirement and its cost.
 

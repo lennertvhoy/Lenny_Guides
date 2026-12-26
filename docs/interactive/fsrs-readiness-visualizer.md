@@ -3,13 +3,13 @@ title: FSRS-5 Memory Decay & StudyState Readiness Visualizer
 description: Try a lucky guess and compare predicted recall after early, last-minute and spaced reviews with the same tasks and ratings.
 ---
 
-# Interactive Lab: FSRS-5 Memory Decay & Readiness Visualizer
+# When should you review what you learned? { #interactive-lab-fsrs-5-memory-decay-readiness-visualizer }
 
 You pick the right answer on a multiple-choice question. Are you ready to use the idea in a new problem? Compare a simple rule with a cautious one inspired by [StudyState](../workflows/studystate.md), a study planner. Then try three revision schedules. **FSRS-5** (Free Spaced Repetition Scheduler) estimates your chance of recalling one answer on a given day. It cannot predict your exam grade.
 
 Runs in your browser with JavaScript. No account or installation needed.
 
-The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py). The scores out of 100 illustrate teaching rules. Only recall is a probability.
+The scores out of 100 illustrate teaching rules. Only recall is a probability.
 
 
 <div class="fs-lab" id="fs-app">
@@ -18,12 +18,12 @@ The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Te
   </p>
   <!-- Mode switcher -->
   <div class="fs-mode-tabs" role="tablist" aria-label="FSRS visualizer mode">
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">One timeline &amp; readiness</button>
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Compare three schedules</button>
+    <button type="button" class="fs-mode-tab" role="tab" id="fs-single-tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">One timeline &amp; readiness</button>
+    <button type="button" class="fs-mode-tab" role="tab" id="fs-duel-tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Compare three schedules</button>
   </div>
 
   <!-- Exam-Day Schedule Duel Panel -->
-  <div class="fs-duel-panel" id="fs-duel-panel" hidden>
+  <div class="fs-duel-panel" id="fs-duel-panel" role="tabpanel" aria-labelledby="fs-duel-tab" hidden>
     <div class="fs-panel-head">
       <span class="fs-panel-title">Same tasks and ratings, different review days</span>
       <span class="fs-panel-sub">The two blocks use half-day gaps. The late block ends one day before the exam. The spaced schedule uses FSRS intervals shortened when necessary to fit. Change the exam day to rebuild the schedules.</span>
@@ -100,23 +100,38 @@ The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Te
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Early block</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--late"></span>Last minute</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Spaced</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Target retention</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Target retention <span class="fs-target-value"></span></span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Exam Day marker</span>
     </div>
     <p class="fs-duel-note" id="fs-duel-note" aria-live="polite"></p>
   </div>
 
   <!-- Single Timeline & Readiness Gate Panel (hidden while Duel tab is active) -->
-  <div id="fs-single-panel">
+  <div id="fs-single-panel" role="tabpanel" aria-labelledby="fs-single-tab">
   <!-- 1. Realistic Learner Presets -->
   <div class="fs-presets-bar" role="group" aria-label="Realistic learner presets">
-    <span class="fs-eyebrow">Presets:</span>
+    <span class="fs-eyebrow">Choose a review history</span>
     <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="true">One Lucky Guess</button>
     <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Early review block</button>
     <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="false">Steady FSRS Spacing</button>
     <button type="button" class="fs-preset-btn" data-preset="holiday" aria-pressed="false">Forgot After Holiday</button>
     <button type="button" class="fs-preset-btn" data-preset="mastery" aria-pressed="false">Exam-Ready Mastery</button>
     <p class="fs-preset-caption" id="fs-preset-caption" aria-live="polite"></p>
+  </div>
+
+  <div class="fs-gate-box">
+    <div class="fs-gate-header">
+      <span class="fs-gate-title">Switch rules and compare the scores. Does the recall estimate change?</span>
+      <button type="button" class="fs-switch" id="fs-gate-switch" aria-label="Use the cautious StudyState rule" role="switch" aria-checked="true">
+        <span class="fs-switch-knob" aria-hidden="true"></span>
+        <span id="fs-gate-switch-text">ON · StudyState Gate</span>
+      </button>
+    </div>
+    <div class="fs-gate-compare">
+      <div class="fs-compare-col" id="fs-compare-studystate"></div>
+      <div class="fs-compare-col" id="fs-compare-naive"></div>
+    </div>
+    <p class="fs-gate-reason" id="fs-gate-reason" aria-live="polite"></p>
   </div>
 
   <div id="fs-followup" class="fs-panel">
@@ -175,7 +190,7 @@ The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Te
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--curve"></span>R(t) decay &amp; forecast</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Target retention</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Target retention <span class="fs-target-value"></span></span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Exam Day marker</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--overdue"></span>Overdue debt zone</span>
       <span class="fs-legend-item"><span class="fs-dot fs-dot--again"></span>Again</span>
@@ -246,10 +261,10 @@ The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Te
       <div class="fs-history-list" id="fs-history-list" aria-label="Recorded review events"></div>
     </div>
 
-    <!-- Right Panel: Time Travel, Retention & Conservative Gate -->
+    <!-- Simulated dates and recall target -->
     <div class="fs-panel">
       <div class="fs-panel-head">
-        <span class="fs-panel-title">Date Simulation &amp; Readiness Gate</span>
+        <span class="fs-panel-title">Change the dates and recall target</span>
         <span class="fs-panel-sub">Scrub up to 365 days forward</span>
       </div>
 
@@ -283,21 +298,7 @@ The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Te
         </div>
         <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="30">
       </div>
-
-      <div class="fs-gate-box">
-        <div class="fs-gate-header">
-          <span class="fs-gate-title">StudyState Conservative Readiness Gate</span>
-          <button type="button" class="fs-switch" id="fs-gate-switch" role="switch" aria-checked="true">
-            <span class="fs-switch-knob" aria-hidden="true"></span>
-            <span id="fs-gate-switch-text">ON · StudyState Gate</span>
-          </button>
-        </div>
-        <div class="fs-gate-compare">
-          <div class="fs-compare-col" id="fs-compare-studystate"></div>
-          <div class="fs-compare-col" id="fs-compare-naive"></div>
-        </div>
-        <p class="fs-gate-reason" id="fs-gate-reason" aria-live="polite"></p>
-      </div>
+      <output class="li-result" id="fs-time-result"></output>
     </div>
   </div>
 
@@ -339,6 +340,8 @@ The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Te
   </div>
 </div>
 
+
+The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py).
 
 <noscript markdown="1">
 <div class="admonition note">

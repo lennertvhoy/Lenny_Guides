@@ -4,7 +4,7 @@ description: Interactief browserlabo voor mutatietesten met 2 geldige RFC-4180 C
 lang: nl
 ---
 
-# Interactief labo: Halen je tests deze fouten eruit?
+# Merken je tests dat er een bestelling ontbreekt? { #interactief-labo-halen-je-tests-deze-fouten-eruit }
 
 Je controleert gegenereerde code die gegevens uitvoert met komma’s als scheidingsteken (CSV). Twee bestellingen hebben hetzelfde klantnummer. Eén verdwijnt. Het labo start met **Drie controles (3/8)**. Kies **Alleen de basistest (0/8)** en vink **#7** aan.
 
@@ -28,7 +28,7 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
 
   <p class="mt-lesson" id="mt-restore" hidden></p>
   <div class="mt-presets-bar" role="group" aria-label="Testsuite-voorbeelden">
-    <span class="mt-eyebrow">Suites:</span>
+    <span class="mt-eyebrow">Kies je tests</span>
     <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Alleen de basistest (0/8)</button>
     <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Drie controles (3/8)</button>
     <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Vergelijk elke byte</button>
@@ -38,24 +38,34 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
       <span>Voorspelmodus</span>
     </button>
     <p class="mt-preset-caption" id="mt-preset-caption" aria-live="polite"></p>
+    <button type="button" class="mt-jump" id="mt-to-duplicate" hidden>Ga naar controle #7</button>
   </div>
 
   <div class="mt-pred-panel" id="mt-pred-panel" hidden>
-    <div class="mt-pred-head">
-      <span class="mt-pred-title">Kies de fouten die je controles volgens jou zullen missen. Voer de tests uit en vergelijk.</span>
-      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Controleer mijn voorspellingen</button>
+    <div class="mt-practice" role="group" aria-labelledby="mt-practice-title">
+      <strong id="mt-practice-title" class="li-heading">Oefen met M2</strong>
+      <p class="mt-lesson">Probeer M2 te vinden voor je alle controles kiest. M2 verdubbelt alleen het eerste rechte dubbele aanhalingsteken. Typ één veld zoals je het wil lezen, zonder CSV-opmaak.</p>
+      <p class="mt-lesson" id="mt-practice-rule">Met dit veld test je M2 apart. Je voorspellingen en je score blijven gelijk. Vink controle #2 aan om aanhalingstekens mee te testen.</p>
+      <label class="mt-lesson" for="mt-quote-field">Je verzonnen veld voor M2</label>
+      <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-practice-rule mt-quote-result">
+      <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
     </div>
-    <p class="mt-lesson">Kies de drie controles. Bekijk na de test een foute voorspelling in de tabel. Kan een regeleinde een van zijn twee tekens verliezen? Probeer eerst zelf M2 te betrappen voor je alle controles kiest. M2 verdubbelt alleen het eerste dubbele aanhalingsteken. Typ één veld zoals je het wil lezen, zonder CSV-opmaak.</p>
-    <label class="mt-lesson" for="mt-quote-field">Je verzonnen veld voor M2</label>
-    <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-quote-result">
-    <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
+
+    <span class="mt-pred-title">Kies de fouten die je controles volgens jou zullen missen. Voer de tests uit en vergelijk.</span>
+    <p class="mt-lesson">Begin met de drie controles. Kan een regeleinde een van zijn twee tekens verliezen? Bekijk na de test een foute voorspelling in de tabel.</p>
     <div class="mt-pred-grid" id="mt-pred-grid"></div>
-    <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
+    <div class="mt-pred-head">
+      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Controleer mijn voorspellingen</button>
+      <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
+    </div>
   </div>
+
+  <strong class="li-heading">Resultaat van je tests</strong>
+  <p class="mt-lesson">Elke fout telt één keer als een aangevinkte controle ze vindt en beide geldige versies aanvaardt. Je voorspellingen en het oefenveld tellen niet mee.</p>
 
   <div class="mt-kpis" aria-live="polite">
     <div class="mt-kpi" id="mt-kpi-kills" data-tone="warn">
-      <span class="mt-kpi-label">Gevonden fouten / 8</span>
+      <span class="mt-kpi-label">Gevonden fouten</span>
       <span class="mt-kpi-val" id="mt-kpi-kills-val">&mdash;</span>
       <span class="mt-kpi-sub" id="mt-kpi-kills-sub">Alleen geldige semantische assertions</span>
     </div>
@@ -89,6 +99,8 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
       </div>
       <p class="mt-lesson">Klant 7 plaatst twee bestellingen. In het bestand moet eerst <code>7,a</code> staan en dan <code>7,b</code>. Controle #7 kijkt beide rijen en hun volgorde na. M7 bewaart alleen de tweede bestelling.</p>
       <div class="mt-assert-list" id="mt-assert-list"></div>
+      <output class="li-result" id="mt-check-total"></output>
+      <button type="button" class="mt-jump" id="mt-back-to-run" hidden>Terug naar je voorspellingen</button>
 
       <div class="mt-custom-wrap" id="mt-custom-wrap" hidden>
         <div class="mt-custom-head">

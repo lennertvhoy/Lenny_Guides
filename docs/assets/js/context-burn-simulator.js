@@ -453,7 +453,7 @@
     var W = chartWidth(svg);
     var compact = W < 500;
     var H = 270;
-    var pad = { top: 31, right: 56, bottom: 34, left: 56 };
+    var pad = { top: 31, right: 56, bottom: 43, left: 56 };
     var plotW = W - pad.left - pad.right;
     var plotH = H - pad.top - pad.bottom;
 
@@ -533,7 +533,7 @@
       }));
       svg.appendChild(svgEl("text", {
         x: xPos.toFixed(1),
-        y: pad.top + plotH + 17,
+        y: pad.top + plotH + 22,
         "text-anchor": "middle",
         "font-size": 12,
         fill: "var(--cb-axis)"
@@ -760,7 +760,7 @@
     var W = chartWidth(svg);
     var compact = W < 500;
     var H = 270;
-    var pad = { top: 31, right: 52, bottom: 34, left: 52 };
+    var pad = { top: 31, right: 52, bottom: 43, left: 52 };
     var plotW = W - pad.left - pad.right;
     var plotH = H - pad.top - pad.bottom;
 
@@ -827,7 +827,7 @@
       }));
       svg.appendChild(svgEl("text", {
         x: xPos.toFixed(1),
-        y: pad.top + plotH + 17,
+        y: pad.top + plotH + 22,
         "text-anchor": "middle",
         "font-size": 12,
         fill: "var(--cb-axis)"
@@ -1067,7 +1067,7 @@
     var W = chartWidth(svg);
     var compact = W < 500;
     var H = 270;
-    var pad = { top: 31, right: 56, bottom: 34, left: 56 };
+    var pad = { top: 31, right: 56, bottom: 43, left: 56 };
     var plotW = W - pad.left - pad.right;
     var plotH = H - pad.top - pad.bottom;
 
@@ -1127,7 +1127,7 @@
         stroke: "var(--cb-axis)", "stroke-width": 1
       }));
       svg.appendChild(svgEl("text", {
-        x: xPos.toFixed(1), y: pad.top + plotH + 17, "text-anchor": "middle",
+        x: xPos.toFixed(1), y: pad.top + plotH + 22, "text-anchor": "middle",
         "font-size": 12, fill: "var(--cb-axis)"
       }, "T" + tVal));
     }
@@ -1284,7 +1284,7 @@
     if (state.view === "head2head") {
       return {
         tone: "warn", tag: "CHECK THE BRIEF",
-        html: "The cards describe your current settings. Below, A can be pinned. B uses up to three local workers, shorter chats and cheaper processing. Compare the answers and preparation time too."
+        html: "The figures above describe your current settings. Below, A can be pinned. B uses up to three local workers, shorter chats and cheaper processing. Compare the answers and preparation time too."
       };
     }
     return {
@@ -1345,6 +1345,10 @@
     if (!root || root.dataset.cbBound === "1") return;
     root.dataset.cbBound = "1";
 
+    var lang = document.documentElement.lang;
+    function t(en, nl, fr) {
+      return lang === "nl" ? nl : lang === "fr" ? fr : en;
+    }
     var state = Object.assign({}, PRESETS.monolith);
     var activePresetKey = "monolith";
     var activeChartHandle = null;
@@ -1481,20 +1485,28 @@
       el.readouts.cacheHitPct.textContent = Math.round(state.cacheHitPct) + "% cached";
 
       for (var s = 0; s < el.segBtns.length; s++) {
-        el.segBtns[s].setAttribute("aria-pressed", el.segBtns[s].getAttribute("data-cp") === state.checkpoint ? "true" : "false");
+        var button = el.segBtns[s];
+        var checkpoint = button.dataset.cp;
+        button.setAttribute("aria-pressed", String(checkpoint === state.checkpoint));
+        // Compare like for like, including any cache and workload edits.
+        var curve = runCurve(Object.assign({}, state, { checkpoint: checkpoint }));
+        button.querySelector(".cb-estimate").textContent = Math.round(curve.totalRaw).toLocaleString(lang);
       }
 
       for (var p = 0; p < el.presetBtns.length; p++) {
         el.presetBtns[p].setAttribute("aria-pressed", el.presetBtns[p].getAttribute("data-preset") === activePresetKey ? "true" : "false");
       }
 
-      for (var t = 0; t < el.tabBtns.length; t++) {
-        el.tabBtns[t].setAttribute("aria-selected", el.tabBtns[t].getAttribute("data-view") === state.view ? "true" : "false");
+      for (var ti = 0; ti < el.tabBtns.length; ti++) {
+        var tab = el.tabBtns[ti];
+        var selected = tab.dataset.view === state.view;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
       }
 
       el.presetStatus.textContent = activePresetKey && PRESETS[activePresetKey]
         ? root.querySelector('[data-preset="' + activePresetKey + '"] .cb-preset-title').textContent
-        : "Custom scenario";
+        : t("Custom scenario", "Eigen scenario", "Scénario personnalisé");
 
       if (el.inConsultCalls) el.inConsultCalls.value = String(Math.round(state.consultCalls || 2));
       if (el.valConsultCalls) el.valConsultCalls.textContent = Math.round(state.consultCalls || 2) + " call" + (Math.round(state.consultCalls || 2) === 1 ? "" : "s");
@@ -1569,6 +1581,11 @@
         el.kpiQuotaCard.setAttribute("data-tone", active.weeklyPct >= HARD_HOLD_PCT ? "danger" : (active.weeklyPct >= CAUTION_PCT ? "warn" : "good"));
       }
 
+      root.querySelector("#cb-workload-result").textContent =
+        t("Fresh input", "Invoer buiten de cache", "Jetons hors cache") + " · " + Math.round(active.totalRaw).toLocaleString(lang) +
+        t(" tokens", " tokens", "") + " · " + apiStr + " · " + fmtPct(active.weeklyPct) +
+        t(" of weekly quota", " van het weekquotum", " du quota hebdomadaire");
+
       // KPI 4: Savings vs Baseline (consistent direction: always savings relative to unbounded monolith)
       if (sim.hasUserGuards) {
         el.kpiMultVal.textContent = sim.savingsPct.toFixed(1) + "% saved";
@@ -1629,6 +1646,19 @@
       Object.assign(state, target);
       render();
     }
+
+    root.querySelector(".cb-tabs").addEventListener("keydown", function (event) {
+      var index = Array.prototype.indexOf.call(el.tabBtns, event.target);
+      var count = el.tabBtns.length;
+      if (event.key === "Home") index = 0;
+      else if (event.key === "End") index = count - 1;
+      else if (event.key === "ArrowRight") index = (index + 1) % count;
+      else if (event.key === "ArrowLeft") index = (index + count - 1) % count;
+      else return;
+      event.preventDefault();
+      el.tabBtns[index].focus();
+      el.tabBtns[index].click();
+    });
 
     // Slider input bindings
     var sliderKeys = Object.keys(el.sliders);
@@ -1903,13 +1933,6 @@
 
       el.tooltip.textContent = info.lines.join("\n");
       el.tooltip.style.whiteSpace = "pre-line";
-      if (info.xNorm > 0.56) {
-        el.tooltip.style.left = "0.6rem";
-        el.tooltip.style.right = "auto";
-      } else {
-        el.tooltip.style.left = "auto";
-        el.tooltip.style.right = "0.6rem";
-      }
       el.tooltip.setAttribute("data-visible", "true");
     }
 
@@ -1924,7 +1947,9 @@
         handlePointer(ev.touches[0].clientX);
       }
     }, { passive: true });
-    el.svg.addEventListener("mouseleave", hideInspection);
+    el.svg.addEventListener("mouseleave", function () {
+      if (document.activeElement !== el.svg) hideInspection();
+    });
 
     render();
     var lastWidth = el.svg.clientWidth;

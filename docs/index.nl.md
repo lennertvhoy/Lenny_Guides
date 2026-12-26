@@ -6,11 +6,17 @@ hide: [toc]
 translation_key: home-index
 ---
 
+<div class="guide-opening" markdown="1">
+<div class="guide-intro" markdown="1">
+
 # Gidsen { #lenny-guides }
 
 Wanneer kun je een AI-antwoord vertrouwen? Ontdek hoe een taalmodel werkt en zoek een fout die alle tests doorstond. Een browser volstaat.
 
 [Onderwerpen](#kies-je-vraag) · [Hulp](diagnostics/index.md) · [Luister](#listen) `[EN]`
+
+</div>
+<div class="guide-lessons" markdown="1">
 
 ## Je eerste proef
 
@@ -25,6 +31,8 @@ Wanneer kun je een AI-antwoord vertrouwen? Ontdek hoe een taalmodel werkt en zoe
 4. [Waarom missen twee controles dezelfde fout?](prompts/correlated-verifier-problem.md)
    Vergelijk zichtbare en verborgen tests in een onderzoek naar AI-agents.
 
+</div>
+</div>
 </div>
 
 **Lesgeven met alleen een browser?** Lees samen de eerste twee voorbeelden. Waar slaat “het” op? Voor welke derde computer geldt de regel ook? Je kunt hier stoppen zodra je één gemiste fout kunt uitleggen en tonen hoe je ze opspoort.

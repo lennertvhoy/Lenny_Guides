@@ -12,6 +12,8 @@ translation_key: labs-and-demos
 
 All four experiments run in your browser with JavaScript. No account or installation needed. The mouse experiment requires a desktop computer.
 
+[Companion Guides](#companion-guides) · [Listen](#listen)
+
 <div class="lab-directory">
   <a class="lab-entry" href="mutation-testing-lab/">
     <span class="lab-kicker">Lab 01 · Mutation testing</span>

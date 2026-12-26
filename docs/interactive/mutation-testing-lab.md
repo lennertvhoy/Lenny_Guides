@@ -3,7 +3,7 @@ title: "Mutation Testing Lab: Would Your Tests Catch This?"
 description: Interactive browser mutation-testing lab with 2 valid RFC-4180 CSV reference exporters, 8 realistic single-defect mutants, 10 selectable assertions, prediction mode, and false-positive brittleness detection.
 ---
 
-# Interactive Lab: Would Your Tests Catch This?
+# Would your tests catch a missing order? { #interactive-lab-would-your-tests-catch-this }
 
 You are checking generated code that exports comma-separated values (CSV). Two orders share a customer number. One disappears. The lab opens with **Partial Suite (3/8)**. Switch to **Naive Green CI (0/8)**, the basic test in continuous integration (CI), then tick **#7**.
 
@@ -27,7 +27,7 @@ Runs in your browser with JavaScript. No account or installation needed.
 
   <p class="mt-lesson" id="mt-restore" hidden></p>
   <div class="mt-presets-bar" role="group" aria-label="Test suite presets">
-    <span class="mt-eyebrow">Suites:</span>
+    <span class="mt-eyebrow">Choose a test suite</span>
     <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Naive Green CI (0/8)</button>
     <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Partial Suite (3/8)</button>
     <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Brittle Byte-Matcher</button>
@@ -37,29 +37,39 @@ Runs in your browser with JavaScript. No account or installation needed.
       <span>Prediction Mode</span>
     </button>
     <p class="mt-preset-caption" id="mt-preset-caption" aria-live="polite"></p>
+    <button type="button" class="mt-jump" id="mt-to-duplicate" hidden>Go to check #7</button>
   </div>
 
   <div class="mt-pred-panel" id="mt-pred-panel" hidden>
-    <div class="mt-pred-head">
-      <span class="mt-pred-title">Select the faults you expect your checks to miss. Run the tests to compare.</span>
-      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Run Suite &amp; Grade Predictions</button>
+    <div class="mt-practice" role="group" aria-labelledby="mt-practice-title">
+      <strong id="mt-practice-title" class="li-heading">Practice with M2</strong>
+      <p class="mt-lesson">Before trying the full suite, write one field that exposes M2. It doubles only the first straight double quote. Type the value as you want to read it, without CSV formatting.</p>
+      <p class="mt-lesson" id="mt-practice-rule">This field tests M2 separately. It changes neither your predictions nor your suite score. Select check #2 to test quotes in the suite.</p>
+      <label class="mt-lesson" for="mt-quote-field">Your fictional field for M2</label>
+      <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-practice-rule mt-quote-result">
+      <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
     </div>
-    <p class="mt-lesson">Try the partial suite. After grading, inspect a wrong prediction in the matrix. Could a line break lose one of its two characters? Before trying the full suite, write one field that catches M2. It doubles only the first double quote. Type the value as you want to read it, without CSV formatting.</p>
-    <label class="mt-lesson" for="mt-quote-field">Your fictional field for M2</label>
-    <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-quote-result">
-    <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
+
+    <span class="mt-pred-title">Which faults will your tests miss? Select those faults, then run the tests.</span>
+    <p class="mt-lesson">Try the partial suite first. Could a line break lose one of its two characters? After grading, inspect a wrong prediction in the matrix.</p>
     <div class="mt-pred-grid" id="mt-pred-grid"></div>
-    <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
+    <div class="mt-pred-head">
+      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Run tests and check predictions</button>
+      <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
+    </div>
   </div>
+
+  <strong class="li-heading">Test suite results</strong>
+  <p class="mt-lesson">A fault counts once when a selected check catches it. The check must accept both valid exporters. Predictions and practice are separate.</p>
 
   <div class="mt-kpis" aria-live="polite">
     <div class="mt-kpi" id="mt-kpi-kills" data-tone="warn">
-      <span class="mt-kpi-label">Kills / 8</span>
+      <span class="mt-kpi-label">Faults caught</span>
       <span class="mt-kpi-val" id="mt-kpi-kills-val">—</span>
       <span class="mt-kpi-sub" id="mt-kpi-kills-sub">Valid semantic assertions only</span>
     </div>
     <div class="mt-kpi" id="mt-kpi-surv" data-tone="danger">
-      <span class="mt-kpi-label">Surviving Mutants</span>
+      <span class="mt-kpi-label">Faults missed</span>
       <span class="mt-kpi-val" id="mt-kpi-surv-val">—</span>
       <span class="mt-kpi-sub" id="mt-kpi-surv-sub">Defects passing CI unnoticed</span>
     </div>
@@ -88,6 +98,8 @@ Runs in your browser with JavaScript. No account or installation needed.
       </div>
       <p class="mt-lesson">Customer 7 places two orders. The file must keep <code>7,a</code> then <code>7,b</code>. Check #7 compares both rows in order. M7 keeps only the second order.</p>
       <div class="mt-assert-list" id="mt-assert-list"></div>
+      <output class="li-result" id="mt-check-total"></output>
+      <button type="button" class="mt-jump" id="mt-back-to-run" hidden>Return to your predictions</button>
 
       <div class="mt-custom-wrap" id="mt-custom-wrap" hidden>
         <div class="mt-custom-head">

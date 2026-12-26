@@ -826,7 +826,7 @@
     },
     partial: {
       label: "Partial Suite (3/8)",
-      caption: "Checks commas, quotes, and leading-zero IDs — catching 3 mutants while newline folding, tail drops, trimming, key collisions, and Unicode drift slip through.",
+      caption: "These checks catch errors in commas, quotes and leading zeros. They miss changes to line breaks, empty fields, spaces, duplicate IDs and Unicode.",
       selected: ["a1_comma", "a2_quotes", "a5_leading_zero"]
     },
     brittle: {
@@ -1118,7 +1118,7 @@
           x: cellX + bw / 2,
           y: cellY + bh / 2 + 3.5,
           "text-anchor": "middle",
-          "font-size": 10,
+          "font-size": 12,
           "font-weight": 700,
           fill: txtFill,
           "pointer-events": "none"
@@ -1170,7 +1170,7 @@
         x: vx + (statusW - 4) / 2,
         y: ry + cellH / 2 + 3.5,
         "text-anchor": "middle",
-        "font-size": 10,
+        "font-size": 12,
         "font-weight": 700,
         fill: vTxtFill,
         "pointer-events": "none"
@@ -1394,12 +1394,34 @@
         }
         btn.innerHTML =
           "<strong>" + m.code + " " + (names ? names[i] : m.name) + "</strong>" +
-          "<span>" + t("Prediction · ", "Voorspelling · ", "Prévision · ") + (predSurv ? missed : caught) + "</span>" +
-          (state.revealed ? '<span class="mt-pred-grade">' + (correct ? t("✓ Correct", "✓ Juist", "✓ Exact") : "✗ " + (actualSurv ? missed : caught)) + "</span>" : "");
+          '<span class="mt-pred-grade">' + (state.revealed ? (correct ? "✓ " : "✗ ") : "") +
+          t("Prediction · ", "Voorspelling · ", "Prévision · ") + (predSurv ? missed : caught) + "</span>" +
+          (state.revealed ? "<span>Tests · " + (actualSurv ? missed : caught) + "</span>" : "");
         els.predGrid.appendChild(btn);
       }
       if (state.revealed) {
         els.predScore.textContent = t("Correct predictions · ", "Juiste voorspellingen · ", "Prévisions exactes · ") + matched + " / " + MUTANTS.length + " (" + Math.round((matched / MUTANTS.length) * 100) + "%)";
+        // Report the selected checks independently of the learner's sample field.
+        var m2 = report.mutants[1];
+        var checks = m2.killedBy.map(function (id) { return "#" + ASSERTION_MAP[id].num; });
+        var verdict = document.createElement("strong");
+        verdict.className = "mt-m2-verdict";
+        verdict.textContent = m2.killed
+          ? t("Tests caught M2 with ", "De tests vonden M2 met ", "M2 détectée grâce à ") + checks.join(", ") + "."
+          : t("Tests missed M2. Select #2 and run the tests again.",
+              "De tests misten M2. Vink #2 aan en voer de tests opnieuw uit.",
+              "M2 a échappé aux tests. Cochez le n° 2 et relancez les tests.");
+        els.predScore.appendChild(verdict);
+        if (!m2.killed) {
+          var jump = document.createElement("button");
+          jump.type = "button";
+          jump.className = "mt-jump";
+          jump.textContent = t("Go to check #2", "Ga naar controle #2", "Aller au contrôle n° 2");
+          jump.addEventListener("click", function () {
+            moveTo(els.assertList.querySelector('[value="a2_quotes"]'));
+          });
+          els.predScore.appendChild(jump);
+        }
       } else {
         var countSurv = Object.keys(state.predictions).filter(function (k) { return state.predictions[k]; }).length;
         els.predScore.textContent = t("Predicted misses", "Verwachte missers", "Erreurs prévues comme non détectées") + " · " + countSurv + " / 8";
@@ -1538,6 +1560,9 @@
           (report.falsePositives.length ? ", " + report.falsePositives.length + " excluded as brittle false positive" : "") + ").";
       }
 
+      root.querySelector("#mt-to-duplicate").hidden = state.preset !== "naive" || state.predictionMode;
+      root.querySelector("#mt-back-to-run").hidden = !veiled;
+
       // Prediction toggle & panel
       els.predToggle.setAttribute("aria-checked", state.predictionMode ? "true" : "false");
       els.predPanel.hidden = !state.predictionMode;
@@ -1575,6 +1600,10 @@
           }
         }
       }
+
+      root.querySelector("#mt-check-total").textContent = veiled
+        ? t("Run the tests to score your checks.", "Voer de tests uit om je score te zien.", "Lancez les tests pour voir votre score.")
+        : t("Faults caught", "Gevonden fouten", "Erreurs détectées") + " · " + report.kills + " / 8";
 
       // Custom CSV editor visibility
       els.customWrap.hidden = state.selected.indexOf("a9_custom") === -1;
@@ -1621,7 +1650,7 @@
 
         els.kpiSurvVal.textContent = String(report.survivors.length);
         els.kpiSurvSub.textContent = report.survivors.length
-          ? report.survivors.slice(0, 3).map(function (m) { return m.code; }).join(", ") + (report.survivors.length > 3 ? " +" + (report.survivors.length - 3) + " more" : "")
+          ? report.survivors.map(function (m) { return m.code; }).join(", ")
           : "All 8 defect classes caught";
         els.kpiSurvCard.setAttribute("data-tone", report.survivors.length === 0 ? "good" : "danger");
       }
@@ -1803,6 +1832,18 @@
       render();
     });
 
+    // Focus the existing control without replacing a shared state fragment.
+    function moveTo(control) {
+      control.focus({ preventScroll: true });
+      control.scrollIntoView({ block: "center" });
+    }
+    root.querySelector("#mt-to-duplicate").addEventListener("click", function () {
+      moveTo(els.assertList.querySelector('[value="a7_dupes"]'));
+    });
+    root.querySelector("#mt-back-to-run").addEventListener("click", function () {
+      moveTo(els.predRunBtn);
+    });
+
     var quoteField = root.querySelector("#mt-quote-field");
     quoteField.addEventListener("input", function () {
       // Feed the learner's literal cell through the real exporter and parser.
@@ -1810,13 +1851,13 @@
       var check = ASSERTION_MAP.a9_custom;
       var detected = check.run(exportRefA, csv).passed && check.run(exportRefB, csv).passed &&
         !check.run(MUTANTS[1].fn, csv).passed;
-      root.querySelector("#mt-quote-result").textContent = detected
-        ? t("M2 caught. The second quote breaks the field. Both valid exporters preserve your text.",
-            "M2 gevonden. Het tweede aanhalingsteken breekt het veld af. Beide geldige versies bewaren je tekst.",
-            "M2 détectée. Le deuxième guillemet coupe le champ. Les deux versions valides conservent votre texte.")
-        : t('M2 still passes. Try two straight double quotes (") in one field.',
-            'M2 slaagt nog. Typ twee rechte dubbele aanhalingstekens (") in één veld.',
-            'M2 passe encore. Essayez deux guillemets droits (") dans le même champ.');
+      root.querySelector("#mt-quote-result").textContent = !quoteField.value ? "" : detected
+        ? t("Practice only · M2 caught. The second quote breaks the field. Both valid exporters preserve your text. Your suite is unchanged.",
+            "Oefening · M2 gevonden. Het tweede aanhalingsteken breekt het veld af. Beide geldige versies bewaren je tekst. Je tests blijven ongewijzigd.",
+            "Exercice · M2 détectée. Le deuxième guillemet coupe le champ. Les deux versions valides conservent votre texte. Vos tests restent inchangés.")
+        : t('Practice only · M2 still passes. Try two straight double quotes (") in one field.',
+            'Oefening · M2 blijft onopgemerkt. Typ twee rechte dubbele aanhalingstekens (") in één veld.',
+            'Exercice · M2 passe encore. Essayez deux guillemets droits (") dans le même champ.');
     });
 
     els.customArea.addEventListener("input", function () {
@@ -1868,7 +1909,7 @@
             " M3 a remplacé deux caractères (\\r\\n) par un seul (\\n). Essayez le n° 3."));
         }
         inspect.textContent = t("Inspect", "Bekijk", "Examiner") + " " + mistake.mutant.code;
-        els.predScore.append(" · ", inspect);
+        els.predScore.append(" ", inspect);
       }
     });
 

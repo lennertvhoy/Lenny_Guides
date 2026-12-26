@@ -222,3 +222,112 @@
     background: #f5f5f5 !important;
   }
 }
+
+/* The lab shares the article measure. Reserve filled surfaces for choices,
+   feedback and nested examples, leaving the results open for comparison. */
+:is(#cb-app, #fs-app, #mt-app) {
+  padding: 1rem 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--li-rule);
+  border-radius: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+[data-md-color-scheme="default"] :is(#cb-app, #fs-app, #mt-app) {
+  --li-accent: #982344;
+  --mt-accent: var(--li-accent);
+  --cb-accent: var(--li-accent);
+  --fs-gold-strong: var(--li-accent);
+}
+
+:is(#cb-app, #fs-app, #mt-app) :is(.li-toolbar, .cb-chart-card, .fs-chart-card,
+    .fs-panel, .fs-duel-panel, .fs-duel-ctrl, .cb-ctrl, .mt-panel,
+    .mt-matrix-card, .mt-inspector-card, .mt-pred-panel) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+:is(#cb-app, #fs-app, #mt-app) .li-toolbar {
+  justify-content: flex-start;
+  border-top: 1px solid var(--li-rule);
+  padding-top: .75rem;
+}
+
+:is(#cb-app, #fs-app, #mt-app) :is(button, input, select, textarea, [tabindex], summary) {
+  scroll-margin-block: 6rem 2rem;
+}
+
+:is(#cb-app, #fs-app, #mt-app) :is(button, select, .mt-file-label) {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
+  font-size: .76rem;
+}
+
+:is(#cb-app, #fs-app, #mt-app) input[type="range"] {
+  height: 44px;
+  margin: 0;
+  accent-color: var(--li-accent);
+}
+
+:is(#cb-app, #fs-app, #mt-app) :focus-visible {
+  outline: 2px solid var(--li-accent);
+  outline-offset: 3px;
+}
+
+:is(#cb-app, #fs-app, #mt-app) :is(.li-heading, .mt-panel-title, .fs-panel-title,
+    .cb-section-eyebrow, .fs-eyebrow, .mt-eyebrow) {
+  display: block;
+  flex-basis: 100%;
+  font: 700 1.1rem/1.2 var(--guide-serif);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--li-fg);
+  margin: 0 0 .45rem;
+}
+
+:is(#cb-app, #fs-app, #mt-app) :is(.cb-kpi, .fs-kpi, .mt-kpi, .fs-duel-kpi) {
+  border: 0;
+  padding: .25rem 0;
+  background: transparent;
+}
+
+:is(#cb-app, #fs-app, #mt-app) :is(.cb-kpi-label, .fs-kpi-label, .mt-kpi-label, .fs-duel-kpi-k) {
+  font-size: .77rem;
+  color: var(--li-fg);
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+:is(#cb-app, #fs-app, #mt-app) :is(.cb-kpi-sub, .fs-kpi-sub, .mt-kpi-sub, .fs-duel-kpi-sub,
+    .cb-preset-sub, .fs-chart-hint, .fs-slider-label, .cb-ctrl-hint, .mt-panel-sub) {
+  font-size: .74rem;
+  line-height: 1.45;
+}
+
+:is(#cb-app, #fs-app, #mt-app) :is(.cb-ctrl-label, .fs-panel-sub, .mt-lesson,
+    .mt-preset-caption, .fs-preset-caption, .mt-banner, .cb-diagnosis, .fs-gate-reason) {
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+:is(#cb-app, #fs-app, #mt-app) .li-result {
+  display: block;
+  color: var(--li-accent);
+  margin-block: .6rem;
+  font-weight: 650;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#cb-app, #fs-app, #mt-app) button {
+    transition: none;
+    transform: none;
+  }
+}

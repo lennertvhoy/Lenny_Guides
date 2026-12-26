@@ -710,8 +710,9 @@
     if (!svg || !duel) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    var W = 760;
+    var W = Math.min(760, svg.clientWidth || 760);
     var H = 280;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var padL = 48;
     var padR = 24;
     var padT = 34;
@@ -731,11 +732,11 @@
       svg.appendChild(svgEl("text", { x: padL - 8, y: yy + 3.5, "text-anchor": "end", class: "fs-svg-axis-label" }, Math.round(rv * 100) + "%"));
     }
 
-    var xStep = horizon > 90 ? 20 : (horizon > 45 ? 10 : 5);
+    var xStep = Math.max(5, Math.ceil(horizon / Math.max(2, Math.floor(plotW / 50)) / 5) * 5);
     for (var d = 0; d <= horizon; d += xStep) {
       var xx = xOf(d);
       svg.appendChild(svgEl("line", { x1: xx, y1: padT, x2: xx, y2: padT + plotH, class: "fs-svg-grid", "stroke-opacity": "0.45" }));
-      svg.appendChild(svgEl("text", { x: xx, y: padT + plotH + 17, "text-anchor": "middle", class: "fs-svg-axis-label" }, "D" + d));
+      svg.appendChild(svgEl("text", { x: xx, y: padT + plotH + 17, "text-anchor": "middle", class: "fs-svg-axis-label" }, localize("D", "D", "J") + d));
     }
 
     // Target retention line
@@ -791,12 +792,16 @@
     svg.appendChild(svgEl("circle", { cx: ex, cy: yOf(duel.late.examR), r: 3, fill: "var(--fs-orange)" }));
     var pillText = localize("Exam", "Examen", "Examen") + " · " + dayLabel(duel.examDay) + " · " +
       schedules(duel).map(function (row) { return row.label + " " + formatPct(row.result.examR); }).join(" · ");
-    var pillW = Math.min(plotW, pillText.length * 6.4 + 18);
+    // Full results are also printed in the comparison above the plot.
+    svg.setAttribute("aria-label", pillText);
+    if (pillText.length * 7.5 + 18 > plotW) {
+      pillText = localize("Exam", "Examen", "Examen") + " · " + dayLabel(duel.examDay);
+    }
+    var pillW = Math.min(plotW, pillText.length * 7.5 + 18);
     var pillX = Math.max(padL, Math.min(W - padR - pillW, ex - pillW / 2));
     svg.appendChild(svgEl("rect", { x: pillX, y: 7, width: pillW, height: 18, rx: 3, class: "fs-svg-pill-exam-bg" }));
     svg.appendChild(svgEl("text", { x: pillX + pillW / 2, y: 19.5, "text-anchor": "middle", class: "fs-svg-pill-text fs-svg-pill-text--blue" }, pillText));
 
-    svg.setAttribute("aria-label", pillText);
   }
 
   // =========================================================================
@@ -1031,11 +1036,12 @@
   }
 
   function renderSvgChart(svg, sim, evalRes, state) {
-    var W = 760;
-    var H = 310;
+    var W = Math.min(760, svg.clientWidth || 760);
+    var H = 340;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var padL = 48;
     var padR = 22;
-    var padT = 36;
+    var padT = 64;
     var padB = 34;
     var plotW = W - padL - padR;
     var plotH = H - padT - padB;
@@ -1074,9 +1080,9 @@
     }
 
     // 2. Vertical X axis ticks
-    var tickCount = 6;
+    var tickCount = Math.max(2, Math.min(6, Math.floor(plotW / 52)));
     var rawStep = horizon / tickCount;
-    var niceSteps = [5, 10, 15, 20, 30, 45, 60, 90];
+    var niceSteps = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 270];
     var xStep = niceSteps[niceSteps.length - 1];
     for (var ns = 0; ns < niceSteps.length; ns++) {
       if (niceSteps[ns] >= rawStep) {
@@ -1095,7 +1101,7 @@
         x: xx, y: padT + plotH + 17,
         "text-anchor": "middle",
         class: "fs-svg-axis-label"
-      }, "D" + d));
+      }, localize("D", "D", "J") + d));
     }
 
     // 3. Shaded overdue zone (starting at dueDay + 1 after latest review)
@@ -1123,16 +1129,7 @@
       x1: padL, y1: yTarget, x2: W - padR, y2: yTarget,
       class: "fs-svg-target-line"
     }));
-    var targetLabel = localize("Target ", "Doel ", "Cible ") + Math.round(state.desiredRetention * 100) + "%";
-    svg.appendChild(svgEl("rect", {
-      x: W - padR - 74, y: yTarget - 17, width: 72, height: 15, rx: 3,
-      class: "fs-svg-pill-bg"
-    }));
-    svg.appendChild(svgEl("text", {
-      x: W - padR - 38, y: yTarget - 6,
-      "text-anchor": "middle",
-      class: "fs-svg-pill-text fs-svg-pill-text--gold"
-    }, targetLabel));
+    // The target value sits in the legend so a high recall curve cannot obscure it.
 
     // 5. Piecewise Exact FSRS-5 Forgetting Curve
     var snaps = sim.snapshots;
@@ -1219,7 +1216,7 @@
         y: padT + plotH / 2,
         "text-anchor": "middle",
         class: "fs-svg-axis-label"
-      }, "No reviews yet — click Again, Hard, Good, or Easy below to plot FSRS-5 decay."));
+      }, localize("Add a review below", "Voeg een herhaling toe", "Ajoutez une révision")));
     }
 
     // Separate label rows also work when the two dates are equal or near the right edge.
@@ -1227,16 +1224,16 @@
       function markDate(day, y, label, color) {
         var x = xOf(day);
         var outside = day > horizon;
-        var right = x > W / 2;
+        var labelX = Math.max(padL, Math.min(x - 80, W - 170));
         if (!outside) {
           svg.appendChild(svgEl("line", {
-            x1: x, x2: x, y1: y - 6, y2: padT + plotH,
+            x1: x, x2: x, y1: padT, y2: padT + plotH,
             stroke: color, "stroke-dasharray": "3 3", "stroke-width": 1.5
           }));
         }
         svg.appendChild(svgEl("text", {
-          class: "fs-review-marker", x: x + (right ? -6 : 6), y: y, fill: color, "font-size": 14,
-          "text-anchor": right ? "end" : "start", "font-weight": 700
+          class: "fs-review-marker", x: labelX, y: y, fill: color, "font-size": 13,
+          "text-anchor": "start", "font-weight": 700
         }, label + " · " + dayLabel(day) + (outside ? " →" : "")));
       }
       markDate(sim.latest.dueDay, 145, "StudyState", "var(--fs-green)");
@@ -1280,16 +1277,19 @@
       }));
     }
 
+    // Keep date text above the vertical lines even on coinciding dates.
+    svg.querySelectorAll(".fs-review-marker").forEach(function (label) { svg.appendChild(label); });
+
     // 8. Non-overlapping top pills for NOW and EXAM
     var nowText = localize("NOW D", "NU D", "ACTUEL J") + formatDay(state.clockOffsetDays) + (sim.latest ? " · " + Math.round(evalRes.rNow * 100) + "%" : "");
     var examText = localize("EXAM D", "EXAMEN D", "EXAMEN J") + formatDay(state.examDay) + (sim.latest ? " · " + Math.round(evalRes.rExam * 100) + "%" : "");
-    var nowPillW = Math.max(88, nowText.length * 6.5 + 14);
-    var examPillW = Math.max(92, examText.length * 6.5 + 14);
+    var nowPillW = Math.max(88, nowText.length * 7.5 + 14);
+    var examPillW = Math.max(92, examText.length * 7.5 + 14);
     var nowPillX = Math.max(padL, Math.min(W - padR - nowPillW, nowX - nowPillW / 2));
     var examPillX = Math.max(padL, Math.min(W - padR - examPillW, examX - examPillW / 2));
     var overlap = Math.abs((nowPillX + nowPillW / 2) - (examPillX + examPillW / 2)) < (nowPillW + examPillW) / 2 + 6;
     var nowPillY = 6;
-    var examPillY = overlap ? 22 : 6;
+    var examPillY = overlap ? 29 : 6;
 
     svg.appendChild(svgEl("rect", {
       x: examPillX, y: examPillY, width: examPillW, height: 17, rx: 3,
@@ -1446,10 +1446,13 @@
       copyYamlBtn: root.querySelector("#fs-copy-yaml")
     };
 
-    root.querySelector(".fs-mode-tabs").addEventListener("keydown", function (event) {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    root.addEventListener("keydown", function (event) {
+      var list = event.target.closest('[role="tablist"]');
+      if (!list || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
-      var tab = root.querySelector('.fs-mode-tab[aria-selected="false"]');
+      var tabs = list.querySelectorAll('[role="tab"]');
+      var tab = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[1] :
+        list.querySelector('[aria-selected="false"]');
       tab.focus();
       tab.click();
     });
@@ -1511,6 +1514,7 @@
       var modeTabs = root.querySelectorAll(".fs-mode-tab");
       for (var mt = 0; mt < modeTabs.length; mt++) {
         modeTabs[mt].setAttribute("aria-selected", modeTabs[mt].getAttribute("data-mode") === state.viewMode ? "true" : "false");
+        modeTabs[mt].tabIndex = modeTabs[mt].getAttribute("aria-selected") === "true" ? 0 : -1;
       }
       if (els.singlePanel) {
         els.singlePanel.hidden = state.viewMode !== "single";
@@ -1717,11 +1721,22 @@
       els.clockVal.textContent = dayLabel(state.clockOffsetDays) + " (" + isoFromDay(state.clockOffsetDays).slice(0, 10) + ")";
       els.retSlider.value = String(Math.round(state.desiredRetention * 100));
       els.retVal.textContent = Math.round(state.desiredRetention * 100) + "%";
+      root.querySelectorAll(".fs-target-value").forEach(function (value) {
+        value.textContent = els.retVal.textContent;
+      });
       els.examSlider.value = String(Math.round(state.examDay));
       els.examVal.textContent = dayLabel(state.examDay);
 
+      root.querySelector("#fs-time-result").textContent = sim.latest
+        ? localize("Recall now", "Kans vandaag", "Rappel actuel") + " " + formatPct(evalRes.rNow) +
+          localize(" · exam ", " · examen ", " · examen ") + formatPct(evalRes.rExam) +
+          localize(" · next review ", " · volgende herhaling ", " · prochaine révision ") + dayLabel(sim.latest.dueDay)
+        : els.kpiRNowSub.textContent;
+
       els.gateSwitch.setAttribute("aria-checked", state.conservativeGate ? "true" : "false");
       els.gateSwitchText.textContent = state.conservativeGate ? cautious : simple;
+      els.compareStudy.classList.toggle("fs-active-rule", state.conservativeGate);
+      els.compareNaive.classList.toggle("fs-active-rule", !state.conservativeGate);
 
       var ssTone = tierToneClass(evalRes.studyState.tier);
       var nvTone = tierToneClass(evalRes.naive.tier);
@@ -1742,6 +1757,7 @@
       var yamlTabs = root.querySelectorAll(".fs-yaml-tab");
       for (var ti = 0; ti < yamlTabs.length; ti++) {
         yamlTabs[ti].setAttribute("aria-selected", yamlTabs[ti].getAttribute("data-tab") === state.yamlTab ? "true" : "false");
+        yamlTabs[ti].tabIndex = yamlTabs[ti].getAttribute("aria-selected") === "true" ? 0 : -1;
       }
       els.yamlPre.textContent = state.yamlTab === "skill"
         ? buildSkillMapYaml(sim, evalRes, state)
@@ -2094,6 +2110,18 @@
     window.addEventListener("hashchange", showLinkedPanel);
     render();
     showLinkedPanel();
+
+    // Reflow ticks and pointer coordinates after a rotation or sidebar change.
+    var chartResize = new ResizeObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var svg = entry.target;
+        if (!svg.clientWidth || svg.viewBox.baseVal.width === Math.min(760, svg.clientWidth)) return;
+        if (svg === els.svg) renderSvgChart(svg, latestSim, latestEval, state);
+        else renderDuelSvg(svg, latestDuel);
+      });
+    });
+    chartResize.observe(els.svg);
+    chartResize.observe(els.duelSvg);
   }
 
   // =========================================================================

@@ -3,13 +3,13 @@ title: Visualiseur de dégradation mémoire FSRS-5 et de préparation StudyState
 description: Testez une réponse au hasard et comparez trois calendriers de révision à exercices et évaluations identiques.
 ---
 
-# Laboratoire interactif : Visualiseur de dégradation mémoire FSRS-5 et de préparation
+# Quand faut-il réviser ? { #laboratoire-interactif-visualiseur-de-degradation-memoire-fsrs-5-et-de-preparation }
 
 Vous cochez la bonne réponse à une question à choix multiple. Saurez-vous appliquer le raisonnement à un autre problème ? Comparez une règle simple et une règle prudente inspirée de [StudyState](../workflows/studystate.md), un outil de planification des révisions, puis essayez trois calendriers. **FSRS-5** (Free Spaced Repetition Scheduler) estime la probabilité de retrouver une réponse un jour donné. Il ne prédit pas votre note à l’examen.
 
 Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
 
-La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) [EN]. Les scores sur 100 illustrent deux règles pédagogiques. Seul le rappel exprime une probabilité.
+Les scores sur 100 illustrent deux règles pédagogiques. Seul le rappel exprime une probabilité.
 
 
 <div class="fs-lab" id="fs-app">
@@ -18,12 +18,12 @@ La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_T
   </p>
   <!-- Mode switcher -->
   <div class="fs-mode-tabs" role="tablist" aria-label="Mode du visualiseur FSRS">
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">Chronologie et préparation</button>
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Comparer trois calendriers</button>
+    <button type="button" class="fs-mode-tab" role="tab" id="fs-single-tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">Chronologie et préparation</button>
+    <button type="button" class="fs-mode-tab" role="tab" id="fs-duel-tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Comparer trois calendriers</button>
   </div>
 
   <!-- Exam-Day Schedule Duel Panel -->
-  <div class="fs-duel-panel" id="fs-duel-panel" hidden>
+  <div class="fs-duel-panel" id="fs-duel-panel" role="tabpanel" aria-labelledby="fs-duel-tab" hidden>
     <div class="fs-panel-head">
       <span class="fs-panel-title">Mêmes exercices et évaluations à des dates différentes</span>
       <span class="fs-panel-sub">Les deux blocs utilisent des intervalles d’une demi-journée. Le bloc tardif finit la veille de l’examen. Le calendrier espacé raccourcit les intervalles de FSRS si nécessaire. Déplacez l’examen pour recalculer les dates.</span>
@@ -100,23 +100,38 @@ La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_T
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Bloc précoce</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--late"></span>Dernière minute</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Révisions espacées</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Rétention cible</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Rétention cible <span class="fs-target-value"></span></span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Repère jour d'examen</span>
     </div>
     <p class="fs-duel-note" id="fs-duel-note" aria-live="polite"></p>
   </div>
 
   <!-- Single Timeline & Readiness Gate Panel (hidden while Duel tab is active) -->
-  <div id="fs-single-panel">
+  <div id="fs-single-panel" role="tabpanel" aria-labelledby="fs-single-tab">
   <!-- 1. Realistic Learner Presets -->
   <div class="fs-presets-bar" role="group" aria-label="Préréglages réalistes d'apprenants">
-    <span class="fs-eyebrow">Préréglages :</span>
+    <span class="fs-eyebrow">Choisissez une série de révisions</span>
     <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="true">Un coup de chance</button>
     <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Bloc précoce</button>
     <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="false">Espacement FSRS régulier</button>
     <button type="button" class="fs-preset-btn" data-preset="holiday" aria-pressed="false">Oubli après les vacances</button>
     <button type="button" class="fs-preset-btn" data-preset="mastery" aria-pressed="false">Maîtrise prête pour l'examen</button>
     <p class="fs-preset-caption" id="fs-preset-caption" aria-live="polite"></p>
+  </div>
+
+  <div class="fs-gate-box">
+    <div class="fs-gate-header">
+      <span class="fs-gate-title">Changez de règle et comparez les scores. La probabilité de rappel change-t-elle ?</span>
+      <button type="button" class="fs-switch" id="fs-gate-switch" aria-label="Appliquer la règle prudente de StudyState" role="switch" aria-checked="true">
+        <span class="fs-switch-knob" aria-hidden="true"></span>
+        <span id="fs-gate-switch-text">ACTIF · Filtre StudyState</span>
+      </button>
+    </div>
+    <div class="fs-gate-compare">
+      <div class="fs-compare-col" id="fs-compare-studystate"></div>
+      <div class="fs-compare-col" id="fs-compare-naive"></div>
+    </div>
+    <p class="fs-gate-reason" id="fs-gate-reason" aria-live="polite"></p>
   </div>
 
   <div id="fs-followup" class="fs-panel">
@@ -175,7 +190,7 @@ La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_T
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--curve"></span>Dégradation R(t) &amp; prévision</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Rétention cible</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Rétention cible <span class="fs-target-value"></span></span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Repère jour d'examen</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--overdue"></span>Zone de retard accumulé</span>
       <span class="fs-legend-item"><span class="fs-dot fs-dot--again"></span>Again (À revoir)</span>
@@ -246,10 +261,10 @@ La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_T
       <div class="fs-history-list" id="fs-history-list" aria-label="Événements de révision enregistrés"></div>
     </div>
 
-    <!-- Right Panel: Time Travel, Retention & Conservative Gate -->
+    <!-- Simulated dates and recall target -->
     <div class="fs-panel">
       <div class="fs-panel-head">
-        <span class="fs-panel-title">Simulation de date &amp; Filtre de préparation</span>
+        <span class="fs-panel-title">Modifier les dates et le rappel cible</span>
         <span class="fs-panel-sub">Avancez jusqu'à 365 jours</span>
       </div>
 
@@ -283,21 +298,7 @@ La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_T
         </div>
         <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="30">
       </div>
-
-      <div class="fs-gate-box">
-        <div class="fs-gate-header">
-          <span class="fs-gate-title">Filtre de préparation prudent StudyState</span>
-          <button type="button" class="fs-switch" id="fs-gate-switch" role="switch" aria-checked="true">
-            <span class="fs-switch-knob" aria-hidden="true"></span>
-            <span id="fs-gate-switch-text">ACTIF · Filtre StudyState</span>
-          </button>
-        </div>
-        <div class="fs-gate-compare">
-          <div class="fs-compare-col" id="fs-compare-studystate"></div>
-          <div class="fs-compare-col" id="fs-compare-naive"></div>
-        </div>
-        <p class="fs-gate-reason" id="fs-gate-reason" aria-live="polite"></p>
-      </div>
+      <output class="li-result" id="fs-time-result"></output>
     </div>
   </div>
 
@@ -339,6 +340,8 @@ La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_T
   </div>
 </div>
 
+
+La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) [EN].
 
 <noscript markdown="1">
 <div class="admonition note">

@@ -1,0 +1,35 @@
+{% set locale = i18n_page_locale | default('en') %}
+{% set topics, anchor, next_label, lab = {
+  'en': ['Topics', 'start-with-a-question', 'Next', 'Try the testing lab'],
+  'nl': ['Onderwerpen', 'kies-je-vraag', 'Volgende', 'Probeer het testlabo'],
+  'fr': ['Thèmes', 'choisissez-votre-question', 'Suite', 'Essayer le labo de tests']
+}[locale] %}
+{% set home = (nav.homepage.url | url).rstrip("/") ~ "/" %}
+{% set topics_url = home ~ '#' ~ anchor %}
+{% if position == 'start' %}
+  <nav class="lesson-index" aria-label="{{ lang.t('nav') }}">
+    <a href="{{ topics_url }}">← {{ topics }}</a>
+    {% if page.parent %}<span>{{ page.parent.title }}</span>{% endif %}
+    {% set first = page.toc | first %}
+    {% set sections = first.children if first and first.level == 1 else page.toc %}
+    {% if sections %}
+      <details class="lesson-contents">
+        <summary>{{ lang.t('toc') }}</summary>
+        <ol>
+          {% for section in sections %}
+            <li><a href="{{ section.url }}">{{ section.title }}</a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    {% endif %}
+  </nav>
+{% else %}
+  <nav class="lesson-end" aria-label="{{ lang.t('nav') }}">
+    {% if page.url.endswith('essays/conscious-delegation/') %}
+      <a href="{{ home }}interactive/mutation-testing-lab/"><small>{{ next_label }}</small>{{ lab }} →</a>
+    {% elif page.next_page and page.parent and page.next_page.parent == page.parent %}
+      <a href="{{ page.next_page.url | url }}"><small>{{ next_label }}</small>{{ page.next_page.title }} →</a>
+    {% endif %}
+    <a href="{{ topics_url }}">← {{ topics }}</a>
+  </nav>
+{% endif %}

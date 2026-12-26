@@ -120,67 +120,67 @@
       }
     },
     "docs/index.md": {
-      "sha256": "f40eb10e31af952a0ba90f29c94e3e251cde3d0b3196151be9b7be42f21753de",
+      "sha256": "fb576f64bcb41ddd9b923221b85acdb5a0a07e6779bde070eb71b0d0d52a3807",
       "translations": {
         "fr": {
           "path": "docs/index.fr.md",
-          "sha256": "a3c5e56d468b4c0eccc5cf264458260ad2f2e27bb08d109d773240d542321b41"
+          "sha256": "53bd4175eab8714ffb532bc32651f41f71f11ed2a7f188063e1192b95bcb9ec7"
         },
         "nl": {
           "path": "docs/index.nl.md",
-          "sha256": "238c0c7763820f22ba42f19c0b5a398ec993c676b678cf805d00feccf15f7e4f"
+          "sha256": "e6dd738abc92ec015ae7ccd77be0e9a99a71a866cd97aa6d8e74930f3394790c"
         }
       }
     },
     "docs/interactive/context-burn-simulator.md": {
-      "sha256": "4f11fc07172f69aac7a4453d3a45c66901f8ba214aff08cab43f89d292ab10b2",
+      "sha256": "db1987c0a90702138019ef1a93a3a7105cd65f16bb363571770b2364b494f21d",
       "translations": {
         "fr": {
           "path": "docs/interactive/context-burn-simulator.fr.md",
-          "sha256": "393b2a88f1a7c428153adaedd88f6d14459f6f782ac4471bdef4084adc145ff2"
+          "sha256": "5178f4a6950db1d6621b896a6a2a8e6e4a523856fb30b91ab553b8964e5a805a"
         },
         "nl": {
           "path": "docs/interactive/context-burn-simulator.nl.md",
-          "sha256": "a34d62171f9eb9d9a9d69dcbda3f14e8ae8811b61637ea5a7dd5e6474d5bde22"
+          "sha256": "e9cc8bc4b941432fb5af07861e29d10ce9b998bdd8d0859fbb627c8ef641e034"
         }
       }
     },
     "docs/interactive/fsrs-readiness-visualizer.md": {
-      "sha256": "154d97e34ff9ae264ff0dbae893903fea685bc55ff06a4e4ca6ae31a1e250309",
+      "sha256": "52bac51f921a07eebc38eed80d5e64ab2bafd4bc1b0493ab36b17a2aceb6c1ef",
       "translations": {
         "fr": {
           "path": "docs/interactive/fsrs-readiness-visualizer.fr.md",
-          "sha256": "0cbb32e5eeefdae07b57eaeea9541762fbb68c68d907db9569bd08bcac5c6c70"
+          "sha256": "b16a14cdc9013f140678ad0455ad7c8c63eb70763bace818993e5007eb17e925"
         },
         "nl": {
           "path": "docs/interactive/fsrs-readiness-visualizer.nl.md",
-          "sha256": "dcdc2f1bb528b4457d66ef9afaab5a2f5877ee24fb48ce4b2ff4156bb059dec9"
+          "sha256": "1654b6ddf2ad5eb0740f7f834e83c42f8622ffdbeaf0d9c7ed41bd4672ce223c"
         }
       }
     },
     "docs/interactive/index.md": {
-      "sha256": "a51a257f0e94fef83dd49eab55f813ceda312be0ca26a0fb4ac09b5b2afa9a1c",
+      "sha256": "1837bce44194537a6108c70f32e7c879a2560151061d198000d09a4bfa22b843",
       "translations": {
         "fr": {
           "path": "docs/interactive/index.fr.md",
-          "sha256": "154182bfc95bac9a30c00163648b4ce727952a8ef3dc3e593bde561f8258be62"
+          "sha256": "7fbc8e87e734e38fd2d429bb17315c81110860d4bf6af1968391e0ac3b33dfdc"
         },
         "nl": {
           "path": "docs/interactive/index.nl.md",
-          "sha256": "9dcbf033e1352eb37be3969e5a2d3e8db5e90c78b7b68967c221add571914eaf"
+          "sha256": "c9aec4975b77a365a316f3bea74dc4d18ef676c2bf6bad895682ffde4adb3c52"
         }
       }
     },
     "docs/interactive/mutation-testing-lab.md": {
-      "sha256": "94dc5e1965f89ea61c78bf0b935ec37c338118d9c2d4543b3efd9bae5f5fbfc3",
+      "sha256": "34f7154fafceb1734ba4cb24736e4631005f78484d37e95490b7b946a42e5690",
       "translations": {
         "fr": {
           "path": "docs/interactive/mutation-testing-lab.fr.md",
-          "sha256": "092da49bc1bab2f0bcaa9b763f3458f0a7dceb602e306eab95ba40b5af66c94e"
+          "sha256": "43cb43752fce8740a68f187fb9eb6312cfaccfbc7c9678a6066656dd8e2d3ab3"
         },
         "nl": {
           "path": "docs/interactive/mutation-testing-lab.nl.md",
-          "sha256": "5268a4a45dfd4c4da5d9e16fb93ce3218dddf468301ec047ce70c4ba64663e3b"
+          "sha256": "a2334c0836233ce31946195a26de1efc4d9c8af0e0992056d3de519d924e0af2"
         }
       }
     },
@@ -380,15 +380,15 @@
       }
     },
     "docs/teaching/classroom-ai-toolkit.md": {
-      "sha256": "bf8b3632ad01da8af79aaae8aca6ac80505d8c4cacdf20f6393e4b11c4e58c4e",
+      "sha256": "e5921b2b5cacf7b6dde1eef25725399d59ca990dc850f219a89d606e861a86b7",
       "translations": {
         "fr": {
           "path": "docs/teaching/classroom-ai-toolkit.fr.md",
-          "sha256": "625d2feeee88605677dc961f14fa8f609c7e5ffd8ad8f86d002ec8519ca8e355"
+          "sha256": "f9ac387a5b153354c5d7823682a093293969ca3f593720ce5dce1fb54caa5653"
         },
         "nl": {
           "path": "docs/teaching/classroom-ai-toolkit.nl.md",
-          "sha256": "53bca7ecf1f06bc14801c6b1fc4ef338d052a111c02d5d8167f92d1ada15bcb9"
+          "sha256": "3e82c75eaa9aead8e442f47729d65572578a6d0af2a6eef489b684bee44b6038"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-26T10:14:32Z",
+  "updated_at": "2026-12-26T10:54:33Z",
   "version": 1
 }

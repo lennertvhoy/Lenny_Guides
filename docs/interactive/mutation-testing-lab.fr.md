@@ -3,7 +3,7 @@ title: "Laboratoire de tests par mutation : Vos tests attraperaient-ils ceci ?"
 description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV RFC-4180 conformes, 8 mutants réalistes à défaut unique, 10 assertions sélectionnables, un mode prédiction et la détection de faux positifs fragiles.
 ---
 
-# Laboratoire interactif : Vos tests attraperaient-ils ceci ?
+# Vos tests repèrent-ils une commande manquante ? { #laboratoire-interactif-vos-tests-attraperaient-ils-ceci }
 
 Vous vérifiez du code généré qui exporte des valeurs séparées par des virgules (CSV). Deux commandes portent le même numéro de client. L’une disparaît. Le labo démarre avec **Trois contrôles (3/8)**. Choisissez **Test de base seul (0/8)**, puis cochez le contrôle **n° 7**.
 
@@ -27,7 +27,7 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
   <p class="mt-lesson" id="mt-restore" hidden></p>
   <div class="mt-presets-bar" role="group" aria-label="Préréglages de suites de tests">
-    <span class="mt-eyebrow">Suites :</span>
+    <span class="mt-eyebrow">Choisissez vos tests</span>
     <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Test de base seul (0/8)</button>
     <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Trois contrôles (3/8)</button>
     <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Comparer chaque octet</button>
@@ -37,24 +37,34 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
       <span>Mode prédiction</span>
     </button>
     <p class="mt-preset-caption" id="mt-preset-caption" aria-live="polite"></p>
+    <button type="button" class="mt-jump" id="mt-to-duplicate" hidden>Aller au contrôle n° 7</button>
   </div>
 
   <div class="mt-pred-panel" id="mt-pred-panel" hidden>
-    <div class="mt-pred-head">
-      <span class="mt-pred-title">Sélectionnez les erreurs qui devraient échapper à vos contrôles. Lancez les tests pour comparer.</span>
-      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Vérifier mes prévisions</button>
+    <div class="mt-practice" role="group" aria-labelledby="mt-practice-title">
+      <strong id="mt-practice-title" class="li-heading">Exercice sur M2</strong>
+      <p class="mt-lesson">Avant de lancer les huit contrôles, écrivez un champ qui révèle M2. M2 ne double que le premier guillemet droit. Saisissez la valeur telle que vous voulez la lire, sans mise en forme CSV.</p>
+      <p class="mt-lesson" id="mt-practice-rule">Ce champ teste M2 séparément. Vos prévisions et le score des tests restent inchangés. Cochez le contrôle n° 2 pour tester les guillemets dans la suite.</p>
+      <label class="mt-lesson" for="mt-quote-field">Votre champ fictif pour M2</label>
+      <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-practice-rule mt-quote-result">
+      <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
     </div>
-    <p class="mt-lesson">Essayez les trois contrôles. Après le test, examinez une erreur de prédiction dans la matrice. Un saut de ligne peut-il perdre un de ses deux caractères ? Avant de lancer les huit contrôles, écrivez un champ qui révèle M2. Il ne double que le premier guillemet droit. Saisissez la valeur telle que vous voulez la lire, sans mise en forme CSV.</p>
-    <label class="mt-lesson" for="mt-quote-field">Votre champ fictif pour M2</label>
-    <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-quote-result">
-    <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
+
+    <span class="mt-pred-title">Sélectionnez les erreurs qui devraient échapper à vos contrôles. Lancez les tests pour comparer.</span>
+    <p class="mt-lesson">Commencez par les trois contrôles. Un saut de ligne peut-il perdre un de ses deux caractères ? Après le test, examinez une erreur de prévision dans la matrice.</p>
     <div class="mt-pred-grid" id="mt-pred-grid"></div>
-    <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
+    <div class="mt-pred-head">
+      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Vérifier mes prévisions</button>
+      <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
+    </div>
   </div>
+
+  <strong class="li-heading">Résultats des tests</strong>
+  <p class="mt-lesson">Chaque erreur compte une fois si un contrôle coché la détecte et accepte les deux versions valides. Les prévisions et l’exercice ne comptent pas.</p>
 
   <div class="mt-kpis" aria-live="polite">
     <div class="mt-kpi" id="mt-kpi-kills" data-tone="warn">
-      <span class="mt-kpi-label">Erreurs détectées / 8</span>
+      <span class="mt-kpi-label">Erreurs détectées</span>
       <span class="mt-kpi-val" id="mt-kpi-kills-val">—</span>
       <span class="mt-kpi-sub" id="mt-kpi-kills-sub">Assertions sémantiques valides uniquement</span>
     </div>
@@ -88,6 +98,8 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
       </div>
       <p class="mt-lesson">Le client 7 passe deux commandes. Le fichier doit contenir <code>7,a</code> puis <code>7,b</code>. Le contrôle n° 7 vérifie les deux lignes et leur ordre. M7 ne garde que la seconde commande.</p>
       <div class="mt-assert-list" id="mt-assert-list"></div>
+      <output class="li-result" id="mt-check-total"></output>
+      <button type="button" class="mt-jump" id="mt-back-to-run" hidden>Revenir aux prévisions</button>
 
       <div class="mt-custom-wrap" id="mt-custom-wrap" hidden>
         <div class="mt-custom-head">

@@ -16,47 +16,20 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. Somm
 <div class="cb-wrap" id="cb-app" role="region" aria-label="Context-Burn and Quota-Trap Simulator">
 
   <div class="cb-presets-head">
-    <span class="cb-section-eyebrow">Kies een scenario</span>
+    <span class="cb-section-eyebrow">Vergelijk de invoer buiten de cache</span>
     <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Scenario: Lange onbegrensde chat (623 beurten)</span>
   </div>
-  <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
-    Test je samenvatting. “Bewaar het klantnummer” zegt niets over de nullen vooraan. Weet de volgende chat dat 007 ook 007 moet blijven?
-  </p>
-
-    <div class="cb-ctrl cb-ctrl--wide">
-      <div class="cb-ctrl-top">
-        <span class="cb-ctrl-label">Wanneer begint de chat opnieuw?</span>
-        <span class="cb-ctrl-hint">Elke nieuwe chat krijgt een samenvatting van 1.500 tokens. Bij de laatste optie geldt de grens die je eerst bereikt.</span>
-      </div>
-      <div class="cb-seg-group" role="group" aria-label="Checkpoint-cadans">
-        <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Uit (Onbegrensd)</button>
-        <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 beurten</button>
-        <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6M invoertokens</button>
-        <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">120 beurten of 6 miljoen tokens</button>
-      </div>
+  <div class="cb-ctrl cb-ctrl--wide">
+    <div class="cb-ctrl-top">
+      <span class="cb-ctrl-label">Wanneer begint de chat opnieuw?</span>
+      <span class="cb-ctrl-hint">Elke nieuwe chat krijgt een samenvatting van 1.500 tokens. Bij de laatste optie geldt de grens die je eerst bereikt. Alleen het moment van de herstart verschilt tussen de vier schattingen.</span>
     </div>
-
-  <div class="cb-presets" role="group" aria-label="Scenariovoorbeelden">
-    <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
-      <span class="cb-preset-title">Lange chat (623 beurten)</span>
-      <span class="cb-preset-sub">153,1 miljoen tokens zonder herstart</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11 agents met hetzelfde model</span>
-      <span class="cb-preset-sub">11% → 89% in 70 minuten</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
-      <span class="cb-preset-title">Quotameter met 15 minuten vertraging</span>
-      <span class="cb-preset-sub">9 agents · nog een taak starten?</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
-      <span class="cb-preset-title">Samenvatting of bronbestanden?</span>
-      <span class="cb-preset-sub">Merkt de adviseur dat er informatie ontbreekt?</span>
-    </button>
-    <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
-      <span class="cb-preset-title">Herstart met een goedkoper model</span>
-      <span class="cb-preset-sub">Kortere instructie · geen tools · 75% goedkoper verwerkt</span>
-    </button>
+    <div class="cb-seg-group" role="group" aria-label="Wanneer de chat opnieuw begint">
+      <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Uit (Onbegrensd)<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 beurten<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6M invoertokens<span class="cb-estimate"></span></button>
+      <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">120 beurten of 6 miljoen tokens<span class="cb-estimate"></span></button>
+    </div>
   </div>
 
   <p class="cb-ctrl-hint">De hoeveelheid tekst staat in tokens, de prijs in gewogen eenheden. Eén invoertoken buiten de cache telt voor 1 eenheid bij het basismodel en voor 0,12 bij het goedkopere model. We rekenen met 3 dollar per miljoen eenheden. Elk scenario laadt nieuwe instellingen.</p>
@@ -87,6 +60,34 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. Somm
   <div class="cb-diagnosis" id="cb-diagnosis" data-tone="danger" aria-live="polite">
     <span class="cb-diagnosis-tag">NU CHECKPOINTEN</span>
     Schakel JavaScript in om de verbruikscurves per beurt te bekijken, of gebruik de gekalibreerde vergelijkingstabel hieronder.
+  </div>
+
+  <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
+    Test je samenvatting. “Bewaar het klantnummer” zegt niets over de nullen vooraan. Weet de volgende chat dat 007 ook 007 moet blijven?
+  </p>
+
+  <strong class="li-heading">Probeer een ander scenario</strong>
+  <div class="cb-presets" role="group" aria-label="Scenariovoorbeelden">
+    <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
+      <span class="cb-preset-title">Lange chat (623 beurten)</span>
+      <span class="cb-preset-sub">153,1 miljoen tokens zonder herstart</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
+      <span class="cb-preset-title">11 agents met hetzelfde model</span>
+      <span class="cb-preset-sub">11% → 89% in 70 minuten</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
+      <span class="cb-preset-title">Quotameter met 15 minuten vertraging</span>
+      <span class="cb-preset-sub">9 agents · nog een taak starten?</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
+      <span class="cb-preset-title">Samenvatting of bronbestanden?</span>
+      <span class="cb-preset-sub">Merkt de adviseur dat er informatie ontbreekt?</span>
+    </button>
+    <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
+      <span class="cb-preset-title">Herstart met een goedkoper model</span>
+      <span class="cb-preset-sub">Kortere instructie · geen tools · 75% goedkoper verwerkt</span>
+    </button>
   </div>
 
   <div class="cb-chart-card">
@@ -199,6 +200,8 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. Somm
 
 
   </div>
+
+  <output class="li-result" id="cb-workload-result"></output>
 
   <details style="margin: 0.85rem 0 1rem 0;">
     <summary><strong>Geavanceerde parameters</strong> (basisprompt, groei per beurt, redeneer-inspanning, telemetrievertraging, prompt-cache)</summary>

@@ -58,6 +58,7 @@ extra_css:
 extra_javascript:
   - assets/js/diagram-spotlight.js
   - assets/js/theme-sync.js
+  - assets/js/guide-navigation.js
   - assets/js/lab-instrument.js
   - assets/js/context-burn-simulator.js
   - assets/js/fsrs-readiness-visualizer.js
@@ -184,8 +185,8 @@ plugins:
 nav:
   - Start here:
       - Guides Home: index.md
-      - Conscious Delegation: essays/conscious-delegation.md
       - Turtles to Silicon: essays/turtles-to-silicon.md
+      - Conscious Delegation: essays/conscious-delegation.md
   - Interactive Labs:
       - All Interactive Labs: interactive/index.md
       - Would Your Tests Catch This?: interactive/mutation-testing-lab.md

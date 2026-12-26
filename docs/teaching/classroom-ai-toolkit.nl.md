@@ -236,16 +236,29 @@ Ideaal voor code, netwerkconfiguraties, labostappen en bewijzen. Laat de leerlin
 
 ## Beoordelingsrubric met zes criteria
 
-Gebruik deze rubric bij elke opdracht waar AI-hulp toegelaten is. Scoor elk criterium van 1 tot 4 (`1 = Oppervlakkig`, `2 = In opbouw`, `3 = Bekwaam`, `4 = Inzicht`).
+Gebruik deze rubric bij elke opdracht waar AI-hulp toegelaten is. Scoor elk criterium van 1 tot 4.
+
+<div class="lesson-scale" markdown="1">
+
+- `1 = Oppervlakkig`
+- `2 = In opbouw`
+- `3 = Bekwaam`
+- `4 = Inzicht`
+
+</div>
+
+<div class="lesson-rubric" markdown="1">
 
 | Criterium en gewicht | Wat toont de leerling per niveau? |
 |---|---|
-| **Begrip** 20% | **1** Herhaalt een term · **2** geeft de betekenis · **3** legt de werking uit · **4** voorspelt een grensgeval |
-| **Verdediging** 20% | **1** Maakt een keuze · **2** noemt een eigenschap · **3** koppelt die aan de taak · **4** weegt een alternatief af |
-| **Kritische evaluatie** 20% | **1** Neemt alles over · **2** uit twijfel · **3** verbetert met bewijs · **4** behoudt ook wat klopt |
-| **Transfer** 15% | **1** Kopieert · **2** wijzigt een getal · **3** past een volgende stap aan · **4** controleert wat geldig blijft |
-| **Metacognitie** 15% | **1** Meldt het resultaat · **2** noemt een twijfel · **3** legt een herziening uit · **4** toetst het nieuwe inzicht |
-| **Eigen inbreng** 10% | **1** Herhaalt een voorstel · **2** voegt detail toe · **3** bedenkt een zinvolle test · **4** herziet de keuze op basis van de test |
+| **Begrip** 20% | **1** Herhaalt een term<br>**2** geeft de betekenis<br>**3** legt de werking uit<br>**4** voorspelt een grensgeval |
+| **Verdediging** 20% | **1** Maakt een keuze<br>**2** noemt een eigenschap<br>**3** koppelt die aan de taak<br>**4** weegt een alternatief af |
+| **Kritische evaluatie** 20% | **1** Neemt alles over<br>**2** uit twijfel<br>**3** verbetert met bewijs<br>**4** behoudt ook wat klopt |
+| **Transfer** 15% | **1** Kopieert<br>**2** wijzigt een getal<br>**3** past een volgende stap aan<br>**4** controleert wat geldig blijft |
+| **Metacognitie** 15% | **1** Meldt het resultaat<br>**2** noemt een twijfel<br>**3** legt een herziening uit<br>**4** toetst het nieuwe inzicht |
+| **Eigen inbreng** 10% | **1** Herhaalt een voorstel<br>**2** voegt detail toe<br>**3** bedenkt een zinvolle test<br>**4** herziet de keuze op basis van de test |
+
+</div>
 
 **Beoordeel eerst apart.** “Een hashtabel sorteert de sleutels vanzelf” krijgt **1 voor verdediging**, ook als de leerling heel vlot spreekt. Noteer allebei de uitspraak en welke uitleg over de volgorde ontbreekt. Vergelijk dan pas de scores. “Euh… ik hou de hashtabel voor losse nummers en voeg een gesorteerde index toe voor reeksen. Bijwerken kost dan meer tijd” verdient **4**. Op niveau 3 verantwoordt de leerling de oorspronkelijke keuze. Op niveau 4 weegt de leerling ook de nieuwe eis en de extra kost af.
 

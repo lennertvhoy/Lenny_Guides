@@ -6,25 +6,33 @@ hide: [toc]
 translation_key: home-index
 ---
 
+<div class="guide-opening" markdown="1">
+<div class="guide-intro" markdown="1">
+
 # Guides { #lenny-guides }
 
-Quand se fier à une IA ? Découvrez comment fonctionne un modèle de langage, puis trouvez une erreur passée inaperçue. Un navigateur suffit.
+Quand se fier à une IA ? Découvrez comment fonctionne un modèle de langage, puis trouvez une erreur passée inaperçue. Un navigateur suffit.
 
 [Thèmes](#choisissez-votre-question) · [Dépannage](diagnostics/index.md) · [Écouter](#listen) `[EN]`
+
+</div>
+<div class="guide-lessons" markdown="1">
 
 ## Votre première expérience
 
 <div class="learning-path" markdown="1">
 
 1. [Comment un modèle traite vos mots](essays/turtles-to-silicon.md)
-   Pourquoi « fais plus court » fonctionne-t-il dans une conversation et pas dans une autre ?
-2. [Que vérifier avant de déléguer ?](essays/conscious-delegation.md)
+   Pourquoi « fais plus court » fonctionne-t-il dans une conversation et pas dans une autre ?
+2. [Que vérifier avant de déléguer ?](essays/conscious-delegation.md)
    Vérifiez pourquoi une règle prévue pour deux postes couvre 256 adresses sources.
 3. [Essayer le labo de tests](interactive/mutation-testing-lab.md)
    Activez un contrôle pour détecter la ligne manquante dans un fichier exporté.
 4. [Pourquoi deux contrôles ratent la même erreur](prompts/correlated-verifier-problem.md)
    Comparez tests visibles et tests cachés dans une étude sur les agents IA.
 
+</div>
+</div>
 </div>
 
 **Un navigateur suffit pour la séance.** Lisez ensemble les deux premiers exemples. Que désigne « la » ? Quel troisième poste correspond aussi à la règle ? Arrêtez-vous dès que vous pouvez expliquer une erreur passée inaperçue et proposer un contrôle qui la révèle.

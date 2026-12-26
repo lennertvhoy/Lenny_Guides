@@ -12,6 +12,8 @@ translation_key: labs-and-demos
 
 Je hebt een browser met JavaScript nodig. Je hoeft niets te installeren of een account aan te maken. Sommige resultaten zijn in het Engels. Voor de vierde proef heb je een computer met een muis nodig.
 
+[Verder lezen](#verder-lezen) · [Luister](#listen) `[EN]`
+
 <div class="lab-directory">
   <a class="lab-entry" href="mutation-testing-lab/">
     <span class="lab-kicker">Labo 01 · Mutatietesten</span>

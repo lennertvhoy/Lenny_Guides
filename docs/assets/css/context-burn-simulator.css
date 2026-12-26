@@ -804,3 +804,85 @@
     row-gap: 0.22rem;
   }
 }
+
+/* All four estimates use the same workload. Keep their digits aligned. */
+.cb-seg-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#cb-app .cb-seg-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .3rem;
+  padding: .48rem;
+  text-align: left;
+}
+
+.cb-estimate {
+  font-size: clamp(.8rem, 4vw, 1rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+}
+
+.cb-presets {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+
+.cb-presets .cb-preset-btn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: .65rem;
+  padding-inline: .5rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cb-presets .cb-preset-btn:hover,
+.cb-presets .cb-preset-btn[aria-pressed="true"] {
+  background: var(--cb-accent-tint);
+  border-color: var(--cb-accent);
+}
+
+.cb-controls-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+#cb-app .cb-ctrl { gap: .12rem; }
+#cb-app .cb-ctrl--wide { gap: .6rem; }
+#cb-app .cb-tabs { flex-wrap: wrap; }
+#cb-app .cb-tab-btn { flex: 1 1 9rem; }
+
+@media (max-width: 520px) {
+  .cb-kpi {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: .15rem .6rem;
+  }
+  .cb-kpi-val { max-width: 9rem; text-align: right; }
+  .cb-kpi-sub { grid-column: 1 / -1; }
+  #cb-app .cb-tab-btn { flex-basis: 100%; }
+}
+
+@media (max-width: 359px) {
+  #cb-app .cb-seg-btn { padding-inline: .28rem; }
+  .cb-estimate { font-size: .75rem; }
+}
+
+/* Keep inspection text clear of both curves and their endpoint markers. */
+.cb-svg-shell .cb-tooltip {
+  position: static;
+  max-width: none;
+  font-size: .73rem;
+  margin-top: .5rem;
+}
+.cb-tooltip[data-visible="false"] { display: none; }

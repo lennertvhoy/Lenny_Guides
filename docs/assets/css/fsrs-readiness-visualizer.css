@@ -1138,3 +1138,55 @@
   #fs-chart-svg .fs-review-marker { font-size: 23px; }
   #fs-app .fs-kpi-value { overflow-wrap: anywhere; }
 }
+
+#fs-app .fs-mode-tabs { border: 0; padding: 0; }
+#fs-app .fs-mode-tab { flex: 1 1 40%; text-align: center; padding-inline: .3rem; }
+.fs-presets-bar .fs-preset-btn { flex: 1 1 8rem; }
+.fs-gate-box {
+  border: 0;
+  padding: .75rem;
+  margin-bottom: 1rem;
+  background: var(--li-accent-tint);
+}
+.fs-gate-title { font-size: .82rem; flex: 1 1 14rem; }
+.fs-compare-col { background: transparent; padding: 0; border: 0; }
+.fs-compare-col strong { font-size: .74rem; text-transform: none; letter-spacing: normal; }
+#fs-app .fs-gate-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fs-switch:hover, .fs-mode-tab:hover { box-shadow: inset 0 0 0 2px currentColor; }
+.fs-presets-bar { gap: .35rem; }
+.fs-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+#fs-app .fs-kpi-verdict { grid-column: 1 / -1; }
+#fs-app .fs-duel-kpi-v > span { font-size: .82rem; }
+#fs-app .fs-duel-kpi-v > span:first-child { color: var(--fs-red); }
+#fs-app .fs-duel-kpi-v > span:nth-child(2) { color: var(--fs-orange); }
+#fs-app .fs-duel-kpi-v > span:last-child { color: var(--fs-green); }
+#fs-app .fs-slider-val { font-size: .76rem; }
+#fs-app .fs-chart-svg text { font-size: 12px; }
+#fs-chart-svg .fs-review-marker {
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: var(--fs-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 760px) {
+  #fs-app .fs-rating-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #fs-app .fs-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.fs-compare-col .fs-pill {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-transform: none;
+  font: 700 .8rem/1.45 var(--md-text-font);
+  letter-spacing: normal;
+}
+.fs-compare-col.fs-active-rule strong {
+  color: var(--li-accent);
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+#fs-app .fs-mode-tab[aria-selected="true"]:hover { text-decoration: underline; }

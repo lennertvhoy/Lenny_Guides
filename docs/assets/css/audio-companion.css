@@ -4,7 +4,6 @@
 
 .lvh-audio-guide {
   position: relative;
-  overflow: hidden;
   margin: 1.15rem 0 0.75rem 0;
   padding: .8rem 0;
   border-block: 1px solid var(--editorial-border);
@@ -33,7 +32,7 @@
 }
 
 .lvh-audio-kicker {
-  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-family: var(--md-text-font);
   font-size: 0.63rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -52,7 +51,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-family: var(--md-text-font);
   font-size: 0.68rem;
   color: var(--md-default-fg-color--light);
   font-variant-numeric: tabular-nums;
@@ -83,9 +82,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  min-height: 1.9rem;
+  min-height: 2.2rem;
   padding: 0.25rem 0.6rem;
-  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-family: var(--md-text-font);
   font-size: 0.7rem;
   font-weight: 600;
   line-height: 1;
@@ -143,13 +142,14 @@
   -webkit-appearance: none;
   appearance: none;
   flex: 1 1 auto;
-  height: 5px;
+  min-width: 0;
+  height: 32px;
   border-radius: 3px;
   background: linear-gradient(
     to right,
     var(--md-accent-fg-color) var(--lvh-progress, 0%),
     var(--editorial-border) var(--lvh-progress, 0%)
-  );
+  ) center / 100% 5px no-repeat;
   cursor: pointer;
 }
 
@@ -179,7 +179,7 @@
 }
 
 .lvh-audio-time {
-  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-family: var(--md-text-font);
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
   color: var(--md-default-fg-color--light);
@@ -189,7 +189,7 @@
 .lvh-audio-chapters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.38rem;
+  gap: .12rem .45rem;
   margin-top: 0.4rem;
 }
 
@@ -198,7 +198,7 @@
   align-items: baseline;
   text-align: left;
   gap: .35rem;
-  padding: .3rem .6rem .3rem 0;
+  padding: .45rem .4rem .45rem 0;
   font-size: .73rem;
   line-height: 1.4;
   color: var(--md-default-fg-color--light);
@@ -217,7 +217,7 @@
 }
 
 .lvh-audio-pill-ts {
-  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-family: var(--md-text-font);
   font-size: 0.64rem;
   font-variant-numeric: tabular-nums;
   color: var(--lvh-foam, var(--md-accent-fg-color));
@@ -287,7 +287,7 @@
   background-color: transparent;
   mask-image: none;
   -webkit-mask-image: none;
-  font-family: "Roboto Mono", ui-monospace, monospace;
+  font-family: var(--md-text-font);
   font-weight: 700;
   color: var(--md-accent-fg-color);
   flex-shrink: 0;
@@ -331,9 +331,15 @@
 }
 
 @media screen and (max-width: 37.5em) {
-  .lvh-audio-guide {
-    padding: 0.8rem 0.85rem;
-  }
+  .lvh-audio-controls { gap: .25rem; }
+  .lvh-audio-btn { padding-inline: .4rem; min-width: 2.35rem; }
+  .lvh-audio-btn--play { flex-grow: 1; min-width: 4.5rem; }
+  .lvh-audio-chapters { display: grid; gap: 0; }
+  .lvh-audio-pill { font-size: .79rem; padding-block: .52rem; }
+  .lvh-audio-pill-ts { min-width: 2rem; }
+  .lvh-audio-meta { width: 100%; justify-content: space-between; }
+  .lvh-audio-download { padding: .3rem; text-decoration: underline !important; }
+  .lvh-audio-head { gap: 0; margin-bottom: .35rem; }
 
   .lvh-audio-scrub-wrap {
     flex-basis: 100%;

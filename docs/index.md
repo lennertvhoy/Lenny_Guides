@@ -6,11 +6,17 @@ hide: [toc]
 translation_key: home-index
 ---
 
+<div class="guide-opening" markdown="1">
+<div class="guide-intro" markdown="1">
+
 # Guides { #lenny-guides }
 
 When should you trust an AI answer? See how a language model works, then catch a bug that passed the tests. You only need a browser.
 
 [Topics](#start-with-a-question) · [Troubleshooting](diagnostics/index.md) · [Listen](#listen)
+
+</div>
+<div class="guide-lessons" markdown="1">
 
 ## Your first experiment
 
@@ -25,6 +31,8 @@ When should you trust an AI answer? See how a language model works, then catch a
 4. [Why two checks can miss the same bug](prompts/correlated-verifier-problem.md)
    Compare visible and hidden tests in a study of coding agents.
 
+</div>
+</div>
 </div>
 
 **Teaching with just a browser?** Read the first two examples together. What did the chat assume “it” meant? Which third computer would the rule let through? Stop when you can explain one missed defect and name a check that would catch it.

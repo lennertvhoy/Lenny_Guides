@@ -10,6 +10,31 @@
   var POS_PREFIX = "lvh_audio_pos_v1:";
   var activeAudio = null;
 
+  var translations = {
+    en: {
+      guide: "Audio Companion", chapter: "chapter", chapters: "chapters", download: "Download MP3 audio",
+      play: "Play", pause: "Pause", back: "Rewind 15 seconds", forward: "Skip forward 30 seconds",
+      speed: "Playback speed", seek: "Seek audio position", list: "Audio chapters",
+      resume: "Resume at ", error: "Playback unavailable. Open the MP3 link.",
+      done: "Finished. Press Play or choose a chapter to listen again."
+    },
+    nl: {
+      guide: "Audiogids [EN]", chapter: "hoofdstuk", chapters: "hoofdstukken", download: "MP3 downloaden [EN]",
+      play: "Speel af", pause: "Pauze", back: "15 seconden terug", forward: "30 seconden vooruit",
+      speed: "Afspeelsnelheid", seek: "Afspeelpositie", list: "Hoofdstukken",
+      resume: "Verder luisteren vanaf ", error: "Afspelen lukt niet. Open de MP3-link.",
+      done: "Afgelopen. Kies een hoofdstuk of speel de opname opnieuw af."
+    },
+    fr: {
+      guide: "Guide audio [EN]", chapter: "chapitre", chapters: "chapitres", download: "Télécharger le MP3 [EN]",
+      play: "Écouter", pause: "Pause", back: "Reculer de 15 secondes", forward: "Avancer de 30 secondes",
+      speed: "Vitesse de lecture", seek: "Position de lecture", list: "Chapitres",
+      resume: "Reprendre à ", error: "Lecture impossible. Ouvrez le lien MP3.",
+      done: "Lecture terminée. Choisissez un chapitre ou relancez la lecture."
+    }
+  };
+  var labels = translations[document.documentElement.lang] || translations.en;
+
   function formatTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) sec = 0;
     var s = Math.floor(sec);
@@ -103,7 +128,7 @@
 
     section.setAttribute("tabindex", "0");
     if (!section.getAttribute("aria-label")) {
-      section.setAttribute("aria-label", "Audio companion: " + title);
+      section.setAttribute("aria-label", labels.guide + " · " + title);
     }
 
     var audio = document.createElement("audio");
@@ -120,9 +145,7 @@
 
     var kicker = document.createElement("span");
     kicker.className = "lvh-audio-kicker";
-    var language = document.documentElement.lang;
-    kicker.textContent = language === "nl" ? "Audiogids [EN]" :
-      language === "fr" ? "Guide audio [EN]" : "Audio Companion";
+    kicker.textContent = labels.guide;
 
     var titleEl = document.createElement("span");
     titleEl.className = "lvh-audio-title";
@@ -138,7 +161,7 @@
     var metaParts = [];
     if (duration > 0) metaParts.push(formatTime(duration));
     if (chapters.length > 0) {
-      metaParts.push(chapters.length + (chapters.length === 1 ? " chapter" : " chapters"));
+      metaParts.push(chapters.length + " " + (chapters.length === 1 ? labels.chapter : labels.chapters));
     }
     chapCountEl.textContent = metaParts.join(" \u00b7 ");
 
@@ -147,7 +170,8 @@
     dlLink.href = src;
     dlLink.setAttribute("download", "");
     dlLink.textContent = "MP3";
-    dlLink.title = "Download MP3 audio";
+    dlLink.title = labels.download;
+    dlLink.setAttribute("aria-label", labels.download);
 
     meta.appendChild(chapCountEl);
     meta.appendChild(dlLink);
@@ -162,26 +186,26 @@
     var playBtn = document.createElement("button");
     playBtn.type = "button";
     playBtn.className = "lvh-audio-btn lvh-audio-btn--play";
-    playBtn.setAttribute("aria-label", "Play audio companion");
-    playBtn.textContent = "\u25b6 Play";
+    playBtn.setAttribute("aria-label", labels.play);
+    playBtn.textContent = "\u25b6 " + labels.play;
 
     var backBtn = document.createElement("button");
     backBtn.type = "button";
     backBtn.className = "lvh-audio-btn";
-    backBtn.setAttribute("aria-label", "Rewind 15 seconds");
+    backBtn.setAttribute("aria-label", labels.back);
     backBtn.textContent = "-15s";
 
     var fwdBtn = document.createElement("button");
     fwdBtn.type = "button";
     fwdBtn.className = "lvh-audio-btn";
-    fwdBtn.setAttribute("aria-label", "Skip forward 30 seconds");
+    fwdBtn.setAttribute("aria-label", labels.forward);
     fwdBtn.textContent = "+30s";
 
     var speedBtn = document.createElement("button");
     speedBtn.type = "button";
     speedBtn.className = "lvh-audio-btn lvh-audio-btn--speed";
-    speedBtn.setAttribute("aria-label", "Playback speed");
     speedBtn.textContent = formatSpeed(SPEEDS[rateIndex]);
+    speedBtn.setAttribute("aria-label", labels.speed + " " + speedBtn.textContent);
 
     var scrubWrap = document.createElement("div");
     scrubWrap.className = "lvh-audio-scrub-wrap";
@@ -193,7 +217,7 @@
     range.max = "1000";
     range.step = "1";
     range.value = "0";
-    range.setAttribute("aria-label", "Seek audio position");
+    range.setAttribute("aria-label", labels.seek);
 
     var timeEl = document.createElement("span");
     timeEl.className = "lvh-audio-time";
@@ -212,7 +236,7 @@
     var chapBar = document.createElement("div");
     chapBar.className = "lvh-audio-chapters";
     chapBar.setAttribute("role", "group");
-    chapBar.setAttribute("aria-label", "Audio chapters");
+    chapBar.setAttribute("aria-label", labels.list);
 
     var pillButtons = chapters.map(function (ch, idx) {
       var pill = document.createElement("button");
@@ -237,7 +261,7 @@
     statusEl.className = "lvh-audio-status";
     statusEl.setAttribute("aria-live", "polite");
     if (savedPos > 0) {
-      statusEl.textContent = "Saved position: " + formatTime(savedPos) + " (press Play to resume)";
+      statusEl.textContent = labels.resume + formatTime(savedPos);
     }
 
     section.innerHTML = "";
@@ -278,6 +302,7 @@
       range.style.setProperty("--lvh-progress", pct.toFixed(2) + "%");
       timeEl.textContent = formatTime(cur) + " / " + formatTime(total);
 
+      range.setAttribute("aria-valuetext", timeEl.textContent);
       var activeIdx = activeChapterIndex(cur);
       for (var i = 0; i < pillButtons.length; i++) {
         var isNow = i === activeIdx;
@@ -302,11 +327,11 @@
 
     function setPlayButtonState(playing) {
       if (playing) {
-        playBtn.textContent = "\u23f8 Pause";
-        playBtn.setAttribute("aria-label", "Pause audio companion");
+        playBtn.textContent = "\u23f8 " + labels.pause;
+        playBtn.setAttribute("aria-label", labels.pause);
       } else {
-        playBtn.textContent = "\u25b6 Play";
-        playBtn.setAttribute("aria-label", "Play audio companion");
+        playBtn.textContent = "\u25b6 " + labels.play;
+        playBtn.setAttribute("aria-label", labels.play);
       }
     }
 
@@ -336,7 +361,7 @@
       var promise = audio.play();
       if (promise && typeof promise.catch === "function") {
         promise.catch(function () {
-          statusEl.textContent = "Playback could not start. Click MP3 to open directly.";
+          statusEl.textContent = labels.error;
           setPlayButtonState(false);
         });
       }
@@ -380,6 +405,7 @@
       var nextRate = SPEEDS[rateIndex];
       audio.playbackRate = nextRate;
       speedBtn.textContent = formatSpeed(nextRate);
+      speedBtn.setAttribute("aria-label", labels.speed + " " + speedBtn.textContent);
       safeStorageSet(RATE_KEY, String(nextRate));
     });
 
@@ -465,12 +491,12 @@
     audio.addEventListener("ended", function () {
       setPlayButtonState(false);
       safeStorageRemove(POS_PREFIX + key);
-      statusEl.textContent = "Finished. Press Play or pick any chapter to listen again.";
+      statusEl.textContent = labels.done;
     });
 
     audio.addEventListener("error", function () {
       setPlayButtonState(false);
-      statusEl.textContent = "Audio file could not be loaded. Try the MP3 link above.";
+      statusEl.textContent = labels.error;
     });
 
     // Initial paint (zero network fetch until Play or chapter click)

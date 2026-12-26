@@ -178,7 +178,7 @@
 {% block header %}
 {% set locale = i18n_page_locale | default('en') %}
 {% set origin = 'https://lennertvhoy.github.io/' %}
-{% set guides = origin ~ 'Lenny_Guides/' ~ (locale ~ '/' if locale != 'en' else '') %}
+{% set guides = '/Lenny_Guides/' ~ (locale ~ '/' if locale != 'en' else '') %}
 {% set current = 'labs' if page and page.url and 'interactive/' in page.url else 'guides' %}
 {% set labels = {
   'en': ['Writing', 'Guides', 'Labs', 'Tools'],
@@ -189,7 +189,7 @@
 <div id="guide-top"></div>
 <header class="md-header" data-md-component="header">
   <div class="md-header__inner md-grid">
-    <label class="md-header__button md-icon" for="__drawer" title="{{ config.site_name }}">
+    <label class="md-header__button md-icon" for="__drawer" title="{{ lang.t('nav') }}">
       {% include ".icons/material/menu.svg" %}
     </label>
     <a class="guide-author" href="{{ origin }}" data-md-component="logo">Lennert Van Hoyweghen</a>
@@ -198,9 +198,26 @@
         <a href="{{ url }}"{% if section == current %} aria-current="true"{% endif %}>{{ labels[loop.index0] }}</a>
       {% endfor %}
     </nav>
-    {% include "partials/palette.html" %}
+    {% set modes = {
+      'en': ['Switch to light mode', 'Switch to dark mode'],
+      'nl': ['Lichte modus inschakelen', 'Donkere modus inschakelen'],
+      'fr': ['Passer au mode clair', 'Passer au mode sombre']
+    }[locale] %}
+    {% set palette %}{% include "partials/palette.html" %}{% endset %}
+    {{ palette | replace('Switch to light mode', modes[0]) | replace('Switch to dark mode', modes[1]) }}
     {% include "partials/javascripts/palette.html" %}
-    {% include "partials/alternate.html" %}
+    <details class="guide-language">
+      <summary class="md-header__button md-icon" aria-label="{{ lang.t('select.language') }}" title="{{ lang.t('select.language') }}">
+        {% include ".icons/material/translate.svg" %}
+      </summary>
+      <ul class="md-select__list">
+        {% for alt in config.extra.alternate %}
+          <li class="md-select__item">
+            <a href="{{ alt.link | url }}" hreflang="{{ alt.lang }}" lang="{{ alt.lang }}" class="md-select__link"{% if alt.lang == locale %} aria-current="true"{% endif %}>{{ alt.name }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
     <label class="md-header__button md-icon" for="__search" title="{{ lang.t('search.placeholder') }}">
       {% include ".icons/material/magnify.svg" %}
     </label>
@@ -208,6 +225,19 @@
   </div>
 </header>
 <!-- lvh-ecosystem-bar:end -->
+{% endblock %}
+
+{% block content %}
+  {% set lesson = page and page.url and 'interactive/' not in page.url and page.meta.translation_key != 'home-index' %}
+  {% if lesson %}
+    {% set position = 'start' %}
+    {% include "lesson-nav.html" %}
+  {% endif %}
+  {{ super() }}
+  {% if lesson %}
+    {% set position = 'end' %}
+    {% include "lesson-nav.html" %}
+  {% endif %}
 {% endblock %}
 
 {% block footer %}
@@ -220,7 +250,7 @@
 <!-- lvh-ecosystem-footer:start -->
 <footer class="lvh-eco-footer md-grid" data-lvh-nav-version="2026-12-13.2">
   <a href="#guide-top">↑ {{ labels[0] }}</a>
-  <a href="https://lennertvhoy.github.io/Lenny_Guides/{% if locale != 'en' %}{{ locale }}/{% endif %}diagnostics/">{{ labels[3] }}</a>
+  <a href="/Lenny_Guides/{% if locale != 'en' %}{{ locale }}/{% endif %}diagnostics/">{{ labels[3] }}</a>
   <a href="https://github.com/lennertvhoy/Lenny_Guides">{{ labels[1] }}</a>
   <a href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml">{{ labels[2] }}</a>
   <a href="https://lennertvhoy.github.io/Lenny_Guides/llms.txt">llms.txt{% if locale != 'en' %} [EN]{% endif %}</a>

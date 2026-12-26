@@ -4,13 +4,13 @@ description: Onderzoek een juiste gok en vergelijk drie studieschema’s met dez
 lang: nl
 ---
 
-# Interactief labo: wanneer herhaal je de leerstof?
+# Wanneer herhaal je de leerstof? { #interactief-labo-wanneer-herhaal-je-de-leerstof }
 
 Je kiest het juiste antwoord op een meerkeuzevraag. Kan je dezelfde redenering ook toepassen op een nieuw probleem? Vergelijk een eenvoudige vuistregel met een voorzichtige regel uit dit labo, gebaseerd op de studieplanner [StudyState](../workflows/studystate.md) en probeer daarna drie studieschema’s uit. **FSRS-5** (Free Spaced Repetition Scheduler) schat de kans dat je op een bepaalde dag één antwoord nog weet. Het model voorspelt je examencijfer niet.
 
 Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
 
-De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) [EN]. De scores op 100 illustreren twee vuistregels. Alleen het percentage geeft een kans weer.
+De scores op 100 illustreren twee vuistregels. Alleen het percentage geeft een kans weer.
 
 
 <div class="fs-lab" id="fs-app">
@@ -19,12 +19,12 @@ De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState
   </p>
   <!-- Mode switcher -->
   <div class="fs-mode-tabs" role="tablist" aria-label="Weergavemodus FSRS-visualizer">
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">Eén tijdlijn en je voorbereiding</button>
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Vergelijk drie schema’s</button>
+    <button type="button" class="fs-mode-tab" role="tab" id="fs-single-tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">Eén tijdlijn en je voorbereiding</button>
+    <button type="button" class="fs-mode-tab" role="tab" id="fs-duel-tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Vergelijk drie schema’s</button>
   </div>
 
   <!-- Exam-Day Schedule Duel Panel -->
-  <div class="fs-duel-panel" id="fs-duel-panel" hidden>
+  <div class="fs-duel-panel" id="fs-duel-panel" role="tabpanel" aria-labelledby="fs-duel-tab" hidden>
     <div class="fs-panel-head">
       <span class="fs-panel-title">Dezelfde opdrachten en beoordelingen op andere dagen</span>
       <span class="fs-panel-sub">In beide blokken oefen je om de halve dag. Het late blok eindigt één dag voor het examen. Het gespreide schema kort de tussenpozen van FSRS zo nodig in. Verschuif de examendag om de schema’s opnieuw te berekenen.</span>
@@ -101,23 +101,38 @@ De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Vroeg blok</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--late"></span>Vlak voor het examen</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Gespreid</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Streefdoel</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Streefdoel <span class="fs-target-value"></span></span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Examendag-markering</span>
     </div>
     <p class="fs-duel-note" id="fs-duel-note" aria-live="polite"></p>
   </div>
 
   <!-- Single Timeline & Readiness Gate Panel (hidden while Duel tab is active) -->
-  <div id="fs-single-panel">
+  <div id="fs-single-panel" role="tabpanel" aria-labelledby="fs-single-tab">
   <!-- 1. Realistic Learner Presets -->
   <div class="fs-presets-bar" role="group" aria-label="Realistische leerlingprofielen">
-    <span class="fs-eyebrow">Profielen:</span>
+    <span class="fs-eyebrow">Kies een oefenreeks</span>
     <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="true">Eén gelukstreffer</button>
     <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Vroeg blok</button>
     <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="false">Stabiele FSRS-spreiding</button>
     <button type="button" class="fs-preset-btn" data-preset="holiday" aria-pressed="false">Vergeten na vakantie</button>
     <button type="button" class="fs-preset-btn" data-preset="mastery" aria-pressed="false">Examengerichte beheersing</button>
     <p class="fs-preset-caption" id="fs-preset-caption" aria-live="polite"></p>
+  </div>
+
+  <div class="fs-gate-box">
+    <div class="fs-gate-header">
+      <span class="fs-gate-title">Wissel van regel en vergelijk de scores. Verandert de geschatte kans dat je het antwoord nog weet?</span>
+      <button type="button" class="fs-switch" id="fs-gate-switch" aria-label="Gebruik de voorzichtige regel van StudyState" role="switch" aria-checked="true">
+        <span class="fs-switch-knob" aria-hidden="true"></span>
+        <span id="fs-gate-switch-text">AAN · StudyState-controle</span>
+      </button>
+    </div>
+    <div class="fs-gate-compare">
+      <div class="fs-compare-col" id="fs-compare-studystate"></div>
+      <div class="fs-compare-col" id="fs-compare-naive"></div>
+    </div>
+    <p class="fs-gate-reason" id="fs-gate-reason" aria-live="polite"></p>
   </div>
 
   <div id="fs-followup" class="fs-panel">
@@ -176,7 +191,7 @@ De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--curve"></span>R(t) verval &amp; prognose</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Streefdoel</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Streefdoel <span class="fs-target-value"></span></span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Examendag-markering</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--overdue"></span>Achterstallige schuldzone</span>
       <span class="fs-legend-item"><span class="fs-dot fs-dot--again"></span>Again</span>
@@ -247,10 +262,10 @@ De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState
       <div class="fs-history-list" id="fs-history-list" aria-label="Opgeslagen herhalingsgebeurtenissen"></div>
     </div>
 
-    <!-- Right Panel: Time Travel, Retention & Conservative Gate -->
+    <!-- Simulated dates and recall target -->
     <div class="fs-panel">
       <div class="fs-panel-head">
-        <span class="fs-panel-title">Datumsimulatie &amp; drempelcontrole</span>
+        <span class="fs-panel-title">Pas de datums en de gewenste kans aan</span>
         <span class="fs-panel-sub">Schuif tot 365 dagen vooruit</span>
       </div>
 
@@ -284,21 +299,7 @@ De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState
         </div>
         <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="30">
       </div>
-
-      <div class="fs-gate-box">
-        <div class="fs-gate-header">
-          <span class="fs-gate-title">Conservatieve drempelcontrole van StudyState</span>
-          <button type="button" class="fs-switch" id="fs-gate-switch" role="switch" aria-checked="true">
-            <span class="fs-switch-knob" aria-hidden="true"></span>
-            <span id="fs-gate-switch-text">AAN · StudyState-controle</span>
-          </button>
-        </div>
-        <div class="fs-gate-compare">
-          <div class="fs-compare-col" id="fs-compare-studystate"></div>
-          <div class="fs-compare-col" id="fs-compare-naive"></div>
-        </div>
-        <p class="fs-gate-reason" id="fs-gate-reason" aria-live="polite"></p>
-      </div>
+      <output class="li-result" id="fs-time-result"></output>
     </div>
   </div>
 
@@ -340,6 +341,8 @@ De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState
   </div>
 </div>
 
+
+De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) [EN].
 
 <noscript markdown="1">
 <div class="admonition note">
