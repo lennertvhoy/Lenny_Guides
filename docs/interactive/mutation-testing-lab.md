@@ -7,6 +7,8 @@ description: Interactive browser mutation-testing lab with 2 valid RFC-4180 CSV 
 
 Two rows have the same identifier. Your export silently drops the first one. Which test would catch that? Start with **Naive Green CI** (continuous integration), then select check **#7** for duplicate identifiers.
 
+The basic test counts rows, but its only input is `1,ok`. A row count on `(7,a), (7,b)` would catch the missing row in mutant M7. Check #7 also verifies that both values survive in order.
+
 The score counts how many of eight deliberate bugs your tests detect in an exporter for comma-separated values (CSV). Each faulty copy is a *mutant*. A test *kills* it by detecting the bug. A mutant *survives* if no valid test detects it.
 
 Runs in your browser with JavaScript. No account or installation needed.
@@ -129,7 +131,7 @@ Every assertion runs against **both valid references first**. Any check that rej
 
 </div>
 
-<noscript>
+<noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Static Reference Matrix (JavaScript Disabled)</p>
 <p>Every mutant below passes a naive <code>id,value</code> header and row-count check while failing its targeted semantic assertion. Assertion #10 (Exact bytes) rejects valid Reference B and is excluded as a brittle false positive.</p>

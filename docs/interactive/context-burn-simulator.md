@@ -27,7 +27,7 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
   <div class="cb-presets" role="group" aria-label="Scenario presets">
     <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
       <span class="cb-preset-title">Long Unbounded Chat (623 turns)</span>
-      <span class="cb-preset-sub">153.1M monolith · 408:1 I/O · measured baseline</span>
+      <span class="cb-preset-sub">153.1M input tokens · 408:1 I/O · measured baseline</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
       <span class="cb-preset-title">11 Parallel Flagship Sub-Agents</span>
@@ -269,7 +269,9 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
 
 </div>
 
-<noscript>
+The split preset starts with 12,000 tokens. Without resets or cheaper processing, that same workload costs **143.1M** equivalent tokens. The **153.1M** long-chat preset starts with a larger prompt and three tool servers. Savings use unrounded totals.
+
+<noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Static Calibration Table (JavaScript Disabled)</p>
 <p>The interactive SVG simulator requires JavaScript, but all five presets and their exact calibrated outcomes are summarized below.</p>
@@ -281,7 +283,7 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
 | **11 Parallel Flagship Sub-Agents** | 11 inheriting frontier forks, 46 turns/fork, 2 MCP servers, 70 min burst | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` turns fan-out into an 11&times; multiplier; split lane keeps same burst under 35% |
 | **Stale Quota Gauge (15m lag)** | 9 frontier forks, 50 turns/fork, 3 MCP servers, 15-min stale gauge (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Crosses 90% Hard Hold at 19m while 15m lagged gauge still reads 25.4% |
 | **Pre-Digested Brief vs Live Tool Loop** | 160 turns, 2 isolated zero-tool consultant calls (10k each) + cheap local execution vs live repo loop | `0.4M` vs `13.4M` | `140 : 1` (A) | `0.7%` vs `22.3%` wk | Isolating judgment into brief-only calls skips MCP/history replay (~30&times; leaner after early crossover) |
-| **Guarded Reset + Cheap-Lane Split** | 623 turns, lean 12k base, 0 idle MCP, `120t / 6M` guard + 75% cheap-lane offload | `10.8M` eq. | `29 : 1` | `18.0%` weekly | **92.4% burn reduction** (~13.2&times; leaner) while keeping reasoning effort at `max` |
+| **Guarded Reset + Cheap-Lane Split** | 623 turns, lean 12k base, 0 idle MCP, `120t / 6M` guard + 75% cheap-lane offload | `10.8M` eq. | `29 : 1` | `18.0%` weekly | **92.4% saved** against the matching 143.1M baseline (13.2&times; the split cost) |
 </noscript>
 
 
@@ -317,6 +319,6 @@ F_k = C_k * (1 - c) * M * ((1 - u) + 0.12 * u)
 
 ## Further Reading
 
-- [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md): raw measurements behind the 153.1M monolith, 11-fork burn, and 20% MCP schema bloat.
+- [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md): raw measurements behind the 153.1M input tokens, 11-fork burn, and 20% MCP schema bloat.
 - [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md): four-lane compute routing and 90% rolling window hold rules.
 - [ProjectState](../workflows/projectstate.md): plain-file `STATE.yaml` and host-hook handoffs that survive session resets.

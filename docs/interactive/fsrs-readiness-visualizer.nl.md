@@ -319,7 +319,7 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
 </div>
 
 
-<noscript>
+<noscript markdown="1">
 <div class="admonition note">
 <p class="admonition-title">JavaScript uitgeschakeld: statisch uitgewerkt FSRS-5-voorbeeld</p>
 <p>De interactieve curve vereist JavaScript, maar de exacte uitkomsten berekend door <code>StudyState_Template/scripts/review_state.py</code> (bij 90% doelretentie en een maximum van 30 dagen) staan hieronder:</p>

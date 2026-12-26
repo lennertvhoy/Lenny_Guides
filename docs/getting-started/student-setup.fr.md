@@ -33,22 +33,29 @@ Vous aurez besoin de :
 
 ## 1. Installer Git, SSH et `tmux` sur l'hôte
 
-### Debian / Ubuntu / WSL
+### Windows avec Ubuntu dans WSL 2
+
+Utilisez la même installation Ubuntu pour SSH (Secure Shell, un terminal à distance), Tailscale et `tmux`. Dans PowerShell, vérifiez que `wsl -l -v` indique la version 2 pour Ubuntu. Dans Ubuntu, lancez `ps -p 1 -o comm=`. Si la réponse est `systemd`, poursuivez.
+
+Sinon, suivez [les instructions de Microsoft pour systemd](https://learn.microsoft.com/en-us/windows/wsl/systemd) `[EN]`. Dans Ubuntu, ouvrez `sudo nano /etc/wsl.conf` et ajoutez `systemd=true` sous `[boot]`. Enregistrez votre travail dans toutes les sessions WSL avant de lancer `wsl --shutdown` dans PowerShell. Rouvrez Ubuntu et refaites le contrôle. Laissez Ubuntu ouvert et gardez l’ordinateur éveillé pendant le test sur téléphone.
+
+### Debian / Ubuntu / WSL 2
 
 ```bash
 sudo apt update
 sudo apt install -y git openssh-server curl tmux
-sudo systemctl enable --now ssh || true
+sudo systemctl enable --now ssh
+systemctl is-active ssh
 ```
 
-!!! tip "WSL sans systemd"
-    Si `systemctl` n'est pas disponible dans votre distribution WSL, démarrez SSH avec `sudo service ssh start`.
+Continuez uniquement si la dernière commande affiche `active`. Sur Fedora et Arch, le service s’appelle `sshd`.
 
 ### Fedora
 
 ```bash
 sudo dnf install -y git openssh-server curl tmux
 sudo systemctl enable --now sshd
+systemctl is-active sshd
 ```
 
 ### Arch Linux
@@ -56,61 +63,33 @@ sudo systemctl enable --now sshd
 ```bash
 sudo pacman -S --needed git openssh curl tmux
 sudo systemctl enable --now sshd
+systemctl is-active sshd
 ```
 
 ### macOS
 
-Nécessite [Homebrew](https://brew.sh/) `[EN]` pour `brew install tmux` :
-
-```bash
-xcode-select --install
-brew install tmux
-```
-
-Activez ensuite **Session à distance** (*Remote Login*) dans les Réglages Système si vous souhaitez l'accès SSH.
+Lancez `xcode-select --install` et terminez l’installation. Installez [Homebrew](https://brew.sh/) `[EN]`, puis lancez `brew install tmux`. Pour accéder au Mac depuis le téléphone, activez **Session à distance** dans les Réglages Système et autorisez votre compte.
 
 ## 2. Installer Tailscale
 
-### Linux
+### Linux / WSL 2
+
+Sous Windows, exécutez ces commandes **dans Ubuntu**. Laissez le client Windows déconnecté. Deux clients actifs peuvent perturber la connexion. Voir [Tailscale dans WSL 2](https://tailscale.com/docs/install/windows/wsl2) `[EN]`.
 
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
+sudo systemctl enable --now tailscaled
 sudo tailscale up
+tailscale status
+tailscale ip -4
+whoami
 ```
+
+Connectez-vous à l’invite. Notez les deux derniers résultats pour les étapes 5 et 6. Sous WSL 2, utilisez l’adresse et le nom d’utilisateur d’Ubuntu.
 
 ### macOS
 
-Installez l'application officielle Tailscale depuis [tailscale.com/download](https://tailscale.com/download) `[EN]` ou via Homebrew :
-
-```bash
-brew install --cask tailscale
-```
-
-Ouvrez l'application Tailscale depuis Applications et connectez-vous.
-
-### WSL (Windows Subsystem for Linux)
-
-Dans la plupart des cas, installez l'**application Tailscale pour Windows** sur votre hôte Windows afin que la machine rejoigne directement le tailnet. Si vous préférez exécuter Tailscale dans WSL2 même (nécessite `systemd` activé dans `/etc/wsl.conf`), utilisez la commande d'installation Linux ci-dessus :
-
-```bash
-curl -fsSL https://tailscale.com/install.sh | sh
-sudo tailscale up
-```
-
-### Vérifier la connexion
-
-Vérifiez l'état et notez votre adresse IP Tailscale `100.x.y.z` :
-
-```bash
-tailscale status
-tailscale ip -4
-```
-
-Option Tailscale SSH sous Linux (uniquement si votre politique Tailscale l'autorise) :
-
-```bash
-sudo tailscale up --ssh
-```
+Installez [Tailscale](https://tailscale.com/download) `[EN]`, ouvrez l’application et connectez-vous. Notez l’adresse Tailscale du Mac (`100.x.y.z`) dans l’application et lancez `whoami` dans Terminal pour connaître le nom d’utilisateur.
 
 ## 3. Démarrer un espace de travail `tmux` persistant
 
@@ -150,29 +129,24 @@ Au premier lancement, suivez l'assistant à l'écran pour vous connecter à votr
 
 ## 5. Configurer Termux sur Android
 
-Installez :
-
-- Tailscale depuis Google Play ou la page de téléchargement de Tailscale.
-- Termux depuis **F-Droid** (la version du Play Store est obsolète).
-
-Ouvrez Termux et installez SSH, Git et Nano :
+Connectez Tailscale sur Android avec **le même compte qu’à l’étape 2**. Vérifiez que l’hôte est en ligne. Installez [Termux](https://f-droid.org/packages/com.termux/) `[EN]` et exécutez ces commandes dans Termux.
 
 ```bash
 pkg update && pkg upgrade -y
 pkg install -y openssh git nano
 ```
 
-Testez SSH vers votre hôte avec votre véritable nom d'utilisateur Linux/macOS et l'IP Tailscale de votre hôte (`100.x.y.z`). Tout au long de ce guide, `studybox` sert de nom fictif d'exemple pour le nom d'hôte Tailscale de votre ordinateur (résolu automatiquement lorsque **MagicDNS**, le DNS interne de noms d'appareils de Tailscale, est activé) :
+Remplacez `alex` et `100.x.y.z` par le nom et l’adresse de l’étape 2. Si l’hôte exige une clé, [configurez votre clé SSH](../guides/termux.md) au préalable.
 
 ```bash
-ssh your-username@studybox     # replace studybox with your host's MagicDNS name
-# or
-ssh your-username@100.x.y.z    # replace with your Tailscale IP from step 2
+ssh alex@100.x.y.z
 ```
+
+Après la connexion, vérifiez le nom avec `whoami`. **Tapez `exit` pour revenir dans Termux** avant de modifier les réglages du téléphone.
 
 ## 6. Ajouter une configuration SSH adaptée au mobile
 
-Créez `~/.ssh/config` dans Termux avec des paquets de maintien de vie (*keepalives*) pour éviter que les changements de réseau mobile ne figent votre session :
+Dans Termux, ouvrez la configuration SSH. Ajoutez le bloc ci-dessous en remplaçant les deux mêmes valeurs qu’à l’étape 5. Enregistrez puis quittez Nano.
 
 ```bash
 mkdir -p ~/.ssh
@@ -181,27 +155,31 @@ nano ~/.ssh/config
 
 ```sshconfig
 Host studybox
-  HostName 100.x.y.z           # replace with your Tailscale IP (or MagicDNS name)
-  User your-linux-user         # replace with your username on the host
+  HostName 100.x.y.z
+  User alex
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
 
-Verrouillez les permissions et connectez-vous :
-
 ```bash
 chmod 700 ~/.ssh && chmod 600 ~/.ssh/config
-ssh studybox
 ```
 
 ## 7. Se rattacher à votre session `tmux` depuis le téléphone
 
+Dans Termux, connectez-vous avec votre nouveau raccourci.
+
 ```bash
 ssh studybox
+```
+
+Une fois connecté, lancez cette commande sur l’hôte.
+
+```bash
 tmux attach -t work
 ```
 
-Vous voyez exactement la session terminal qui tourne sur votre ordinateur portable. Appuyez sur `Ctrl+B` puis `d` lorsque vous avez fini de vérifier.
+Appuyez sur `Ctrl+B`, puis sur `d` pour détacher la session. Tapez `exit` pour vous déconnecter.
 
 !!! tip "Réservez le téléphone aux vérifications rapides"
     Pratique pour voir si un agent a terminé, lire `git status` ou débloquer un prompt borné. Les gros diffs, les fusions et les décisions de sécurité se font sur ordinateur portable.
@@ -240,7 +218,7 @@ Que vous rendiez ce travail pour un cours ou vérifiiez votre configuration en a
 
 1. Capture d'écran ou journal d'une session `tmux` exécutant votre agent et un shell côte à côte.
 2. Sortie de `git status --short` et `git diff --stat` montrant que seuls les fichiers du périmètre ont changé.
-3. `STATE.yaml` mis à jour reflétant la tranche terminée et l'étape suivante.
+3. Pour ProjectState, montrez la tâche terminée et l’étape suivante dans `STATE.yaml`. Pour StudyState, montrez la compétence mise à jour dans `state/SKILL_MAP.yaml` et la prochaine révision dans `reviews/REVIEW_STATE.yaml`.
 4. Un artefact concret dans `evidence/` (commande exacte exécutée + sortie réelle).
 5. Réponse écrite courte : quelle est la source de vérité unique dans votre dépôt ?
 6. Réponse écrite courte : pourquoi « l'agent a dit que ça passe » n'est-il pas une preuve acceptable ?

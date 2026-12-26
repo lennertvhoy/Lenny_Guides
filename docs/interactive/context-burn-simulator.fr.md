@@ -21,13 +21,13 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
     <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Préréglage : Long chat sans limite (623 tours)</span>
   </div>
   <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
-    <strong>Essayez d'abord :</strong> Cliquez sur <strong>Réinitialisation gardée + voie économique</strong> ou passez la cadence de point de reprise à <strong>120 tours / garde 6M</strong> pour voir s'effondrer la consommation quadratique de tokens.
+    <strong>Essayez d'abord :</strong> Cliquez sur <strong>Redémarrage et modèle moins cher</strong> ou passez la cadence de point de reprise à <strong>120 tours / garde 6M</strong> pour voir s'effondrer la consommation quadratique de tokens.
   </p>
 
   <div class="cb-presets" role="group" aria-label="Scénarios préréglés">
     <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
       <span class="cb-preset-title">Long chat sans limite (623 tours)</span>
-      <span class="cb-preset-sub">Monolithe 153,1M · ratio E/S 408:1 · référence mesurée</span>
+      <span class="cb-preset-sub">153,1 millions de jetons en entrée · 408 par jeton en sortie</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
       <span class="cb-preset-title">11 sous-agents phares en parallèle</span>
@@ -42,7 +42,7 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
       <span class="cb-preset-sub">Appels consultant sans outil vs relecture de boucle sur dépôt</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
-      <span class="cb-preset-title">Réinitialisation gardée + voie économique</span>
+      <span class="cb-preset-title">Redémarrage et modèle moins cher</span>
       <span class="cb-preset-sub">Point de reprise 120t / 6M · 75% délesté en masse</span>
     </button>
   </div>
@@ -173,7 +173,7 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
 
     <div class="cb-ctrl">
       <div class="cb-ctrl-top">
-        <label class="cb-ctrl-label" for="cb-in-offload">Délestage voie économique</label>
+        <label class="cb-ctrl-label" for="cb-in-offload">Part confiée au modèle moins cher</label>
         <span class="cb-ctrl-val" id="cb-val-offload">0% bulk</span>
       </div>
       <input class="cb-range" id="cb-in-offload" type="range" min="0" max="85" step="5" value="0">
@@ -269,7 +269,9 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
 
 </div>
 
-<noscript>
+Le scénario avec modèle moins cher commence avec 12 000 jetons. Sans redémarrage ni modèle moins cher, la même tâche coûte **143,1 millions** de jetons équivalents. Le scénario à **153,1 millions** démarre avec une consigne plus longue et trois serveurs d’outils. Les économies sont calculées avant arrondi.
+
+<noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Tableau de calibration statique (JavaScript désactivé)</p>
 <p>Le simulateur SVG interactif nécessite JavaScript, mais les cinq préréglages et leurs résultats calibrés exacts sont résumés ci-dessous.</p>
@@ -281,7 +283,7 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
 | **11 sous-agents phares en parallèle** | 11 forks phares par héritage, 46 tours/fork, 2 serveurs MCP, rafale de 70 min | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` transforme l'essaimage en multiplicateur 11&times; ; une voie séparée garde la même rafale sous 35% |
 | **Jauge de quota en retard (15 min)** | 9 forks phares, 50 tours/fork, 3 serveurs MCP, jauge retardée de 15 min (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Franchit l'arrêt strict à 90% à la 19e min pendant que la jauge retardée de 15 min affiche encore 25,4% |
 | **Brief synthétisé vs boucle d'outils en direct** | 160 tours, 2 appels consultant isolés sans outil (10k chacun) + exécution locale économique vs boucle live | `0.4M` vs `13.4M` | `140 : 1` (A) | `0.7%` vs `22.3%` hebdo | Isoler le jugement dans des appels sur brief évite la relecture MCP/historique (~30&times; plus sobre après le croisement initial) |
-| **Réinitialisation gardée + voie économique** | 623 tours, base sobre 12k, 0 MCP inactif, garde `120t / 6M` + 75% délesté en voie économique | `10.8M` éq. | `29 : 1` | `18.0%` hebdo | **Réduction de 92,4%** (~13,2&times; plus sobre) tout en gardant l'effort de raisonnement à `max` |
+| **Redémarrage et modèle moins cher** | 623 tours, base sobre 12k, 0 MCP inactif, garde `120t / 6M` + 75% délesté en voie économique | `10.8M` éq. | `29 : 1` | `18.0%` hebdo | **92,4 % d’économie** par rapport aux 143,1 millions pour la même tâche (13,2 fois le coût) |
 </noscript>
 
 
@@ -317,6 +319,6 @@ F_k = C_k * (1 - c) * M * ((1 - u) + 0.12 * u)
 
 ## Pour aller plus loin
 
-- [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) : les mesures brutes derrière le monolithe à 153,1M, l'emballement à 11 forks et les 20% de surcharge de schémas MCP.
+- [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) : les mesures brutes derrière la conversation à 153,1 millions de jetons, l'emballement à 11 forks et les 20% de surcharge de schémas MCP.
 - [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md) : routage de calcul à quatre voies et règles de mise en pause à 90% de fenêtre glissante.
 - [ProjectState](../workflows/projectstate.md) : `STATE.yaml` en fichiers simples et relais par hooks côté hôte qui survivent aux réinitialisations de session.

@@ -31,22 +31,29 @@ Je hebt nodig:
 
 ## 1. Installeer Git, SSH en `tmux` op je host
 
-### Debian / Ubuntu / WSL
+### Windows met Ubuntu in WSL 2
+
+Gebruik voor SSH (Secure Shell, een terminal op afstand), Tailscale en `tmux` dezelfde Ubuntu-installatie in het Windows-subsysteem voor Linux (WSL). Controleer in PowerShell met `wsl -l -v` of bij Ubuntu versie 2 staat. Voer in Ubuntu `ps -p 1 -o comm=` uit. Staat er `systemd`? Ga dan verder.
+
+Volg anders [de uitleg van Microsoft over systemd](https://learn.microsoft.com/en-us/windows/wsl/systemd) `[EN]`. Open in Ubuntu `sudo nano /etc/wsl.conf` en zet `systemd=true` onder `[boot]`. Sla je werk in alle WSL-sessies op en voer in PowerShell `wsl --shutdown` uit. Open Ubuntu opnieuw en herhaal de controle. Laat Ubuntu open en zorg dat je computer wakker blijft tijdens de test met je gsm.
+
+### Debian / Ubuntu / WSL 2
 
 ```bash
 sudo apt update
 sudo apt install -y git openssh-server curl tmux
-sudo systemctl enable --now ssh || true
+sudo systemctl enable --now ssh
+systemctl is-active ssh
 ```
 
-!!! tip "WSL zonder systemd"
-    Is `systemctl` niet beschikbaar in je WSL-omgeving, start SSH dan met `sudo service ssh start`.
+Ga pas verder als het laatste commando `active` toont. Op Fedora en Arch heet de dienst `sshd`.
 
 ### Fedora
 
 ```bash
 sudo dnf install -y git openssh-server curl tmux
 sudo systemctl enable --now sshd
+systemctl is-active sshd
 ```
 
 ### Arch Linux
@@ -54,46 +61,33 @@ sudo systemctl enable --now sshd
 ```bash
 sudo pacman -S --needed git openssh curl tmux
 sudo systemctl enable --now sshd
+systemctl is-active sshd
 ```
 
 ### macOS
 
-```bash
-xcode-select --install
-brew install tmux
-```
-
-Schakel daarna **Remote Login** in via Systeeminstellingen als je SSH-toegang wil.
+Voer `xcode-select --install` uit en voltooi de installatie. Installeer [Homebrew](https://brew.sh/) `[EN]` en voer daarna `brew install tmux` uit. Zet in Systeeminstellingen **Extern inloggen** aan voor je account om vanaf je gsm te verbinden.
 
 ## 2. Installeer Tailscale
 
-### Linux
+### Linux / WSL 2
+
+Voer op Windows deze opdrachten **in Ubuntu** uit. Laat Tailscale op Windows zelf uitgeschakeld. Twee actieve clients kunnen de verbinding verstoren. Zie [Tailscale in WSL 2](https://tailscale.com/docs/install/windows/wsl2) `[EN]`.
 
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
+sudo systemctl enable --now tailscaled
 sudo tailscale up
+tailscale status
+tailscale ip -4
+whoami
 ```
+
+Meld je aan zodra dat gevraagd wordt. Noteer de laatste twee resultaten voor stap 5 en 6. Gebruik in WSL 2 het adres en de gebruikersnaam van Ubuntu.
 
 ### macOS
 
-Installeer de Tailscale-app via de Mac App Store of via Homebrew (`brew install --cask tailscale`), open de app en meld je aan.
-
-### Windows / WSL
-
-Installeer Tailscale voor Windows via [tailscale.com/download](https://tailscale.com/download) (aanbevolen, zodat zowel Windows als WSL via hetzelfde tailnet werken), of draai het Linux-script hierboven binnen WSL2 (Windows Subsystem for Linux 2) als `systemd` actief is.
-
-Controleer de verbinding en noteer je `100.x.y.z`-adres:
-
-```bash
-tailscale status
-tailscale ip -4
-```
-
-Optioneel kan je Tailscale SSH inschakelen op Linux als je tailnet-beleid dat toelaat:
-
-```bash
-sudo tailscale up --ssh
-```
+Installeer [Tailscale](https://tailscale.com/download) `[EN]`, open de app en meld je aan. Noteer het Tailscale-adres van de Mac (`100.x.y.z`) in de app. Voer in Terminal `whoami` uit voor de gebruikersnaam.
 
 ## 3. Start een blijvende `tmux`-werkruimte
 
@@ -133,29 +127,24 @@ opencode
 
 ## 5. Stel Termux in op Android
 
-Installeer:
-
-- Tailscale via Google Play of de downloadpagina van Tailscale.
-- Termux via **F-Droid** (de Play Store-versie is sterk verouderd).
-
-Open Termux en installeer SSH, Git en Nano:
+Verbind de Tailscale-app op Android met **hetzelfde account als in stap 2**. Controleer of je computer online is. Installeer [Termux](https://f-droid.org/packages/com.termux/) `[EN]` en voer daarin deze opdrachten uit.
 
 ```bash
 pkg update && pkg upgrade -y
 pkg install -y openssh git nano
 ```
 
-Test SSH naar je host met je eigen Linux/macOS-gebruikersnaam en Tailscale-IP (of de **MagicDNS**-naam van je toestel, Tailscales ingebouwde toestel-DNS; vervang `studybox` door jouw toestelnaam):
+Vervang `alex` en `100.x.y.z` door de gebruikersnaam en het adres uit stap 2. Vereist je computer een sleutel? [Stel eerst je SSH-sleutel in](../guides/termux.md).
 
 ```bash
-ssh gebruikersnaam@studybox     # vervang studybox door jouw MagicDNS-naam
-# of
-ssh gebruikersnaam@100.x.y.z    # vervang door jouw Tailscale-IP uit stap 2
+ssh alex@100.x.y.z
 ```
+
+Controleer na het aanmelden met `whoami` de gebruikersnaam. **Typ `exit` om terug te keren naar Termux** voor je de instellingen van je gsm aanpast.
 
 ## 6. Maak een stabiele mobiele SSH-config
 
-Maak `~/.ssh/config` aan in Termux met keepalives zodat een netwerkwissel je sessie niet bevriest:
+Open in Termux de SSH-instellingen. Voeg het blok hieronder toe en vervang dezelfde twee waarden als in stap 5. Sla op en sluit Nano.
 
 ```bash
 mkdir -p ~/.ssh
@@ -164,27 +153,31 @@ nano ~/.ssh/config
 
 ```sshconfig
 Host studybox
-  HostName studybox
-  User jouw-linux-gebruiker
+  HostName 100.x.y.z
+  User alex
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
 
-Zet de rechten strak en verbind:
-
 ```bash
 chmod 700 ~/.ssh && chmod 600 ~/.ssh/config
-ssh studybox
 ```
 
 ## 7. Open je `tmux`-sessie vanaf je gsm
 
+Verbind vanuit Termux via je nieuwe snelkoppeling.
+
 ```bash
 ssh studybox
+```
+
+Voer na het aanmelden op de computer dit commando uit.
+
+```bash
 tmux attach -t werk
 ```
 
-Je ziet nu exact dezelfde sessie als op je laptop. Druk op `Ctrl+B` en daarna `d` om netjes los te koppelen.
+Druk op `Ctrl+B` en daarna op `d` om los te koppelen. Typ `exit` om de verbinding te sluiten.
 
 !!! tip "Gebruik je gsm enkel voor korte checks"
     Ideaal om te zien of een agent klaar is, `git status` te lezen of één kleine vervolgstap goed te keuren. Grote diffs, merges en beveiligingsbeslissingen horen op een laptop.
@@ -223,7 +216,7 @@ Toon aan dat je een taak met een coding agent veilig kan starten, controleren en
 
 1. Screenshot of log van een `tmux`-sessie met je agent en een aparte shell naast elkaar.
 2. Uitvoer van `git status --short` en `git diff --stat` die aantoont dat enkel de afgesproken bestanden gewijzigd zijn.
-3. Bijgewerkte `STATE.yaml` met de afgeronde stap en volgende actie.
+3. Toon voor ProjectState de afgeronde taak en de volgende stap in `STATE.yaml`. Toon voor StudyState de bijgewerkte vaardigheid in `state/SKILL_MAP.yaml` en de volgende herhaling in `reviews/REVIEW_STATE.yaml`.
 4. Eén concreet bewijsbestand in `evidence/` (exact gedraaid commando + echte uitvoer).
 5. Kort antwoord: wat is de bron van waarheid in je repository?
 6. Kort antwoord: waarom is "de agent zei dat het gelukt is" geen geldig bewijs?

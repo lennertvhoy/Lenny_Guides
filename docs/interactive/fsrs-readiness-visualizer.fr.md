@@ -318,7 +318,7 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
 </div>
 
 
-<noscript>
+<noscript markdown="1">
 <div class="admonition note">
 <p class="admonition-title">JavaScript désactivé : exemple statique calculé FSRS-5</p>
 <p>La courbe interactive nécessite JavaScript, mais les résultats exacts calculés par <code>StudyState_Template/scripts/review_state.py</code> (à 90% de rétention cible, plafond à 30 jours) figurent ci-dessous :</p>

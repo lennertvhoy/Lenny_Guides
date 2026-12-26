@@ -9,6 +9,8 @@ translation_key: labs-and-demos
 
 Vier interactieve browsertools om concrete praktijkvragen live te testen. Ze draaien volledig lokaal in je browser, zonder backend en zonder tracking. De drie ingebouwde labpagina's hebben volledige Nederlandstalige uitleg (de externe 3D-muisbenchmark is Engelstalig); op de [Engelstalige overzichtspagina](https://lennertvhoy.github.io/Lenny_Guides/interactive/) `[EN]` vind je ook een korte Engelstalige audiogids bij alle vier de labs.
 
+**Bij de Engelstalige audiogids.** Het geheugenlabo vergelijkt schema’s met evenveel herhalingen. Het meet geen studie-uren. De curve schat de kans dat je op een bepaalde dag het antwoord nog weet. Hoe goed je de leerstof beheerst, wordt apart beoordeeld op basis van je prestaties.
+
 ---
 
 <div class="almanac-lab-grid">

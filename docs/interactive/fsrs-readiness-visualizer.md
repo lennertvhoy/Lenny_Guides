@@ -318,7 +318,7 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
 </div>
 
 
-<noscript>
+<noscript markdown="1">
 <div class="admonition note">
 <p class="admonition-title">JavaScript disabled: static FSRS-5 worked example</p>
 <p>The interactive curve requires JavaScript, but the exact outputs computed by <code>StudyState_Template/scripts/review_state.py</code> (at 90% desired retention, 30-day cap) are shown below:</p>

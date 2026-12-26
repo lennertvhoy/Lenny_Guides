@@ -7,6 +7,8 @@ description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV R
 
 Deux lignes ont le même identifiant. La première disparaît à l’export. Quel test le détecterait ? Choisissez **IC verte naïve** (intégration continue), puis cochez le contrôle **n° 7** des identifiants en double.
 
+Le test de base compte les lignes, mais reçoit uniquement `1,ok`. Avec `(7,a), (7,b)`, le comptage détecterait la ligne manquante dans la version M7. Le contrôle n° 7 vérifie aussi que les deux valeurs restent dans le bon ordre.
+
 Le score indique combien des huit erreurs introduites dans un export de valeurs séparées par des virgules (CSV) vos tests détectent. Chaque version défectueuse est un *mutant*. Un test valide qui détecte l’erreur élimine le mutant. Sinon, le mutant survit.
 
 Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
@@ -129,7 +131,7 @@ Chaque assertion s'exécute d'abord sur **les deux références valides**. Toute
 
 </div>
 
-<noscript>
+<noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Matrice de référence statique (JavaScript désactivé)</p>
 <p>Chaque mutant ci-dessous passe un test naïf d'en-tête <code>id,value</code> et de nombre de lignes tout en échouant sur son assertion sémantique ciblée. L'assertion #10 (octets exacts) rejette la Référence B valide et est exclue comme faux positif fragile.</p>

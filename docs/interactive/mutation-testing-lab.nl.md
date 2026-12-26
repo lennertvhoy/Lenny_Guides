@@ -8,6 +8,8 @@ lang: nl
 
 Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt de eerste rij. Welke test merkt dat op? Kies **Naïeve groene CI** (continue integratie) en vink daarna controle **#7** voor dubbele nummers aan.
 
+De basistest telt de rijen, maar krijgt alleen `1,ok` als invoer. Met `(7,a), (7,b)` zou hij de ontbrekende rij in versie M7 wél opmerken. Controle #7 kijkt ook na of beide waarden in de juiste volgorde staan.
+
 De score geeft aan hoeveel van de acht ingebouwde fouten je vindt in een programma dat gegevens uitvoert met komma’s als scheidingsteken (CSV). Elke versie met één fout heet een *mutant*. Als een geldige test de fout vindt, is de mutant uitgeschakeld. Anders overleeft hij.
 
 Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
@@ -130,7 +132,7 @@ Elke assertion draait eerst tegen **beide geldige referenties**. Elke check die 
 
 </div>
 
-<noscript>
+<noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Statische referentiematrix (JavaScript uitgeschakeld)</p>
 <p>Elke mutant hieronder slaagt voor een naïeve controle op de kopregel <code>id,value</code> en het aantal rijen, terwijl hij faalt op de gerichte semantische assertion. Assertion #10 (Exacte bytes) keurt de geldige Referentie B af en wordt uitgesloten als bros fout-positief.</p>

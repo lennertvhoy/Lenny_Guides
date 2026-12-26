@@ -22,17 +22,17 @@ Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven ech
     <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Scenario: Lange onbegrensde chat (623 beurten)</span>
   </div>
   <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
-    <strong>Probeer dit eerst:</strong> Klik op <strong>Bewaakte reset + goedkope verwerkingslaag</strong> of zet Checkpoint-cadans op <strong>120 beurten / 6M-limiet</strong> om het kwadratische tokenverbruik te zien instorten.
+    <strong>Probeer dit eerst:</strong> Klik op <strong>Herstarten en een goedkoper model inschakelen</strong> of zet Checkpoint-cadans op <strong>120 beurten / 6M-limiet</strong> om het kwadratische tokenverbruik te zien instorten.
   </p>
 
   <div class="cb-presets" role="group" aria-label="Scenariovoorbeelden">
     <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
       <span class="cb-preset-title">Lange onbegrensde chat (623 beurten)</span>
-      <span class="cb-preset-sub">153,1M monoliet · 408:1 I/O · gemeten basislijn</span>
+      <span class="cb-preset-sub">153,1 miljoen invoertokens · 408 per uitvoertoken</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11 parallelle topmodel-subagents</span>
-      <span class="cb-preset-sub">11 overervende forks · 11% → 89% 5u-venster in 70m</span>
+      <span class="cb-preset-title">11 agents met hetzelfde model</span>
+      <span class="cb-preset-sub">Van 11% naar 89% van het vijfuurquotum in 70 minuten</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
       <span class="cb-preset-title">Vertraagde quotameter (15m vertraging)</span>
@@ -43,7 +43,7 @@ Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven ech
       <span class="cb-preset-sub">Toolloze consultant-calls vs. repo-tool-lus herhalen</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
-      <span class="cb-preset-title">Bewaakte reset + goedkope verwerkingslaag</span>
+      <span class="cb-preset-title">Herstarten en een goedkoper model inschakelen</span>
       <span class="cb-preset-sub">120b / 6M checkpoint · 75% bulkwerk uitbesteed</span>
     </button>
   </div>
@@ -67,7 +67,7 @@ Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven ech
     <div class="cb-kpi" id="cb-kpi-mult" data-tone="danger">
       <span class="cb-kpi-label">Besparing vs. basislijn</span>
       <span class="cb-kpi-val" id="cb-kpi-mult-val">&mdash;</span>
-      <span class="cb-kpi-sub" id="cb-kpi-mult-sub">onbegrensde monoliet-basislijn</span>
+      <span class="cb-kpi-sub" id="cb-kpi-mult-sub">lange chat zonder herstart</span>
     </div>
   </div>
 
@@ -270,7 +270,9 @@ Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven ech
 
 </div>
 
-<noscript>
+Het scenario met een goedkoper model begint met 12.000 tokens. Zonder herstarts of goedkoper model kost dezelfde taak **143,1 miljoen** equivalente tokens. De lange chat van **153,1 miljoen** begint met een langere opdracht en drie gekoppelde servers. De besparing is berekend vóór afronding.
+
+<noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Statische kalibratietabel (JavaScript uitgeschakeld)</p>
 <p>De interactieve SVG-simulator vereist JavaScript, maar alle vijf scenario's en hun exact gekalibreerde uitkomsten staan hieronder samengevat.</p>
@@ -279,10 +281,10 @@ Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven ech
 | Scenario | Vorm van werklast | Verbruik verse invoer | I/O-verhouding | Quotagevolg | Structurele les |
 |---|---|---:|---:|---:|---|
 | **Lange onbegrensde chat (623 beurten)** | 623 beurten, 14,5k basis + 3 MCP (+13,5k), 0,70k/beurt groei, geen checkpoints | `153.1M` | `408 : 1` | `2.55x weeklimiet (255.1%)` | Kwadratisch herverzenden overheerst; redeneren verlagen van `max → high` bespaart slechts ~8% |
-| **11 parallelle topmodel-subagents** | 11 overervende frontier-forks, 46 beurten/fork, 2 MCP-servers, piek van 70 min | `18.7M` | `61 : 1` | `11% → 89.0%` 5u | `inherit` maakt van opschaling een factor 11&times;; gesplitste verwerking houdt die piek onder 35% |
+| **11 agents met hetzelfde model** | 11 agents met hetzelfde model, elk 46 beurten, 2 MCP-servers, piek van 70 min | `18.7M` | `61 : 1` | `11% → 89.0%` 5u | `inherit` maakt van opschaling een factor 11&times;; gesplitste verwerking houdt die piek onder 35% |
 | **Vertraagde quotameter (15m vertraging)** | 9 frontier-forks, 50 beurten/fork, 3 MCP-servers, 15m vertraagde meter (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5u | Overschrijdt de harde stopgrens van 90% na 19m terwijl de meter nog 25,4% toont |
 | **Voorbereide samenvatting vs. live tool-lus** | 160 beurten, 2 geïsoleerde toolloze consultant-calls (elk 10k) + goedkope lokale uitvoering vs. live repo-lus | `0.4M` vs `13.4M` | `140 : 1` (A) | `0.7%` vs `22.3%` wk | Oordeelsvorming isoleren in losse samenvattings-calls vermijdt MCP- en geschiedenisherhaling (~30&times; zuiniger na het vroege omslagpunt) |
-| **Bewaakte reset + goedkope verwerkingslaag** | 623 beurten, slanke 12k basis, 0 ongebruikte MCP, `120t / 6M`-limiet + 75% goedkope laag | `10.8M` eq. | `29 : 1` | `18.0%` per week | **92,4% minder verbruik** (~13,2&times; zuiniger) met redeneer-inspanning nog steeds op `max` |
+| **Herstarten en een goedkoper model inschakelen** | 623 beurten, slanke 12k basis, 0 ongebruikte MCP, `120t / 6M`-limiet + 75% goedkope laag | `10.8M` eq. | `29 : 1` | `18.0%` per week | **92,4% bespaard** tegenover 143,1 miljoen voor dezelfde taak (13,2&times; het verbruik) |
 </noscript>
 
 
@@ -318,6 +320,6 @@ F_k = C_k * (1 - c) * M * ((1 - u) + 0.12 * u)
 
 ## Verder lezen
 
-- [Zeven echte faalpatronen bij AI-agents](../prompts/agent-failure-modes.md): ruwe metingen achter de 153,1M-monoliet, het verbruik van 11 forks en 20% MCP-schemaballast.
+- [Zeven echte faalpatronen bij AI-agents](../prompts/agent-failure-modes.md): ruwe metingen achter de chat met 153,1 miljoen invoertokens, het verbruik van 11 agents en de extra kosten van gekoppelde tools.
 - [Lokale AI versus frontier-cloudroutering](../local-ai/local-vs-cloud-routing.md): rekenroutering in vier lagen en 90%-stopregels voor verschuivende vensters.
 - [ProjectState](../workflows/projectstate.md): `STATE.yaml` in platte bestanden en host-hook-overdrachten die sessie-resets overleven.

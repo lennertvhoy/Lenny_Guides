@@ -9,6 +9,8 @@ translation_key: labs-and-demos
 
 Quatre outils interactifs dans le navigateur conçus pour tester des compromis d'ingénierie concrets. Tous quatre s'exécutent localement dans votre navigateur, sans serveur et sans pistage.
 
+**Précision sur l’audio.** Le laboratoire compare des calendriers à nombre de révisions égal. Il ne mesure pas les heures d’étude. La courbe estime la probabilité de retrouver une réponse un jour donné. Le niveau de préparation dépend d’une évaluation distincte du travail réalisé.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/labs-overview.mp3"
   data-key="lg-labs-overview"

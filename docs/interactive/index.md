@@ -9,6 +9,8 @@ translation_key: labs-and-demos
 
 Four interactive browser tools built to test concrete engineering trade-offs. All four run locally in your browser with no backend and no tracking.
 
+**Audio correction.** The memory lab compares schedules with the same number of reviews. It does not measure hours studied. Predicted recall is the chance of remembering an answer on a given day. Readiness is a separate rating based on graded work.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/labs-overview.mp3"
   data-key="lg-labs-overview"
