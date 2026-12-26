@@ -5,7 +5,11 @@ description: Interactive browser mutation-testing lab with 2 valid RFC-4180 CSV 
 
 # Interactive Lab: Would Your Tests Catch This?
 
-A green CI badge only proves your code passed the assertions you remembered to write. This browser lab tests your test suite itself against **two valid RFC-4180 CSV exporters** and **eight pre-injected single-defect mutants** (copies of Reference A with one deliberate bug each). A mutant is **killed** when a valid assertion fails on it, and **survived** when it slips past your suite unnoticed.
+Two rows have the same identifier. Your export silently drops the first one. Which test would catch that? Start with **Naive Green CI** (continuous integration), then select check **#7** for duplicate identifiers.
+
+The score counts how many of eight deliberate bugs your tests detect in an exporter for comma-separated values (CSV). Each faulty copy is a *mutant*. A test *kills* it by detecting the bug. A mutant *survives* if no valid test detects it.
+
+Runs in your browser with JavaScript. No account or installation needed.
 
 **Exporter contract:** UTF-8, comma delimiter, `id,value` header, CRLF (`\r\n`) record terminators, strict string preservation (including decomposed Unicode **NFD** forms such as `e` + combining accent `\u0301` for `é`), and duplicate IDs permitted in input order.
 

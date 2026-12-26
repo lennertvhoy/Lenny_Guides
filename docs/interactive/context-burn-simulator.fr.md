@@ -5,7 +5,11 @@ description: Simulateur interactif comparant la consommation de tokens d'un chat
 
 # Laboratoire interactif : Simulateur de consommation de contexte et de pièges de quota
 
-Chaque tour d'un long chat de codage renvoie l'intégralité de l'historique de conversation, si bien que la consommation de tokens augmente de manière quadratique plutôt que linéaire. Choisissez un préréglage ou faites glisser les curseurs ci-dessous pour comparer des sessions sans limite à des réinitialisations périodiques vers des fichiers simples (`STATE.yaml` + `HANDOFF.md`), le délestage vers des voies économiques et le coût API estimé au token.
+Combien coûte une question de plus dans un long échange ? Un jeton est un fragment de texte traité par le modèle. Si chaque tour ajoute le même nombre de jetons et renvoie tout l’historique, le volume total de texte envoyé croît approximativement comme le carré du nombre de tours.
+
+Choisissez un scénario, modifiez le nombre de tours et comparez le coût estimé avec celui d’une nouvelle conversation qui commence par un bref résumé. Le calcul du quota repose sur un seul abonnement. La mise en cache, la réduction de l’historique et les tarifs du fournisseur peuvent modifier le résultat.
+
+Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
 
 Pour les autopsies d'incidents et les règles de routage derrière ces chiffres, consultez [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) et [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md).
 

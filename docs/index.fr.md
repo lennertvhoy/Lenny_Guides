@@ -7,7 +7,9 @@ translation_key: home-index
 
 # Lenny Guides
 
-Ni enthousiasme aveugle ni refus en bloc : des workflows pratiques en fichiers simples, des exercices de classe, des configurations Linux, des laboratoires dans le navigateur et des contrôles de panne qui gardent le jugement humain aux commandes pendant que l'IA accomplit un vrai travail. Tout ici repose sur de simples fichiers Markdown et YAML que vous pouvez lire, tester et adapter sur votre propre machine.
+Tous les tests passent. Pourtant, un client ouvre le fichier exporté et constate qu’il manque une ligne. Quel test aurait détecté cette erreur ? [Essayez huit bugs dans le navigateur](interactive/mutation-testing-lab.md) ou [cherchez votre symptôme](diagnostics/index.md).
+
+Pour les développeurs, les enseignants et les étudiants. Un navigateur récent avec JavaScript suffit pour les exercices en ligne, sans compte. Chaque guide précise les prérequis de l’installation.
 
 <div class="almanac-hub-strip">
   <span>Fait partie de <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Code source sur GitHub</a> <code>[EN]</code></span>
@@ -38,24 +40,43 @@ Ni enthousiasme aveugle ni refus en bloc : des workflows pratiques en fichiers s
   <p>À retenir : ne croyez aucune règle sur parole. Choisissez une habitude sur laquelle vous comptez aujourd'hui, mettez-la à l'épreuve d'un vrai cas de panne ou d'un laboratoire du navigateur, et ne gardez que ce qui résiste.</p>
 </details>
 
-## Guides autonomes à la une
+## Choisissez votre question
 
-- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` :** Manuel pratique en 10 chapitres avec 38 modèles de prompts sélectionnés (avec PDF imprimable et visite guidée audio) sur le pilotage des agents de codage par fichiers simples, vérificateurs indépendants et limites de quota réelles.
-- **[Délégation consciente](essays/conscious-delegation.md) et [Boîte à outils IA pour la classe](teaching/classroom-ai-toolkit.md) :** Le pilier consacré au jugement humain et à l'enseignement, avec le test de la carte en 5 questions, le contrôle de la dette cognitive (livrer du travail fluide que vous ne savez plus expliquer ni déboguer vous-même), les vraies limites face à la bureaucratie factice, 7 exercices en classe, 4 contrôles oraux et 3 modèles de politique IA.
-- **[Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` :** Retour d'expérience étape par étape sur l'exécution d'un agent autonome local sur un GPU grand public avec tout le trafic sortant routé strictement via Tor.
+**Pourquoi les tests sont-ils passés ?**
 
----
+[Repérer un angle mort commun](prompts/correlated-verifier-problem.md) · [Sept incidents mesurés](prompts/agent-failure-modes.md) · [Guide de supervision des agents de programmation](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
 
-## Commencer par votre problème
+**Que puis-je déléguer ?**
 
-Choisissez la section correspondant à ce qui a cassé ou à ce que vous souhaitez mettre en place :
+[Vérifier la configuration d’un routeur](essays/conscious-delegation.md) · [Définir les autorisations](safety/boundaries.md) · [Protéger les secrets lors d’un export](safety/secret-hygiene-and-exports.md) · [Éviter les doubles envois](safety/data-isolation-and-crash-safe-outbox.md)
 
-- **Quelque chose vient de casser et vous voulez la première vérification :** Ouvrez **[Diagnostiquer un problème](diagnostics/index.md)** pour relier directement 19 pannes courantes à leur première vérification déterministe.
-- **Un agent consomme trop de quota, ignore des règles ou valide des tests faibles :** Lisez [Sept modes de défaillance réels des agents IA](prompts/agent-failure-modes.md) et [Le problème du vérificateur corrélé](prompts/correlated-verifier-problem.md), puis utilisez [Modèles de prompts prêts à copier](prompts/prompt-patterns.md) et [Techniques de prompting sur le terrain](prompts/field-prompting-techniques.md).
-- **Vous voulez que les agents conservent l'état d'un projet ou d'une étude dans des fichiers simples :** Choisissez [ProjectState](workflows/projectstate.md) pour les projets logiciels, [StudyState](workflows/studystate.md) pour **FSRS-5** (Free Spaced Repetition Scheduler, un modèle open source de répétition espacée), [Orchestration par vagues](workflows/wave-orchestration.md) pour les lots de travailleurs en parallèle, [Fusions parallèles sûres et quarantaine](workflows/parallel-git-merges-and-quarantine.md) pour les fusions Git en magasin d'objets et les quarantaines de nettoyage de 14 jours, [Planification de file d'attente et santé anti-blocage](workflows/queue-scheduling-and-anti-stall.md) pour des métriques de file honnêtes et le routage par tranche de quota, [Compétences réutilisables](workflows/reusable-skills.md) pour les workflows CLI partagés, [Notation pondérée par dimension](workflows/weighted-dimension-grading.md) pour prioriser les écarts de qualité entre plusieurs dépôts, ou [Modèles de départ et listes de vérification](workflows/templates-and-checklists.md).
-- **Vous avez besoin de règles claires sur quoi déléguer, comment fonctionnent les modèles et quoi verrouiller :** Lisez [Délégation consciente](essays/conscious-delegation.md), [Des tortues jusqu'au silicium](essays/turtles-to-silicon.md) (suivre un prompt jusqu'à la bande passante mémoire du GPU et aux portes logiques), [Limites de sécurité](safety/boundaries.md), [Hygiène des secrets et exports](safety/secret-hygiene-and-exports.md), [Isolation des données et boîtes d'envoi tolérantes aux pannes](safety/data-isolation-and-crash-safe-outbox.md) (domaines de confiance séparés, triage entrant sans outil et files sortantes sans doublon), et [Bureau Hyprland sans affichage pour agents GUI](safety/headless-agent-desktop.md) (utilisant Hyprland, un gestionnaire de fenêtres Wayland).
-- **Vous réglez Linux, des VPN, la synthèse vocale locale (TTS) sur GPU ou des serveurs MCP (Model Context Protocol) :** Commencez par [Routage local contre cloud](local-ai/local-vs-cloud-routing.md), [TTS local sous ROCm et VRAM](local-ai/rocm-local-tts-and-vram.md) (pile de calcul GPU open source d'AMD et limites de mémoire vidéo), [Serveurs MCP sans dépendance](local-ai/building-zero-dep-mcp-servers.md), [Mémoire SQLite partagée et MCP de brief de session](local-ai/shared-sqlite-memory-mcp.md) (un serveur mémoire local SQLite plein texte partagé entre CLI de codage), [Mullvad VPN et Tailscale](linux/mullvad-and-tailscale.md), [Sauvegardes et survie du disque](linux/backups-and-disk-survival.md), ou [Cohabitation jeu et isolation par cgroups](linux/gaming-coexistence-and-x3d.md) (groupes de contrôle Linux pour limiter les ressources).
-- **Vous enseignez l'informatique ou cherchez une configuration propre pour les étudiants :** Commencez par [Boîte à outils IA pour la classe](teaching/classroom-ai-toolkit.md), [Travaux pratiques et listes de vérification](teaching/hands-on-labs-and-checklists.md), [Configuration étudiant](getting-started/student-setup.md), [Tailscale](guides/tailscale.md) et [Termux](guides/termux.md).
+**Comment démarrer une session ?**
+
+[Fichiers de départ](workflows/templates-and-checklists.md) · [Consignes initiales](prompts/prompt-patterns.md) · [Rectifier en cours de route](prompts/field-prompting-techniques.md) · [Réutiliser une procédure](workflows/reusable-skills.md)
+
+**Que faut-il conserver entre deux sessions ?**
+
+[Suivre les modifications du logiciel avec ProjectState](workflows/projectstate.md) · [Planifier les révisions avec StudyState](workflows/studystate.md) · [Que faire si une demande payante est interrompue ?](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`
+
+**Comment coordonner plusieurs agents ?**
+
+[Classer les priorités](workflows/weighted-dimension-grading.md) · [Répartir le travail](workflows/wave-orchestration.md) · [Repérer une file bloquée](workflows/queue-scheduling-and-anti-stall.md) · [Fusionner les modifications](workflows/parallel-git-merges-and-quarantine.md)
+
+**Comment fonctionne un modèle de langage ?**
+
+[Suivre une requête jusqu’à la puce](essays/turtles-to-silicon.md) · [Choisir entre calcul local et cloud](local-ai/local-vs-cloud-routing.md) · [Synthèse vocale sur carte graphique AMD](local-ai/rocm-local-tts-and-vram.md)
+
+**Comment relier un agent à des outils ?**
+
+[Créer un serveur d’outils en Python](local-ai/building-zero-dep-mcp-servers.md) · [Partager une base de données consultable](local-ai/shared-sqlite-memory-mcp.md) · [Isoler un bureau Linux](safety/headless-agent-desktop.md)
+
+**Comment faire cohabiter des services Linux ?**
+
+[Acheminer le trafic avec Mullvad et Tailscale](linux/mullvad-and-tailscale.md) · [Tester un agent sur le réseau anonyme Tor](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` · [Restaurer une sauvegarde](linux/backups-and-disk-survival.md) · [Limiter les tâches de fond](linux/gaming-coexistence-and-x3d.md)
+
+**Comment préparer un cours ?**
+
+[Évaluer un travail réalisé avec l’IA](teaching/classroom-ai-toolkit.md) · [Préparer des travaux pratiques](teaching/hands-on-labs-and-checklists.md) · [Préparer un poste de travail](getting-started/student-setup.md) · [Réseau privé avec Tailscale](guides/tailscale.md) · [Terminal Android avec Termux](guides/termux.md)
 
 ---
 
@@ -67,17 +88,17 @@ Quatre outils exécutables directement dans votre navigateur, sans serveur ni pi
   <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
     <span class="almanac-lab-kicker">Labo 01 · Tests par mutation</span>
     <span class="almanac-lab-title">Vos tests attraperaient-ils ceci ?</span>
-    <span class="almanac-lab-desc">Injectez 8 bogues réels dans un exportateur CSV, observez comment des tests faibles restent verts et repérez les assertions fragiles qui échouent sur une sortie valide.</span>
+    <span class="almanac-lab-desc">Vos tests repèrent-ils une ligne manquante sans rejeter un fichier valide ? Essayez dix contrôles sur deux versions correctes et huit versions défectueuses.</span>
   </a>
   <a class="almanac-lab-card" href="interactive/fsrs-readiness-visualizer/">
     <span class="almanac-lab-kicker">Labo 02 · Répétition espacée</span>
     <span class="almanac-lab-title">Visualiseur de préparation FSRS-5</span>
-    <span class="almanac-lab-desc">Comparez le bachotage à la révision espacée le jour de l'examen, examinez les courbes d'oubli FSRS-5 et avancez jusqu'à 365 jours.</span>
+    <span class="almanac-lab-desc">Modifiez la date de l’examen et comparez deux programmes de révision avec le modèle de mémoire Free Spaced Repetition Scheduler (FSRS-5).</span>
   </a>
   <a class="almanac-lab-card" href="interactive/context-burn-simulator/">
     <span class="almanac-lab-kicker">Labo 03 · Tokens et quotas</span>
     <span class="almanac-lab-title">Simulateur de consommation de contexte et de quotas</span>
-    <span class="almanac-lab-desc">Modélisez pourquoi les longs chats brûlent des tokens de façon quadratique, comparez le coût API aux quotas glissants et testez les réinitialisations à 120 tours.</span>
+    <span class="almanac-lab-desc">Comparez le coût d’un renvoi de tout l’historique avec celui d’une nouvelle discussion qui commence par un résumé.</span>
   </a>
   <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/">
     <span class="almanac-lab-kicker">Labo 04 · Banc de mesure 3D</span>

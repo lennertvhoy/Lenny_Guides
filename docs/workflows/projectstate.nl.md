@@ -7,7 +7,9 @@ translation_key: workflow-projectstate
 
 # ProjectState v6
 
-Een repo-first werkafspraak (je repository is de enige bron van waarheid) die codingagents over sessies heen verankerd houdt op één duidelijk doel, één actieve **slice** (een kleine, afgeronde deeloplevering) en één echte **kernflow** (het concrete commando of gebruikerstraject dat aantoont dat de oplevering werkt).
+Alle tests slagen. Kan een gebruiker ook een beschadigd bestand importeren? ProjectState bewaart het doel, de huidige deeltaak (de *slice*), de instructies voor de agent en de testresultaten in vier bestanden. De belangrijkste controle voert de import uit en telt hoeveel records er bewaard zijn.
+
+Voor ontwikkelaars die met AI-agents werken. De voorbeelden gebruiken Git, Python 3.11+ en Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
 ## Probleem
 
@@ -131,30 +133,44 @@ Clone eerst [ProjectState_Template](https://github.com/lennertvhoy/ProjectState_
 ```bash
 git clone https://github.com/lennertvhoy/ProjectState_Template.git
 cd ProjectState_Template
+project="$(dirname "$PWD")/your-project"
 
 # Nieuw project
-python3 scripts/init_template.py new --name "Your Project" --target /path/to/your-project
-
-# Bestaande repo opnemen zonder README.md te overschrijven
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project --dry-run
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
+python3 scripts/init_template.py new --name "Your Project" --target "$project"
 ```
 
-Installeer hooks, verifieer de kernflow naar een extern bewijsbestand, draai de check in een subshell (zodat je huidige map `ProjectState_Template` blijft) en leg je beslissing vast:
+Heb je al een project? Sla het commando `new` over en stel `project` in op het absolute pad naar je project. Bekijk de wijzigingen voor je ze toepast.
 
 ```bash
-python3 scripts/projectstate_hooks.py install --root /path/to/your-project --host all
-python3 scripts/projectstate_verify.py --root /path/to/your-project --receipt --run
-(cd /path/to/your-project && python3 scripts/projectstate_gate.py)
-python3 scripts/projectstate_decide.py /path/to/your-project accept "CLI-uitvoer geverifieerd op schone clone"
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project" --dry-run
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project"
+```
+
+Vul de velden in `PROJECT.md` en `STATE.yaml` in, vermeld het commando dat een gebruiker zou uitvoeren en maak een commit met de bestanden die je wilt testen. De externe controle gebruikt de laatste commit. De optionele hooks zijn bedoeld voor Claude Code en OpenCode.
+
+```bash
+python3 scripts/projectstate_hooks.py install --root "$project" --host all
+```
+
+```bash
+python3 scripts/projectstate_verify.py --root "$project" --receipt --run
+(cd "$project" && python3 scripts/projectstate_gate.py)
+```
+
+Bevestig alleen als het resultaat overeenkomt met wat je verwachtte.
+
+```bash
+python3 scripts/projectstate_decide.py "$project" accept "CLI-uitvoer geverifieerd op schone clone"
 ```
 
 Latere template-updates toepassen zonder aan je eigen `PROJECT.md`, `STATE.yaml` of `evidence/` te komen:
 
 ```bash
-python3 scripts/projectstate_update.py --target /path/to/your-project
-python3 scripts/projectstate_update.py --target /path/to/your-project --apply
+python3 scripts/projectstate_update.py --target "$project"
+python3 scripts/projectstate_update.py --target "$project" --apply
 ```
+
+Het sjabloon bevat nu [19 regels met vaste instructies](https://github.com/lennertvhoy/ProjectState_Template/blob/main/core/AGENTS.managed.md) `[EN]`. De controles in de code bleven behouden. Lees [waarom zichtbare tests fouten kunnen missen](../prompts/correlated-verifier-problem.md) voor je je eigen instructies inkort.
 
 ## Valkuilen en eerlijke grenzen
 

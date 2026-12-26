@@ -1,14 +1,14 @@
 ---
-title: Parallelle agentbatches en modelverdeling
-description: Draai multi-agent codingwerk in afgebakende specialistische golven met één schrijver per worktree, één centrale modelconfiguratie, echte quotastops en verificatie op alleen artefacten.
+title: Meerdere AI-agents laten samenwerken
+description: Laat AI-agents tegelijk aan code werken in aparte werkmappen en controleer het gezamenlijke resultaat.
 lang: nl
 ---
 
-# Parallelle agentbatches en modelverdeling
+# Meerdere AI-agents laten samenwerken
 
-Draai multi-agent codingwerk in afgebakende specialistische **golven** (gerichte groepen parallelle agents die tot een proper controlepunt draaien voor de volgende fase start) met één schrijver per worktree, één bronbestand voor modelconfiguraties, echte quotabegrenzers en onafhankelijke verificatie op alleen artefacten.
+Twee agents verbeteren elk een andere fout in hetzelfde bestand. Welke wijziging blijft behouden? Ik verdeel het werk in vier rondes. Elke agent die code schrijft, krijgt een eigen werkmap van Git (een *worktree*). Een andere agent controleert het samengevoegde resultaat.
 
-*Bereik: Voor ontwikkelaars die twee of meer CLI-codingagents coördineren op Linux, macOS of Windows/WSL (Windows Subsystem for Linux) met Git 2.38+; behandelt uitvoeringsvormen, geïsoleerde worktrees, quotabewuste rekenbanen en veilige samenvoeging van branches.*
+Voor ontwikkelaars die twee of meer AI-agents via de commandoregel aansturen. Gebruik Git 2.38+ op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
 ## Probleem
 
@@ -37,25 +37,25 @@ De meeste codingtaken hebben **geen** parallelle panes nodig. Een **`git worktre
 
 ## Wat in de praktijk werkt
 
-Behandel multi-agentuitvoering als een pipeline in vier fasen met strikte schrijfisolatie, smalle briefings en deterministische controles rond elke **LLM**-stap (large language model).
+Spreek per ronde af wie welke bestanden mag wijzigen. Geef elke agent een korte opdracht en controleer de uitvoer van het taalmodel (**LLM**, large language model) met een script.
 
 ```mermaid
 flowchart LR
-    q{"Quotacheck<br/>(< 60% / < 90% stop)"} -->|OK| scout["Golf 1: Verkennen<br/>(alleen-lezen, gedeelde checkout)"]
+    q{"Quotacheck<br/>(< 60% / < 90% stop)"} -->|OK| scout["1. Verkennen<br/>(alleen-lezen, gedeelde checkout)"]
     q -->|">= 90% venster"| hold["STOP nieuwe forks;<br/>rond af & schakel terug naar scripts"]
-    scout -->|"compacte bestandsbriefing"| build["Golf 2: Bouwen<br/>(gescheiden git worktrees,<br/>1 schrijver per checkout)"]
-    build --> polish["Golf 3: Afwerken<br/>(gerichte lint/opschoning,<br/>goedkope bulkbaan)"]
-    polish --> verify["Golf 4: Onafhankelijke verifier<br/>(alleen artefacten & diffs,<br/>hoge inzet)"]
+    scout -->|"compacte bestandsbriefing"| build["2. Bouwen<br/>(gescheiden git worktrees,<br/>1 schrijver per checkout)"]
+    build --> polish["3. Afwerken<br/>(gerichte lint/opschoning,<br/>eenvoudige taken bundelen)"]
+    polish --> verify["4. Onafhankelijke verifier<br/>(alleen artefacten & diffs,<br/>hoge inzet)"]
 ```
 
-### Het 4-fasen golfmodel
+### Vier rondes met elk een eigen taak { #het-4-fasen-golfmodel }
 
 1. **Verkennen (alleen-lezen):** Parallelle alleen-lezen onderzoekers mogen een checkout delen. Geef elke verkenner één smalle vraag en eis een geschreven rapportbestand in plaats van terminalpanes uit te lezen.
 2. **Bouwen (gescheiden schrijfbereik):** **Eén schrijver per checkout.** Parallelle code-schrijvers werken in aparte `git worktree`-checkouts en bezitten niet-overlappende bestandslijsten. Beperk gelijktijdige schrijvers (doorgaans 2 tot 4) en voeg negatieve grenzen toe (*"commit niet, push niet en raak geen bestanden buiten `<paden>` aan"*).
-3. **Afwerken (goedkope bulkbaan):** Mechanische hernoemingen, opmaak en schemacontroles draaien eerst als deterministische scripts, en daarna op een goedkope bulkworker met slanke toolschema's en gesloten stdin (`< /dev/null`).
+3. **Afwerken (eenvoudige taken bundelen):** Mechanische hernoemingen, opmaak en schemacontroles draaien eerst als deterministische scripts, en daarna op een goedkope bulkworker met slanke toolschema's en gesloten stdin (`< /dev/null`).
 4. **Onafhankelijke verifier (alleen artefacten):** Een aparte verifier inspecteert **alleen** de resulterende bestanden, `git diff` en ruwe testuitvoer, en vertrouwt nooit de samenvatting van de bouwer.
 
-### De 4-banen rekenladder
+### Vier manieren om rekentaken te verdelen { #de-4-banen-rekenladder }
 
 Dit sluit aan bij de vier rekenbanen in [Lokale vs. cloud-routing](../local-ai/local-vs-cloud-routing.md), gevolgd door een onafhankelijke verificatiefase voor wijzigingen door een LLM:
 
@@ -375,7 +375,7 @@ Start nog GEEN parallelle workers. Draai eerst een deterministisch voorcontroles
 - [Gewogen beoordeling op dimensies](weighted-dimension-grading.md): vijf-staps kwaliteitsscore gekoppeld aan Blueprint Forge-audits.
 - [Parallelle Git-merges en quarantaine](parallel-git-merges-and-quarantine.md): object-store merges (`merge-tree --write-tree`) en 14-dagenquarantaines.
 - [Wachtrijplanning en anti-stilstandmetrieken](queue-scheduling-and-anti-stall.md): achtergrondwachtrijen sturen per quotaband en stille stilstand vangen.
-- [Herbruikbare skills](reusable-skills.md): herhaalbare golfstappen verpakken.
-- [ProjectState v6](projectstate.md): beheerworkflow in platte bestanden die resultaatvolgorde over golven heen afdwingt.
+- [Herbruikbare skills](reusable-skills.md): herhaalbare taken per ronde vastleggen.
+- [ProjectState v6](projectstate.md): bewaar projectafspraken tussen twee rondes.
 - [Kopieerklare promptpatronen](../prompts/prompt-patterns.md) en [Zeven echte faalwijzen van AI-agents](../prompts/agent-failure-modes.md)
 - [Lokale vs. cloud-routing](../local-ai/local-vs-cloud-routing.md): delegatietabel met 6 rijen en modelbanen.

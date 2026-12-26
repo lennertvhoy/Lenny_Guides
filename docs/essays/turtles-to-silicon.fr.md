@@ -5,9 +5,9 @@ description: Un modèle mental en langage simple suivant un seul prompt depuis l
 
 # Des tortues jusqu'au silicium : de ChatGPT aux portes logiques
 
-La plupart des explications sur l'IA moderne commettent l'une de ces deux erreurs. Soit elles présentent la fenêtre de chat comme une personne qui réfléchit dans une boîte, soit elles attaquent avec du calcul matriciel et perdent quiconque voulait simplement un modèle mental opérationnel.
+Tapez « Fais plus court » dans une nouvelle conversation. Que faut-il raccourcir ? Au milieu d’un échange, ces trois mots peuvent suffire pour obtenir un résumé. D’où vient l’information manquante ?
 
-La règle ici est **l'intuition avant les formules**. Vous n'avez pas besoin de mémoriser les équations de rétropropagation pour cesser de traiter les modèles de langage comme de la magie, pas plus que vous n'avez besoin de concevoir un compilateur pour comprendre ce que fait un shell quand vous appuyez sur Entrée. Il suffit de soulever chaque couche juste assez pour voir ce qu'elle déplace, stocke et arbitre réellement.
+Suivons une requête de la fenêtre de discussion jusqu’aux transistors d’une puce, puis en sens inverse. Vous verrez pourquoi un échange qui s’allonge peut coûter plus cher, même si votre message reste très court. Aucune notion de calcul avancé n’est nécessaire.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"

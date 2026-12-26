@@ -5,7 +5,7 @@ description: Ready-to-use classroom exercises, oral checks, a 6-criterion gradin
 
 # Classroom AI Toolkit
 
-An educator playbook of ready-to-use exercises, oral assessments, a six-criterion rubric, peer-teaching structures, and three AI-use policy templates. Pick what fits your course; each component stands alone.
+A student hands in a perfect solution. Change one number and ask what breaks. Their prediction tells you which part they understand and where to start the next lesson. Pick one of seven exercises, try a short oral check or adapt the marking rubric. You can start with pen and paper.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3"

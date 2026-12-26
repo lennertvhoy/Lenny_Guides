@@ -9,9 +9,11 @@ translation_key: conscious-delegation
 
 > *I do not trust my AI agents. That is why they work while I sleep.*
 
-Most debates about AI split into two unhelpful camps. One treats language models as autonomous teammates you can hand a goal and walk away from. The other dismisses them on principle. Both miss the real engineering question.
+I asked for a router rule that would let two computers reach the management network. The agent’s rule matched 256 source addresses. The command looked right. To spot the error, I had to trace a packet from a third computer that should have been turned away.
 
-After four years of running coding agents, local runtimes, and technical labs, the practical rule is narrow: **delegation only holds when you maintain a working mental model of the task, enforce checks outside the model's prose, and move your own effort up one level.**
+That is my first question before handing work to an agent. **Can I name a case that must fail, and show how I would test it?**
+
+**Audio clarification.** The rule below covers half of the campus subnet. The wrong mask can change routing, but a timeout depends on the network setup.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/conscious-delegation.mp3"
@@ -45,15 +47,15 @@ After four years of running coding agents, local runtimes, and technical labs, t
 
 ## Why "Looks Right" Is Not Verification: The VLAN 50 Walkthrough
 
-A chatbot that guesses wrong hands you a bad paragraph. An agent or config generator that guesses wrong ships a clean, well-commented artifact that breaks production quietly.
+A virtual local area network (VLAN) separates groups of devices on a shared network. Here the human resources department (HR) uses VLAN 50. Only two of its computers should reach VLAN 10, which manages the network. The router’s access control list (ACL) determines who gets through. DHCP assigns network addresses automatically, and NAT translates addresses between networks.
 
 Consider a concrete example from networking. (If you do not work with routers, skim past the Cisco syntax; the exact same failure pattern hits SQL migrations, **CI** [Continuous Integration] scripts, and deployment manifests.) The prompt looked specific: *"Configure a Cisco router with VLAN 50 for HR on 10.50.0.0, DHCP pool, ACL restricting access to VLAN 10 management except for two approved IPs."* The model returned a neat, well-commented config with subinterfaces, DHCP relay, an explicit ACL, and NAT exemption. On a quick skim, every line looked textbook.
 
 Tracing it line by line turned up **four separate bugs**:
 
 1. **Wrong trunk port (`GigabitEthernet0/1.50`):** The model picked `Gi0/1` because it is the most common textbook default. The actual trunk lived on `Gi0/2`. The subinterface would exist in software and nowhere on the wire.
-2. **Unverified subnet mask (`10.50.0.1 255.255.255.0`):** Because the prompt omitted a prefix length, the model assumed `/24` (the common textbook default), while the campus actually ran `/23` subnets. Every DHCP client would silently miss the upper half of the broadcast domain, producing intermittent ARP timeouts instead of a clean error.
-3. **Inverted security intent (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** The model read "restricting access to VLAN 10" as permitting the entire HR subnet instead of only the two approved hosts. Valid Cisco extended ACL syntax, completely backwards security: every HR machine would have gained full access to management.
+2. **Unverified subnet mask (`10.50.0.1 255.255.255.0`):** The campus used `/23` subnets. The prompt omitted that detail, so the agent guessed `/24`. A client at `10.50.0.5` would now try to reach `10.50.1.5` through a router even though both addresses belong to the same campus subnet.
+3. **Inverted security intent (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** The wildcard `0.0.0.255` ignores the last number in the source address. The rule would admit traffic from `10.50.0.0` through `10.50.0.255`, including computers outside the approved pair.
 4. **Nonexistent WAN interface (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`):** The hardware used three-slot naming (`GigabitEthernet0/0/0`). NAT packets would drop silently.
 
 Only one of the four errors (the interface name) would even raise a router warning. The other three would pass a casual skim and fail slowly in production. Reading is skimming for familiar syntax; verification is tracing assumptions, packets, edge cases, and real intent against your environment.
@@ -180,5 +182,6 @@ Do not hand-edit the generated output file ([output-path]) directly.
 - [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md)
 - [Safety Boundaries](../safety/boundaries.md)
 - [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md)
+- [Layer 8.5](https://lennertvhoy.github.io/layer-8-5/) shows how to enforce a limit outside the prompt.
 - [Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) (field note showing why capable local models on consumer hardware make verified, human-governed defensive automation unavoidable)
 - [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) (10-chapter handbook with 38 curated prompt templates and PDF)

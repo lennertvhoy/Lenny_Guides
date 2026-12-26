@@ -1,12 +1,14 @@
 ---
-title: FSRS-5 Geheugenverval & StudyState Readiness Visualizer
-description: Interactief FSRS-5 duel voor gespreid herhalen en simulator van de vergeetcurve die toont waarom spreiden beter werkt dan blokken en hoe StudyState valse groene beheersing voorkomt.
+title: Gespreid herhalen met FSRS-5 en StudyState
+description: Vergelijk twee studieschema’s met het geheugenmodel FSRS-5 en ontdek waarom de studieplanner StudyState na één juist antwoord nog een controle vraagt.
 lang: nl
 ---
 
-# Interactief labo: FSRS-5 Geheugenverval & Readiness Visualizer
+# Interactief labo: wanneer herhaal je de leerstof?
 
-**FSRS-5** (Free Spaced Repetition Scheduler) is een open-source geheugenmodel dat voorspelt wanneer je een onderwerp bijna vergeet en de volgende herhaling precies plant voordat je herinneringskans onder je doel zakt. Vergelijk blokken rechtstreeks met gespreid herhalen op de examendag hieronder, of schakel naar de enkele tijdlijn om te zien waarom [StudyState](../workflows/studystate.md) weigert een gelukstreffer als beheerst te markeren.
+Je mag de leerstof vijf keer herhalen. Spreid je die beurten of wacht je tot vlak voor het examen? Verschuif de examendatum en vergelijk de twee curves. **FSRS-5** (Free Spaced Repetition Scheduler) schat de kans dat je op een bepaalde dag het antwoord nog weet. Je examencijfer kan het model niet voorspellen. Kies één tijdlijn om te zien hoe de studieplanner [StudyState](../workflows/studystate.md) omgaat met een juiste gok.
+
+Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
 
 Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijkingen, 1-op-1 overgezet uit [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) `[EN]` in gewone JavaScript.
 

@@ -5,7 +5,9 @@ description: Interactive FSRS-5 spaced-repetition duel and forgetting-curve simu
 
 # Interactive Lab: FSRS-5 Memory Decay & Readiness Visualizer
 
-**FSRS-5** (Free Spaced Repetition Scheduler) is an open-source memory model that predicts when you are about to forget a topic and schedules the next review right before recall drops below your target. Compare cramming against spaced repetition directly on exam day below, or switch to the single-timeline editor to see why [StudyState](../workflows/studystate.md) refuses to mark a lucky guess as mastered.
+Five reviews before an exam. Would you spread them out or save them for the last few days? Move the exam date and compare the two curves. **FSRS-5** (Free Spaced Repetition Scheduler) estimates the chance of remembering an answer on a given day. It cannot predict your exam grade. Switch to a single timeline to see how [StudyState](../workflows/studystate.md), a study planner, handles a lucky guess.
+
+Runs in your browser with JavaScript. No account or installation needed.
 
 Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 1:1 from [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) in plain JavaScript.
 

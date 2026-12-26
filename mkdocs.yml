@@ -32,6 +32,7 @@ theme:
 
 markdown_extensions:
   - admonition
+  - md_in_html
   - attr_list
   - footnotes
   - pymdownx.details
@@ -95,7 +96,7 @@ plugins:
             Workflows: Werkwijzen
             ProjectState: ProjectState
             StudyState: StudyState
-            Wave Orchestration: Parallelle agentbatches
+            Wave Orchestration: Meerdere AI-agents laten samenwerken
             Safe Parallel Merges & Quarantine: Veilige parallelle merges & quarantaine
             Queue Scheduling & Anti-Stall Health: Wachtrijbeheer & vastlopers opsporen
             Weighted Dimension Grading: Gewogen kwaliteitsbeoordeling

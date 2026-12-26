@@ -1,23 +1,16 @@
 ---
-title: Starttemplates en checklists
+title: Startsjablonen en checklists
 description: Kopieerklare startbestanden en checklists vooraf voor AGENTS.md, SKILL.md, incidentanalyses, nieuwe publieke repository's en privacycontroles voor een push.
 lang: nl
 ---
 
-# Starttemplates en checklists
+# Startsjablonen en checklists
 
-Kopieerklare startbestanden en checklists vooraf voor `AGENTS.md`, `SKILL.md`, incidentanalyses, nieuwe publieke repository's en privacycontroles voor je pusht.
+Een nieuwe agent opent je project. In welk bestand staat wat er moet veranderen? Met welk commando ga je na of de aanpassing werkt? Begin met `AGENTS.md` voor de projectafspraken of `SKILL.md` voor een taak die vaak terugkomt. Verderop vind je checklists voor incidentverslagen en publicaties.
 
-!!! info "Vereisten en bereik"
-    Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux) met Git en Bash (`scripts/session_brief.sh` vereist Bash en Git). Gebruik deze platte-tekst-skeletten, checklists en startstappen van 30 minuten in elke repository zonder extra tools te installeren.
+Voor de sjablonen volstaat een teksteditor. Het script dat je sessie samenvat, gebruikt Git en Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
-## Probleem
-
-Elk project of elke incidentanalyse starten vanuit een leeg bestand leidt voorspelbaar tot vergeten zaken: ontbrekende leesvolgordes, YAML-beschrijvingen zonder aanhalingstekens die strikte skill-laders stil laten falen, incidentanalyses die symptomen opsommen zonder een mechanische vangrail te noemen en publieke pushes die per ongeluk lokale paden, persoonlijke e-mailadressen of interne kladlogs meesturen.
-
-## Wat in de praktijk werkt
-
-Gebruik minimale skeletten in platte tekst met duidelijk eigenaarschap, deterministische verificatiestappen en privacycontroles die falen bij twijfel voordat er iets naar een remote gaat. Elke template laat ongevraagde bureaucratie weg (geen willekeurige daglimieten voor taken, geen standaard dry-run-modus) en houdt echte grenzen overeind.
+Gebruik [ProjectState](projectstate.md) als je de voortgang van een softwareproject wilt toetsen met een commando. Met [StudyState](studystate.md) hou je antwoorden bij en plan je herhalingen. Wat kun je niet uit een tekstbestand afleiden? Lees het ontwerpvoorstel over [een onderbroken betaalde aanvraag](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`.
 
 ## Configuratie en commando's
 
@@ -287,6 +280,6 @@ Voor kopieerklare prompts die bij elk van deze vijf stappen passen, zie [Governi
 - [ProjectState v6](projectstate.md): volledige beheerworkflow.
 - [StudyState](studystate.md): leerworkflow in platte bestanden.
 - [Gedeeld SQLite-geheugen via MCP](../local-ai/shared-sqlite-memory-mcp.md): geheugen in platte bestanden delen over meerdere coding-CLI's via **MCP** (Model Context Protocol, een standaard om AI-modellen aan externe tools te koppelen).
-- [Herbruikbare skills](reusable-skills.md): skilldistributie en rooktests.
-- [Parallelle agentbatches en modelverdeling](wave-orchestration.md): regels voor multi-agentgolven.
-- [Veilig omgaan met geheimen en exports](../safety/secret-hygiene-and-exports.md): gedetailleerde geheimenschoonmaak.
+- [Herbruikbare skills](reusable-skills.md): deel een procedure en test of ze werkt.
+- [Parallelle agentbatches en modelverdeling](wave-orchestration.md): regels voor samenwerking tussen agents.
+- [Veilig omgaan met geheimen en exports](../safety/secret-hygiene-and-exports.md): controleer of er wachtwoorden of sleutels in de bestanden staan.

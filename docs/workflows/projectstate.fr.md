@@ -7,7 +7,9 @@ translation_key: workflow-projectstate
 
 # ProjectState v6
 
-Un workflow de coordination natif au dépôt (désormais dans sa sixième révision, `v6`, épurée à un noyau de quatre fichiers) qui maintient les agents de codage ancrés sur un résultat décidé par l'humain, une **tranche** active (un petit livrable autonome) et un **parcours utilisateur principal** (la véritable commande de bout en bout ou le flux utilisateur qui prouve que la tranche fonctionne) d'une session à l'autre.
+Les tests passent. Un utilisateur peut-il vraiment importer un fichier endommagé ? ProjectState conserve dans quatre fichiers l’objectif, la tâche en cours (la *tranche*), les consignes de l’agent et les résultats des tests. Le contrôle décisif lance l’import et compte les enregistrements sauvegardés.
+
+Pour les développeurs qui utilisent des agents de programmation. Les exemples nécessitent Git, Python 3.11+ et Bash sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
 ## Problème
 
@@ -131,30 +133,44 @@ Initialisez un nouveau dépôt ou adoptez un dépôt existant depuis [ProjectSta
 ```bash
 git clone https://github.com/lennertvhoy/ProjectState_Template.git
 cd ProjectState_Template
+project="$(dirname "$PWD")/your-project"
 
 # New project
-python3 scripts/init_template.py new --name "Your Project" --target /path/to/your-project
-
-# Adopt an existing repository without overwriting its README.md
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project --dry-run
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
+python3 scripts/init_template.py new --name "Your Project" --target "$project"
 ```
 
-Installez les hooks, vérifiez le parcours principal dans un reçu externe, exécutez la porte de validation (dans un sous-shell afin de rester dans `ProjectState_Template`), puis consignez votre décision :
+Pour un dépôt existant, sautez la commande `new` et affectez son chemin absolu à `project`. Examinez les changements avant de les appliquer.
 
 ```bash
-python3 scripts/projectstate_hooks.py install --root /path/to/your-project --host all
-python3 scripts/projectstate_verify.py --root /path/to/your-project --receipt --run
-(cd /path/to/your-project && python3 scripts/projectstate_gate.py)
-python3 scripts/projectstate_decide.py /path/to/your-project accept "Verified CLI output on clean clone"
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project" --dry-run
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project"
+```
+
+Remplissez les champs de `PROJECT.md` et `STATE.yaml`, précisez la commande de l’utilisateur et créez un commit avec les fichiers à tester. Le contrôle externe porte sur le dernier commit. Les hooks facultatifs concernent Claude Code et OpenCode.
+
+```bash
+python3 scripts/projectstate_hooks.py install --root "$project" --host all
+```
+
+```bash
+python3 scripts/projectstate_verify.py --root "$project" --receipt --run
+(cd "$project" && python3 scripts/projectstate_gate.py)
+```
+
+Ne confirmez que si le résultat correspond à l’objectif prévu.
+
+```bash
+python3 scripts/projectstate_decide.py "$project" accept "Verified CLI output on clean clone"
 ```
 
 Appliquez les mises à jour futures du modèle sans toucher à vos propres `PROJECT.md`, `STATE.yaml` ou `evidence/` :
 
 ```bash
-python3 scripts/projectstate_update.py --target /path/to/your-project
-python3 scripts/projectstate_update.py --target /path/to/your-project --apply
+python3 scripts/projectstate_update.py --target "$project"
+python3 scripts/projectstate_update.py --target "$project" --apply
 ```
+
+Le modèle fournit désormais [19 lignes de consignes gérées par le modèle](https://github.com/lennertvhoy/ProjectState_Template/blob/main/core/AGENTS.managed.md) `[EN]`. Les contrôles exécutables restent en place. Avant de raccourcir vos propres consignes, voyez [pourquoi les tests visibles laissent passer des erreurs](../prompts/correlated-verifier-problem.md).
 
 ## Modes d'échec et limites réelles
 

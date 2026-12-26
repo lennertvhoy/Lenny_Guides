@@ -6,7 +6,7 @@ lang: nl
 
 # AI-toolkit voor de klas
 
-Een praktijkhandboek voor leerkrachten met kant-en-klare oefeningen, mondelinge controles, een rubric met zes criteria, werkvormen voor peer teaching en drie sjablonen voor AI-gebruiksbeleid. Kies wat bij jouw vak past; elk onderdeel werkt zelfstandig.
+Een leerling dient een perfecte oplossing in. Verander één getal en vraag wat er fout zal lopen. Aan het antwoord hoor je meteen wat de leerling begrijpt en waar je de volgende les kunt beginnen. Kies een van de zeven oefeningen, stel een korte mondelinge vraag of pas het beoordelingsschema aan. Pen en papier volstaan om te starten.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3"

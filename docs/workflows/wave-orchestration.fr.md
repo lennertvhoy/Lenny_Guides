@@ -5,9 +5,9 @@ description: Exécuter le travail multi-agents par vagues spécialisées bornée
 
 # Orchestration par vagues et routage de calcul
 
-Exécutez le travail de code multi-agents par **vagues** spécialisées et bornées (des lots ciblés d'agents parallèles qui vont jusqu'à un point de contrôle propre avant le démarrage de l'étape suivante), avec isolation à un rédacteur par worktree, configuration des modèles à source unique, vrais seuils de quota et vérification indépendante sur artefacts seuls.
+Deux agents corrigent des erreurs différentes dans le même fichier. Quelle modification sera conservée ? Je répartis le travail en quatre étapes. Chaque agent qui écrit du code dispose de sa propre copie de travail (un *worktree* Git). Un autre agent vérifie le résultat de la fusion.
 
-*Périmètre : pour les développeurs coordonnant deux agents de code CLI ou plus sous Linux, macOS ou Windows/WSL (Windows Subsystem for Linux) avec Git 2.38+ ; couvre les topologies d'exécution, les worktrees isolés, les voies de calcul adaptées au quota et la convergence sûre des branches.*
+Pour les développeurs qui pilotent au moins deux agents en ligne de commande. Utilisez Git 2.38+ sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
 ## Problème
 
@@ -40,11 +40,11 @@ Traitez l'exécution multi-agents comme un pipeline en quatre étapes avec isola
 
 ```mermaid
 flowchart LR
-    q{"Vérif. quota<br/>(< 60 % / seuil 90 %)"} -->|OK| scout["Vague 1 : Éclaireur<br/>(lecture seule, checkout partagé)"]
+    q{"Vérif. quota<br/>(< 60 % / seuil 90 %)"} -->|OK| scout["1. Éclaireur<br/>(lecture seule, checkout partagé)"]
     q -->|">= 90 % fenêtre"| hold["GELER nouveaux forks ;<br/>conclure & passer aux scripts"]
-    scout -->|"fiche fichier compacte"| build["Vague 2 : Construction<br/>(git worktrees disjoints,<br/>1 rédacteur par checkout)"]
-    build --> polish["Vague 3 : Finition<br/>(lint/hygiène ciblés,<br/>voie de masse économique)"]
-    polish --> verify["Vague 4 : Vérificateur indépendant<br/>(artefacts & diffs seuls,<br/>effort maximal)"]
+    scout -->|"fiche fichier compacte"| build["2. Construction<br/>(git worktrees disjoints,<br/>1 rédacteur par checkout)"]
+    build --> polish["3. Finition<br/>(lint/hygiène ciblés,<br/>voie de masse économique)"]
+    polish --> verify["4. Vérificateur indépendant<br/>(artefacts & diffs seuls,<br/>effort maximal)"]
 ```
 
 ### Le modèle en 4 vagues

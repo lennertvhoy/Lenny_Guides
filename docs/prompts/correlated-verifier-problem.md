@@ -40,7 +40,9 @@ When a test suite mirrors the author's assumptions, a release scan checks the wr
   <p>Takeaway: skip this for a private typo fix, but before public releases, format boundaries, or after two failed debugging attempts, strip out the builder&#x27;s story and verify raw artifacts blind.</p>
 </details>
 
-Below are three recurring ways green checks mislead you: one **artifact-boundary mismatch** (from a real public release audit) and two **correlated-verification traps** (shared mock assumptions and same-session narrative anchoring), each paired with a plain-file guardrail. Observed incidents and fault-injection retests are labeled separately.
+I ran **316 trials** in [StatePort](https://lennertvhoy.github.io/StatePort-Site/), a local app that lets an agent work on files. I kept some tests outside the agent’s workspace. In **36 of 138 valid cloud runs**, every visible test passed but a hidden check failed.
+
+The split matters. It happened in 31 of 34 runs on study tasks and 5 of 104 on software project tasks. These figures apply to the tasks tested. They cannot establish why each check failed or predict the risk for your project. The [benchmark paper](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html) reports local repair attempts separately.
 
 !!! tip "Test this live in your browser"
     To see a test suite stay 100% green while missing real bugs, or reject a valid alternate implementation because it asserts exact bytes, open **[Would Your Tests Catch This?](../interactive/mutation-testing-lab.md)**.

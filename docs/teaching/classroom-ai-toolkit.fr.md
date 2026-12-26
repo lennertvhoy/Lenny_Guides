@@ -5,7 +5,7 @@ description: Exercices de classe prêts à l'emploi, contrôles oraux, grille d'
 
 # Boîte à outils IA pour la classe
 
-Un recueil pratique pour enseignants comprenant des exercices prêts à l'emploi, des évaluations orales, une grille à six critères, des dispositifs d'enseignement entre pairs et trois modèles de politique d'usage de l'IA. Prenez ce qui convient à votre cours ; chaque élément fonctionne de manière autonome.
+Un élève rend une solution parfaite. Changez un nombre et demandez ce qui risque de coincer. Sa réponse vous indique ce qu’il a compris et par où commencer le prochain cours. Choisissez un des sept exercices, essayez une question orale ou adaptez la grille d’évaluation. Du papier et un stylo suffisent pour commencer.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3"

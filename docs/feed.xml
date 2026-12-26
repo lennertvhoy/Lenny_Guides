@@ -5,11 +5,19 @@
   <link href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml" rel="self" type="application/atom+xml" />
   <link href="https://lennertvhoy.github.io/Lenny_Guides/" rel="alternate" type="text/html" />
   <id>https://lennertvhoy.github.io/Lenny_Guides/</id>
-  <updated>2026-12-14T13:05:00Z</updated>
+  <updated>2026-12-26T07:25:00Z</updated>
   <author>
     <name>Lennert Van Hoyweghen</name>
     <uri>https://lennertvhoy.github.io/</uri>
   </author>
+
+  <entry>
+    <title>Which bugs do passing tests miss?</title>
+    <link href="https://lennertvhoy.github.io/Lenny_Guides/prompts/correlated-verifier-problem/" rel="alternate" type="text/html" />
+    <id>https://lennertvhoy.github.io/Lenny_Guides/#visible-and-hidden-checks-2026-12-26</id>
+    <updated>2026-12-26T07:25:00Z</updated>
+    <summary>In 36 of 138 valid cloud runs, visible tests passed while a hidden check failed. Compare the study and software tasks, then try catching a missing row in the browser lab.</summary>
+  </entry>
 
   <entry>
     <title>Four New Deep-Dive Guides, Expanded Multi-Agent Playbooks, and 19-Entry Diagnostic Index</title>

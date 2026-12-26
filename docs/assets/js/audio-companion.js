@@ -120,7 +120,9 @@
 
     var kicker = document.createElement("span");
     kicker.className = "lvh-audio-kicker";
-    kicker.textContent = "Audio Companion";
+    var language = document.documentElement.lang;
+    kicker.textContent = language === "nl" ? "Audiogids [EN]" :
+      language === "fr" ? "Guide audio [EN]" : "Audio Companion";
 
     var titleEl = document.createElement("span");
     titleEl.className = "lvh-audio-title";

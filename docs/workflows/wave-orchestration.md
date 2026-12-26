@@ -5,9 +5,9 @@ description: Run multi-agent coding work in bounded specialist waves with one-wr
 
 # Wave Orchestration & Compute Routing
 
-Run multi-agent coding work in bounded specialist **waves** (focused batches of parallel agents that run to a clean checkpoint before the next stage starts) with one-writer-per-worktree isolation, single-source model configs, real quota gates, and independent artifact-only verification.
+Two agents fix different bugs in the same file. Which edit survives? I split the work into four stages, called waves, and give each writer a separate working copy of the repository (a Git worktree). A fresh reviewer checks the combined result.
 
-*Scope: For developers coordinating two or more CLI coding agents on Linux, macOS, or Windows/WSL (Windows Subsystem for Linux) with Git 2.38+; covers execution shapes, isolated worktrees, quota-aware compute lanes, and safe branch convergence.*
+For developers running two or more coding agents from the command line. Use Git 2.38+ on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
 ## Problem
 
@@ -40,11 +40,11 @@ Treat multi-agent execution as a four-stage pipeline with strict write isolation
 
 ```mermaid
 flowchart LR
-    q{"Quota check<br/>(< 60% / < 90% hold)"} -->|OK| scout["Wave 1: Scout<br/>(read-only, shared checkout)"]
+    q{"Quota check<br/>(< 60% / < 90% hold)"} -->|OK| scout["1. Scout<br/>(read-only, shared checkout)"]
     q -->|">= 90% window"| hold["HOLD new forks;<br/>wrap up & fall back to scripts"]
-    scout -->|"compact file brief"| build["Wave 2: Build<br/>(disjoint git worktrees,<br/>1 writer per checkout)"]
-    build --> polish["Wave 3: Polish<br/>(targeted lint/hygiene,<br/>cheap bulk lane)"]
-    polish --> verify["Wave 4: Independent Verifier<br/>(artifacts & diffs only,<br/>high effort)"]
+    scout -->|"compact file brief"| build["2. Build<br/>(disjoint git worktrees,<br/>1 writer per checkout)"]
+    build --> polish["3. Polish<br/>(targeted lint/hygiene,<br/>cheap bulk lane)"]
+    polish --> verify["4. Independent Verifier<br/>(artifacts & diffs only,<br/>high effort)"]
 ```
 
 ### The 4-stage wave model

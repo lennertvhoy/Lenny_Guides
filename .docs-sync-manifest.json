@@ -55,28 +55,28 @@
       "sha256": "2f1e7085c6f7bf5b4a9927684c2781a6607df52f1b3728ac3d536a8fe7f2f2aa"
     },
     "docs/essays/conscious-delegation.md": {
-      "sha256": "cac0752fa939dee348865a5fe697dc97dbed2f42dc442674461c7c111e7edbe1",
+      "sha256": "feb789a0b73bfe806549d5e91b7a188c3426c7f2aa7327e668c319f6dc8600c9",
       "translations": {
         "fr": {
           "path": "docs/essays/conscious-delegation.fr.md",
-          "sha256": "f31d9060a3831bc6f0e58e6a5cfa03f330e029b0d8b3ac8d75d6b5de4b55c1d3"
+          "sha256": "a63587cd04547d3bda042ab32f347a1e1c9b8ff3c4aed6370ee21db3a6a31b4f"
         },
         "nl": {
           "path": "docs/essays/conscious-delegation.nl.md",
-          "sha256": "be90d07758959bea5a9da4739f02b7ab1c58e7ab5f0975b1d84370db74f0e949"
+          "sha256": "6e2892a13c691902a5e4aabf3bfc367931a5096cce58160e683df3b9ff41643e"
         }
       }
     },
     "docs/essays/turtles-to-silicon.md": {
-      "sha256": "d6320270d44a4e1b28da884e6916767cee8cca87c320bceddb8036e4cb2a6234",
+      "sha256": "94534086fef96a5248c62d236726bc3a3815e3a47a86b4d6d713e1d71bc9a4fd",
       "translations": {
         "fr": {
           "path": "docs/essays/turtles-to-silicon.fr.md",
-          "sha256": "fc49b0f9f1683dd692da4f870342eceb4dda0a132fa68f3f0650b0166d9993f4"
+          "sha256": "3825a84b3a9eef064f893b5743921dafea27e210eb486291be25e9a365270577"
         },
         "nl": {
           "path": "docs/essays/turtles-to-silicon.nl.md",
-          "sha256": "8a885c586b35c174ec2c4f500a1782d31e4d25c46818336c42e26591aabc8940"
+          "sha256": "14913700d630c4475e969c615864a1bec565541e51ad1ae68693ca373b546238"
         }
       }
     },
@@ -120,67 +120,67 @@
       }
     },
     "docs/index.md": {
-      "sha256": "efba606efb0bfbd5c41c4ff83da8c7f434740aa78aa784a3a21665ca88c919a8",
+      "sha256": "16abbd794a89aef2f6ef173d20b65b8036185148d4af9bc67b4cbbf9029c3478",
       "translations": {
         "fr": {
           "path": "docs/index.fr.md",
-          "sha256": "67f3ef4e4314b88179c944330a6f611bafd89cdf03e3fb30d865c0e30d238a71"
+          "sha256": "fea3e4c2d6765104df8654bf6e7d4e5f07fa1a2d9aa95327654639adbeb9b0f3"
         },
         "nl": {
           "path": "docs/index.nl.md",
-          "sha256": "a5efbabb5d7b431e1800332d4a1829cfbd815f27ed662c382d988ebf0d5f4e1c"
+          "sha256": "ca038840a7110cb5f629a52699b87b4e97bba7714027212bdc6d7339d5467069"
         }
       }
     },
     "docs/interactive/context-burn-simulator.md": {
-      "sha256": "774f9697074f9207b9d237aeaf60468762287e1201ce65cc6244143575cc0427",
+      "sha256": "7cf7b84a48cf1f49f747ae61f5002bea80a178da10b54642da58375e6ed1e7dd",
       "translations": {
         "fr": {
           "path": "docs/interactive/context-burn-simulator.fr.md",
-          "sha256": "4853b13e4c1c38912fd02b9f683505ba2ab37c67644247cfddd31d620a3f1f48"
+          "sha256": "94b9b619874aaebbda36ea4030d0a8abcaabdc08c897fb1595cc3a5a0709c1fd"
         },
         "nl": {
           "path": "docs/interactive/context-burn-simulator.nl.md",
-          "sha256": "eb0c58060c674849edab19928a1cfe96ef73f92c458a5ef3fdc1223aeaa50bf9"
+          "sha256": "0f54c0983b3fdb64f39ab73cbbc25ad9a64d1354888c998619e94d64ced16849"
         }
       }
     },
     "docs/interactive/fsrs-readiness-visualizer.md": {
-      "sha256": "32fc4ec0fb8461942fec27201d803896abfe410aef7687f549130ecfd244ebf9",
+      "sha256": "c55ff4f20f0c5bb0174b7b895f64880c62d5af7fc82630d6983082a4914178fc",
       "translations": {
         "fr": {
           "path": "docs/interactive/fsrs-readiness-visualizer.fr.md",
-          "sha256": "45256e6bd70859c2998f980f5726fc61c062262d6dd95e5206d075ec9ca917f5"
+          "sha256": "5b10bf6360f66d8621a31bb8904c48dc375e11ce1ff79ff58981670da74f3ed9"
         },
         "nl": {
           "path": "docs/interactive/fsrs-readiness-visualizer.nl.md",
-          "sha256": "5f6069f5c93965d225950b1ffc7bc864c2beb767c341b4982d041ce34c44fe54"
+          "sha256": "9a4996523cb3a2b9d819c1d0cd7f1454ff4e6ef333a1945a4661dd897eb59db7"
         }
       }
     },
     "docs/interactive/index.md": {
-      "sha256": "56362f2dbc1c2732e9bd517d2a821018002aa7422f0e926b237f1604a10e35aa",
+      "sha256": "9305e85a0f67ef01ae15e43ac57f86603cca36ab9767a25e3b86f39448151c7c",
       "translations": {
         "fr": {
           "path": "docs/interactive/index.fr.md",
-          "sha256": "97cfa6948a56369d9cdfa7b4467b0ce60088db1dfb1a06f12795011f04379f28"
+          "sha256": "96057bddd2cdf57c38a785c593e789304a0e73cced336239237eba7190956729"
         },
         "nl": {
           "path": "docs/interactive/index.nl.md",
-          "sha256": "9124d09aa8732f402108eede3e46c23cf02895d1fa9d3684e82ae93215d74114"
+          "sha256": "54f26e3f90c018371a9956adb9cbf17c74c6fa2fc4da0555552c04ba59dc9905"
         }
       }
     },
     "docs/interactive/mutation-testing-lab.md": {
-      "sha256": "e1574a1cbfbc43f311ca2ffd153957671ad11138e03361dcc55f79a96d31f70b",
+      "sha256": "c83fda95bf2263752e08ec757653d2137143f72a8f475935e9a1f71ccbd3515a",
       "translations": {
         "fr": {
           "path": "docs/interactive/mutation-testing-lab.fr.md",
-          "sha256": "4e55a10c8c0300590d25bb6969d883f63684f3178948d523693e48f809b6a399"
+          "sha256": "a1011db59afed250b56682b6b0f2d96d0938e6176f46bd49af8f2072ab0ad3ef"
         },
         "nl": {
           "path": "docs/interactive/mutation-testing-lab.nl.md",
-          "sha256": "751a1301d5e99c5d8ba8b57c845b25dc963f6461616655165140839dbdf13298"
+          "sha256": "4ccd2691936ffec0e93f3c52dfce53e8f2fb264f352082f583f7a71ac66c9726"
         }
       }
     },
@@ -276,28 +276,28 @@
       }
     },
     "docs/prompts/agent-failure-modes.md": {
-      "sha256": "0e71ab582c0cb7c0d54d5bf9465b1c201ca75f45dab285ddb82cc3806481b479",
+      "sha256": "6a8d52b43ddfaa9ea78d665381a5865849de54a4c8a511f03331c1e58db9ceb0",
       "translations": {
         "fr": {
           "path": "docs/prompts/agent-failure-modes.fr.md",
-          "sha256": "d848f84c53cec5cb2cc3cb082e19d9ebab48fbc3c0ee398e070ef6686b7d8deb"
+          "sha256": "167d47841f2792699aee2fb17b411e1d0f0a743f538f022e223ae6ba2cff1f88"
         },
         "nl": {
           "path": "docs/prompts/agent-failure-modes.nl.md",
-          "sha256": "2c714dc70c9893a56e2a245f579d841e8e4c726cdcec22d8362e1df3f9dea5a7"
+          "sha256": "029bf8e3e9f6f1debdad0e85da51afcd10b3ac4564d307d779c368b4a17ecf30"
         }
       }
     },
     "docs/prompts/correlated-verifier-problem.md": {
-      "sha256": "3e4cc6d2851baa43ec1e1be9f79680d5b7b3033763bcc1c0324a904f4aadd2f6",
+      "sha256": "d5e7ee239673e4bed164c13222e1d1e277a2d9a27d91367b7cc619b7ace75212",
       "translations": {
         "fr": {
           "path": "docs/prompts/correlated-verifier-problem.fr.md",
-          "sha256": "49fb57fda79ab7c5bc3cefe95944cc50787d087797b626bcafba8c0844922ca5"
+          "sha256": "36aa72ca7af9afd7ebe00d79f86bd3f2832b4ed913bd02867c976dce11c6211e"
         },
         "nl": {
           "path": "docs/prompts/correlated-verifier-problem.nl.md",
-          "sha256": "c2cdfbebfcc7c987f27b697e362f779ed9ff9944395e565f3ef4db03399c2cf2"
+          "sha256": "97559eebc8da51924ae824a33b720390cc47352794494fc0504355b3b8a01d6d"
         }
       }
     },
@@ -380,15 +380,15 @@
       }
     },
     "docs/teaching/classroom-ai-toolkit.md": {
-      "sha256": "5ab29051b77005acacee56ce15ca305b3522023dc846e72321b001fbadb2a6e8",
+      "sha256": "67a8a6d4d3c04453dd965305d8f5eda76df5cbfbf4c86705ca174abbc8f78630",
       "translations": {
         "fr": {
           "path": "docs/teaching/classroom-ai-toolkit.fr.md",
-          "sha256": "ea8de93aaeedeec370ba6a1bb47e64fda42be0d641efb8281a6c32d2fe5f35b2"
+          "sha256": "3d28668181438209a199693bf8e1c985673044a489b53e37e30100b386dbcb6d"
         },
         "nl": {
           "path": "docs/teaching/classroom-ai-toolkit.nl.md",
-          "sha256": "d6edad138553a8ce3ad08b9defbc852761b557cd2fa9d8f4b56b6af0518f5e3c"
+          "sha256": "a28e339e5797d129fead11d24ff9b3fb02cae1978255d702245f680a8e365852"
         }
       }
     },
@@ -419,15 +419,15 @@
       }
     },
     "docs/workflows/projectstate.md": {
-      "sha256": "57001c1d97ab30c1327000574210d724e48d69d82a982097a6a2d15886fd82af",
+      "sha256": "f1e6e3e61045e942cba3aeab82791693a3b02eaec40461546f59df55f02a5a90",
       "translations": {
         "fr": {
           "path": "docs/workflows/projectstate.fr.md",
-          "sha256": "457bc734b8172a620f7ead57fc9286ab0a81cdb94a655669a4aa82fa3ce46697"
+          "sha256": "a1df7b14e6b14cc58c6d5fee93ec2620c9dce8d8b13dca2d48103167d19d0271"
         },
         "nl": {
           "path": "docs/workflows/projectstate.nl.md",
-          "sha256": "f09f075015e12fc808f6e03a0ec50627fa1f574c3bae9e7e8e4972fbecd08cd0"
+          "sha256": "59276d098a97784f297841298a8ff9017ba663fd86e63d2a525179580cc5f8d1"
         }
       }
     },
@@ -458,54 +458,54 @@
       }
     },
     "docs/workflows/studystate.md": {
-      "sha256": "5d21792a165a3f1eb48f71050abe9a00ac4ada6dfd52e252221c10a5ecd54c81",
+      "sha256": "9f99a9a03c3cfa8e8fa6692fe18fc03f2146befd45bcddc7b20d40c304d59d03",
       "translations": {
         "fr": {
           "path": "docs/workflows/studystate.fr.md",
-          "sha256": "10a5b286dfaf5d06457af0172349d0cceef6842d591664d951ecf259dea122bd"
+          "sha256": "b78c2d1fb601b009aee6a9463a22b23ca37fa91fd01340667e8e60465727fbf6"
         },
         "nl": {
           "path": "docs/workflows/studystate.nl.md",
-          "sha256": "74a81e2085ebe0ea3baf0c7c564dd8ad63331222c273dcd0ab1650dbaeaca774"
+          "sha256": "77003cb0bc1e97caa5d13e653068b3e1a0234c75e03fd1b7aadacdbe63decafd"
         }
       }
     },
     "docs/workflows/templates-and-checklists.md": {
-      "sha256": "72058438ba5f8aa65a0a935534ce708034c94fc10fbe43efd6dc1915f83da611",
+      "sha256": "5074abb36271ba6514c3c9b6aa5147198ee45f6f92f9cec921a7b22a7864b55c",
       "translations": {
         "fr": {
           "path": "docs/workflows/templates-and-checklists.fr.md",
-          "sha256": "c76eef36baeb4424f32516fadcfb5c33bc323cac60141e1fba6d822c1f00abd1"
+          "sha256": "005841659676beebdee234df57436558200dd6f40bc747fb544d39259ec89af4"
         },
         "nl": {
           "path": "docs/workflows/templates-and-checklists.nl.md",
-          "sha256": "a4a35779d4747d65d80e174795f9224fadee15b1cf3b184e51eaaf95bd7ef891"
+          "sha256": "f55921c9eec4b8b6512c8d587ab26bd767a178a556890f2db4769f4365ed035b"
         }
       }
     },
     "docs/workflows/wave-orchestration.md": {
-      "sha256": "7d2c4e1980fa4452f2ebc0c500fa11061f6054e4bfb66fea42aa2440d311f3de",
+      "sha256": "79b35d52ebab2d8ffc97fb72c68ff17bd44056e9c24a8df41744cb01073da63a",
       "translations": {
         "fr": {
           "path": "docs/workflows/wave-orchestration.fr.md",
-          "sha256": "0070e002938f239ce81846888fa54e337f8f476cbddd19c08ed037c61353a1f0"
+          "sha256": "131a9343bbf065227c79087ef0b884fe51734d47077927ae9191c842522d0903"
         },
         "nl": {
           "path": "docs/workflows/wave-orchestration.nl.md",
-          "sha256": "52d19f8b2463cf1e322c7ddff4676fb69460ddcd8375eab43da875f89619f916"
+          "sha256": "f2ba578b594870c6414b80bddc2d1bfa055c68db92d2aac16dd783dc0a1c369a"
         }
       }
     },
     "docs/workflows/weighted-dimension-grading.md": {
-      "sha256": "9f362b62c78a0d709f44cff9031a569c7ebae36fe19919d4f1b2f19abb282c84",
+      "sha256": "e4ff5b236e4fed0c960e13b00189fcca80e8517999c9e422beb1e640906ca063",
       "translations": {
         "fr": {
           "path": "docs/workflows/weighted-dimension-grading.fr.md",
-          "sha256": "883a0c4bc1353bde1e1f9ddf6ede3e20edb0e62aeef0b68ea298fde9ac93c6da"
+          "sha256": "23d758ad2e8db74dcf13c7c9732aac10614ddedceeca60ecf2122584c8b1ce22"
         },
         "nl": {
           "path": "docs/workflows/weighted-dimension-grading.nl.md",
-          "sha256": "481e6377f4925334bc3b58b8bf6dd669cb7baba98ed2feed0986c1cf24e37712"
+          "sha256": "c779b1274f5b5c648a52b841cdce31401a0e433c6e8968d27237857abc5edfe4"
         }
       }
     }
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-15T11:16:47Z",
+  "updated_at": "2026-12-26T07:32:43Z",
   "version": 1
 }

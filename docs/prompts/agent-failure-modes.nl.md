@@ -6,7 +6,7 @@ lang: nl
 
 # Zeven echte faalwijzen van AI-agents
 
-Gemeten incidentrapporten uit dagelijkse workflows met codingagents, met de originele artefacten (geanonimiseerde SQLite-tokenqueries, claimlogboeken van blinde verifiers en configuratiediffs voor en na) en de aanpassingen die elk probleem definitief stopten.
+Een AI-agent gaf alle 31 bestanden het juiste label en maakte daarna een telfout. Ik behield de labels en liet Python de aantallen berekenen. Deze zeven fouten kon ik reconstrueren aan de hand van zoekopdrachten, logboeken en configuratiewijzigingen.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/agent-failure-modes.mp3"

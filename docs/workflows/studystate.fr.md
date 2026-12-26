@@ -7,7 +7,9 @@ translation_key: workflow-studystate
 
 # StudyState
 
-Un dépôt d'étude en fichiers plats Markdown et YAML que les agents de code pilotent avec **FSRS-5** (Free Spaced Repetition Scheduler, un modèle de mémoire open-source qui prédit quand vous allez oublier un sujet et planifie les révisions juste avant que le rappel ne chute), une évaluation prudente de la maîtrise et des contrôles explicites de fraîcheur des sources.
+Vous avez deviné la bonne réponse. Votre tuteur devrait-il retirer cette question demain ? StudyState conserve vos réponses et votre degré de confiance dans des fichiers texte. **FSRS-5** (Free Spaced Repetition Scheduler) estime quand revoir chaque sujet. Une règle distincte exige plusieurs bonnes réponses pour confirmer la maîtrise.
+
+Pour travailler sur vos notes, il faut un agent de programmation, Git et Python 3.10+ avec PyYAML. Les exemples utilisent Bash sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL). La démonstration en ligne ne nécessite aucune installation.
 
 !!! tip "Explorer les formules FSRS-5 et le seuil de maîtrise en direct"
     Comparez le bachotage à la répétition espacée le jour de l'examen, voyez pourquoi une seule bonne réponse chanceuse reste plafonnée à `practiced` et avancez jusqu'à 365 jours dans le **[Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)** (porté à l'identique depuis `StudyState_Template/scripts/review_state.py`).
@@ -100,6 +102,9 @@ Créez une instance personnelle d'apprenant depuis [StudyState_Template](https:/
 ```bash
 git clone https://github.com/lennertvhoy/StudyState_Template.git
 cd StudyState_Template
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 
 # Cast an isolated learner instance (do not study inside the template checkout)
 python3 scripts/create_instance.py --target ../Study_Me
@@ -128,6 +133,8 @@ python3 scripts/check_studystate.py
 # Scan for personal data before sharing
 python3 scripts/agent_privacy_check.py
 ```
+
+Le modèle fournit désormais [25 lignes de consignes gérées par le modèle](https://github.com/lennertvhoy/StudyState_Template/blob/main/core/AGENTS.studystate.md) `[EN]`. Les contrôles exécutables restent en place. Avant de raccourcir vos propres consignes, voyez [pourquoi les tests visibles laissent passer des erreurs](../prompts/correlated-verifier-problem.md).
 
 ## Modes d'échec et limites honnêtes
 

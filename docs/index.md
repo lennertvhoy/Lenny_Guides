@@ -7,7 +7,9 @@ translation_key: home-index
 
 # Lenny Guides
 
-Neither blind hype nor blanket refusal: practical plain-file workflows, classroom drills, Linux configs, browser labs, and failure checks that keep human judgment in command while AI does real work. Everything here is plain Markdown and YAML you can read, test, and adapt on your own machine.
+Your tests passed. A customer opens the export and finds a missing row. Which test would have caught it? [Try eight bugs in your browser](interactive/mutation-testing-lab.md) or [look up your own symptom](diagnostics/index.md).
+
+For developers, teachers and students. The labs need a modern browser with JavaScript and no account. Each setup guide lists its own requirements.
 
 <div class="almanac-hub-strip">
   <span>Part of <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Source on GitHub</a></span>
@@ -38,24 +40,43 @@ Neither blind hype nor blanket refusal: practical plain-file workflows, classroo
   <p>Takeaway: do not take any rule here on faith. Pick one habit you rely on today, test it against a real failure case or one of the browser labs, and keep only what survives.</p>
 </details>
 
-## Featured Standalone Guides
+## Start with a question
 
-- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/):** 10-chapter practical handbook with 38 curated prompt templates (plus printable PDF and audio walkthrough) on controlling coding agents with plain files, independent verifiers, and real quota limits.
-- **[Conscious Delegation](essays/conscious-delegation.md) & [Classroom AI Toolkit](teaching/classroom-ai-toolkit.md):** The human-judgment and education pillar covering the 5-question Map Test, checks for cognitive debt (shipping fluent work you cannot explain or debug yourself), real boundaries vs. fake red tape, 7 classroom exercises, 4 oral checks, and 3 AI-use policy templates.
-- **[Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/):** Step-by-step field note on running a local autonomous agent on a consumer GPU with all outbound traffic routed strictly through Tor.
+**Why did the tests pass?**
 
----
+[Find a shared blind spot](prompts/correlated-verifier-problem.md) · [Seven failures I measured](prompts/agent-failure-modes.md) · [Handbook for supervising coding agents](https://lennertvhoy.github.io/governing-ai-agents/)
 
-## Start Here by Problem
+**What can I delegate?**
 
-Pick the section that matches what broke or what you want to set up:
+[Check a router configuration](essays/conscious-delegation.md) · [Set permissions](safety/boundaries.md) · [Keep secrets out of exports](safety/secret-hygiene-and-exports.md) · [Prevent duplicate sends](safety/data-isolation-and-crash-safe-outbox.md)
 
-- **Something broke right now and you want the first check:** Open **[Diagnose a Problem](diagnostics/index.md)** to map 19 common failures straight to the first deterministic check.
-- **An agent is burning quota, ignoring rules, or passing weak tests:** Read [Seven Real AI Agent Failure Modes](prompts/agent-failure-modes.md) and [The Correlated Verifier Problem](prompts/correlated-verifier-problem.md), then use [Copy-Paste Prompt Patterns](prompts/prompt-patterns.md) and [Field Prompting Techniques](prompts/field-prompting-techniques.md).
-- **You want agents to keep project or study state in plain files:** Pick [ProjectState](workflows/projectstate.md) for software projects, [StudyState](workflows/studystate.md) for **FSRS-5** (Free Spaced Repetition Scheduler, an open-source spaced-repetition model), [Wave Orchestration](workflows/wave-orchestration.md) for parallel worker batches, [Safe Parallel Merges & Quarantine](workflows/parallel-git-merges-and-quarantine.md) for object-store Git merges and 14-day cleanup quarantines, [Queue Scheduling & Anti-Stall Health](workflows/queue-scheduling-and-anti-stall.md) for honest queue metrics and quota-band routing, [Reusable Skills](workflows/reusable-skills.md) for shared CLI workflows, [Weighted Dimension Grading](workflows/weighted-dimension-grading.md) for prioritizing multi-repo quality gaps, or [Starter Templates & Checklists](workflows/templates-and-checklists.md).
-- **You need clear rules on what to delegate, how models work underneath, and what to lock down:** Read [Conscious Delegation](essays/conscious-delegation.md), [Turtles All the Way Down](essays/turtles-to-silicon.md) (tracing prompts down to GPU memory bandwidth and logic gates), [Safety Boundaries](safety/boundaries.md), [Secret Hygiene & Exports](safety/secret-hygiene-and-exports.md), [Data Isolation & Crash-Safe Outboxes](safety/data-isolation-and-crash-safe-outbox.md) (separated trust domains, tool-free inbound triage, and duplicate-safe outbound queues), and [Headless Hyprland Desktop for GUI Agents](safety/headless-agent-desktop.md) (using Hyprland, a Wayland tiling window manager).
-- **You are tuning Linux, VPNs, local GPU text-to-speech (TTS), or Model Context Protocol (MCP) servers:** Start with [Local vs. Cloud Routing](local-ai/local-vs-cloud-routing.md), [ROCm Local TTS & VRAM](local-ai/rocm-local-tts-and-vram.md) (AMD's open-source GPU compute stack and GPU video memory limits), [Zero-Dep MCP Servers](local-ai/building-zero-dep-mcp-servers.md), [Shared SQLite Memory & Session Brief MCP](local-ai/shared-sqlite-memory-mcp.md) (one local SQLite full-text memory server shared across coding CLIs), [Mullvad VPN & Tailscale](linux/mullvad-and-tailscale.md), [Backups & Disk Survival](linux/backups-and-disk-survival.md), or [Gaming Coexistence & cgroup Isolation](linux/gaming-coexistence-and-x3d.md) (Linux control groups for resource limits).
-- **You teach IT or want a clean student lab setup:** Start with [Classroom AI Toolkit](teaching/classroom-ai-toolkit.md), [Hands-On Labs & Checklists](teaching/hands-on-labs-and-checklists.md), [Student Setup](getting-started/student-setup.md), [Tailscale](guides/tailscale.md), and [Termux](guides/termux.md).
+**How do I start a session?**
+
+[Starter files](workflows/templates-and-checklists.md) · [Opening prompts](prompts/prompt-patterns.md) · [Correct course mid-task](prompts/field-prompting-techniques.md) · [Reuse a procedure](workflows/reusable-skills.md)
+
+**What should the next session remember?**
+
+[ProjectState tracks software changes](workflows/projectstate.md) · [StudyState schedules revision](workflows/studystate.md) · [What happens if a paid request is interrupted?](https://lennertvhoy.github.io/stateport-recovery/)
+
+**How do I coordinate several agents?**
+
+[Rank the work](workflows/weighted-dimension-grading.md) · [Divide tasks](workflows/wave-orchestration.md) · [Spot a stalled queue](workflows/queue-scheduling-and-anti-stall.md) · [Merge changes](workflows/parallel-git-merges-and-quarantine.md)
+
+**How does a chat model work?**
+
+[Follow a prompt down to the chip](essays/turtles-to-silicon.md) · [Choose local or cloud](local-ai/local-vs-cloud-routing.md) · [Generate speech on AMD graphics cards](local-ai/rocm-local-tts-and-vram.md)
+
+**How can I connect an agent to tools?**
+
+[Build a tool server in Python](local-ai/building-zero-dep-mcp-servers.md) · [Share a searchable database](local-ai/shared-sqlite-memory-mcp.md) · [Isolate a Linux desktop](safety/headless-agent-desktop.md)
+
+**How do I run Linux services together?**
+
+[Route traffic with Mullvad and Tailscale](linux/mullvad-and-tailscale.md) · [Test an agent on the Tor anonymity network](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) · [Restore a backup](linux/backups-and-disk-survival.md) · [Limit background jobs](linux/gaming-coexistence-and-x3d.md)
+
+**How do I prepare a class?**
+
+[Assess AI-assisted work](teaching/classroom-ai-toolkit.md) · [Plan practical exercises](teaching/hands-on-labs-and-checklists.md) · [Set up a workstation](getting-started/student-setup.md) · [Private network with Tailscale](guides/tailscale.md) · [Android terminal with Termux](guides/termux.md)
 
 ---
 
@@ -67,17 +88,17 @@ Four runnable browser tools that execute locally with no backend or tracking (se
   <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
     <span class="almanac-lab-kicker">Lab 01 · Mutation Testing</span>
     <span class="almanac-lab-title">Would Your Tests Catch This?</span>
-    <span class="almanac-lab-desc">Inject 8 real bugs into a CSV exporter, watch weak tests stay green, and spot brittle assertions that fail on valid output.</span>
+    <span class="almanac-lab-desc">Can your tests catch a missing row without rejecting a valid file? Try ten checks against two correct exporters and eight faulty ones.</span>
   </a>
   <a class="almanac-lab-card" href="interactive/fsrs-readiness-visualizer/">
     <span class="almanac-lab-kicker">Lab 02 · Spaced Repetition</span>
     <span class="almanac-lab-title">FSRS-5 Readiness Visualizer</span>
-    <span class="almanac-lab-desc">Compare cramming against spaced review on exam day, inspect FSRS-5 memory decay curves, and scrub up to 365 days forward.</span>
+    <span class="almanac-lab-desc">Change the exam date and compare two revision schedules using the Free Spaced Repetition Scheduler (FSRS-5) memory model.</span>
   </a>
   <a class="almanac-lab-card" href="interactive/context-burn-simulator/">
     <span class="almanac-lab-kicker">Lab 03 · Token &amp; Quota Math</span>
     <span class="almanac-lab-title">Context-Burn &amp; Quota Simulator</span>
-    <span class="almanac-lab-desc">Model why long chats burn tokens quadratically, compare API cost against rolling quotas, and test 120-turn resets.</span>
+    <span class="almanac-lab-desc">Estimate the cost of sending a whole conversation again versus starting a new chat with a summary.</span>
   </a>
   <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/">
     <span class="almanac-lab-kicker">Lab 04 · 3D Input Benchmark</span>

@@ -5,9 +5,9 @@ description: A plain-language mental model tracing a single prompt from chat UI 
 
 # Turtles All the Way Down: From ChatGPT to Logic Gates
 
-Most explanations of modern AI make one of two mistakes. Either they treat a chat window like a thinking person in a box, or they open with matrix calculus and lose anyone who just wanted a working mental model.
+Type “Make it shorter” in a new chat. Shorter than what? In the middle of a conversation, the same three words can produce a perfect edit. Where does the missing information come from?
 
-The rule here is **intuition before formulas**. You do not need to memorize backpropagation equations to stop treating language models like magic, just as you do not need to design a compiler to understand what a shell does when you press Enter. You only need to peel back each layer far enough to see what it actually moves, stores, and trades off.
+Follow one request from the chat window to the transistors on a chip and back. Along the way you’ll see why a longer conversation can cost more even when your next message is tiny. No calculus required.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"

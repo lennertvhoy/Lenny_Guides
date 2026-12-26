@@ -5,7 +5,11 @@ description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV R
 
 # Laboratoire interactif : Vos tests attraperaient-ils ceci ?
 
-Un badge d'intégration continue vert prouve seulement que votre code a passé les assertions que vous avez pensé à écrire. Ce laboratoire dans le navigateur met votre suite de tests elle-même à l'épreuve face à **deux exportateurs CSV RFC-4180 conformes** et **huit mutants pré-injectés à défaut unique** (des copies de la Référence A contenant chacune un bogue volontaire). Un mutant est **tué** lorsqu'une assertion valide échoue dessus, et **survivant** lorsqu'il passe votre suite sans être repéré.
+Deux lignes ont le même identifiant. La première disparaît à l’export. Quel test le détecterait ? Choisissez **IC verte naïve** (intégration continue), puis cochez le contrôle **n° 7** des identifiants en double.
+
+Le score indique combien des huit erreurs introduites dans un export de valeurs séparées par des virgules (CSV) vos tests détectent. Chaque version défectueuse est un *mutant*. Un test valide qui détecte l’erreur élimine le mutant. Sinon, le mutant survit.
+
+Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
 
 **Contrat de l'exportateur :** UTF-8, séparateur virgule, en-tête `id,value`, fins de ligne CRLF (`\r\n`), préservation stricte des chaînes (y compris les formes Unicode décomposées **NFD** telles que `e` + accent combinant `\u0301` pour `é`) et identifiants dupliqués autorisés dans l'ordre d'entrée.
 

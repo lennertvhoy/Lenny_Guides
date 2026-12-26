@@ -5,18 +5,11 @@ description: Copy-paste starter files and pre-flight checklists for AGENTS.md, S
 
 # Starter Templates & Checklists
 
-Copy-paste starter files and pre-flight checklists for `AGENTS.md`, `SKILL.md`, incident postmortems, new public repositories, and pre-push privacy checks.
+A new agent opens your project. Which file tells it what to change? Which command proves the change worked? Start with `AGENTS.md` for project instructions or `SKILL.md` for a repeatable procedure. The checklists below also cover incident reports and public releases.
 
-!!! info "Prerequisites & Scope"
-    Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux) with Git and Bash (`scripts/session_brief.sh` requires Bash and Git). Use these plain-text skeletons, checklists, and 30-minute starter steps in any repository without installing extra tooling.
+Use a text editor for the templates. The session summary script needs Git and Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
-## Problem
-
-Starting every project or postmortem from a blank file causes predictable omissions: missing read-order contracts, unquoted YAML descriptions that break strict skill loaders, postmortems that describe symptoms without naming a mechanical guard, and public pushes that accidentally ship local paths, personal emails, or internal scratch logs.
-
-## What actually works
-
-Keep minimal, plain-text skeletons that declare explicit ownership, deterministic verification steps, and fail-closed privacy checks before any remote push. Each template skips unrequested ceremony (no arbitrary daily task caps, no dry-run-only defaults) while keeping real boundaries intact.
+For a project with an executable check, use [ProjectState](projectstate.md). To track answers and schedule revision, use [StudyState](studystate.md). For an example of a decision that files alone cannot settle, see [what happens when a paid request is interrupted](https://lennertvhoy.github.io/stateport-recovery/), a design proposal.
 
 ## Config and commands
 

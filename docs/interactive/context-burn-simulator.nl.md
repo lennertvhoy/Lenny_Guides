@@ -1,12 +1,16 @@
 ---
-title: Context-Burn & Quota-Trap Simulator
+title: Wat kost een lange chat?
 description: Interactieve simulator die onbegrensd tokenverbruik in lange codingchats vergelijkt met checkpoints na 120 beurten in platte bestanden, API-dollarkosten en quota bij parallelle subagents.
 lang: nl
 ---
 
-# Interactief labo: Context-Burn & Quota-Trap Simulator
+# Interactief labo: Wat kost een lange chat?
 
-Elke beurt in een lange codingchat verstuurt de volledige gespreksgeschiedenis opnieuw, waardoor het tokenverbruik kwadratisch groeit in plaats van lineair. Kies een scenario of versleep de schuifregelaars hieronder om onbegrensde sessies te vergelijken met periodieke herstarts via platte bestanden (`STATE.yaml` + `HANDOFF.md`), uitbesteding naar een goedkopere verwerkingslaag en geschatte API-kosten per token.
+Wat kost één extra vraag in een lange chat? Een token is een stukje tekst dat het model verwerkt. Als je bij elke beurt evenveel tokens toevoegt en de hele geschiedenis opnieuw meestuurt, groeit de totale invoer ongeveer met het kwadraat van het aantal beurten.
+
+Kies een scenario en pas het aantal beurten aan. Vergelijk de geschatte kosten met die van een nieuwe chat die met een korte samenvatting begint. De simulator schat het quotum op basis van één abonnement. Hergebruik van eerdere invoer, kortere gesprekken en andere tarieven beïnvloeden het resultaat.
+
+Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
 
 Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven echte faalpatronen bij AI-agents](../prompts/agent-failure-modes.md) en [Lokale AI versus frontier-cloudroutering](../local-ai/local-vs-cloud-routing.md).
 

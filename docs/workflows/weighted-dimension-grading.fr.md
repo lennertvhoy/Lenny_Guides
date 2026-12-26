@@ -5,9 +5,9 @@ description: Définir des dimensions qualité mesurables, dériver des poids d'i
 
 # Évaluation par dimensions pondérées et optimisation de l'alignement
 
-Vous ne pouvez pas optimiser un projet logiciel ou web multi-dépôts selon cinquante dimensions de qualité à la fois. Sans pondérations explicites, équipes et agents de code dérivent vers ce qui est le plus facile à polir (gratter dix kilo-octets sur une page déjà rapide ou parfaire la ponctuation) tout en laissant intacts les écarts de forte importance.
+Vous avez une heure. Faut-il alléger de dix kilo-octets une page déjà rapide ou corriger un exemple qui échoue dès qu’un lecteur le copie ? Je devais faire ce choix pour cinquante critères.
 
-Ce guide décrit un workflow répétable en cinq étapes qui remplace les audits au jugé par un modèle d'alignement pondéré : définir des dimensions mesurables, dériver les poids d'importance de vos vrais objectifs et contraintes, noter le système en direct à l'aide de sondes automatisées, mesurer à quel point la qualité suit l'importance, et travailler strictement depuis le haut de la file de levier.
+Fixez le poids de chaque critère avant de noter le site. Le script Python ci-dessous classe les écarts pour repérer les corrections les plus utiles à vos lecteurs.
 
 !!! info "Prérequis et périmètre"
     Requiert Python 3.10+ (bibliothèque standard uniquement, zéro paquet externe) sous Linux, macOS ou Windows. Conçu pour les développeurs solos, équipes et rédacteurs techniques qui priorisent des améliorations sur des sites multi-pages, jeux de diapositives ou dépôts.
@@ -133,7 +133,7 @@ Après avoir exécuté une première passe d'optimisation parallèle sur six dé
 
 Plusieurs dimensions obtenaient déjà `8,5` à `9,6` malgré des poids modérés (`0,42` à `0,66`) : **Discipline de ponctuation** (`w=0,57, g=9,6`), **Lisibilité machine** (`w=0,58, g=9,2`), **Hygiène d'exécution** (`w=0,66, g=9,1`), **Profondeur de clic** (`w=0,56, g=9,0`), **Hiérarchie typographique** (`w=0,65, g=8,8`), **Métadonnées SEO** (référencement naturel) (`w=0,62, g=8,8`) et **Stabilité de mise en page** (`w=0,42, g=8,6`). Les nommer explicitement comme gelées évite le perfectionnisme stérile.
 
-<details>
+<details markdown="1">
 <summary>Tableau complet initial des 50 dimensions (poids, notes en direct, déficits et quadrants ; IA = architecture de l'information, A11y = accessibilité)</summary>
 
 | # | Catégorie | Dimension | Poids | Part | Note | Déficit | Quadrant |

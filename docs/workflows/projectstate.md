@@ -7,7 +7,9 @@ translation_key: workflow-projectstate
 
 # ProjectState v6
 
-A repo-native coordination workflow (now in its sixth revision, `v6`, trimmed down to a four-file core) that keeps coding agents anchored to one human-owned outcome, one active **slice** (a small, self-contained deliverable), and one **primary user journey** (the real end-to-end command or user flow that proves the slice works) across sessions.
+The tests passed. Can a user actually import a damaged file? ProjectState keeps the goal, the current task (a *slice*), agent instructions and evidence in four files. The check that matters most runs the import and counts the records it saved.
+
+For developers working with coding agents. The examples use Git, Python 3.11+ and Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
 ## Problem
 
@@ -131,30 +133,44 @@ Initialize a new repository or adopt an existing one from [ProjectState_Template
 ```bash
 git clone https://github.com/lennertvhoy/ProjectState_Template.git
 cd ProjectState_Template
+project="$(dirname "$PWD")/your-project"
 
 # New project
-python3 scripts/init_template.py new --name "Your Project" --target /path/to/your-project
-
-# Adopt an existing repository without overwriting its README.md
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project --dry-run
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
+python3 scripts/init_template.py new --name "Your Project" --target "$project"
 ```
 
-Install hooks, verify the primary journey into an external receipt, run the gate (in a subshell so you stay in `ProjectState_Template`), and record your decision:
+For an existing repository, skip the `new` command and set `project` to its absolute path. Preview the changes, then apply them.
 
 ```bash
-python3 scripts/projectstate_hooks.py install --root /path/to/your-project --host all
-python3 scripts/projectstate_verify.py --root /path/to/your-project --receipt --run
-(cd /path/to/your-project && python3 scripts/projectstate_gate.py)
-python3 scripts/projectstate_decide.py /path/to/your-project accept "Verified CLI output on clean clone"
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project" --dry-run
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project"
+```
+
+Replace the placeholders in `PROJECT.md` and `STATE.yaml`, specify the command a user would run and commit the files you want to test. The external check uses the last commit. Install the optional hooks for Claude Code or OpenCode if you use either host.
+
+```bash
+python3 scripts/projectstate_hooks.py install --root "$project" --host all
+```
+
+```bash
+python3 scripts/projectstate_verify.py --root "$project" --receipt --run
+(cd "$project" && python3 scripts/projectstate_gate.py)
+```
+
+Only record acceptance if the result matches the intended outcome.
+
+```bash
+python3 scripts/projectstate_decide.py "$project" accept "Verified CLI output on clean clone"
 ```
 
 Apply future template updates without touching your own `PROJECT.md`, `STATE.yaml`, or `evidence/`:
 
 ```bash
-python3 scripts/projectstate_update.py --target /path/to/your-project
-python3 scripts/projectstate_update.py --target /path/to/your-project --apply
+python3 scripts/projectstate_update.py --target "$project"
+python3 scripts/projectstate_update.py --target "$project" --apply
 ```
+
+The template now ships [19 lines of managed instructions](https://github.com/lennertvhoy/ProjectState_Template/blob/main/core/AGENTS.managed.md). The executable checks stayed in place. Before trimming your own instructions, see [why visible tests can miss defects](../prompts/correlated-verifier-problem.md).
 
 ## Failure modes and honest limits
 

@@ -5,18 +5,11 @@ description: Fichiers de démarrage prêts à copier et check-lists de vérifica
 
 # Modèles et check-lists de démarrage
 
-Fichiers de démarrage prêts à copier et check-lists avant vol pour `AGENTS.md`, `SKILL.md`, bilans post-incident, nouveaux dépôts publics et contrôles de confidentialité avant poussée.
+Un nouvel agent ouvre votre projet. Quel fichier indique ce qu’il doit changer ? Quelle commande vérifie le résultat ? Commencez par `AGENTS.md` pour les consignes du projet ou par `SKILL.md` pour une procédure récurrente. Les listes de contrôle couvrent aussi les rapports d’incident et la publication.
 
-!!! info "Prérequis et périmètre"
-    Fonctionne sous Linux, macOS et Windows via WSL (Windows Subsystem for Linux) avec Git et Bash (`scripts/session_brief.sh` requiert Bash et Git). Utilisez ces squelettes en texte brut, check-lists et étapes de démarrage de 30 minutes dans n'importe quel dépôt sans installer d'outils supplémentaires.
+Un éditeur de texte suffit pour les modèles. Le script de résumé de session nécessite Git et Bash sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
-## Problème
-
-Démarrer chaque projet ou bilan d'incident à partir d'un fichier vierge entraîne des oublis prévisibles : contrats d'ordre de lecture manquants, descriptions YAML sans guillemets qui cassent les chargeurs stricts de compétences, bilans qui décrivent les symptômes sans nommer de garde-fou mécanique et poussées publiques qui embarquent par mégarde des chemins locaux, adresses e-mail personnelles ou journaux brouillons internes.
-
-## Ce qui fonctionne en pratique
-
-Gardez des squelettes minimaux en texte brut qui déclarent explicitement la responsabilité, des étapes de vérification déterministes et des contrôles de confidentialité à sécurité positive avant toute poussée distante. Chaque modèle évite les lourdeurs non demandées (aucun plafond arbitraire de tâches journalières, aucun mode `dry-run` imposé par défaut) tout en gardant intactes les vraies limites.
+Pour vérifier l’avancement d’un logiciel avec une commande, utilisez [ProjectState](projectstate.md). Pour suivre vos réponses et planifier vos révisions, choisissez [StudyState](studystate.md). Pour comprendre les limites des fichiers texte, lisez cette proposition sur [les demandes payantes interrompues](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`.
 
 ## Configuration et commandes
 

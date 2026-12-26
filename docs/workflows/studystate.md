@@ -7,7 +7,9 @@ translation_key: workflow-studystate
 
 # StudyState
 
-A plain-file study repository in Markdown and YAML that coding agents operate using **FSRS-5** (Free Spaced Repetition Scheduler, an open-source memory model that predicts when you are about to forget a topic and schedules reviews right before recall drops), conservative readiness grading, and explicit source freshness checks.
+You guessed the answer today. Should your tutor stop asking tomorrow? StudyState keeps your answers and confidence ratings in plain files. **FSRS-5** (Free Spaced Repetition Scheduler) estimates when to review each topic. A separate rule requires more than one correct answer to confirm mastery.
+
+To work with your own notes, use a coding agent, Git and Python 3.10+ with PyYAML. The commands use Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). The browser demo needs no installation.
 
 !!! tip "Explore the FSRS-5 math and readiness gate live"
     Compare cramming against spaced repetition on exam day, see why one lucky guess stays capped at `practiced`, and scrub up to 365 days forward in the **[FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)** (ported 1:1 from `StudyState_Template/scripts/review_state.py`).
@@ -100,6 +102,9 @@ Cast a personal learner instance from [StudyState_Template](https://github.com/l
 ```bash
 git clone https://github.com/lennertvhoy/StudyState_Template.git
 cd StudyState_Template
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 
 # Cast an isolated learner instance (do not study inside the template checkout)
 python3 scripts/create_instance.py --target ../Study_Me
@@ -128,6 +133,8 @@ python3 scripts/check_studystate.py
 # Scan for personal data before sharing
 python3 scripts/agent_privacy_check.py
 ```
+
+The template now ships [25 lines of managed instructions](https://github.com/lennertvhoy/StudyState_Template/blob/main/core/AGENTS.studystate.md). The executable checks stayed in place. Before trimming your own instructions, see [why visible tests can miss defects](../prompts/correlated-verifier-problem.md).
 
 ## Failure modes and honest limits
 

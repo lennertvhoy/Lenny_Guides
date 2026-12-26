@@ -5,9 +5,9 @@ description: Define measurable quality dimensions, derive 0.00-1.00 importance w
 
 # Weighted Dimension Grading & Alignment Optimization
 
-You cannot optimize a multi-repo software or web project along fifty quality dimensions at once. Without explicit weights, teams and coding agents drift toward whatever is easiest to polish (shaving ten kilobytes off an already-fast page, or perfecting punctuation) while leaving high-importance gaps untouched.
+You have an hour. Should you trim ten kilobytes from a fast page or fix an example that fails when a reader pastes it? I needed a way to make that choice across fifty criteria.
 
-This guide documents a repeatable five-step workflow that replaces gut-feel audits with a weighted alignment model: define measurable dimensions, derive importance weights from your real goals and constraints, grade the live system from automated probes, measure how well quality tracks importance, and work strictly from the top of the leverage queue.
+Give each criterion a weight before you score the site. The Python script below ranks the gaps, so you can see which fixes matter most to your readers.
 
 !!! info "Prerequisites & Scope"
     Requires Python 3.10+ (standard library only, zero external packages) on Linux, macOS, or Windows. Built for solo developers, teams, and technical writers prioritizing improvements across multi-page websites, slide decks, or repositories.
@@ -133,7 +133,7 @@ After running a parallel first optimization pass across six repositories (guided
 
 Several dimensions were already scoring `8.5` to `9.6` despite moderate weights (`0.42` to `0.66`): **Punctuation Discipline** (`w=0.57, g=9.6`), **Machine Readability** (`w=0.58, g=9.2`), **Runtime Hygiene** (`w=0.66, g=9.1`), **Click Depth** (`w=0.56, g=9.0`), **Typographic Hierarchy** (`w=0.65, g=8.8`), **SEO** (Search Engine Optimization) **Metadata** (`w=0.62, g=8.8`), and **Layout Stability** (`w=0.42, g=8.6`). Naming them explicitly as frozen prevents wasted perfectionism.
 
-<details>
+<details markdown="1">
 <summary>Full 50-dimension baseline table (weights, live grades, deficits, and quadrants; IA = Information Architecture, A11y = Accessibility)</summary>
 
 | # | Category | Dimension | Weight | Share | Grade | Deficit | Quadrant |

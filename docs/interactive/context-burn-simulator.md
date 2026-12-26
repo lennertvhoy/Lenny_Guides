@@ -5,7 +5,11 @@ description: Interactive simulator comparing unbounded coding chat token burn ag
 
 # Interactive Lab: Context-Burn & Quota-Trap Simulator
 
-Every turn in a long coding chat resends the entire conversation history, so token usage grows quadratically rather than linearly. Pick a preset or drag the sliders below to compare unbounded sessions against periodic plain-file resets (`STATE.yaml` + `HANDOFF.md`), cheap-lane offloading, and estimated pay-per-token API cost.
+How much does one more question cost in a long chat? A token is a piece of text the model processes. If each turn adds the same number of tokens and resends the entire history, total input grows roughly with the square of the turn count.
+
+Choose a preset, change the turn count and compare the estimated cost of replaying the conversation with starting over from a short written summary. Caching, shorter histories and provider pricing can all change the result. The quota estimates use one observed plan.
+
+Runs in your browser with JavaScript. No account or installation needed.
 
 For the postmortems and routing rules behind these numbers, see [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) and [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md).
 

@@ -43,17 +43,17 @@ Quatre outils interactifs dans le navigateur conçus pour tester des compromis d
   <a class="almanac-lab-card" href="mutation-testing-lab/">
     <span class="almanac-lab-kicker">Labo 01 · Tests par mutation</span>
     <span class="almanac-lab-title">Vos tests attraperaient-ils ceci ?</span>
-    <span class="almanac-lab-desc">Confrontez 10 assertions sélectionnables à 8 bogues limites pré-injectés dans un exportateur CSV (dont un piège fragile sur les octets exacts) et observez les suites faibles rester vertes.</span>
+    <span class="almanac-lab-desc">Vos tests repèrent-ils une ligne manquante sans rejeter un fichier valide ? Essayez dix contrôles sur deux versions correctes et huit versions défectueuses.</span>
   </a>
   <a class="almanac-lab-card" href="fsrs-readiness-visualizer/">
     <span class="almanac-lab-kicker">Labo 02 · Répétition espacée</span>
     <span class="almanac-lab-title">Visualiseur de préparation FSRS-5</span>
-    <span class="almanac-lab-desc">Opposez le bachotage à la répétition espacée le jour de l'examen, explorez les courbes de dégradation mémoire FSRS-5 à 19 paramètres jusqu'à 365 jours et testez les filtres de préparation prudents.</span>
+    <span class="almanac-lab-desc">Modifiez la date de l’examen et comparez deux programmes de révision avec le modèle de mémoire Free Spaced Repetition Scheduler (FSRS-5).</span>
   </a>
   <a class="almanac-lab-card" href="context-burn-simulator/">
     <span class="almanac-lab-kicker">Labo 03 · Tokens et quotas</span>
     <span class="almanac-lab-title">Simulateur de consommation de contexte et de quotas</span>
-    <span class="almanac-lab-desc">Modélisez pourquoi les longs chats de codage brûlent des tokens de façon quadratique, comparez le coût API au token face aux quotas glissants et testez les réinitialisations à 120 tours et les consultations sans outil.</span>
+    <span class="almanac-lab-desc">Comparez le coût d’un renvoi de tout l’historique avec celui d’une nouvelle discussion qui commence par un résumé.</span>
   </a>
   <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
     <span class="almanac-lab-kicker">Labo 04 · WebGL 3D · Verrouillage du pointeur (capture le curseur ; Échap pour libérer) [EN]</span>

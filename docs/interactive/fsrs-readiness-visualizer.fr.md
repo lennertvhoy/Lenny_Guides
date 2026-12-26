@@ -5,7 +5,9 @@ description: Duel interactif de répétition espacée FSRS-5 et simulateur de co
 
 # Laboratoire interactif : Visualiseur de dégradation mémoire FSRS-5 et de préparation
 
-**FSRS-5** (Free Spaced Repetition Scheduler) est un modèle de mémoire open source qui prédit le moment où vous allez oublier un sujet et planifie la révision suivante juste avant que le rappel ne passe sous votre objectif. Comparez ci-dessous le bachotage à la répétition espacée directement le jour de l'examen, ou passez à l'éditeur à chronologie unique pour voir pourquoi [StudyState](../workflows/studystate.md) refuse de marquer une bonne réponse chanceuse comme acquise.
+Cinq révisions avant un examen. Faut-il les espacer ou attendre les derniers jours ? Déplacez la date de l’examen et comparez les deux courbes. **FSRS-5** (Free Spaced Repetition Scheduler) estime la probabilité de retrouver une réponse un jour donné. Il ne prédit pas votre note à l’examen. Passez à une seule chronologie pour voir comment [StudyState](../workflows/studystate.md), un outil de planification des révisions, traite une bonne réponse obtenue par hasard.
+
+Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
 
 Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` v2.0.0 portées à l'identique depuis [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) `[EN]` en JavaScript pur.
 

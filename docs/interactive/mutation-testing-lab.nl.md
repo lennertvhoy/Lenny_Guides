@@ -6,7 +6,11 @@ lang: nl
 
 # Interactief labo: Halen je tests deze fouten eruit?
 
-Een groen CI-vinkje bewijst alleen dat je code de controles doorstond die je niet vergat te schrijven. Dit browserlabo test je testsuite zelf tegen **twee geldige RFC-4180 CSV-exporters** en **acht vooraf ingebouwde mutanten met elk één fout** (kopieën van Referentie A met telkens één bewuste bug). Een mutant wordt **gedood** (*killed*) zodra een geldige assertion erop faalt, en **overleeft** (*survived*) wanneer hij ongemerkt door je testsuite glipt.
+Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt de eerste rij. Welke test merkt dat op? Kies **Naïeve groene CI** (continue integratie) en vink daarna controle **#7** voor dubbele nummers aan.
+
+De score geeft aan hoeveel van de acht ingebouwde fouten je vindt in een programma dat gegevens uitvoert met komma’s als scheidingsteken (CSV). Elke versie met één fout heet een *mutant*. Als een geldige test de fout vindt, is de mutant uitgeschakeld. Anders overleeft hij.
+
+Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
 
 **Exporter-contract:** UTF-8, komma als scheidingsteken, `id,value`-kopregel, CRLF (`\r\n`) regeleinden, strikt tekstbehoud (inclusief gedecomponeerde Unicode **NFD**-vormen zoals `e` + combinerend accent `\u0301` voor `é`) en dubbele ID's toegestaan in invoervolgorde.
 

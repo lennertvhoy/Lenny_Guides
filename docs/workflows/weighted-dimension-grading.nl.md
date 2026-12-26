@@ -6,9 +6,9 @@ lang: nl
 
 # Gewogen kwaliteitsbeoordeling en prioriteitsafstemming
 
-Je kan een software- of webproject over meerdere repo's heen niet op vijftig kwaliteitsdimensies tegelijk optimaliseren. Zonder expliciete gewichten drijven teams en codingagents af naar wat het makkelijkst op te poetsen valt (tien kilobyte schaven van een pagina die al snel laadt, of leestekens bijvijlen) terwijl grote knelpunten blijven liggen.
+Je hebt een uur. Maak je een snelle pagina tien kilobyte lichter of verbeter je een voorbeeld dat vastloopt zodra iemand het uitprobeert? Ik moest die keuze maken voor vijftig criteria.
 
-Deze gids beschrijft een herhaalbare workflow in vijf stappen die buikgevoel-audits vervangt door een gewogen afstemmingsmodel: definieer meetbare dimensies, leid belangrijkheidsgewichten af uit je echte doelen en randvoorwaarden, scoor het live systeem met geautomatiseerde probes, meet hoe goed kwaliteit samenloopt met belang en werk strikt bovenaan de hefboomwachtrij.
+Bepaal eerst hoe zwaar elk criterium meetelt. Geef de site daarna punten. Het Python-script hieronder rangschikt de tekortkomingen zodat je ziet waar je lezers het meest bij winnen.
 
 !!! info "Vereisten en bereik"
     Vereist Python 3.10+ (enkel standaardbibliotheek, nul externe pakketten) op Linux, macOS of Windows. Gemaakt voor solo-ontwikkelaars, teams en technisch schrijvers die verbeteringen prioriteren over websites met meerdere pagina's, slidedecks of repository's.
@@ -134,7 +134,7 @@ Na een parallelle eerste optimalisatieronde over zes repository's (gestuurd door
 
 Meerdere dimensies scoorden al `8,5` tot `9,6` ondanks gematigde gewichten (`0,42` tot `0,66`): **Interpunctiediscipline** (`w=0,57, g=9,6`), **Machineleesbaarheid** (`w=0,58, g=9,2`), **Runtime-zuiverheid** (`w=0,66, g=9,1`), **Klikdiepte** (`w=0,56, g=9,0`), **Typografische hiërarchie** (`w=0,65, g=8,8`), **SEO**-metadata (Search Engine Optimization; `w=0,62, g=8,8`) en **Layoutstabiliteit** (`w=0,42, g=8,6`). Ze expliciet benoemen als bevroren voorkomt verspild perfectionisme.
 
-<details>
+<details markdown="1">
 <summary>Volledige tabel van 50 dimensies bij de nulmeting (gewichten, live scores, tekorten en kwadranten; IA = Informatiearchitectuur, A11y = Toegankelijkheid)</summary>
 
 | # | Categorie | Dimensie | Gewicht | Aandeel | Score | Tekort | Kwadrant |

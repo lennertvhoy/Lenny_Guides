@@ -5,7 +5,7 @@ description: Measured failure modes from daily coding-agent runs, including SQLi
 
 # Seven Real AI Agent Failure Modes
 
-Measured incident reports from daily coding-agent workflows, showing the primary artifacts (anonymized SQLite token queries, blind-verifier claim ledgers, and before/after config diffs) alongside the fixes that stopped each failure.
+A coding agent labelled all 31 files correctly, then got the totals wrong. I kept its labels and let a few lines of Python do the counting. Here are seven failures I could trace back to a query, a log or a configuration change.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/agent-failure-modes.mp3"

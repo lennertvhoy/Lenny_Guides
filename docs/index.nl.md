@@ -7,7 +7,9 @@ translation_key: home-index
 
 # Lenny Guides
 
-Geen blinde hype en geen botte weigering: praktische workflows in platte bestanden, klasoefeningen, Linux-configuraties, browserlabs en foutcontroles waarmee het menselijk oordeel aan het stuur blijft terwijl AI echt werk verzet. Alles staat in gewone Markdown- en YAML-bestanden die je rechtstreeks kan lezen, testen en aanpassen.
+Alle tests slagen. Toch mist een klant een rij in het exportbestand. Welke test had dat kunnen voorkomen? [Spoor acht fouten op in je browser](interactive/mutation-testing-lab.md) of [zoek je eigen probleem op](diagnostics/index.md).
+
+Voor ontwikkelaars, leerkrachten en studenten. Voor de labo’s volstaat een moderne browser met JavaScript. Je hebt geen account nodig. In elke installatiegids lees je wat je nodig hebt.
 
 <div class="almanac-hub-strip">
   <span>Onderdeel van <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Broncode op GitHub</a> <code>[EN]</code></span>
@@ -38,23 +40,43 @@ Geen blinde hype en geen botte weigering: praktische workflows in platte bestand
   <p>Kernles: neem geen enkele regel zomaar op goed geloof aan. Kies één gewoonte waar je vandaag op rekent, test ze tegen een echt foutgeval of in een van de browserlabs, en houd alleen over wat standhoudt.</p>
 </details>
 
-## Uitgelichte gidsen
+## Kies je vraag
 
-- **[Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`:** Praktisch handboek in 10 hoofdstukken met 38 geselecteerde prompttemplates (met printbare PDF en audiogids) over het aansturen van codingagents met platte bestanden, onafhankelijke checks en echte quotalimieten.
-- **[Bewust delegeren](essays/conscious-delegation.md) & [AI-toolkit voor de klas](teaching/classroom-ai-toolkit.md):** De pijler rond menselijk oordeel en onderwijs met de kaarttest met vijf vragen, checks op cognitieve schuld (vlot uitziend werk afleveren dat je zelf niet meer kan uitleggen of debuggen), echte grenzen in plaats van schijnveiligheid, 7 klasoefeningen, 4 mondelinge checks en 3 sjablonen voor AI-beleid.
-- **[Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]`:** Stap-voor-stap praktijkverslag over het draaien van een lokale autonome agent op een gewone consumenten-GPU met al het uitgaand verkeer strikt via Tor.
+**Waarom slaagden de tests?**
 
----
+[Zoek wat beide controles missen](prompts/correlated-verifier-problem.md) · [Zeven fouten uit de praktijk](prompts/agent-failure-modes.md) · [Handboek voor wie AI-agents aanstuurt](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
 
-## Start vanuit je vraag
+**Wat kan ik uitbesteden?**
 
-- **Er loopt nu iets mis en je wil meteen een eerste controle:** Open **[Probleem diagnosticeren](diagnostics/index.md)** om 19 veelvoorkomende problemen rechtstreeks aan de eerste controle te koppelen.
-- **Je wil een veilige werkplek opzetten met SSH, Tailscale (een versleuteld WireGuard mesh-VPN), `tmux` en Termux:** Start met [Studentenopstelling](getting-started/student-setup.md), [Tailscale](guides/tailscale.md) en [Termux](guides/termux.md).
-- **Je wil project- of studiestatus in platte bestanden bijhouden:** Gebruik [ProjectState](workflows/projectstate.md) voor projecten, [StudyState](workflows/studystate.md) voor gespreid herhalen met **FSRS-5** (Free Spaced Repetition Scheduler), [Parallelle agentbatches](workflows/wave-orchestration.md) om meerdere agents in afgebakende rondes parallel te laten werken, [Veilige parallelle merges & quarantaine](workflows/parallel-git-merges-and-quarantine.md) voor conflictveilige Git-merges en 14-dagenquarantaine, [Wachtrijbeheer & vastlopers opsporen](workflows/queue-scheduling-and-anti-stall.md) voor eerlijke wachtrijbewaking en routering volgens je vrije quotum, [Herbruikbare skills](workflows/reusable-skills.md) voor gedeelde CLI-workflows, [Gewogen kwaliteitsbeoordeling](workflows/weighted-dimension-grading.md) om kwaliteitsverbeteringen over meerdere repo's te prioriteren of [Startsjablonen & checklists](workflows/templates-and-checklists.md).
-- **Je wil heldere afspraken over delegeren, werking onder de motorkap en grenzen:** Lees [Bewust delegeren](essays/conscious-delegation.md), [Van prompt tot silicium](essays/turtles-to-silicon.md) (van prompt tot GPU-geheugen en logische poorten), [Veiligheidsgrenzen](safety/boundaries.md), [Geheimen beheren & schone exports](safety/secret-hygiene-and-exports.md), [Gegevens scheiden & crashbestendige outbox](safety/data-isolation-and-crash-safe-outbox.md) (gescheiden datadomeinen en verzending die veilig herstelt na een crash) en [Headless Hyprland-bureaublad](safety/headless-agent-desktop.md) (via Hyprland, een Wayland-vensterbeheerder).
-- **Een agent stookt quotum op, vergeet regels of schrijft zwakke tests:** Lees [Zeven echte foutpatronen bij AI-agents](prompts/agent-failure-modes.md), [Het probleem van gekoppelde controles](prompts/correlated-verifier-problem.md), [Kopieerbare promptpatronen](prompts/prompt-patterns.md) en [Korte bijstuurprompts uit de praktijk](prompts/field-prompting-techniques.md).
-- **Je geeft IT-les of zoekt concrete labo-oefeningen:** Bekijk [AI-toolkit voor de klas](teaching/classroom-ai-toolkit.md) en [Praktijklabo's & checklists](teaching/hands-on-labs-and-checklists.md).
-- **Je zoekt Linux-, VPN- of lokale AI-configuraties:** Zie [Lokaal vs. cloud kiezen](local-ai/local-vs-cloud-routing.md), [Lokale TTS op AMD ROCm & VRAM](local-ai/rocm-local-tts-and-vram.md), [MCP-servers in standaard-Python](local-ai/building-zero-dep-mcp-servers.md) (Model Context Protocol, het open protocol tussen agents en tools), [Gedeeld SQLite-geheugen via MCP](local-ai/shared-sqlite-memory-mcp.md) (gedeeld lokaal SQLite-geheugen voor alle coding-CLI's), [Mullvad & Tailscale](linux/mullvad-and-tailscale.md), [Back-ups & schijfbeheer](linux/backups-and-disk-survival.md) en [Gamen & cgroup-isolatie](linux/gaming-coexistence-and-x3d.md).
+[Controleer een routerconfiguratie](essays/conscious-delegation.md) · [Bepaal wat de agent mag](safety/boundaries.md) · [Hou wachtwoorden uit je export](safety/secret-hygiene-and-exports.md) · [Vermijd dubbele verzendingen](safety/data-isolation-and-crash-safe-outbox.md)
+
+**Hoe start ik een sessie?**
+
+[Startbestanden](workflows/templates-and-checklists.md) · [Eerste opdracht](prompts/prompt-patterns.md) · [Stuur onderweg bij](prompts/field-prompting-techniques.md) · [Herbruik een procedure](workflows/reusable-skills.md)
+
+**Wat moet de volgende sessie onthouden?**
+
+[Volg softwarewijzigingen met ProjectState](workflows/projectstate.md) · [Plan herhalingen met StudyState](workflows/studystate.md) · [Wat als een betalende aanvraag vastloopt?](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`
+
+**Hoe laat ik agents samenwerken?**
+
+[Bepaal de prioriteiten](workflows/weighted-dimension-grading.md) · [Verdeel het werk](workflows/wave-orchestration.md) · [Herken een vastgelopen wachtrij](workflows/queue-scheduling-and-anti-stall.md) · [Voeg wijzigingen samen](workflows/parallel-git-merges-and-quarantine.md)
+
+**Hoe werkt een taalmodel?**
+
+[Volg een prompt tot in de chip](essays/turtles-to-silicon.md) · [Kies tussen lokaal en in de cloud](local-ai/local-vs-cloud-routing.md) · [Genereer spraak met een AMD-grafische kaart](local-ai/rocm-local-tts-and-vram.md)
+
+**Hoe geef ik een agent toegang tot tools?**
+
+[Schrijf een toolserver in Python](local-ai/building-zero-dep-mcp-servers.md) · [Deel een doorzoekbare databank](local-ai/shared-sqlite-memory-mcp.md) · [Isoleer een Linux-desktop](safety/headless-agent-desktop.md)
+
+**Hoe combineer ik Linux-diensten?**
+
+[Stuur verkeer via Mullvad en Tailscale](linux/mullvad-and-tailscale.md) · [Test een agent op het anonimiteitsnetwerk Tor](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` · [Zet een back-up terug](linux/backups-and-disk-survival.md) · [Beperk achtergrondtaken](linux/gaming-coexistence-and-x3d.md)
+
+**Hoe bereid ik een les voor?**
+
+[Beoordeel werk met AI](teaching/classroom-ai-toolkit.md) · [Plan praktijklabo’s](teaching/hands-on-labs-and-checklists.md) · [Richt een werkplek in](getting-started/student-setup.md) · [Privénetwerk met Tailscale](guides/tailscale.md) · [Android-terminal met Termux](guides/termux.md)
 
 ---
 
@@ -66,17 +88,17 @@ Vier browsertools die lokaal in je browser draaien zonder backend of trackers (z
   <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
     <span class="almanac-lab-kicker">Lab 01 · Mutatietesten</span>
     <span class="almanac-lab-title">Halen je tests deze fouten eruit?</span>
-    <span class="almanac-lab-desc">Test 10 assertions tegen 8 ingebouwde randgevalfouten in een CSV-exporter, bekijk welke zwakke tests toch groen blijven en spoor te strakke checks op.</span>
+    <span class="almanac-lab-desc">Vinden je tests een ontbrekende rij zonder een geldig bestand af te keuren? Probeer tien controles uit op twee correcte en acht foutieve versies.</span>
   </a>
   <a class="almanac-lab-card" href="interactive/fsrs-readiness-visualizer/">
     <span class="almanac-lab-kicker">Lab 02 · Gespreid leren</span>
     <span class="almanac-lab-title">FSRS-5-geheugencurves</span>
-    <span class="almanac-lab-desc">Vergelijk blokken met gespreid herhalen op examendag, bekijk FSRS-5-geheugencurves en spoel tot 365 dagen vooruit.</span>
+    <span class="almanac-lab-desc">Verschuif de examendatum en vergelijk twee studieschema’s met het geheugenmodel Free Spaced Repetition Scheduler (FSRS-5).</span>
   </a>
   <a class="almanac-lab-card" href="interactive/context-burn-simulator/">
     <span class="almanac-lab-kicker">Lab 03 · Tokens &amp; quotum</span>
     <span class="almanac-lab-title">Context- en quotasimulator</span>
-    <span class="almanac-lab-desc">Zie waarom lange chats kwadratisch duurder worden, vergelijk API-kosten met quotalimieten en test herstarts na 120 beurten.</span>
+    <span class="almanac-lab-desc">Vergelijk de kosten van een lang gesprek met die van een nieuwe chat die met een samenvatting begint.</span>
   </a>
   <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
     <span class="almanac-lab-kicker">Lab 04 · 3D-muisbenchmark [EN]</span>

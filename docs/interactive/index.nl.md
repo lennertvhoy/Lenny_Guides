@@ -15,17 +15,17 @@ Vier interactieve browsertools om concrete praktijkvragen live te testen. Ze dra
   <a class="almanac-lab-card" href="mutation-testing-lab/">
     <span class="almanac-lab-kicker">Lab 01 · Mutatietesten</span>
     <span class="almanac-lab-title">Halen je tests deze fouten eruit?</span>
-    <span class="almanac-lab-desc">Test 10 assertions tegen 8 ingebouwde randgevalbugs in twee geldige RFC-4180 CSV-exporters (de CSV-standaard), inclusief een te strakke byte-check, en zie live welke zwakke tests toch groen blijven.</span>
+    <span class="almanac-lab-desc">Vinden je tests een ontbrekende rij zonder een geldig bestand af te keuren? Probeer tien controles uit op twee correcte en acht foutieve versies.</span>
   </a>
   <a class="almanac-lab-card" href="fsrs-readiness-visualizer/">
     <span class="almanac-lab-kicker">Lab 02 · Gespreid herhalen</span>
     <span class="almanac-lab-title">FSRS-5-geheugencurves</span>
-    <span class="almanac-lab-desc">Zet blokken rechtstreeks naast gespreid herhalen op examendag, verken FSRS-5-geheugencurves tot 365 dagen vooruit en test strenge controles op echte beheersing.</span>
+    <span class="almanac-lab-desc">Verschuif de examendatum en vergelijk twee studieschema’s met het geheugenmodel Free Spaced Repetition Scheduler (FSRS-5).</span>
   </a>
   <a class="almanac-lab-card" href="context-burn-simulator/">
     <span class="almanac-lab-kicker">Lab 03 · Tokens &amp; quotum</span>
     <span class="almanac-lab-title">Context- en quotasimulator</span>
-    <span class="almanac-lab-desc">Zie waarom lange chats kwadratisch duurder worden, vergelijk API-kosten per token met abonnementsquota en test herstarts na 120 beurten.</span>
+    <span class="almanac-lab-desc">Vergelijk de kosten van een lang gesprek met die van een nieuwe chat die met een samenvatting begint.</span>
   </a>
   <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
     <span class="almanac-lab-kicker">Lab 04 · 3D-WebGL · Pointer Lock (zet cursor vast; Esc laat los) [EN]</span>

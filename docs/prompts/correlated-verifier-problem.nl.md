@@ -40,7 +40,9 @@ Zodra een testsuite de aannames van de auteur overneemt, een releasescan in de v
   <p>Kernles: sla dit over voor een tikfout in privénotities, maar vóór publieke releases, formaatgrenzen of na twee mislukte debugpogingen strip je het verhaal van de bouwer weg en controleer je ruwe artefacten blind.</p>
 </details>
 
-Hieronder staan drie terugkerende manieren waarop groene controles je op het verkeerde been zetten: één **mismatch op de artefactgrens** (uit een echte audit voor een publieke release) en twee **gecorreleerde verificatievallen** (gedeelde mock-aannames en verhaalverankering binnen dezelfde sessie), telkens gekoppeld aan een eenvoudige bestandsvangrail. Waargenomen incidenten en hertests met geïnjecteerde fouten staan apart aangeduid.
+Ik voerde **316 proeven** uit in [StatePort](https://lennertvhoy.github.io/StatePort-Site/) `[EN]`, een lokale app waarmee een agent aan bestanden werkt. Een deel van de tests hield ik buiten de werkmap van de agent. Bij **36 van de 138 geldige proeven met cloudmodellen** slaagden alle zichtbare tests, maar mislukte een verborgen controle.
+
+Bij de studieopdrachten gebeurde dat in 31 van de 34 proeven, bij de programmeeropdrachten in 5 van de 104. Die cijfers gelden voor deze opdrachten. Ze verklaren niet waarom elke controle mislukte en voorspellen je eigen foutkans niet. Het [onderzoeksverslag](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html) `[EN]` behandelt lokale herstelpogingen apart.
 
 !!! tip "Test dit live in je browser"
     Wil je zien hoe een testsuite 100% groen blijft terwijl ze echte fouten mist, of een geldige alternatieve implementatie afkeurt omdat ze exacte bytes controleert? Open **[Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md)**.

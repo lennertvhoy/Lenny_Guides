@@ -1,6 +1,6 @@
 # Lenny Guides
 
-Practical guides, browser-based engineering labs, symptom diagnostics, and classroom teaching toolkits covering AI coding workflows, software testing, Linux and AMD ROCm GPU systems, and networking.
+Practical guides, browser-based engineering labs, symptom diagnostics, and classroom teaching toolkits covering AI coding workflows, software testing, Linux and AMD graphics cards running the ROCm computing platform, and networking.
 
 - **Live Guides:** [lennertvhoy.github.io/Lenny_Guides](https://lennertvhoy.github.io/Lenny_Guides/) ([Nederlands](https://lennertvhoy.github.io/Lenny_Guides/nl/) · [Français](https://lennertvhoy.github.io/Lenny_Guides/fr/))
 - **Interactive Labs:** [lennertvhoy.github.io/Lenny_Guides/interactive](https://lennertvhoy.github.io/Lenny_Guides/interactive/)
@@ -20,14 +20,21 @@ Practical guides, browser-based engineering labs, symptom diagnostics, and class
 - **Safety, Linux & Local AI (`docs/safety/`, `docs/linux/`, `docs/local-ai/`):** Real hard limits vs. fake red tape, secret hygiene and clean exports, headless Hyprland desktop isolation, Btrfs/rclone backups, Linux control-group (`cgroup`) and Btrfs priority-inversion isolation, Mullvad + Tailscale policy routing, zero-dependency MCP (Model Context Protocol) servers, local-vs-cloud model routing, and zero-idle-VRAM AMD ROCm text-to-speech (TTS).
 - **Getting Started & Teaching (`docs/getting-started/`, `docs/guides/`, `docs/teaching/`):** Student setup, Tailscale, Termux, classroom AI toolkit (exercises, oral drills, rubric, AI use policies), and hands-on networking checklists.
 
-English (`en`) is the canonical source of truth. All 36 guides, diagnostics, and interactive labs are maintained with complete Dutch (`.nl.md`) and French (`.fr.md`) translations via `mkdocs-static-i18n`, kept in sync automatically when canonical English files change.
+English (`en`) is the canonical source of truth. All 36 guides, diagnostics, and interactive labs are available in Dutch (`.nl.md`) and French (`.fr.md`) via `mkdocs-static-i18n`. Audio and some interactive results are in English. Edit all three Markdown files together.
 
 ## Local development
 
+Use Git, Python 3.12 and Bash on Linux, macOS or Windows with the Windows Subsystem for Linux.
+
 ```bash
+git clone https://github.com/lennertvhoy/Lenny_Guides.git
+cd Lenny_Guides
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 # Check diagnostic index parity, evidence dates, unresolved placeholders, and prose rules
 python3 scripts/lint_almanac.py
-uvx --from mkdocs --with mkdocs-material --with mkdocs-static-i18n mkdocs build --strict
+mkdocs build --strict
 ```
 
 ## License

@@ -40,7 +40,9 @@ Lorsqu'une suite de tests reflète les hypothèses de l'auteur, qu'une analyse a
   <p>À retenir : omettez ceci pour une coquille privée, mais avant toute sortie publique, frontière de format ou après deux échecs de débogage, retirez le récit du constructeur et vérifiez les artefacts bruts à l'aveugle.</p>
 </details>
 
-Voici trois façons récurrentes dont des contrôles au vert vous induisent en erreur : un **décalage de frontière d'artefact** (issu d'un véritable audit de publication) et deux **pièges de vérification corrélée** (hypothèses de mocks partagées et ancrage narratif au sein de la même session), chacun associé à un garde-fou en fichiers plats. Les incidents observés et les re-tests par injection de fautes sont étiquetés séparément.
+J’ai réalisé **316 essais** dans [StatePort](https://lennertvhoy.github.io/StatePort-Site/) `[EN]`, une application locale qui permet à un agent de travailler sur des fichiers. J’ai gardé certains tests hors du dossier de travail de l’agent. Lors de **36 des 138 essais valides dans le cloud**, tous les tests visibles ont réussi, mais un contrôle caché a échoué.
+
+Cela concerne 31 essais sur 34 pour les exercices d’étude et 5 sur 104 pour les tâches de développement. Ces chiffres ne permettent ni d’expliquer chaque échec ni de prédire le risque pour votre projet. Le [rapport de mesure](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html) `[EN]` traite séparément les tentatives de correction locales.
 
 !!! tip "Tester en direct dans votre navigateur"
     Pour voir une suite de tests rester verte à 100 % tout en ratant de vrais bogues, ou rejeter une autre implémentation valide parce qu'elle impose des octets exacts, ouvrez **[Vos tests attraperaient-ils ceci ?](../interactive/mutation-testing-lab.md)**.

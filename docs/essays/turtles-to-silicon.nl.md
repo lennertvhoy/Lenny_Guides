@@ -6,9 +6,9 @@ lang: nl
 
 # Van onder tot boven: van ChatGPT naar logische poorten
 
-De meeste uitleg over moderne AI maakt een van twee fouten. Ofwel doet ze alsof er een denkend persoon in het chatvenster zit, ofwel begint ze meteen met matrixrekening en haakt iedereen af die gewoon een werkend mentaal model zocht.
+Typ “Maak het korter” in een nieuwe chat. Wat moet er korter? Halverwege een gesprek volstaan diezelfde drie woorden om een tekst in te korten. Waar haalt het model de ontbrekende informatie vandaan?
 
-De regel hier is **intuïtie vóór formules**. Je hoeft geen backpropagation-vergelijkingen uit het hoofd te leren om taalmodellen niet langer als magie te zien, net zoals je geen compiler hoeft te bouwen om te snappen wat een shell doet zodra je op Enter drukt. Je hoeft elke laag maar ver genoeg open te trekken om te zien wat ze verplaatst, opslaat en afweegt.
+We volgen één vraag van het chatvenster tot bij de transistoren op de chip en terug. Onderweg zie je waarom een lang gesprek duurder kan worden, ook als je volgende bericht maar drie woorden telt. Je hoeft er geen wiskunde voor te kennen.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"

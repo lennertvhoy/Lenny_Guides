@@ -9,9 +9,11 @@ translation_key: conscious-delegation
 
 > *Je ne fais pas confiance à mes agents IA. C'est précisément pour cela qu'ils travaillent pendant que je dors.*
 
-La plupart des débats sur l'IA se divisent en deux camps peu utiles. L'un traite les modèles de langage comme des coéquipiers autonomes à qui l'on confie un objectif avant de tourner les talons. L'autre les rejette par principe. Les deux passent à côté de la vraie question d'ingénierie.
+J’ai demandé une règle de routage qui autorise deux ordinateurs à accéder au réseau d’administration. La règle de l’agent autorisait 256 adresses sources. La commande semblait correcte. Pour repérer l’erreur, j’ai dû suivre le trajet d’un paquet envoyé par un troisième ordinateur qui aurait dû être bloqué.
 
-Après quatre ans à faire tourner des agents de codage, des moteurs d'exécution locaux et des travaux pratiques techniques, la règle utile tient en peu de mots : **la délégation ne tient que si vous gardez un modèle mental opérationnel de la tâche, imposez des vérifications hors de la prose du modèle et élevez votre propre effort d'un cran.**
+Avant de déléguer, je me pose une question. **Puis-je décrire un cas qui doit échouer et montrer comment le tester ?**
+
+**Précision sur l’audio.** La règle ci-dessous couvre la moitié du sous-réseau du campus. Le masque erroné peut modifier le routage, mais un éventuel délai d’attente dépend de la configuration du réseau.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/conscious-delegation.mp3"
@@ -45,15 +47,15 @@ Après quatre ans à faire tourner des agents de codage, des moteurs d'exécutio
 
 ## Pourquoi « avoir l'air juste » n'est pas une vérification : le cas VLAN 50
 
-Un chatbot qui devine mal vous rend un mauvais paragraphe. Un agent ou un générateur de configuration qui devine mal livre un artefact propre et bien commenté qui casse la production sans bruit.
+Un réseau local virtuel (VLAN) sépare des groupes d’appareils sur un même réseau. Les ressources humaines (RH) utilisent le VLAN 50. Seuls deux ordinateurs de ce service doivent accéder au réseau d’administration, le VLAN 10. La liste de contrôle d’accès (ACL) du routeur détermine qui peut passer. DHCP attribue les adresses automatiquement et NAT traduit les adresses entre réseaux.
 
 Prenons un exemple concret tiré des réseaux. *(Si vous ne travaillez pas sur des routeurs, passez vite sur la syntaxe Cisco ; le même schéma frappe les migrations SQL, les scripts d'**IC** [Intégration Continue] et les manifestes de déploiement.)* Le prompt semblait précis : *« Configurez un routeur Cisco avec le VLAN 50 pour les RH sur 10.50.0.0, un pool DHCP, et une ACL limitant l'accès au VLAN 10 d'administration sauf pour deux IP approuvées. »* Le modèle a renvoyé une configuration soignée avec sous-interfaces, relais DHCP, ACL explicite et exemption NAT. À la lecture rapide, chaque ligne ressemblait à un exemple de manuel.
 
 Le suivi ligne par ligne a révélé **quatre bogues distincts** :
 
 1. **Mauvais port trunk (`GigabitEthernet0/1.50`) :** Le modèle a choisi `Gi0/1` parce que c'est le défaut le plus courant dans les manuels. Le vrai trunk se trouvait sur `Gi0/2`. La sous-interface existait en logiciel et nulle part sur le câble.
-2. **Masque de sous-réseau non vérifié (`10.50.0.1 255.255.255.0`) :** Comme le prompt omettait la longueur de préfixe, le modèle a supposé `/24` (le défaut classique de cours), alors que le campus utilisait des sous-réseaux `/23`. Chaque client DHCP manquait silencieusement la moitié supérieure du domaine de diffusion, produisant des délais ARP intermittents au lieu d'une erreur franche.
-3. **Intention de sécurité inversée (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`) :** Le modèle a interprété « limiter l'accès au VLAN 10 » comme l'autorisation de tout le sous-réseau RH au lieu des deux seuls hôtes approuvés. Syntaxe d'ACL étendue Cisco valide, sécurité totalement inversée : chaque poste RH obtenait un accès complet à l'administration.
+2. **Masque de sous-réseau non vérifié (`10.50.0.1 255.255.255.0`) :** Le campus utilisait des sous-réseaux en `/23`. La consigne ne le précisait pas et l’agent a choisi `/24`. Un poste à l’adresse `10.50.0.5` tenterait de joindre `10.50.1.5` via un routeur alors que les deux adresses appartiennent au même sous-réseau du campus.
+3. **Intention de sécurité inversée (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`) :** Le masque générique `0.0.0.255` ignore le dernier nombre de l’adresse source. La règle autorise les adresses de `10.50.0.0` à `10.50.0.255`, y compris celles de postes qui devraient être bloqués.
 4. **Interface WAN inexistante (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`) :** Le matériel utilisait un nommage à trois emplacements (`GigabitEthernet0/0/0`). Les paquets NAT allaient disparaître sans bruit.
 
 Une seule des quatre erreurs (le nom d'interface) aurait même déclenché un avertissement du routeur. Les trois autres auraient passé une relecture distraite et échoué lentement en production. Lire consiste à balayer une syntaxe familière ; vérifier consiste à confronter hypothèses, paquets, cas limites et intention réelle à votre environnement.
@@ -180,5 +182,6 @@ Do not hand-edit the generated output file ([output-path]) directly.
 - [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md)
 - [Limites de sécurité](../safety/boundaries.md)
 - [Boîte à outils IA pour la classe](../teaching/classroom-ai-toolkit.md)
+- [Couche 8.5](https://lennertvhoy.github.io/layer-8-5/) `[EN]` montre comment imposer une limite en dehors du prompt.
 - [Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` (retour d'expérience montrant pourquoi des modèles locaux performants sur du matériel grand public rendent incontournable une automatisation défensive vérifiée et pilotée par l'humain)
 - [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` (manuel en 10 chapitres avec 38 modèles de prompts sélectionnés et PDF)

@@ -5,7 +5,7 @@ description: Modes de défaillance mesurés sur des sessions quotidiennes d'agen
 
 # Sept modes de défaillance réels des agents IA
 
-Rapports d'incidents mesurés au fil de workflows quotidiens d'agents de code, présentant les artefacts primaires (requêtes SQLite anonymisées sur les tokens, registres de vérification à l'aveugle et diffs de configuration avant/après) ainsi que les correctifs qui ont mis fin à chaque défaillance.
+Un agent a classé correctement les 31 fichiers, puis s’est trompé en faisant les totaux. J’ai conservé ses étiquettes et confié le calcul à quelques lignes de Python. Voici sept incidents que j’ai pu retracer à partir de requêtes, de journaux et de modifications de configuration.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/agent-failure-modes.mp3"

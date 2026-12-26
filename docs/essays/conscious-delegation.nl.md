@@ -11,23 +11,23 @@ translation_key: conscious-delegation
 
 *(Liever luisteren? Op de [Engelstalige versie van dit essay](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/) `[EN]` staat een gesproken samenvatting van 5 minuten.)*
 
-De meeste discussies over AI vallen uiteen in twee onbruikbare kampen. Het ene kamp behandelt taalmodellen als autonome collega's aan wie je een doel geeft en wegloopt. Het andere doet ze uit principe af als speelgoed. Allebei missen ze de echte praktijkvraag.
+Ik vroeg om twee computers toegang te geven tot het beheernetwerk. De regel van de agent liet 256 bronadressen toe. Het commando zag er juist uit. Pas toen ik naging wat er met een pakket van een derde computer zou gebeuren, zag ik de fout.
 
-Na vier jaar werken met codingagents, lokale modellen en praktijklabo's is de kernregel nuchter: **delegeren houdt alleen stand wanneer jij zelf een werkend mentaal model van de taak behoudt, controles buiten de tekst van het model afdwingt en je eigen werk één niveau hoger tilt.**
+Voor ik een taak aan een agent geef, stel ik mezelf één vraag. **Kan ik een geval bedenken dat moet mislukken en tonen hoe ik dat zou testen?**
 
 ---
 
 ## Waarom "het ziet er juist uit" geen controle is: de Cisco VLAN 50-case
 
-Een chatbot die gokt, levert een zwakke alinea af. Een agent of configuratiegenerator die gokt, levert een keurig becommentarieerde configuratie af die pas in productie geruisloos stukloopt.
+Een virtueel lokaal netwerk (VLAN) houdt groepen toestellen op hetzelfde netwerk van elkaar gescheiden. De personeelsdienst (HR) gebruikt VLAN 50. Slechts twee computers van die dienst mogen naar het beheernetwerk op VLAN 10. De toegangsregels van de router (ACL) bepalen wie erdoor mag. DHCP kent automatisch netwerkadressen toe en NAT vertaalt adressen tussen netwerken.
 
 Neem een concreet netwerkvoorbeeld. *(Werk je niet met routers, lees gerust over de Cisco-syntax heen; exact hetzelfde foutpatroon duikt op bij SQL-migraties, CI-scripts en deployment-configuraties.)* De prompt leek scherp genoeg: *"Configureer een Cisco-router met VLAN 50 voor HR op 10.50.0.0, een DHCP-pool en een ACL die toegang tot management-VLAN 10 beperkt tot twee goedgekeurde IP's."* Het model gaf een propere configuratie terug met subinterfaces, DHCP-relay, expliciete ACL-regels en NAT-uitzonderingen. Bij snel nalezen leek elke regel recht uit het handboek te komen.
 
 Regel voor regel nakijken legde **vier afzonderlijke fouten** bloot:
 
 1. **Verkeerde trunkpoort (`GigabitEthernet0/1.50`):** Het model koos `Gi0/1` omdat dat de klassieke standaard in voorbeelden is. De echte trunk zat op `Gi0/2`. De subinterface bestond alleen in software en nergens op de kabel.
-2. **Niet-gecontroleerd subnetmasker (`10.50.0.1 255.255.255.0`):** Omdat de prompt geen prefixlengte vermeldde, gokte het model op `/24` (de klassieke standaard uit handboeken), terwijl de campus `/23`-subnetten draaide. Elke DHCP-client zou de bovenste helft van het eigen broadcastdomein missen, met onverklaarbare ARP-time-outs als gevolg.
-3. **Omgekeerd beveiligingsbeleid (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** Het model las "toegang tot VLAN 10 beperken" als een toelating voor het volledige HR-subnet in plaats van enkel de twee opgegeven hosts. Geldige uitgebreide Cisco-ACL-syntax, maar volledig omgekeerde beveiliging: elke HR-pc kreeg zo volledige toegang tot alle managementdiensten.
+2. **Niet-gecontroleerd subnetmasker (`10.50.0.1 255.255.255.0`):** Het campusnetwerk gebruikte `/23`. Dat stond niet in de opdracht, dus koos de agent `/24`. Een computer met adres `10.50.0.5` zou `10.50.1.5` nu via de router proberen te bereiken, hoewel beide adressen in hetzelfde subnet liggen.
+3. **Omgekeerd beveiligingsbeleid (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** Door het jokertekenmasker `0.0.0.255` telt het laatste getal in het bronadres niet mee. De regel laat verkeer toe van `10.50.0.0` tot en met `10.50.0.255`, ook van computers die geen toegang mogen krijgen.
 4. **Onbestaande WAN-interface (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`):** De echte router gebruikte interfacenamen met drie cijfers (`GigabitEthernet0/0/0`). NAT-pakketten zouden stilzwijgend wegvallen.
 
 Alleen de vierde fout (de interfacenaam) had een waarschuwing op de router zelf gegeven. De andere drie hadden een snelle controle overleefd en pas later schade aangericht. Lezen is scannen op herkenbare syntax; verifiëren is aannames, pakketpaden, randgevallen en echte bedoeling nakijken tegenover je eigen omgeving.
@@ -152,5 +152,6 @@ Bewerk het gegenereerde uitvoerbestand ([pad naar uitvoerbestand]) niet rechtstr
 - [Het probleem van gekoppelde controles](../prompts/correlated-verifier-problem.md)
 - [Veiligheidsgrenzen](../safety/boundaries.md)
 - [AI-toolkit voor de klas](../teaching/classroom-ai-toolkit.md)
+- In [Laag 8.5](https://lennertvhoy.github.io/layer-8-5/) `[EN]` lees je hoe je een beperking afdwingt buiten de prompt.
 - [Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` (praktijkverslag over waarom sterke lokale modellen op gewone consumentenhardware defensieve automatisering met echte verificatie en menselijke controle onvermijdelijk maken)
 - [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` (handboek in 10 hoofdstukken met 38 geselecteerde prompttemplates en PDF)

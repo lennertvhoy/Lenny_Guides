@@ -7,10 +7,12 @@ translation_key: workflow-studystate
 
 # StudyState
 
-Een repo-first studiesysteem in platte Markdown en YAML waarmee je codingagents aanstuurt via **FSRS-5** (Free Spaced Repetition Scheduler, een open-source geheugenmodel dat voorspelt wanneer je een onderwerp bijna vergeet en herhalingen net op tijd inplant), strenge beoordeling op echte beheersing en controles op verouderde bronnen.
+Je gokte juist. Mag je tutor de vraag morgen overslaan? StudyState bewaart je antwoorden en hoe zeker je ervan was in tekstbestanden. **FSRS-5** (Free Spaced Repetition Scheduler) schat wanneer je elk onderwerp het best herhaalt. Een aparte regel bepaalt dat één juist antwoord nog geen bewijs is dat je de leerstof beheerst.
 
-!!! tip "Test FSRS-5 en de beheersingscheck live"
-    Vergelijk blokken rechtstreeks met gespreid herhalen op examendag, zie waarom één juiste gok op `practiced` blijft hangen en spoel tot 365 dagen vooruit in de **[FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)** `[EN]` (1-op-1 geport vanuit `StudyState_Template/scripts/review_state.py`).
+Voor je eigen notities heb je een AI-agent die code kan uitvoeren, Git en Python 3.10+ met PyYAML nodig. De voorbeelden gebruiken Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). Voor de demo in je browser hoef je niets te installeren.
+
+!!! tip "Probeer het in je browser"
+    Vergelijk blokken met gespreid herhalen in het [labo over geheugencurves](../interactive/fsrs-readiness-visualizer.md). Verschuif de examendatum en bekijk wat er met de kans dat je het antwoord nog weet gebeurt.
 
 ## Probleem
 
@@ -100,6 +102,9 @@ Maak een eigen studierepo aan vanuit [StudyState_Template](https://github.com/le
 ```bash
 git clone https://github.com/lennertvhoy/StudyState_Template.git
 cd StudyState_Template
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 
 # Maak een aparte studierepo aan (studeer niet rechtstreeks in de template)
 python3 scripts/create_instance.py --target ../Study_Me
@@ -124,6 +129,8 @@ python3 scripts/check_studystate.py
 cd ../Study_Me
 python3 scripts/agent_privacy_check.py
 ```
+
+Het sjabloon bevat nu [25 regels met vaste instructies](https://github.com/lennertvhoy/StudyState_Template/blob/main/core/AGENTS.studystate.md) `[EN]`. De controles in de code bleven behouden. Lees [waarom zichtbare tests fouten kunnen missen](../prompts/correlated-verifier-problem.md) voor je je eigen instructies inkort.
 
 ## Valkuilen en eerlijke grenzen
 

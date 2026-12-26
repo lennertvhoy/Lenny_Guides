@@ -61,5 +61,9 @@
 
 ## Sister Publications
 
+- [Layer 8.5](https://lennertvhoy.github.io/layer-8-5/): Enforcing permissions and checking evidence outside an AI agent’s prompt.
+- [StatePort recovery proposal](https://lennertvhoy.github.io/stateport-recovery/): A design for interrupted requests, not a feature guarantee.
+- [Benchmark methods and results](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html): 316 trials. In 36 of 138 valid cloud runs, visible checks passed but hidden tests failed. Local repair runs were evaluated separately.
+
 - [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/): 10-chapter standalone handbook (with 38 curated prompt templates), printable PDF, and chaptered audio guide on governing coding agents with plain files, independent verifiers, and real quota limits.
 - [Field Notes — Tor-Routed Local Agent](https://lennertvhoy.github.io/field-notes/tor-routed-agent/): Standalone static HTML field essay on running a local autonomous agent on a consumer GPU with outbound traffic routed through Tor.
