@@ -159,15 +159,15 @@
       }
     },
     "docs/interactive/index.md": {
-      "sha256": "c526e227d8474c854c9229c4c5e51fab189372df5955345c0b688df31b9e6bdb",
+      "sha256": "d87fd9d5f0496cf74496e5a0a0886b0ac4b7dd5e5ecd85f55de11ec7566de618",
       "translations": {
         "fr": {
           "path": "docs/interactive/index.fr.md",
-          "sha256": "e652e14fdeef5752ed568debd0e73a9c6c48250e41139878093a49233cf9716e"
+          "sha256": "91ee46ae72b3babf890fc9d3c76a07053795597403d9f00771f5fd3cbeab706d"
         },
         "nl": {
           "path": "docs/interactive/index.nl.md",
-          "sha256": "42fcf3d526aec8ec04e9a67cacc4199b1f72de81b75712775529123c1ce8f582"
+          "sha256": "4b7f3e11d16da835679c765cf9b6487a4641295578d323f999ffa5a962b3f23b"
         }
       }
     },
@@ -284,7 +284,7 @@
         },
         "nl": {
           "path": "docs/prompts/agent-failure-modes.nl.md",
-          "sha256": "e7c06c8aca87303eca29a1a654b31f453fc78d6aafd3ed95785288a520845e6d"
+          "sha256": "d3a6796c3828cd2742b752449c28de8c486fe28ac57686f126d804053fc94bba"
         }
       }
     },
@@ -362,7 +362,7 @@
         },
         "nl": {
           "path": "docs/safety/headless-agent-desktop.nl.md",
-          "sha256": "84871acc68100e02b201305c709a4c40bab7558d7d31a30b0796b46734544e3d"
+          "sha256": "bb881100a3ab101ff02e7504e947b1f706b6bb77093ab3304821cdb3c14472e6"
         }
       }
     },
@@ -453,7 +453,7 @@
         },
         "nl": {
           "path": "docs/workflows/reusable-skills.nl.md",
-          "sha256": "5c9f63336d895928dd83f789a3ccb066f68d38dbed9da114e09968e37101d1ae"
+          "sha256": "a048bc6898d4cc4427bd518c5fbe4918961af1dff1d56ada9e9c7684eab05639"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-26T12:47:23Z",
+  "updated_at": "2026-12-26T13:06:43Z",
   "version": 1
 }

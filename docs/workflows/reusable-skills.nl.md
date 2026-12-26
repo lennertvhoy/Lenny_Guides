@@ -38,7 +38,7 @@ flowchart TD
 | `<naam>/SKILL.md` | YAML-frontmatter + korte exacte instructies | `name` moet exact gelijk zijn aan map `<naam>`; `description` tussen aanhalingstekens en `< 1024` tekens |
 | `<naam>/scripts/` | Deterministische scripts uitgevoerd door de stappen | Geen hardgecodeerde `/home/<user>`-paden; installeer zware afhankelijkheden buiten de skill |
 | `<naam>/reference/` | Schema's, veldlimieten, langere notities | Gelinkt vanuit `SKILL.md` zodat de hoofdskill compact blijft |
-| `<naam>/tests/test.sh` | Snelle rooktest die afsluit met exit `0` | Bewijst dat de plumbing werkt op synthetische invoer zonder live status te raken |
+| `<naam>/tests/test.sh` | Snelle rooktest die afsluit met exit `0` | Controleert met testgegevens of de onderdelen nog samenwerken zonder iets in de echte omgeving te wijzigen |
 
 ### Triggerbeschrijvingen schrijven die echt afgaan
 

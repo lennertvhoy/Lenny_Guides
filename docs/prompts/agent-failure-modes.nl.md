@@ -52,7 +52,7 @@ Een stil proces vraagt een andere controle dan een foute telling. Bedenk eerst w
 | Faalwijze | Gemeten schade | Grondoorzaak | Blijvende oplossing |
 |---|---|---|---|
 | [1. De context-herhalingsval](#1-the-1531m-token-context-resending-trap) | 153,1M verse invoertokens (`408:1` I/O) | Sessie van 623 beurten stuurde ~246k tokens/beurt opnieuw | Harde herstartgrens op 120 beurten / 6M tokens |
-| [2. 11-fork-quotapieken](#2-the-11-fork-70-minute-quota-burn) | 5u-quotum van 11% → 89% in 70 min | Subagents erfden het topmodel van de hoofdsessie | Standaard goedkope workers + harde stop bij 90% |
+| [2. 11 subagents drijven het verbruik op](#2-the-11-fork-70-minute-quota-burn) | 5u-quotum van 11% → 89% in 70 min | Subagents erfden het topmodel van de hoofdsessie | Standaard goedkope workers + harde stop bij 90% |
 | [3. Autonome schijnveiligheid](#safety-theater) | 92% van de wachtrij vast op `"your go first"` | Agents verzonnen limieten, sandboxes en remmen | Ongevraagde remmen schrappen; echte runs checken |
 | [4. Verwaterende regels & valse status](#4-why-prompt-nagging-scores-03-without-hooks) | `0/3` regelbehoud; valse melding `"Still running"` | Platte tekst verwaterde; zelfkeuring vertrouwde oude stdout | Host-hooks + onafhankelijke artefact-verifier |
 | [5. Open-stdin subproces-hangs](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 hangs (20s–120s timeout, 0 bytes uit) | Niet-interactieve CLI wachtte op EOF op open stdin | Sluit ongebruikte invoer met `< /dev/null` |
@@ -106,7 +106,7 @@ ORDER BY fresh_input_tokens DESC;
 
 ---
 
-### 2. De 11-fork-quotapiek in 70 minuten { #2-the-11-fork-70-minute-quota-burn }
+### 2. Hoe 11 subagents het verbruik in 70 minuten opdreven { #2-the-11-fork-70-minute-quota-burn }
 
 Delen meerdere agents hetzelfde tegoed? Met één opdracht kun je meerdere agents starten. Kijk welke tegelijk werkten en welk model ze gebruikten.
 

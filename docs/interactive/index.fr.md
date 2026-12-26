@@ -10,7 +10,7 @@ translation_key: labs-and-demos
 
 **Les tests passent. Une commande peut-elle disparaître ?** L’export doit garder chaque ligne, même si deux commandes ont le même numéro de client. Un test avec une seule ligne peut manquer cette erreur.
 
-Un navigateur avec JavaScript suffit, sans compte ni installation. Certains résultats sont en anglais. La quatrième expérience nécessite un ordinateur avec une souris.
+Un navigateur avec JavaScript suffit, sans compte ni installation. Certains résultats sont en anglais. Sur un écran tactile, vous pouvez explorer la courbe de sensibilité de la souris. Les manches chronométrées nécessitent un navigateur sur ordinateur compatible avec Pointer Lock, une souris et un clavier.
 
 [Guides compagnons](#guides-compagnons) · [Guide audio facultatif](#listen) `[EN]`
 

@@ -10,7 +10,7 @@ translation_key: labs-and-demos
 
 **All your tests pass. Could an order still go missing?** An export must keep every row, even when two orders share a customer number. A test with one row can miss that mistake.
 
-All four experiments run in your browser with JavaScript. No account or installation needed. The mouse experiment requires a desktop computer and a mouse.
+All four experiments run in your browser with JavaScript. No account or installation needed. You can explore the mouse sensitivity curve on a touchscreen. Timed rounds require a desktop browser with Pointer Lock, a mouse and a keyboard.
 
 [Companion Guides](#companion-guides) · [Optional audio guide](#listen)
 

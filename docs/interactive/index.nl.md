@@ -10,7 +10,7 @@ translation_key: labs-and-demos
 
 **Alle tests slagen. Kan er toch een bestelling verdwijnen?** Bij de export moet elke rij bewaard blijven, ook als twee bestellingen hetzelfde klantnummer hebben. Een test met één rij kan die fout missen.
 
-Je hebt een browser met JavaScript nodig, geen account of installatie. Sommige resultaten zijn in het Engels. Voor de vierde proef heb je een computer met een muis nodig.
+Je hebt een browser met JavaScript nodig, geen account of installatie. Sommige resultaten zijn in het Engels. Op een aanraakscherm kan je de gevoeligheidscurve van de muis verkennen. Voor rondes met tijdmeting heb je een desktopbrowser met Pointer Lock, een muis en een toetsenbord nodig.
 
 [Verder lezen](#verder-lezen) · [Optionele audiogids](#listen) `[EN]`
 
