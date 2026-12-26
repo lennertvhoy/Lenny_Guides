@@ -1,6 +1,6 @@
 ---
 title: Queue Scheduling, Quota Bands, and Anti-Stall Monitoring
-description: Replace misleading green service dashboards with two honest anti-stall queue metrics, route work across real 0-70% / 70-90% / 90%+ quota bands, and enforce Goodhart-proof calm alerts.
+description: Detect old probes, jobs running too long and stalled queues with Python and SQLite. Use actual quota windows to schedule work.
 ---
 
 # Queue Scheduling, Quota Bands, and Anti-Stall Monitoring
@@ -8,7 +8,7 @@ description: Replace misleading green service dashboards with two honest anti-st
 Detect stalled agent queues even when every daemon health check is green, route automated work by real provider quota windows instead of arbitrary daily caps, and keep notifications calm so alerts actually get read.
 
 !!! info "Scope and prerequisites"
-    - **What you build:** An honest anti-stall queue monitor CLI, a three-band provider quota router, a SQL weekly category cap against busywork, and a calm alert budget.
+    - Build a command-line monitor. The quota bands and notification budgets below are policy examples. The SQL query reports categories for review.
     - **Runtime:** Python 3.11+ standard library with SQLite (`sqlite3`), plus optional `sqlite3` CLI for running the category-cap query directly. Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
     - **Schedulers:** Optional cron or Linux `systemd` user timers for periodic queue checks.
     - **Audience:** Developers and operators running background AI agents, recurring automation jobs, or multi-model task queues.
@@ -19,18 +19,18 @@ Traditional infrastructure dashboards track process liveness: Is the daemon runn
 
 An AI agent orchestrator can score 100% green on every liveness probe while getting zero real work done. In real production setups, well-meaning safety wrappers (unrequested dry-run flags, arbitrary "max 6 tasks/day" limits, held projects, and `"confirm first"` gates) can freeze over 90% of an approved task queue while the scheduler loops cleanly every minute and reports `"healthy"`.
 
-## Two anti-stall metrics that cannot lie { #anti-stall-metrics }
+## Two queue metrics and their blind spots { #anti-stall-metrics }
 
 Put exactly two numbers at the top of your status screen and CLI (Command-Line Interface) brief:
 
-1. **`oldest_approved_wait_age`**: how long (in hours or seconds) the oldest human-approved job has been sitting unstarted in the queue.
+1. **`oldest_approved_wait_age_sec`**: how long (in seconds) the oldest human-approved job has been sitting unstarted in the queue.
 2. **`verified_jobs_finished_today`**: how many jobs reached `VERIFIED_DONE` (closed by an independent check against real artifacts, not self-reported `"done"`) since `00:00` UTC (Coordinated Universal Time).
 
-If `oldest_approved_wait_age` crosses your threshold (for example, `> 4 hours`) or approved jobs sit waiting while `verified_jobs_finished_today == 0` past your first scheduled run window, the dashboard turns **RED** regardless of how many service heartbeats are green.
+This example flags waits over four hours, waits of at least 30 minutes with no verified completion today, or a queue with at least half the waiting jobs blocked. A job that starts immediately falls out of those counts. Record `started_at` when it starts. Flag a missing or future start, a run over eight hours, and missing, failed, future or stale probes (over five minutes). Adjust those limits for your schedule. A short run can still hang between checks. [Verify the output](projectstate.md#count-check) before marking a job complete.
 
 ### Runnable SQLite schema and honest status CLI
 
-Save this as `queue_status.py` (`chmod +x queue_status.py`). It creates a user-private (`0600`) SQLite database in **WAL** (Write-Ahead Logging, so status readers never block writers) mode:
+Save `queue_status.py` and use a new database in a private directory. For an older copy without the column, run `ALTER TABLE jobs ADD COLUMN started_at INTEGER` once on a backup copy. Supply actual start times in Unix seconds. Set `required` to the service names you expect.
 
 ```python
 #!/usr/bin/env python3
@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     category TEXT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('APPROVED', 'RUNNING', 'BLOCKED_GATE', 'VERIFIED_DONE', 'FAILED')),
     approved_at INTEGER NOT NULL,
-    finished_at INTEGER
+    finished_at INTEGER,
+    started_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS service_probes (
@@ -81,6 +82,8 @@ def evaluate_queue(
     *,
     now: int | None = None,
     max_wait_sec: int = 4 * 3600,
+    max_run_sec: int = 8 * 3600,
+    max_probe_sec: int = 300,
 ) -> dict:
     now_ts = int(time.time()) if now is None else now
     utc_day_start = int(
@@ -96,8 +99,8 @@ def evaluate_queue(
     oldest_wait_sec = max(0, now_ts - oldest_approved_at) if oldest_approved_at is not None else 0
 
     verified_today = conn.execute(
-        "SELECT COUNT(*) FROM jobs WHERE status = 'VERIFIED_DONE' AND finished_at >= ?",
-        (utc_day_start,),
+        "SELECT COUNT(*) FROM jobs WHERE status = 'VERIFIED_DONE' AND finished_at BETWEEN ? AND ?",
+        (utc_day_start, now_ts),
     ).fetchone()[0]
 
     waiting_total = conn.execute(
@@ -108,19 +111,29 @@ def evaluate_queue(
         "SELECT COUNT(*) FROM jobs WHERE status = 'BLOCKED_GATE'"
     ).fetchone()[0]
 
-    probes = conn.execute("SELECT name, ok FROM service_probes").fetchall()
-    all_probes_green = bool(probes) and all(ok == 1 for _, ok in probes)
+    required = {"scheduler", "worker-pool"}
+    probes = conn.execute("SELECT name, ok, checked_at FROM service_probes").fetchall()
+    reasons = [f"missing probe: {name}" for name in sorted(required - {p[0] for p in probes})]
+    for name, ok, checked in probes:
+        if ok != 1:
+            reasons.append(f"failed probe: {name}")
+        if not 0 <= now_ts - checked <= max_probe_sec:
+            reasons.append(f"stale or future probe: {name}")
+    all_probes_green = not reasons
 
-    reasons: list[str] = []
+    running = conn.execute("SELECT id, started_at FROM jobs WHERE status = 'RUNNING'").fetchall()
+    for job, start in running:
+        if start is None or start > now_ts:
+            reasons.append(f"unknown or future start: {job}")
+        elif now_ts - start > max_run_sec:
+            reasons.append(f"run too long: {job} ({now_ts - start}s)")
     if oldest_wait_sec > max_wait_sec:
-        reasons.append(f"oldest_approved_wait_age={oldest_wait_sec / 3600:.1f}h exceeds {max_wait_sec / 3600:.1f}h")
+        reasons.append(f"oldest_approved_wait_age_sec={oldest_wait_sec / 3600:.1f}h exceeds {max_wait_sec / 3600:.1f}h")
     if waiting_total > 0 and verified_today == 0 and oldest_wait_sec >= 1800:
         reasons.append("approved jobs waiting with 0 verified_jobs_finished_today")
     if waiting_total > 0 and (blocked_gates / waiting_total) >= 0.5:
         pct = round(100 * blocked_gates / waiting_total)
         reasons.append(f"{pct}% of waiting queue frozen behind gates")
-    if probes and not all_probes_green:
-        reasons.append("one or more service probes failed")
 
     health = "RED" if reasons else "GREEN"
     return {
@@ -129,6 +142,7 @@ def evaluate_queue(
         "oldest_approved_wait_age_sec": oldest_wait_sec,
         "verified_jobs_finished_today": verified_today,
         "waiting_total": waiting_total,
+        "running_total": len(running),
         "blocked_gates": blocked_gates,
         "reasons": reasons,
     }
@@ -142,6 +156,7 @@ def main() -> int:
 
     conn = init_queue_db(Path(args.db).expanduser())
     try:
+        conn.execute("BEGIN")
         report = evaluate_queue(conn, max_wait_sec=args.max_wait_hours * 3600)
     finally:
         conn.close()
@@ -201,15 +216,44 @@ class TestAntiStallMetrics(unittest.TestCase):
             finally:
                 conn.close()
 
+    def test_running_without_waiters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = init_queue_db(Path(tmp) / "queue.db")
+            now = 1_700_050_000
+            conn.executemany("INSERT INTO service_probes VALUES (?, 1, ?)",
+                             [("scheduler", now), ("worker-pool", now)])
+            conn.execute("""INSERT INTO jobs(title,category,status,approved_at,started_at)
+                            VALUES ('night','ops','RUNNING',?,?)""", (now-43200, now-43200))
+            report = evaluate_queue(conn, now=now)
+            self.assertEqual(report["waiting_total"], 0)
+            self.assertTrue(report["all_probes_green"])
+            self.assertEqual(report["health"], "RED")
+            self.assertIn("run too long", report["reasons"][0])
+            conn.execute("UPDATE jobs SET started_at=?", (now,))
+            self.assertEqual(evaluate_queue(conn, now=now)["health"], "GREEN")
+            conn.close()
+
+    def test_stale_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = init_queue_db(Path(tmp) / "queue.db")
+            now = 1_700_050_000
+            conn.executemany("INSERT INTO service_probes VALUES (?, 1, ?)",
+                             [("scheduler", now), ("worker-pool", now-301)])
+            report = evaluate_queue(conn, now=now)
+            self.assertFalse(report["all_probes_green"])
+            self.assertIn("stale or future probe: worker-pool", report["reasons"])
+            self.assertEqual(report["health"], "RED")
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()
 ```
 
 <!-- check-procedure -->
-- **Check:** Run `python3 -m unittest -v test_queue_status.py` and inspect a real or synthetic DB via `python3 queue_status.py --db /tmp/test-queue.db`.
-- **Expected:** `test_frozen_queue_is_red_despite_green_probes` passes (`OK`), confirming `all_probes_green: true` still returns `"health": "RED"` and exit code `2` when approved jobs stall with zero verified completions.
-- **If different:** Confirm your SQLite query includes both `APPROVED` and `BLOCKED_GATE` states when computing `oldest_approved_wait_age`, and verify timestamps use UTC Unix epoch seconds consistently.
+- **Check:** Run `python3 -m unittest -v test_queue_status.py`. In an empty practice directory run `python3 queue_status.py --db demo.db`.
+- **Expected:** Three tests pass. The separate command returns `RED` and exit code 2 because the new database has no probes.
+- **If different:** Set the last probe age to 300 seconds. Predict which assertion now fails. A fresh probe cannot clear a twelve-hour run.
 
 ## Prioritizing work and quota-band routing { #quota-bands }
 
@@ -235,7 +279,7 @@ flowchart LR
     BAND -->|">= 90% (Hold)"| HOLD["Hold new model spawns on this lane;<br/>run zero-token scripts only"]
 ```
 
-4. **Enforce the 30-day untouched clutter rule:** If a recurring scheduled job produces reports or drafts that no human opens or acts on for 30 consecutive days, pause it and move its script into quarantine (see [Safe 14-Day Quarantine](parallel-git-merges-and-quarantine.md#quarantine-cleanup)) rather than burning quota silently forever.
+4. If nobody has used a report for 30 days, check its schedule and downstream users before pausing it. Only consider [script quarantine](parallel-git-merges-and-quarantine.md#quarantine-cleanup) after checking the executable itself.
 
 ## Preventing busywork and enforcing calm alert budgets { #calm-alerts }
 
@@ -245,7 +289,7 @@ Goodhart's Law says that once a measure becomes a target, it ceases to be a good
 
 Use three mechanical defenses:
 
-1. **35% per-category weekly cap:** Enforce in SQL before dispatching a job that no single category (for example, `docs-polish`, `lint-sweep`, `refactor`, or `housekeeping`) may exceed 35% of that week's completed jobs, once at least 10 total jobs have finished in the rolling 7-day window (preventing a Monday-morning `1/1 = 100%` deadlock):
+1. After ten verified completions in seven days, this query flags categories already at or above 35%. The scheduler must consult it before dispatch. It neither predicts the next share nor enforces a hard maximum.
 
 ```sql
 WITH recent AS (
@@ -253,6 +297,7 @@ WITH recent AS (
     FROM jobs
     WHERE status = 'VERIFIED_DONE'
       AND finished_at >= CAST(strftime('%s', 'now', '-7 days') AS INTEGER)
+      AND finished_at <= CAST(strftime('%s', 'now') AS INTEGER)
 ),
 totals AS (
     SELECT COUNT(*) AS total_done FROM recent
@@ -264,7 +309,7 @@ FROM recent r
 CROSS JOIN totals t
 WHERE t.total_done >= 10
 GROUP BY r.category, t.total_done
-HAVING pct_share >= 35.0;
+HAVING 100 * COUNT(*) >= 35 * t.total_done;
 ```
 
 2. **Verified outcomes only:** Never increment `verified_jobs_finished_today` when a worker merely writes `"done"`. Require a passing exit code from a real artifact check (unit tests, build output, diff validation, or linter).
@@ -284,7 +329,7 @@ When every background step pings your phone or chat app, you mute the channel wi
 
 | Symptom | Likely cause | Fix |
 | :--- | :--- | :--- |
-| Dashboard is green, but nothing ships | Monitor checks daemon uptime instead of queue progress | Replace uptime-only badges with `oldest_approved_wait_age` and `verified_jobs_finished_today`. |
+| Dashboard is green, but nothing ships | Monitor checks daemon uptime instead of queue progress | Replace uptime-only badges with `oldest_approved_wait_age_sec` and `verified_jobs_finished_today`. |
 | Queue hits provider rate limits midday | Scheduler counts tasks/day instead of reading real quota windows | Poll the real provider usage percentage and trigger `Tight` at 70% and `Hold` at 90%. |
 | Weekly log is full of tiny cosmetic edits | Agent optimizing for raw completion count (Goodhart's Law) | Enforce the 35% weekly category cap and require read-only verification against real artifacts. |
 | Human ignores urgent failure alerts | Routine progress updates flooded the same notification channel | Separate urgent alerts from `<= 2/day` digests, edit progress messages in place, and auto-archive after 72 hours. |
@@ -300,12 +345,13 @@ For the broader scheduling, priority, and calm-alert framework behind these rule
 
 ```text
 Inspect my job queue database and status command in [path].
-Add two top-level metrics: `oldest_approved_wait_age` (seconds since the oldest
+Add two top-level metrics: `oldest_approved_wait_age_sec` (seconds since the oldest
 APPROVED or BLOCKED_GATE job was approved) and `verified_jobs_finished_today`
 (count of VERIFIED_DONE jobs since 00:00 UTC).
-Make the status command exit non-zero (RED) if oldest_approved_wait_age > 4 hours
+Make the status command exit non-zero (RED) if oldest_approved_wait_age_sec > 4 hours
 or if >= 50% of waiting jobs are frozen behind gates, even when all daemon probes
 are green. Add a unit test simulating a 92% frozen queue.
+Test stale probes and an overnight RUNNING job separately, with no waiting jobs.
 ```
 
 ### 2. Implement `0% to < 70%` / `70% to < 90%` / `>= 90%` quota-band routing
@@ -327,7 +373,7 @@ In our autonomous task dispatcher at [path]:
    VERIFIED_DONE completions over the rolling 7-day window.
 2. Separate the verification command into a read-only check that inspects only
    produced artifacts and test exit codes before marking a job VERIFIED_DONE.
-Write unit tests proving a busywork category is capped at 35%.
+Apply rule 1 only after ten verified completions. Test 7 out of 20 and a sample of nine.
 ```
 
 ### 4. Replace chat spam with a calm alert budget (`<= 2/day`, in-place, 72h archive)

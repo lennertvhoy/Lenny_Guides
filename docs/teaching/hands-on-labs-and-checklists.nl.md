@@ -6,7 +6,9 @@ lang: nl
 
 # Praktijklabo's & leschecklists
 
-Ontwerp offline-first technische labo's, VM-herstelpunten als vangnet, **FSRS-5**-studielussen (Free Spaced Repetition Scheduler, een open-source algoritme voor gespreid herhalen) en klasopdrachten die echte mentale modellen toetsen in plaats van gekopieerde commando's of AI-uitvoer.
+Bereid je een praktijkles informatica voor? [Test eerst alles zonder netwerk](#preflight). Gebruik een kopie van de leerlingomgeving of een virtuele machine (VM) die je kunt terugzetten. Vermeld op het werkblad alle programma’s en bestanden die de leerlingen nodig hebben.
+
+FSRS-5 (Free Spaced Repetition Scheduler) berekent wanneer je de leerstof het best herhaalt.
 
 ## Probleem
 
@@ -33,20 +35,9 @@ Begin met intuïtie voordat je notaties of snelrekentabellen geeft: volg wat een
 
 Bewaar lesdoelen, bewijslogs en herhalingswachtrijen in gewone, door Git gevolgde Markdown en YAML met [StudyState](../workflows/studystate.md). StudyState koppelt FSRS-5 gespreid herhalen aan een strenge drempelcontrole zodat één juist antwoord een onderwerp alleen naar `practiced` tilt, nooit meteen naar `confirmed`, en achterstallige herhalingen altijd vóór nieuwe leerstof komen (verken het schema-duel live in de [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)).
 
-### 4. Maak opdrachten inzichtbestendig
+### 4. Verander één voorwaarde { #4-maak-opdrachten-inzichtbestendig }
 
-Ontwerp opdrachten waarbij AI tijdens de voorstudie mag helpen, terwijl eindpunten afhangen van oordeel, aanpassing en live verdediging die een model niet kan nabootsen. Voor de volledige kant-en-klare set van 7 oefeningen, 4 mondelinge checks, de rubric met 6 criteria en 3 sjablonen voor AI-beleid, zie de **[AI-toolkit voor de klas](classroom-ai-toolkit.md)**.
-
-| Werkvorm | Tijd | Hoe dit blind kopiëren voorkomt | AI-regel |
-|---|---|---|---|
-| **Variabelenwissel** | 20–30 min | Leerling past een werkende oplossing aan wanneer één randvoorwaarde verandert (aantal hosts, subnetmasker, foutmodus) zonder opnieuw te beginnen. | Toegelaten voor basis; **uit** tijdens wissel |
-| **Kritiek & correctie** | 20–30 min | Leerling controleert een door AI gegenereerde configuratie of uitleg met verstopte feitelijke, logische en structurele fouten en verklaart elke oorzaak. | Toegelaten ter vergelijking na eerste ronde |
-| **Leg het op drie manieren uit** | 15–25 min | Leerling legt één mechanisme uit aan een 12-jarige (geen jargon), een deskundige klasgenoot (randgevallen) en een scepticus (bezwaren). | Tutor voor opzoekwerk; **uit** bij schrijven |
-| **Geef les aan de achterste rij** | 25–35 min | Duo's wisselen van rol; de leerling die verwarring speelt prikt randgevallen door terwijl de uitlegger zonder notities antwoordt. | Alleen voorbereiding; **uit** tijdens uitleg |
-| **Drie-keer-waarom-oefening** | 3–5 min | Leerkracht vraagt tot drie keer *"Waarom?"* bij een ingeleverde keuze tot de redenering de basisprincipes raakt. | Mondeling; **uit** |
-| **Blanco-blad-protocol** | 45–75 min | Periodieke uitvoering zonder boek of toestellen op kernmechanieken om **cognitieve schuld** (de kloof tussen wat je met AI kan inleveren en wat je zelf kan uitleggen of debuggen) vroeg op te merken. | **Uit** |
-
-Voor dertien kant-en-klare **5-minuten-oefeningen rond het aansturen van AI**, zie [Praktijktechnieken voor prompts](../prompts/field-prompting-techniques.md).
+Kies in de [keuzetabel](classroom-ai-toolkit.md#snelle-keuzetabel) een oefening die past bij de beschikbare tijd en de toegelaten hulp. Wijzig in een netwerklabo het aantal toestellen en laat de leerling aantonen welk subnet nog volstaat. Vijf minuten over? [Zoek gelijkaardige fouten](../prompts/field-prompting-techniques.md#4-error-class-escalation) op papier.
 
 ## Checklists en sjablonen
 
@@ -58,6 +49,8 @@ Loop deze controle na voordat je een praktijkles geeft en speel de volledige dem
 - **Controle:** Start de propere leerlingen-VM-snapshot (of lege tijdelijke werkruimte) met wifi uitgeschakeld en voer exact de werkbladcommando's uit van stap 1 tot het einde.
 - **Verwacht:** Elk commando, elke lokale rekentool, elk testbestand en elke rollback rondt binnen de geplande lestijd af zonder niet-gecachete pakketten op te halen of persoonlijke dotfiles te lezen.
 - **Indien anders:** Bundel de ontbrekende binary of het testbestand mee in de basissnapshot of lokale labobundel, maak opnieuw een snapshot en draai de schone test nog een keer vóór de les start.
+
+**Test het herstel.** Laat in een oefenkopie één vereist pakket weg uit de lokale map. Schakel alle netwerkadapters uit. Noteer het eerste commando dat mislukt en de naam van het ontbrekende pakket. Zet dezelfde versie terug, herstel de VM en herhaal alles vanaf stap één tot en met het terugzetten. Als je enkel het mislukte commando herhaalt, blijven de volgende stappen ongetest.
 
 ```text
 [ ] Basis-VM-snapshot gemaakt en rollback getest (< 30 s herstel)
@@ -100,7 +93,7 @@ Voordat je een labomodule als afgerond markeert in een `StudyState`-repository:
 ## Verder lezen
 
 - [AI-toolkit voor de klas](classroom-ai-toolkit.md): volledige bibliotheek met oefeningen, mondelinge checks, rubric met 6 criteria en 3 beleidsjablonen.
-- [Praktijktechnieken voor prompts](../prompts/field-prompting-techniques.md): dertien klasoefeningen van 5 minuten en live stuurtechnieken voor agents.
+- [Geef een foutmelding door zonder de oorzaak te verklappen](../prompts/field-prompting-techniques.md#15-unbiased-raw-observations-dump)
 - [StudyState](../workflows/studystate.md) en [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)
 - [Studentenopstelling](../getting-started/student-setup.md): hosttools, Tailscale (privé WireGuard mesh-VPN), `tmux` en Termux opzetten.
 - [Bewust delegeren](../essays/conscious-delegation.md): de Kaarttest, de Cisco VLAN 50-controle en checks op cognitieve schuld.

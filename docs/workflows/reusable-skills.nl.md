@@ -44,69 +44,99 @@ Het veld `description` is het ontdekkingsmechanisme. Schrijf het voor het model 
 
 - **Begin met concrete acties en exacte triggerzinnen:** Benoem wat de skill oplevert, de exacte commando's of bestandsformaten en formuleringen die een gebruiker echt intypt.
 - **Benoem negatief bereik (`Do NOT use for...`):** Overlappen twee skills (bijvoorbeeld een nieuw slidedeck maken vs. een bestaande PDF restylen), voeg dan één zin toe die de aangrenzende taak naar de juiste skill verwijst.
-- **Zet `description` altijd tussen aanhalingstekens in YAML:** Strikte YAML-parsers (waaronder GitHub Copilot CLI) **slaan geruisloos over** zodra `description` een ongequote `: ` bevat of langer is dan **1024 tekens**.
+- Zet de beschrijving in het YAML-bestand tussen aanhalingstekens zodat een dubbele punt met een spatie als tekst geldt. De grens van 1.024 tekens is een afspraak voor dit voorbeeld. Elk programma zoekt op zijn eigen manier naar skills.
 
 ### Detectie en verificatie over agents heen
 
-- **Symlinks boven kopieën:** OpenCode, Codex en Copilot CLI lezen `~/.agents/skills` rechtstreeks. Claude Code en Gemini lezen hun eigen skillmappen via symlinks per skill (`ln -s ~/.agents/skills/<naam> ~/.claude/skills/<naam>` en `~/.gemini/skills/<naam>`).
+- Het schema toont één mogelijke indeling. Ga per geïnstalleerde versie na waar het programma skills zoekt en of het symbolische koppelingen volgt.
 - **Geautomatiseerde wekelijkse controle:** Draai periodiek een klein validatiescript om gelijkheid tussen map en `name`, strikte YAML-parsing, `< 1024`-tekenlimiet op `description`, werkende symlinks en de `tests/test.sh` van elke skill te controleren. Voor GPU- of audiotools laat je `test.sh` een kort voorbeeldfragment renderen en de duur nakijken met `ffprobe` (uit FFmpeg).
 - **Lokaal doorzoeken op volledige tekst:** `SKILL.md`-bestanden indexeren in een lokale SQLite FTS5-tabel laat elke agent in milliseconden de juiste skill vinden zonder elke skill volledig in de context te laden.
 
 ## Configuratie en commando's
 
-Maak een nieuw skill-skelet aan, link het naar agentmappen en verifieer strikte YAML en rooktests:
+Maak in een lege map met PyYAML een klein programma. Vraag om een rij met komma’s om te zetten naar een lijst. Daarvoor dient deze skill. Vraag daarna een formule voor een rekenblad. Daarvoor heb je iets anders nodig. Oefen het behoud van lege velden met [de eerste herstelling](templates-and-checklists.md#first-repair).
 
 ```bash
-# 1. Scaffold the canonical skill directory
-mkdir -p ~/.agents/skills/my-skill/{scripts,reference,tests}
+mkdir -p my-skill/{scripts,reference,tests}
+cat > my-skill/SKILL.md <<'SKILL'
+---
+name: my-skill
+description: "Convert a comma-separated row to a JSON array, keeping blank fields. Do not use for spreadsheet formulas."
+---
+From this folder run `python3 scripts/run_tool.py 'A,,C'`.
+Check field positions with `bash tests/test.sh`.
+SKILL
 
-# 2. Link into Claude Code and Gemini skill directories
-mkdir -p ~/.claude/skills ~/.gemini/skills
-ln -s ~/.agents/skills/my-skill ~/.claude/skills/my-skill
-ln -s ~/.agents/skills/my-skill ~/.gemini/skills/my-skill
+cat > my-skill/scripts/run_tool.py <<'PY'
+import argparse, csv, json
 
-# Create ~/.agents/skills/my-skill/SKILL.md and tests/test.sh first
-# (see Starter Templates & Checklists for the SKILL.md skeleton).
+parser = argparse.ArgumentParser()
+parser.add_argument("row")
+args = parser.parse_args()
+print(json.dumps(next(csv.reader([args.row]))))
+PY
 
-# 3. Verify YAML frontmatter length/syntax and run the skill smoke test
-# Requires PyYAML (pip install pyyaml)
-python3 -c '
-import pathlib, yaml
-p = pathlib.Path.home() / ".agents/skills/my-skill/SKILL.md"
-fm = yaml.safe_load(p.read_text().split("---")[1])
-assert fm["name"] == "my-skill"
-assert len(fm["description"]) < 1024
-print("OK:", fm["name"], len(fm["description"]), "chars")
-'
-bash ~/.agents/skills/my-skill/tests/test.sh
-```
-
-Controleer of afzonderlijke agentruntimes de skill vinden:
-
-```bash
-# Codex (local prompt-input check, zero model call)
-codex debug prompt-input hi | grep my-skill
-
-# GitHub Copilot CLI (strict YAML check)
-copilot skill list
-
-# OpenCode (close stdin so non-interactive run does not hang)
-AGENT_PROFILE="flash-bulk"
-opencode run "List the exact names of every skill your skill tool offers" --agent "$AGENT_PROFILE" < /dev/null
-```
-
-Voorbeeldopbouw voor `tests/test.sh` (snel, deterministisch, nul geheimen):
-
-```bash
+cat > my-skill/tests/test.sh <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
-
-SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
-# Verify helper script parses CLI flags and outputs expected structure on synthetic input
-python3 "$SKILL_DIR/scripts/run_tool.py" --help >/dev/null
-echo "PASS: my-skill smoke test"
+cd "$(dirname "$0")/.."
+python3 scripts/run_tool.py --help >/dev/null
+python3 scripts/run_tool.py 'A,,"C,D",' | python3 -c '
+import json, sys
+actual = json.load(sys.stdin)
+expected = ["A", "", "C,D", ""]
+if actual != expected:
+    raise SystemExit(f"expected {expected}, got {actual}")
+print("PASS", actual)
+'
+SH
 ```
+
+Controleer eerst de beschrijving en dan het resultaat. De komma tussen aanhalingstekens hoort bij het derde veld. Ook het vierde veld moet blijven staan.
+
+```bash
+(
+  set -euo pipefail
+  python3 - <<'PY'
+from pathlib import Path
+import yaml
+
+p = Path("my-skill/SKILL.md")
+start, fields, body = p.read_text(encoding="utf-8").split("---\n", 2)
+meta = yaml.safe_load(fields)
+desc = meta["description"]
+if start or meta["name"] != p.parent.name or not body.strip():
+    raise SystemExit("Check skill name and instructions")
+if not isinstance(desc, str) or not 0 < len(desc.strip()) or len(desc) >= 1024:
+    raise SystemExit("Check description")
+print("OK", meta["name"])
+PY
+  bash my-skill/tests/test.sh
+)
+```
+
+Je krijgt `OK my-skill` en `PASS ['A', '', 'C,D', '']`. Vervang in de oefenkopie de laatste regel van het hulpscript door `print("[]")` en herhaal de test. De beschrijving en `--help` blijven werken. De vergelijking mislukt met `got []`. Herstel het script en test het opnieuw voor je het installeert.
+
+Voor de indeling hierboven kun je de geteste map één keer kopiëren en beide programma’s ernaar laten verwijzen. Gebruik vrije doelpaden.
+
+```bash
+(
+  set -euo pipefail
+  root="$HOME/.agents/skills"
+  mkdir -p "$root"
+  [[ ! -e "$root/my-skill" && ! -L "$root/my-skill" ]]
+  cp -R my-skill "$root/my-skill"
+  for dir in "$HOME/.claude/skills" "$HOME/.gemini/skills"; do
+    mkdir -p "$dir"
+    [[ ! -e "$dir/my-skill" && ! -L "$dir/my-skill" ]]
+    ln -s "$root/my-skill" "$dir/my-skill"
+    [[ "$dir/my-skill/SKILL.md" -ef "$root/my-skill/SKILL.md" ]]
+    bash "$dir/my-skill/tests/test.sh"
+  done
+)
+```
+
+Start elk programma opnieuw in een nieuwe sessie. Zoek `my-skill` en de volledige beschrijving in de lijst. Gebruik waar beschikbaar `codex debug prompt-input hi` of `copilot skill list`. Bekijk in OpenCode het keuzemenu of vraag de lijst op. Een modelaanroep kan quotum verbruiken. Probeer beide opdrachten. Een werkende koppeling bewijst nog niet dat het programma de skill vindt en kiest.
 
 ## Probleemoplossing
 
@@ -118,7 +148,7 @@ echo "PASS: my-skill smoke test"
 
 ## Faalwijzen en eerlijke grenzen
 
-- **Groene rooktests bewijzen geen uitvoerkwaliteit:** `tests/test.sh` bevestigt dat YAML parseert, symlinks kloppen en scripts draaien zonder crashen. Het bewijst **niet** dat een door een **LLM** (large language model) gegenereerd rapport, slidedeck of codewijziging voldoet aan menselijke kwaliteitseisen.
+- De test controleert één omzetting. Controleer de beschrijving en vindbaarheid apart en probeer daarna een andere rij uit je eigen toepassing.
 - **Stille fouten bij strikte YAML-parsers:** Een ongequote dubbele punt gevolgd door een spatie in `description:` (bijvoorbeeld `Use for: X`) doet strikte parsers de hele skill overslaan zonder interactieve foutmelding. Zet altijd dubbele aanhalingstekens rond `description`.
 - **Persoonsgegevens die in gedeelde skills lekken:** Stop nooit persoonlijke homepaden, sleutels, leerlinggegevens of klantdetails in `SKILL.md` of `tests/test.sh`; gebruik enkel synthetische testinvoer.
 - **Te vroeg een skill schrijven:** Schrijf geen skill voordat een workflow end-to-end geslaagd is op een echte taak. Verpak wat al bewezen werkte, inclusief de valkuilen waar je echt tegenaan liep.

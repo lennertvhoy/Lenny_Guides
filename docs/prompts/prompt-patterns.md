@@ -5,10 +5,16 @@ description: Copy-paste prompt templates and concrete before/after prompt diffs 
 
 # Copy-Paste Prompt Patterns
 
-Reusable prompt templates and concrete **before/after diffs** for repo-first coding agents, built to prevent sycophancy, scope drift, and unverified "done" claims across **CLI** (command-line interface) and chat workflows.
+Give a coding assistant the files it may edit, one change to avoid and a test that can fail. Try this in a Python project with pytest and the named files, or adapt the paths and command first.
 
-!!! tip "Looking for live mid-session steering moves?"
-    Use this page when starting a **slice** (a small, self-contained deliverable), subagent, or audit with a formal **Turn-0** contract (the opening prompt that frames a session). For 16 short 10 to 35 word mid-session steering moves mined from 129 real sessions plus a 966-prompt follow-up across four CLIs, see **[Field Prompting Techniques](field-prompting-techniques.md)**.
+```text
+Fix date parsing in src/dates.py and tests/test_dates.py only.
+Accept 2024-02-29 and reject 2025-02-29. Leave the public interface unchanged.
+Run python -m pytest -q tests/test_dates.py before and after the fix.
+Show the failing case, final result and changed paths.
+```
+
+**Pair check.** Can a colleague name both files, the excluded change and the proof command? Already working in a chat? [Correct one decision at a time](field-prompting-techniques.md).
 
 ## Problem
 
@@ -63,7 +69,7 @@ For the measured failure data behind these patterns, see [Seven Real AI Agent Fa
 ## Copy-Paste Pattern Library
 
 !!! info "How to use these templates"
-    Before sending any prompt, replace placeholders inside `[square brackets]` with your own repository paths, commands, or error logs. Each template is self-contained and works in any CLI or chat coding agent without custom wrappers. For the curated 38-template index organized across all ten chapters, see the [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library).
+    Replace bracketed fields with shareable paths, inputs and commands. Check that the agent has the required tools and permissions. See also the [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library).
 
 | Situation | Pattern | Primary guard |
 |---|---|---|
@@ -485,7 +491,7 @@ Part B (Zero-tool inbound triage, run in a separate session with NO shell, file,
 **When to use:** Health checks look green while real work sits untouched, or before launching background runs so tasks match your remaining subscription quota.
 
 ```text
-Part 1 (Stall audit): Ignore green health checks and verify real throughput for [queue, cron, or workflow path]. Count how many approved tasks actually started, finished, and produced [expected completed output] in the last 7 days versus how many sat pending, skipped, or stuck in dry-run or approval-wait states. Report the age of the oldest approved job still waiting untouched, and cite file:line for every unrequested gate blocking execution.
+For [queue], report the oldest approved wait and verified completions since 00:00 UTC. Separately compare starts, completions, skipped jobs and blocked work over seven days. Cite the setting behind each block.
 
 Part 2 (Quota-band sort): Read [backlog file or issue list] and sort open tasks using our current rolling usage ([current quota %]): (1) 0% to < 70% Healthy (primary model + independent diff review; pause speculative multi-pane fan-outs at 60%): failing releases, real bugs, deadlines; (2) 70% to < 90% Tight (plain scripts first, then cheaper models): quick diagnostics, small fixes, lint or link sweeps while pausing large refactors; (3) >= 90% Hold (zero-token scripts only): backups, disk-trend checks, quarantining 30+ day clutter; (4) Skip or Defer: cosmetic churn on working code, tasks interrupting deep focus, or anything hitting our six hard limits. Output a concise table of bucket, estimated human time saved, and rationale.
 ```
@@ -604,42 +610,47 @@ Diagnose [symptom and reproduction steps] in strict READ-ONLY mode first. Do NOT
 
 ## Chained Prompt Recipes (Combining Patterns End to End) { #chained-prompt-recipes }
 
-Use individual patterns for single turns, or chain them with plain-file handoffs across sessions. For exact disk artifacts, fresh-session boundaries, and reset rules for each chain, see [End-to-End Chained Prompt Workflows](../workflows/wave-orchestration.md#chained-prompt-workflows).
+| Handoff procedure | What to bring |
+|---|---|
+| [Start a project](../workflows/wave-orchestration.md#chain-1-new-feature-or-project-from-scratch) | Scope and acceptance tests |
+| [Divide parallel edits](../workflows/wave-orchestration.md#chain-2-parallel-multi-agent-sprint-without-collisions) | Shared interfaces and file owners |
+| [Diagnose a crash](../workflows/wave-orchestration.md#chain-3-stuck-bug-or-silent-crash-recovery) | Command and exact error |
+| [Check public pages](../workflows/wave-orchestration.md#chain-4-public-documentation-ui-ship-gate) | Rendered pages and language versions |
+| [Find a blocked job](../workflows/wave-orchestration.md#chain-5-unfreezing-a-stalled-automation-queue) | Wait time and verified completions |
+| [Check an external action](../workflows/wave-orchestration.md#chain-6-sensitive-data-crash-safe-external-actions) | Remote status before a retry |
+| [Review monthly maintenance](../workflows/wave-orchestration.md#chain-7-monthly-self-compounding-hygiene-loop) | Restore test and proposed changes |
 
-| Chain | Goal | Step-by-Step Pattern Sequence | Fresh Session / Gate |
-| :--- | :--- | :--- | :--- |
-| **1. New Feature or Project** | Scope, build, verify, and close cleanly | [#8 Kickoff](#8-20-question-0-10-anchored-project-kickoff) -> [#11 4 Plain Files](#11-retrofit-the-four-plain-files) -> [#4 Spec-Before-Code](#4-spec-before-code-contract) -> [#18 Mutation Check](#18-test-runner-mutation-check) -> [#19 Blind Diff Review](#19-blind-raw-diff-code-review) -> [#16 Turn-100 Reset](#16-clean-turn-100-reset-permission-safe-handoff) | Fresh zero-history session for `#19`; reset chat after `LOG.md` close |
-| **2. Parallel Multi-Agent Sprint** | Run 2+ concurrent panes without collisions | [#29 Deterministic Probe](#29-zero-token-deterministic-probe-first) -> [#12 Execution Shape](#12-choose-the-right-execution-shape) -> [#13 Two-Worktree Split](#13-contract-first-split-into-two-worktrees) -> [#23 Object-Store Merge](#23-object-store-merge-14-day-quarantine) + [#14 Converge](#14-converge-parallel-agent-streams-safely) -> [#3 Artifact Verifier](#3-artifact-only-independent-verifier) | Lock `docs/contract.md` before spawning writers; fresh verifier for `#3` |
-| **3. Stuck Bug or Crash Recovery** | Break a 2-attempt fix loop and prove root cause | [Move #6 Fresh Eyes](field-prompting-techniques.md#6-fresh-eyes-escalation) -> [Move #15 Raw Dump](field-prompting-techniques.md#15-unbiased-raw-observations-dump) -> [#34 Root-Cause Diagnosis](#34-deep-root-cause-diagnosis-before-patching) -> [#17 Permanent Rule](#17-turn-a-mistake-into-a-permanent-rule) | Stop after failure #2; pass raw observations only into a fresh session for `#34` |
-| **4. Public Docs & UI Ship Gate** | Ship zero-jargon, verified multi-surface updates | [#20 Cold-Reader Audit](#20-four-point-cold-reader-public-text-audit) -> [#33 Cross-Surface Parity](#33-multi-repo-cross-surface-parity-audit) -> [#30 Visual Audit](#30-multi-viewport-theme-visual-audit) -> [Outbound Scrub](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> [#31 Translation & Audio Sync](#31-canonical-source-i18n-audio-sync) | Read-only fresh audit on rendered pages first; sync translations only after EN passes |
-| **5. Unfreeze a Stalled Queue** | Restore throughput without removing real limits | [#25 Stall Audit](#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) -> [#21 Six Limits & Strip Red Tape](#21-add-six-hard-limits-strip-fake-red-tape) -> [Quota Bands](../workflows/queue-scheduling-and-anti-stall.md#quota-bands) -> [Move #14 Hold-Line Wrap-Up](field-prompting-techniques.md#14-graceful-hold-line-wrap-up) | Measure real wait age first; checkpoint to disk at 90% rolling quota |
-| **6. Sensitive Data & External Sends** | Consult safely and prevent duplicate external actions | [Move #13 Zero-Tool Consultant](field-prompting-techniques.md#13-zero-tool-consultant) -> [Domain Isolation](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) -> [Employer Draft Boundary](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> [#24 Outbox Recovery](#24-crash-safe-outbox-recovery-zero-tool-inbound-triage) | Empty-dir zero-tool brief for Move #13; read-only time-to-live (TTL) check before any retry |
-| **7. Monthly Hygiene Loop** | Compound skills, trim bloat, and test backups | [#32 Mine Session History](#32-mine-session-history-prompts-skills) -> [Move #16 7/10 Prune](field-prompting-techniques.md#16-salvage-or-cut-editorial-prune) -> [#23 14-Day Quarantine](#23-object-store-merge-14-day-quarantine) -> [Backup Restore Drill](../linux/backups-and-disk-survival.md#restore-drill) | Reversible 14-day tripwire stubs instead of hard deletes; clean-container canary restore |
+**After two failed fixes**, stop editing. [Record the observations](field-prompting-techniques.md#15-unbiased-raw-observations-dump) and give a fresh reviewer the [diagnostic prompt](#34-deep-root-cause-diagnosis-before-patching). Include the command, paths, expected result and shareable error. Leave out the prior diagnosis and preferred patch.
 
 ## Adapting Across Agent CLIs
 
-Close standard input (`< /dev/null`) on every headless CLI runner so subprocesses never hang waiting for **EOF** (end of file; see [Open-Stdin Subprocess Hangs](agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)):
+Choose one command for an installed, configured tool. Put a shareable prompt in `brief.txt`. Hosted tools need an account and may charge for use. Ollama needs the named model installed locally. [Close unused standard input](agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) only when the prompt is already an argument. Ollama reads the file directly.
 
 ```bash
-# OpenCode (cheap bulk profile with stripped MCP tools)
-WORKER_PROFILE="flash-bulk"
-opencode run "$(cat brief.txt)" --agent "$WORKER_PROFILE" --format json < /dev/null > worker-raw.json
+# OpenCode
+opencode run "$(cat brief.txt)" --format json < /dev/null > worker-raw.json
+```
 
-# Claude Code (non-interactive print mode with explicit model)
+```bash
+# Claude Code
 claude -p "$(cat brief.txt)" --model sonnet --output-format json < /dev/null > worker-raw.json
+```
 
-# OpenAI Codex CLI (non-interactive exec mode)
+```bash
+# OpenAI Codex
 codex exec "$(cat brief.txt)" < /dev/null > worker-raw.txt
+```
 
-# Local Ollama (offline zero-quota draft or classification)
+```bash
+# Ollama
 LOCAL_MODEL="qwen2.5-coder:7b"
 ollama run "$LOCAL_MODEL" < brief.txt > worker-raw.txt
 ```
 
-Quick check to catch unclosed non-interactive runs in shell scripts:
+Use ripgrep (`rg`) to find launch commands. Check each call across line breaks. When no input is expected, close standard input with `< /dev/null`. Preserve input supplied through a pipe or file.
 
 ```bash
-rg -n '(opencode run|claude -p|codex exec)' scripts/ | grep -v '/dev/null' || echo "All non-interactive runs close stdin"
+rg -n '(opencode run|claude -p|codex exec)' scripts/
 ```
 
 ## Failure modes and honest limits

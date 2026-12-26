@@ -43,7 +43,7 @@ flowchart LR
 
 ### 1. Schéma SQLite FTS5 minimal et indexeur
 
-Créez d'abord `~/.local/bin` (`mkdir -p ~/.local/bin`), vérifiez que votre racine de dépôts existe (par exemple `~/Projects`), puis enregistrez ce script sous `~/.local/bin/index_memory.py` et rendez-le exécutable (`chmod +x ~/.local/bin/index_memory.py`). Il indexe les racines d'espace de travail choisies, applique les permissions `0600`, active le mode WAL pour que les lecteurs ne bloquent jamais les écrivains et ignore automatiquement les fichiers secrets cachés.
+Exécutez `mkdir -p ~/.local/bin`, puis enregistrez le script sous `~/.local/bin/index_memory.py`. Examinez les répertoires choisis. Les fichiers retenus et les titres des commits Git peuvent contenir du texte privé. Le nom et la taille ne suffisent pas à repérer les secrets.
 
 ```python
 #!/usr/bin/env python3
@@ -170,11 +170,14 @@ def index_roots(conn: sqlite3.Connection, roots: list[Path]) -> tuple[int, int]:
 
     for root in roots:
         root = root.expanduser().resolve()
-        if not root.exists():
-            continue
+        if not root.is_dir():
+            raise FileNotFoundError(root)
 
         # Walk once per root, pruning heavy/ignored directories in-place
-        for dirpath, dirs, filenames in os.walk(root):
+        def stop_on_error(exc):
+            raise exc
+
+        for dirpath, dirs, filenames in os.walk(root, onerror=stop_on_error):
             current_dir = Path(dirpath)
             if (current_dir / ".git").exists():
                 decisions = recent_git_decisions(current_dir)
@@ -200,15 +203,12 @@ def index_roots(conn: sqlite3.Connection, roots: list[Path]) -> tuple[int, int]:
 
             for fname in filenames:
                 path = current_dir / fname
-                if not path.is_file() or not should_index(path):
+                if path.is_symlink() or not should_index(path) or not path.is_file():
                     continue
-                try:
-                    stat = path.stat()
-                    if stat.st_size > MAX_FILE_BYTES:
-                        continue
-                    body = path.read_text(encoding="utf-8", errors="ignore")
-                except OSError:
+                stat = path.stat()
+                if stat.st_size > MAX_FILE_BYTES:
                     continue
+                body = path.read_text(encoding="utf-8", errors="ignore")
 
                 spath = str(path)
                 seen_paths.add(spath)
@@ -538,35 +538,76 @@ printf '%s\n%s\n%s\n' \
 
 ### Pourquoi supprimer un fichier source ne l'efface PAS de SQLite
 
-Si vous indexez accidentellement un fichier contenant un jeton, une adresse courriel client ou une note privée puis supprimez le fichier Markdown du disque, deux copies de ce texte restent encore dans `memory.db` :
+Supprimer un fichier laisse sa ligne en base jusqu’au prochain nettoyage réussi. Même ensuite, l’index de recherche, les pages libres ou le journal d’écriture anticipée (WAL) peuvent garder des traces. Copiez `index_memory.py` dans un répertoire vide, enregistrez ce script à côté sous `check_removal.py` et lancez `python3 check_removal.py`. Il ne supprime que son propre fichier fictif.
 
-1. **Les segments de l'index inversé FTS5** conservent les anciens termes découpés jusqu'à la reconstruction de la table virtuelle.
-2. **Les pages libres SQLite (`freelist`)** gardent les octets supprimés physiquement sur disque jusqu'à leur réécriture ou récupération. Exécuter `strings memory.db | grep <sensitive-term>` retrouvera toujours la chaîne supprimée.
+```python
+import sqlite3
+import tempfile
+from pathlib import Path
+from index_memory import init_db, index_roots
 
-Pour purger complètement un fichier indexé par erreur, supprimez la ligne, reconstruisez l'index FTS5, activez `secure_delete` et exécutez `VACUUM` (qui réécrit tout le fichier de base de données sans pages libres) :
+MARK = b"canary8472sample"
 
-```bash
-DB="$HOME/.local/share/agent-memory/personal.db"
-BAD_PATH="/path/to/accidentally/indexed/file.md"
+def contains_marker(db):
+    found = False
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path = Path(str(db) + suffix)
+        try:
+            if path.is_symlink():
+                raise OSError("Unexpected symbolic link")
+            data = path.read_bytes()
+        except FileNotFoundError:
+            if suffix:
+                continue  # optional sidecar, all connections closed
+            raise RuntimeError("Database unavailable")
+        except OSError as exc:
+            raise RuntimeError("Scan failed") from exc
+        if not suffix and not data.startswith(b"SQLite format 3\0"):
+            raise RuntimeError("Invalid or empty database")
+        found |= MARK in data  # still read every remaining file
+    return found
 
-sqlite3 "$DB" <<SQL
-PRAGMA busy_timeout = 5000;
-PRAGMA secure_delete = ON;
-DELETE FROM docs WHERE path = '${BAD_PATH}';
-INSERT INTO docs_fts(docs_fts) VALUES('rebuild');
-VACUUM;
-PRAGMA wal_checkpoint(TRUNCATE);
-SQL
+def drill(root):
+    db = root / "index.db"
+    sources = root / "sources"
+    sources.mkdir()
+    note = sources / "README.md"
+    note.write_bytes(MARK)
+    conn = init_db(db)
+    try:
+        index_roots(conn, [sources])
+        count = conn.execute("SELECT count(*) FROM docs_fts WHERE docs_fts MATCH ?",
+                             (MARK.decode(),)).fetchone()[0]
+    finally:
+        conn.close()
+    note.unlink()
+    if count != 1 or not contains_marker(db):
+        raise RuntimeError("Positive control failed")
+    print("FOUND after source removal")
 
-# Replace sensitive-substring with the actual leaked token or phrase you removed
-strings "$DB" "${DB}-wal" "${DB}-shm" 2>/dev/null | grep -F "sensitive-substring" || echo "CLEAN: substring not present"
+    conn = sqlite3.connect(db.as_uri() + "?mode=rw", uri=True)
+    try:
+        conn.execute("PRAGMA secure_delete=ON")
+        deleted = conn.execute("DELETE FROM docs WHERE path=?", (str(note),))
+        if deleted.rowcount != 1:
+            raise RuntimeError("Unexpected row count")
+        conn.execute("INSERT INTO docs_fts(docs_fts) VALUES('rebuild')")
+        conn.commit()
+        conn.execute("VACUUM")
+        if conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]:
+            raise RuntimeError("Checkpoint busy")
+    finally:
+        conn.close()
+    if contains_marker(db):
+        raise RuntimeError("Marker remains")
+    print("ABSENT in scanned files")
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as folder:
+        drill(Path(folder).resolve())
 ```
 
-!!! note "Chemins contenant des apostrophes ou des caractères spéciaux"
-    Si `BAD_PATH` risque de contenir des apostrophes simples ou des caractères non sûrs, évitez l'interpolation shell dans le SQL. Passez-le en paramètre lié via Python (`conn.execute("DELETE FROM docs WHERE path = ?", (bad_path,))`) ou via `.param set :p "$BAD_PATH"` dans le CLI SQLite avant d'exécuter `DELETE FROM docs WHERE path = :p;`.
-
-!!! warning "Effectuez toujours un checkpoint WAL après VACUUM"
-    Quand SQLite tourne en mode WAL, d'anciennes trames peuvent subsister dans `memory.db-wal` jusqu'à la fin d'un checkpoint `TRUNCATE`. Exécutez toujours `PRAGMA wal_checkpoint(TRUNCATE);` juste après `VACUUM;` et revérifiez avec `strings`.
+Attendez `FOUND` puis `ABSENT`. Une base absente, une erreur de lecture ou un point de contrôle bloqué interrompt l’exercice. Fermez les autres connexions avant d’examiner une copie. Cet exemple charge les fichiers entiers en mémoire et recherche une suite précise d’octets. Des fragments, d’autres encodages, des instantanés ou des sauvegardes peuvent subsister. Remplacez tout identifiant compromis.
 
 ### Gardez les bases personnelle et professionnelle physiquement séparées
 
@@ -578,7 +619,7 @@ N'indexez jamais de documentation employeur, de données étudiantes ou de dossi
 | :--- | :--- | :--- |
 | `sqlite3.OperationalError: database is locked` | L'indexeur écrivait pendant qu'un agent interrogeait sans attendre | Activez `PRAGMA journal_mode = WAL;` et fixez `PRAGMA busy_timeout = 5000;` sur les connexions indexeur et lecteur. |
 | `fts5: syntax error near "-"` | Requête utilisateur brute passée sans guillemets à `MATCH` | Entourez chaque jeton de guillemets dans `safe_fts_query()` (comme montré dans `memory_mcp.py`) avant d'exécuter `MATCH`. |
-| Secret supprimé encore visible via `strings` | Liste libre SQLite ou fichier `-wal` non checkpointé | Exécutez `DELETE`, `INSERT INTO docs_fts(docs_fts) VALUES('rebuild')`, `PRAGMA secure_delete = ON`, `VACUUM`, puis `PRAGMA wal_checkpoint(TRUNCATE)`. |
+| Secret supprimé encore visible via `strings` | Liste libre SQLite ou fichier `-wal` non checkpointé | `PRAGMA secure_delete = ON` → `DELETE` → `INSERT INTO docs_fts(docs_fts) VALUES('rebuild')` → `COMMIT` → `VACUUM` → `PRAGMA wal_checkpoint(TRUNCATE)` |
 | Le serveur MCP fonctionne dans le terminal, échoue dans l'IDE | L'hôte non interactif n'a pas le virtualenv ou `~/.local/bin` dans `PATH` | Enregistrez les chemins absolus (`/usr/bin/python3` et le chemin complet du script) ainsi que `MEMORY_DB_PATH` explicite dans la configuration du client. |
 | `brief()` coupe du contexte important | `README.md` est énorme et évince `STATE.yaml` | Gardez `STATE.yaml` sous 2 Ko et classez `PROJECT.md` + `STATE.yaml` avant `README.md` dans `priority`. |
 | `SyntaxError` ou `TypeError` sous macOS (`dict \| None` ou `list[str]`) | Le client a lancé le `/usr/bin/python3` système d'Apple (Python 3.9) | Résolvez Python 3.11+ via `PY3="$(command -v python3)" && "$PY3" --version` (par exemple `/opt/homebrew/bin/python3`) et remplacez ce chemin dans les quatre configurations MCP. |
@@ -633,9 +674,9 @@ Collez ce prompt après avoir retiré un secret, une note privée ou un collage 
 
 ```text
 Audit our local SQLite memory index at [database path] fed by [source directories] to confirm that [canary or redacted string] is completely absent from both query results and raw disk bytes.
-1. Re-index from clean source files, rebuild the FTS5 index (`INSERT INTO docs_fts(docs_fts) VALUES('rebuild')`), run `PRAGMA wal_checkpoint(TRUNCATE);`, and run `VACUUM;`.
+1. Réindexez les sources vérifiées, reconstruisez FTS5, lancez VACUUM puis contrôlez le résultat de PRAGMA wal_checkpoint(TRUNCATE).
 2. Scan the raw binary bytes of `[database path]`, `[database path]-wal`, and `[database path]-shm` for `[canary or redacted string]` (case-insensitive) and print exact match counts (must be 0).
-3. Add a unit test using a synthetic canary token that proves deleting a file without rebuild + checkpoint + VACUUM leaves bytes behind, and running the cleanup removes every occurrence.
+3. Repérez un marqueur fictif avant le nettoyage. Vérifiez ensuite son absence. Échouez si la base manque ou si une lecture échoue.
 ```
 
 ### 5. Lancer un test de branchement MCP multi-CLI et de latence

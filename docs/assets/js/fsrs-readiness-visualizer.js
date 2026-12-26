@@ -9,6 +9,34 @@
   // 1. Exact FSRS-5 Engine (1:1 port of StudyState_Template/scripts/review_state.py)
   // =========================================================================
 
+  function localize(en, nl, fr) {
+    var lang = typeof document === "undefined" ? "en" : document.documentElement.lang;
+    return lang === "nl" ? nl : lang === "fr" ? fr : en;
+  }
+
+  function dayLabel(day) {
+    return localize("Day ", "Dag ", "Jour ") + formatDay(day);
+  }
+
+  function skillLabel(skill) {
+    return {
+      confirmed: localize("confirmed", "bevestigd", "confirmé"),
+      practiced: localize("practiced", "geoefend", "travaillé"),
+      demonstrated: localize("demonstrated", "aangetoond", "démontré"),
+      weak: localize("weak", "zwak", "faible"),
+      pending: localize("pending", "nog te testen", "à évaluer")
+    }[skill];
+  }
+
+  function tierLabel(tier) {
+    return {
+      blocked: localize("blocked", "geblokkeerd", "bloqué"),
+      fragile: localize("fragile", "onzeker", "fragile"),
+      progressing: localize("progressing", "op weg", "en progrès"),
+      "exam-ready": localize("exam-ready", "klaar", "prêt")
+    }[tier];
+  }
+
   var DEFAULT_MAX_INTERVAL_DAYS = 30;
   var DEFAULT_DESIRED_RETENTION = 0.90;
 
@@ -429,31 +457,39 @@
       tier = "blocked";
       skillStatus = "pending";
       score = 0;
-      reason = "No graded evidence recorded yet. Reading notes never counts as readiness.";
+      reason = localize("No graded answers yet. Try a question without your notes.",
+        "Nog geen antwoorden beoordeeld. Probeer een vraag zonder je notities.",
+        "Aucune réponse évaluée. Essayez une question sans vos notes.");
       selectorRule = "Focused Retrieval / Baseline Diagnostic";
     } else if (lastWasLapse) {
       tier = "blocked";
       skillStatus = "weak";
       score = Math.min(30, Math.max(15, Math.round(rNow * 30)));
-      reason = "Unresolved lapse on Day " + formatDay(latest.day) + " (Again). StudyState clamps readiness <= 30 until repaired by fresh spaced recall.";
+      reason = localize("Unresolved lapse on Day " + formatDay(latest.day) + " (Again). StudyState clamps readiness <= 30 until repaired by fresh spaced recall.",
+        "Het laatste antwoord was fout. Probeer het straks opnieuw.",
+        "La dernière réponse était incorrecte. Réessayez après une pause.");
       selectorRule = "Due/Overdue FSRS Remediation Review";
     } else if (overrideCount > 0 && (dueStatus === "due" || dueStatus === "overdue")) {
       tier = "blocked";
       skillStatus = "weak";
       score = 35;
-      reason = "Due review skipped (" + overrideCount + " override" + (overrideCount > 1 ? "s" : "") + " logged). StudyState logs the override and refuses to advance readiness.";
+      reason = localize("You skipped a due review. It remains open. Complete it before moving on.", "Je sloeg een geplande beurt over. Die staat nog open. Werk ze af voor je verdergaat.", "Vous avez sauté une révision prévue. Faites-la avant de poursuivre.") + " (" + overrideCount + ")";
       selectorRule = "Overridden Due Review (Debt Open)";
     } else if (dueStatus === "overdue" && rNow < Math.max(0.55, desiredRetention - 0.2)) {
       tier = "blocked";
       skillStatus = "weak";
       score = Math.min(35, Math.max(20, Math.round(rNow * 50)));
-      reason = "Overdue & stale: estimated R(now) fell to " + Math.round(rNow * 100) + "% past due Day " + formatDay(latest.dueDay) + ". Re-verify before trusting readiness.";
+      reason = localize("Overdue & stale: estimated R(now) fell to " + Math.round(rNow * 100) + "% past due Day " + formatDay(latest.dueDay) + ". Re-verify before trusting readiness.",
+        "De kans is gedaald sinds de geplande datum. Test jezelf opnieuw.",
+        "Le rappel a baissé depuis la date prévue. Refaites le test.");
       selectorRule = "Overdue FSRS Review (Highest Priority)";
     } else if (totalCorrect < 2) {
       tier = "fragile";
       skillStatus = "practiced";
       score = 55;
-      reason = "Capped at practiced (55/100): 1 correct answer NEVER proves mastery — StudyState requires >= 2 distinct, varied evidence items for confirmed.";
+      reason = localize("One correct answer earns at most 55/100. Try a different task on a new example.",
+        "Eén juist antwoord levert hoogstens 55/100 op. Probeer een andere opdracht met een nieuw voorbeeld.",
+        "Une bonne réponse vaut au maximum 55/100. Essayez un exercice différent sur un autre exemple.");
       selectorRule = dueStatus === "scheduled"
         ? "Varied Mode Transfer Check (avoid single-item false green)"
         : "Due FSRS Review First";
@@ -461,7 +497,9 @@
       tier = "fragile";
       skillStatus = "practiced";
       score = 55;
-      reason = "Single-mode evidence only (recall). StudyState caps readiness at 55 until demonstrated across >= 2 activity modes (e.g. scenario / troubleshoot).";
+      reason = localize("Only one type of task so far. Explain a new case to check understanding.",
+        "Je oefende maar op één manier. Leg een nieuw geval uit om te tonen dat je de stof begrijpt.",
+        "Un seul type d’exercice pour le moment. Expliquez un nouveau cas.");
       selectorRule = dueStatus === "scheduled"
         ? "Switch Review Mode (Scenario / Explain-Back)"
         : "Due FSRS Review in New Mode";
@@ -469,7 +507,9 @@
       tier = "fragile";
       skillStatus = "practiced";
       score = 52;
-      reason = "Crammed within " + formatDay(spanDays) + "d (short-term memory only; S = " + latest.stability.toFixed(1) + "d). Multi-day spacing required before trusting readiness.";
+      reason = localize("These reviews span less than three days. Test recall after a longer break.",
+        "Je oefenbeurten liggen minder dan drie dagen uit elkaar. Test jezelf na een langere pauze.",
+        "Ces révisions couvrent moins de trois jours. Refaites le test après une pause plus longue.");
       selectorRule = dueStatus === "scheduled"
         ? "Wait for Multi-Day Spaced Retrieval (Day " + formatDay(latest.dueDay) + ")"
         : "Due Spaced Retrieval";
@@ -477,7 +517,9 @@
       tier = "fragile";
       skillStatus = "practiced";
       score = 55;
-      reason = "Recent lapse recovery in progress (" + cleanStreak + "/2 clean spaced recalls since lapse). One recovery pass stays at practiced.";
+      reason = localize("Recent lapse recovery in progress (" + cleanStreak + "/2 clean spaced recalls since lapse). One recovery pass stays at practiced.",
+        "Probeer na de fout een tweede keer juist te antwoorden.",
+        "Confirmez votre première réussite après l’erreur.");
       selectorRule = dueStatus === "scheduled"
         ? "Confirm Post-Lapse Retention on Day " + formatDay(latest.dueDay)
         : "Due Post-Lapse Confirmation Review";
@@ -485,7 +527,9 @@
       tier = "fragile";
       skillStatus = "practiced";
       score = Math.min(58, Math.max(42, Math.round(rNow * 68)));
-      reason = "Overdue at Day " + formatDay(nowDay) + " (due Day " + formatDay(latest.dueDay) + ", R(now) = " + Math.round(rNow * 100) + "%). Complete due review to restore readiness.";
+      reason = localize("Overdue at Day " + formatDay(nowDay) + " (due Day " + formatDay(latest.dueDay) + ", R(now) = " + Math.round(rNow * 100) + "%). Complete due review to restore readiness.",
+        "Oefen opnieuw. De datum is verstreken of de kans ligt te laag.",
+        "Révisez à nouveau. La date est dépassée ou le rappel est trop faible.");
       selectorRule = "Overdue FSRS Review Before New Material";
     } else if (
       snapshots.length >= 3 &&
@@ -499,7 +543,9 @@
       skillStatus = "confirmed";
       var bonus = Math.min(10, Math.round(Math.log10(Math.max(1, latest.stability)) * 4));
       score = Math.min(98, Math.max(88, Math.round(rExam * 90) + bonus));
-      reason = "Confirmed across " + snapshots.length + " spaced reviews (" + modeCount + " modes, " + formatDay(spanDays) + "d span). S = " + latest.stability.toFixed(1) + "d keeps Exam-Day R = " + Math.round(rExam * 100) + "% >= " + Math.round(desiredRetention * 100) + "%.";
+      reason = localize("Confirmed across " + snapshots.length + " spaced reviews (" + modeCount + " modes, " + formatDay(spanDays) + "d span). S = " + latest.stability.toFixed(1) + "d keeps Exam-Day R = " + Math.round(rExam * 100) + "% >= " + Math.round(desiredRetention * 100) + "%.",
+        "Je oefende minstens 14 dagen op verschillende manieren en haalt het streefdoel.",
+        "Vous atteignez la cible avec des exercices variés sur au moins 14 jours.");
       selectorRule = dueStatus === "due"
         ? "Due Maintenance Review (Day " + formatDay(latest.dueDay) + ")"
         : "Maintenance Only — New Material Allowed";
@@ -509,9 +555,13 @@
       skillStatus = snapshots.length >= 2 && rExam >= 0.78 ? "demonstrated" : "practiced";
       score = Math.min(82, Math.max(62, Math.round(50 + rExam * 32)));
       if (examGap) {
-        reason = "Solid multi-mode progress (" + modeCount + " modes), but predicted Exam-Day R(" + formatDay(examDay) + ") = " + Math.round(rExam * 100) + "% is still below your " + Math.round(desiredRetention * 100) + "% target. Add another spaced review before exam day.";
+        reason = localize("Solid multi-mode progress (" + modeCount + " modes), but predicted Exam-Day R(" + formatDay(examDay) + ") = " + Math.round(rExam * 100) + "% is still below your " + Math.round(desiredRetention * 100) + "% target. Add another spaced review before exam day.",
+          "Je haalt het streefdoel op de examendag nog niet. Plan nog een beurt.",
+          "Le rappel prévu à l’examen reste sous la cible. Ajoutez une révision.");
       } else {
-        reason = "Progressing well across " + modeCount + " modes (S = " + latest.stability.toFixed(1) + "d), but needs >= 3 spaced reviews over >= 14 days to lock confirmed exam readiness.";
+        reason = localize("Check for three reviews across 14 days, sufficient stability and current recall.",
+          "Kijk of je minstens drie keer oefende over 14 dagen en of de stabiliteit en de kans vandaag hoog genoeg zijn.",
+          "Vérifiez les trois révisions sur 14 jours, la stabilité et le rappel actuel.");
       }
       selectorRule = dueStatus === "due"
         ? "Due FSRS Review Today"
@@ -582,14 +632,16 @@
     var profile = (opts && opts.ratingProfile) || "good";
     var ratings = buildDuelRatings(count, profile);
 
-    // Schedule A: Cramming (identical starting state, all N reviews packed in 0.5d steps)
-    var cramReviews = ratings.map(function (rating, idx) {
-      return { day: idx * 0.5, rating: rating, mode: "recall" };
-    });
+    // Change only timing. Shift the entire early block to end on the eve of the exam.
+    var single = Boolean(opts && opts.singleModeOnly);
+    function review(day, index) {
+      return { day: day, rating: ratings[index], mode: single ? "recall" : REVIEW_MODES[index % REVIEW_MODES.length] };
+    }
+    var early = ratings.map(function (_, i) { return review(i / 2, i); });
+    var late = early.map(function (r, i) { return review(examDay - 1 - early[count - 1].day + r.day, i); });
 
-    // Schedule B: Spaced Practice (FSRS-5 expanding intervals distributed cleanly inside [0, examDay - 2])
     var targetSpan = Math.max(count, examDay - 2);
-    var spacedReviews = [{ day: 0, rating: ratings[0], mode: REVIEW_MODES[0] }];
+    var spacedReviews = [review(0, 0)];
     // First pass: generate raw FSRS-5 optimal schedule
     var rawDays = [0];
     var probe = simulateHistory([spacedReviews[0]], { desiredRetention: desiredRetention, maxIntervalDays: 365 });
@@ -598,7 +650,7 @@
       var nextRaw = rawDays[i - 1] + optGap;
       rawDays.push(nextRaw);
       probe = simulateHistory(
-        rawDays.map(function (d, idx) { return { day: d, rating: ratings[idx], mode: REVIEW_MODES[idx % REVIEW_MODES.length] }; }),
+        rawDays.map(review),
         { desiredRetention: desiredRetention, maxIntervalDays: 365 }
       );
     }
@@ -608,50 +660,49 @@
     for (var j = 0; j < ratings.length; j++) {
       var scaledDay = j === 0 ? 0 : Math.max(spacedReviews[j - 1].day + 1, Math.round(rawDays[j] * scale * 10) / 10);
       if (scaledDay > examDay - 1) scaledDay = Math.max(spacedReviews[j - 1].day + 1, examDay - 1);
-      spacedReviews.push({
-        day: scaledDay,
-        rating: ratings[j],
-        mode: REVIEW_MODES[j % REVIEW_MODES.length]
-      });
+      spacedReviews.push(review(scaledDay, j));
     }
 
-    var cramSim = simulateHistory(cramReviews, { desiredRetention: desiredRetention, maxIntervalDays: DEFAULT_MAX_INTERVAL_DAYS });
-    var spacedSim = simulateHistory(spacedReviews, { desiredRetention: desiredRetention, maxIntervalDays: DEFAULT_MAX_INTERVAL_DAYS });
-
-    var cramEval = evaluateReadiness(cramSim, {
-      clockOffsetDays: examDay,
-      examDay: examDay,
-      desiredRetention: desiredRetention,
-      overrideCount: 0,
-      singleModeOnly: true
-    });
-    var spacedEval = evaluateReadiness(spacedSim, {
-      clockOffsetDays: examDay,
-      examDay: examDay,
-      desiredRetention: desiredRetention,
-      overrideCount: 0,
-      singleModeOnly: false
-    });
+    function assess(reviews) {
+      var sim = simulateHistory(reviews, { desiredRetention: desiredRetention });
+      var verdict = evaluateReadiness(sim, {
+        clockOffsetDays: examDay, examDay: examDay, desiredRetention: desiredRetention,
+        overrideCount: 0, singleModeOnly: single
+      });
+      return {
+        sim: sim, eval: verdict, examR: verdict.rExam,
+        minR: computeMinRetrievability(sim, examDay),
+        stability: sim.latest.stability,
+        delay: examDay - sim.latest.day
+      };
+    }
 
     return {
-      reviewCount: count,
-      examDay: examDay,
-      desiredRetention: desiredRetention,
-      profile: profile,
-      cram: {
-        sim: cramSim,
-        eval: cramEval,
-        examR: cramSim.retrievabilityAt(examDay),
-        minR: computeMinRetrievability(cramSim, examDay),
-        stability: cramSim.latest.stability
-      },
-      spaced: {
-        sim: spacedSim,
-        eval: spacedEval,
-        examR: spacedSim.retrievabilityAt(examDay),
-        minR: computeMinRetrievability(spacedSim, examDay),
-        stability: spacedSim.latest.stability
-      }
+      reviewCount: count, examDay: examDay, desiredRetention: desiredRetention, profile: profile,
+      cram: assess(early), // Preserve the original early series under its existing API key.
+      late: assess(late),
+      spaced: assess(spacedReviews)
+    };
+  }
+
+  function schedules(duel) {
+    return [
+      { label: localize("Early", "Vroeg", "Tôt"), result: duel.cram },
+      { label: localize("Last minute", "Vlak vooraf", "Dernière minute"), result: duel.late },
+      { label: localize("Spaced", "Gespreid", "Espacé"), result: duel.spaced }
+    ];
+  }
+
+  function reviewDays(series) {
+    return series.sim.snapshots.map(function (r) { return formatDay(r.day); }).join(" · ");
+  }
+
+  function seriesReport(series) {
+    return {
+      reviews: cloneReviews(series.sim.snapshots),
+      examR: Number(series.examR.toFixed(4)), minR: Number(series.minR.toFixed(4)),
+      stability: series.stability, delayDays: series.delay,
+      gate: series.eval.studyState.tier, score: series.eval.studyState.score
     };
   }
 
@@ -726,6 +777,8 @@
     drawSimCurve(duel.cram.sim, "fs-svg-duel-cram", "var(--fs-red)");
     drawSimCurve(duel.spaced.sim, "fs-svg-duel-spaced", "var(--fs-green)");
 
+    drawSimCurve(duel.late.sim, "fs-svg-duel-late", "var(--fs-orange)");
+
     // Exam Day vertical line & end markers
     var ex = xOf(duel.examDay);
     svg.appendChild(svgEl("line", { x1: ex, y1: padT, x2: ex, y2: padT + plotH, class: "fs-svg-exam-line" }));
@@ -735,17 +788,15 @@
     svg.appendChild(svgEl("circle", { cx: ex, cy: spacedY, r: 5, fill: "var(--fs-green)", stroke: "var(--fs-bg)", "stroke-width": 1.8 }));
     svg.appendChild(svgEl("circle", { cx: ex, cy: cramY, r: 5, fill: "var(--fs-red)", stroke: "var(--fs-bg)", "stroke-width": 1.8 }));
 
-    var pillText = "EXAM D" + duel.examDay + " · Spaced " + Math.round(duel.spaced.examR * 100) + "% vs Cram " + Math.round(duel.cram.examR * 100) + "%";
+    svg.appendChild(svgEl("circle", { cx: ex, cy: yOf(duel.late.examR), r: 3, fill: "var(--fs-orange)" }));
+    var pillText = localize("Exam", "Examen", "Examen") + " · " + dayLabel(duel.examDay) + " · " +
+      schedules(duel).map(function (row) { return row.label + " " + formatPct(row.result.examR); }).join(" · ");
     var pillW = Math.min(plotW, pillText.length * 6.4 + 18);
     var pillX = Math.max(padL, Math.min(W - padR - pillW, ex - pillW / 2));
     svg.appendChild(svgEl("rect", { x: pillX, y: 7, width: pillW, height: 18, rx: 3, class: "fs-svg-pill-exam-bg" }));
     svg.appendChild(svgEl("text", { x: pillX + pillW / 2, y: 19.5, "text-anchor": "middle", class: "fs-svg-pill-text fs-svg-pill-text--blue" }, pillText));
 
-    svg.setAttribute(
-      "aria-label",
-      "Exam-Day Schedule Duel over " + duel.reviewCount + " reviews to Day " + duel.examDay +
-      ": Spaced Practice reaches " + formatPct(duel.spaced.examR) + " vs Cramming at " + formatPct(duel.cram.examR) + "."
-    );
+    svg.setAttribute("aria-label", pillText);
   }
 
   // =========================================================================
@@ -755,7 +806,7 @@
   var PRESETS = {
     crammer: {
       id: "crammer",
-      label: "Last-Minute Crammer",
+      label: "Early review block",
       caption: "4 reviews packed into 1.5 days trigger FSRS-5 short-term damping (elapsed < 1d). Stability stays shallow (3.3d) and recall crashes to 57.5% by Exam Day 30.",
       reviews: [
         { day: 0, rating: RATING_HARD, mode: "recall" },
@@ -844,8 +895,7 @@
 
   function formatDay(day) {
     var n = Number(day);
-    if (Math.abs(n - Math.round(n)) < 0.05) return String(Math.round(n));
-    return n.toFixed(1);
+    return String(Math.round(n * 100) / 100);
   }
 
   function formatPct(r) {
@@ -975,7 +1025,9 @@
     var h = Math.max(45, state.examDay + 14, state.clockOffsetDays + 12, lastDay + 24, dueHorizon);
     // Round up to a tidy multiple of 15 or 30
     var step = h > 180 ? 30 : 15;
-    return Math.min(380, Math.ceil(h / step) * step);
+    // Keep the 365-day scrubber usable even with a very long model interval.
+    var forecast = sim.latest ? sim.latest.optimalDueDay + 10 : 0;
+    return Math.min(540, Math.ceil(Math.max(h, forecast) / step) * step);
   }
 
   function renderSvgChart(svg, sim, evalRes, state) {
@@ -1024,7 +1076,7 @@
     // 2. Vertical X axis ticks
     var tickCount = 6;
     var rawStep = horizon / tickCount;
-    var niceSteps = [5, 10, 15, 20, 30, 45, 60];
+    var niceSteps = [5, 10, 15, 20, 30, 45, 60, 90];
     var xStep = niceSteps[niceSteps.length - 1];
     for (var ns = 0; ns < niceSteps.length; ns++) {
       if (niceSteps[ns] >= rawStep) {
@@ -1060,7 +1112,7 @@
           svg.appendChild(svgEl("text", {
             x: ox + 6, y: padT + plotH - 8,
             class: "fs-svg-pill-text fs-svg-pill-text--red"
-          }, "OVERDUE (30d StudyState cap)"));
+          }, localize("Overdue", "Te laat", "En retard")));
         }
       }
     }
@@ -1071,7 +1123,7 @@
       x1: padL, y1: yTarget, x2: W - padR, y2: yTarget,
       class: "fs-svg-target-line"
     }));
-    var targetLabel = "Target " + Math.round(state.desiredRetention * 100) + "%";
+    var targetLabel = localize("Target ", "Doel ", "Cible ") + Math.round(state.desiredRetention * 100) + "%";
     svg.appendChild(svgEl("rect", {
       x: W - padR - 74, y: yTarget - 17, width: 72, height: 15, rx: 3,
       class: "fs-svg-pill-bg"
@@ -1170,6 +1222,27 @@
       }, "No reviews yet — click Again, Hard, Good, or Easy below to plot FSRS-5 decay."));
     }
 
+    // Separate label rows also work when the two dates are equal or near the right edge.
+    if (sim.latest) {
+      function markDate(day, y, label, color) {
+        var x = xOf(day);
+        var outside = day > horizon;
+        var right = x > W / 2;
+        if (!outside) {
+          svg.appendChild(svgEl("line", {
+            x1: x, x2: x, y1: y - 6, y2: padT + plotH,
+            stroke: color, "stroke-dasharray": "3 3", "stroke-width": 1.5
+          }));
+        }
+        svg.appendChild(svgEl("text", {
+          class: "fs-review-marker", x: x + (right ? -6 : 6), y: y, fill: color, "font-size": 14,
+          "text-anchor": right ? "end" : "start", "font-weight": 700
+        }, label + " · " + dayLabel(day) + (outside ? " →" : "")));
+      }
+      markDate(sim.latest.dueDay, 145, "StudyState", "var(--fs-green)");
+      markDate(sim.latest.optimalDueDay, 177, "FSRS", "var(--fs-blue)");
+    }
+
     // 6. Exam Day vertical marker + pill
     var examX = xOf(state.examDay);
     var examY = sim.latest ? yOf(evalRes.rExam) : yOf(0);
@@ -1208,8 +1281,8 @@
     }
 
     // 8. Non-overlapping top pills for NOW and EXAM
-    var nowText = "NOW D" + formatDay(state.clockOffsetDays) + (sim.latest ? " · " + Math.round(evalRes.rNow * 100) + "%" : "");
-    var examText = "EXAM D" + formatDay(state.examDay) + (sim.latest ? " · " + Math.round(evalRes.rExam * 100) + "%" : "");
+    var nowText = localize("NOW D", "NU D", "ACTUEL J") + formatDay(state.clockOffsetDays) + (sim.latest ? " · " + Math.round(evalRes.rNow * 100) + "%" : "");
+    var examText = localize("EXAM D", "EXAMEN D", "EXAMEN J") + formatDay(state.examDay) + (sim.latest ? " · " + Math.round(evalRes.rExam * 100) + "%" : "");
     var nowPillW = Math.max(88, nowText.length * 6.5 + 14);
     var examPillW = Math.max(92, examText.length * 6.5 + 14);
     var nowPillX = Math.max(padL, Math.min(W - padR - nowPillW, nowX - nowPillW / 2));
@@ -1265,17 +1338,18 @@
     root.dataset.bound = "1";
 
     var state = {
-      viewMode: "duel",
-      activePreset: "steady",
-      reviews: cloneReviews(PRESETS.steady.reviews),
+      viewMode: "single",
+      activePreset: "lucky",
+      reviews: cloneReviews(PRESETS.lucky.reviews),
       gapDays: 7,
-      clockOffsetDays: PRESETS.steady.clockOffsetDays,
-      examDay: PRESETS.steady.examDay,
-      desiredRetention: PRESETS.steady.desiredRetention,
+      clockOffsetDays: PRESETS.lucky.clockOffsetDays,
+      examDay: PRESETS.lucky.examDay,
+      desiredRetention: PRESETS.lucky.desiredRetention,
       conservativeGate: true,
-      singleModeOnly: PRESETS.steady.singleModeOnly,
+      singleModeOnly: PRESETS.lucky.singleModeOnly,
       overrideCount: 0,
       yamlTab: "review",
+      duelSingle: false,
       duelCount: 5,
       duelExamDay: 45,
       duelProfile: "good"
@@ -1289,18 +1363,23 @@
       if (restored.viewMode === "single" || restored.viewMode === "duel") state.viewMode = restored.viewMode;
       if (Array.isArray(restored.reviews)) {
         state.reviews = restored.reviews.filter(function (r) {
-          return r && typeof r.day === "number" && typeof r.rating === "number";
+          return r && Number.isFinite(r.day) && r.day >= 0 && [1, 2, 3, 4].includes(r.rating);
+        }).map(function (r, i) {
+          var mode = REVIEW_MODES.includes(r.mode) ? r.mode : REVIEW_MODES[i % REVIEW_MODES.length];
+          return { day: r.day, rating: r.rating, mode: mode };
         });
         state.activePreset = null;
       }
-      if (typeof restored.clockOffsetDays === "number") state.clockOffsetDays = restored.clockOffsetDays;
-      if (typeof restored.examDay === "number") state.examDay = restored.examDay;
-      if (typeof restored.desiredRetention === "number") state.desiredRetention = restored.desiredRetention;
+      if (Number.isFinite(restored.clockOffsetDays) && restored.clockOffsetDays >= 0 && restored.clockOffsetDays <= 365) state.clockOffsetDays = restored.clockOffsetDays;
+      if (Number.isFinite(restored.examDay)) state.examDay = restored.examDay;
+      if (restored.desiredRetention >= 0.8 && restored.desiredRetention <= 0.95 && typeof restored.desiredRetention === "number") state.desiredRetention = restored.desiredRetention;
       if (typeof restored.conservativeGate === "boolean") state.conservativeGate = restored.conservativeGate;
       if (typeof restored.singleModeOnly === "boolean") state.singleModeOnly = restored.singleModeOnly;
+      state.overrideCount = Number.isSafeInteger(restored.overrideCount) && restored.overrideCount >= 0 ? restored.overrideCount : 0;
+      state.duelSingle = restored.duelSingle === true;
       if (typeof restored.duelCount === "number") state.duelCount = restored.duelCount;
       if (typeof restored.duelExamDay === "number") state.duelExamDay = restored.duelExamDay;
-      if (typeof restored.duelProfile === "string") state.duelProfile = restored.duelProfile;
+      if (["good", "mixed", "hard_start"].includes(restored.duelProfile)) state.duelProfile = restored.duelProfile;
     }
     hydrateFromHash();
 
@@ -1319,6 +1398,7 @@
       duelExamVal: root.querySelector("#fs-duel-exam-val"),
       duelRet: root.querySelector("#fs-duel-ret"),
       duelRetVal: root.querySelector("#fs-duel-ret-val"),
+      duelTasks: root.querySelector("#fs-duel-tasks"),
       duelProfile: root.querySelector("#fs-duel-profile"),
       duelSvg: root.querySelector("#fs-duel-svg"),
       duelExamR: root.querySelector("#fs-duel-exam-r"),
@@ -1366,6 +1446,14 @@
       copyYamlBtn: root.querySelector("#fs-copy-yaml")
     };
 
+    root.querySelector(".fs-mode-tabs").addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      var tab = root.querySelector('.fs-mode-tab[aria-selected="false"]');
+      tab.focus();
+      tab.click();
+    });
+
     var latestSim = null;
     var latestEval = null;
     var latestDuel = null;
@@ -1374,6 +1462,7 @@
       var p = PRESETS[presetId];
       if (!p) return;
       state.activePreset = presetId;
+      root.querySelector("#fs-followup-result").textContent = "";
       state.reviews = cloneReviews(p.reviews);
       state.clockOffsetDays = p.clockOffsetDays;
       state.examDay = p.examDay;
@@ -1432,41 +1521,55 @@
           reviewCount: state.duelCount,
           examDay: state.duelExamDay,
           desiredRetention: state.desiredRetention,
+          singleModeOnly: state.duelSingle,
           ratingProfile: state.duelProfile
         });
         latestDuel = duel;
         if (els.duelCount) els.duelCount.value = String(duel.reviewCount);
-        if (els.duelCountVal) els.duelCountVal.textContent = duel.reviewCount + " reviews";
+        if (els.duelCountVal) els.duelCountVal.textContent = duel.reviewCount + localize(" reviews", " beurten", " révisions");
         if (els.duelExam) els.duelExam.value = String(duel.examDay);
-        if (els.duelExamVal) els.duelExamVal.textContent = "Day " + duel.examDay;
+        if (els.duelExamVal) els.duelExamVal.textContent = dayLabel(duel.examDay);
         if (els.duelRet) els.duelRet.value = String(Math.round(state.desiredRetention * 100));
         if (els.duelRetVal) els.duelRetVal.textContent = Math.round(state.desiredRetention * 100) + "%";
         if (els.duelProfile) els.duelProfile.value = duel.profile;
-        if (els.duelExamR) {
-          els.duelExamR.textContent = formatPct(duel.spaced.examR) + " vs " + formatPct(duel.cram.examR);
-          var diffPts = ((duel.spaced.examR - duel.cram.examR) * 100).toFixed(1);
-          els.duelExamSub.textContent = "Spaced +" + diffPts + " pts on Exam Day " + duel.examDay;
+        els.duelTasks.value = state.duelSingle ? "single" : "varied";
+        var tasks = localize(REVIEW_MODES, ["herhalen", "uitleggen", "toepassen", "fout zoeken", "kiezen"],
+          ["rappel", "explication", "application", "diagnostic", "choix"]);
+        var grades = localize(["Again", "Hard", "Good", "Easy"], ["Opnieuw", "Moeilijk", "Goed", "Makkelijk"],
+          ["À revoir", "Difficile", "Bien", "Facile"]);
+        root.querySelector("#fs-duel-sequence").textContent = duel.cram.sim.snapshots.map(function (r) {
+          return tasks[REVIEW_MODES.indexOf(r.mode)] + " (" + grades[r.rating - 1] + ")";
+        }).join(" → ");
+        var rows = schedules(duel);
+        function showRows(el, value) {
+          el.replaceChildren();
+          rows.forEach(function (row) {
+            var line = document.createElement("span");
+            line.textContent = row.label + " · " + value(row.result);
+            el.appendChild(line);
+          });
         }
-        if (els.duelMinR) {
-          els.duelMinR.textContent = formatPct(duel.spaced.minR) + " vs " + formatPct(duel.cram.minR);
-          els.duelMinSub.textContent = "Lowest R(t) before exam (Spaced vs Cram)";
-        }
-        if (els.duelStab) {
-          els.duelStab.textContent = duel.spaced.stability.toFixed(1) + "d vs " + duel.cram.stability.toFixed(1) + "d";
-          var sRatio = duel.cram.stability > 0 ? (duel.spaced.stability / duel.cram.stability).toFixed(1) : "—";
-          els.duelStabSub.textContent = sRatio + "x longer 90%-retention window";
-        }
-        if (els.duelWork) {
-          els.duelWork.textContent = duel.reviewCount + " = " + duel.reviewCount + " reviews";
-          els.duelWorkSub.textContent = "Gate: Spaced " + duel.spaced.eval.studyState.tier + " · Cram " + duel.cram.eval.studyState.tier;
-        }
-        if (els.duelNote) {
-          els.duelNote.textContent =
-            "Identical workload (" + duel.reviewCount + " reviews, same ratings, same unseen start). " +
-            "Spaced practice grows stability to " + duel.spaced.stability.toFixed(1) + "d (" + formatPct(duel.spaced.examR) + " on Day " + duel.examDay + "), " +
-            "whereas same-day cramming triggers FSRS-5 short-term damping (S = " + duel.cram.stability.toFixed(1) + "d, " + formatPct(duel.cram.examR) + " on Exam Day). " +
-            "StudyState keeps readiness evidence distinct from predicted recall: Cramming stays '" + duel.cram.eval.studyState.tier + "' (" + duel.cram.eval.studyState.score + "/100).";
-        }
+        showRows(els.duelExamR, function (r) { return formatPct(r.examR); });
+        showRows(els.duelMinR, function (r) { return formatPct(r.minR); });
+        showRows(els.duelStab, function (r) { return r.stability.toFixed(1); });
+        showRows(els.duelWork, function (r) { return tierLabel(r.eval.studyState.tier) + " " + r.eval.studyState.score; });
+        var delta = ((duel.spaced.examR - duel.cram.examR) * 100).toFixed(1);
+        els.duelExamSub.textContent = dayLabel(duel.examDay) +
+          localize(" · spaced minus early ", " · gespreid min vroeg ", " · espacé moins précoce ") + delta + " pt";
+        els.duelMinSub.textContent = localize("Each curve starts at its first review.", "Elke curve begint bij de eerste beurt.", "Chaque courbe commence à la première révision.");
+        els.duelStabSub.textContent = localize("Spaced / early", "Gespreid / vroeg", "Espacé / précoce") +
+          " · " + (duel.spaced.stability / duel.cram.stability).toFixed(1) + "×";
+        els.duelWorkSub.textContent = state.duelSingle
+          ? localize("One task type cannot confirm readiness.", "Eén soort opdracht volstaat niet.", "Un seul type d’exercice ne suffit pas.")
+          : localize("The rule also checks spacing and overdue reviews.", "Ook spreiding en achterstand tellen mee.", "La règle tient aussi compte des intervalles et des retards.");
+        showRows(root.querySelector("#fs-duel-dates"), function (r) {
+          return localize("Days ", "Dagen ", "Jours ") + reviewDays(r) + localize(" / gap to exam ", " / tot examen ", " / avant examen ") + formatDay(r.delay) + localize(" d", " d", " j");
+        });
+        var gap = formatDay(duel.cram.delay);
+        els.duelNote.textContent = localize(
+          "Moving the early block leaves just 1 day to forget instead of " + gap + ". Recall rises even though stability stays the same. Compare the spaced schedule’s stability to see how long recall could last after the exam.",
+          "Na het late blok zit er maar 1 dag tussen de laatste beurt en het examen in plaats van " + gap + ". De kans stijgt terwijl de stabiliteit gelijk blijft. Vergelijk met de stabiliteit bij gespreid oefenen om te zien hoe lang je de stof na het examen nog zou kennen.",
+          "Le bloc tardif laisse 1 jour avant l’examen au lieu de " + gap + ". Le rappel augmente à stabilité égale. Comparez la stabilité des révisions espacées pour estimer combien de temps le souvenir pourrait durer après l’examen.");
         if (state.viewMode === "duel") {
           renderDuelSvg(els.duelSvg, duel);
         }
@@ -1478,66 +1581,93 @@
         var pid = presetBtns[pi].getAttribute("data-preset");
         presetBtns[pi].setAttribute("aria-pressed", pid === state.activePreset ? "true" : "false");
       }
-      if (state.activePreset && PRESETS[state.activePreset]) {
-        els.presetCaption.textContent = PRESETS[state.activePreset].caption;
-      } else if (sim.latest) {
-        els.presetCaption.textContent =
-          "Custom review sequence (" + sim.snapshots.length + " reviews over " + formatDay(evalRes.spanDays) +
-          "d, " + evalRes.modeCount + " review mode" + (evalRes.modeCount === 1 ? "" : "s") + "). Scrub NOW or append another review to test FSRS-5 behavior.";
-      } else {
-        els.presetCaption.textContent = "Empty timeline. Choose a preset above or append your first review below.";
-      }
+      var lucky = sim.snapshots.length === 1 && sim.latest.rating === RATING_EASY;
+      root.querySelector("#fs-followup").hidden = !lucky;
+      var captions = {
+        crammer: localize(PRESETS.crammer.caption, "Vier beurten in anderhalve dag. Wat blijft er over op dag 30?", "Quatre révisions en un jour et demi. Que reste-t-il au jour 30 ?"),
+        steady: localize(PRESETS.steady.caption, "Vijf beurten met steeds meer tijd ertussen. Vergelijk de stabiliteit met het vroege blok.", "Cinq révisions de plus en plus espacées. Comparez la stabilité au bloc précoce."),
+        holiday: localize(PRESETS.holiday.caption, "Na 45 dagen gaat het mis. Bekijk hoe de stabiliteit na twee juiste antwoorden herstelt.", "Après 45 jours, un oubli. Observez la stabilité après deux bonnes réponses."),
+        mastery: localize("Compare the planner and model dates below. Skip the due review and share the decision.",
+          "Vergelijk de datums van de planner en het model. Sla de geplande beurt over en deel de beslissing.",
+          "Comparez les dates du planificateur et du modèle. Sautez la révision prévue et partagez la décision.")
+      };
+      els.presetCaption.textContent = lucky
+        ? localize("One Easy answer. Simple rule ", "Eén makkelijk antwoord. Eenvoudige regel ", "Une réponse facile. Règle simple ") +
+          evalRes.naive.score + localize("/100 · cautious rule ", "/100 · voorzichtige regel ", "/100 · règle prudente ") +
+          evalRes.studyState.score + localize("/100 · predicted exam recall ", "/100 · kans op de examendag ", "/100 · rappel prévu à l’examen ") + formatPct(evalRes.rExam)
+        : captions[state.activePreset] || (sim.latest
+          ? sim.snapshots.length + localize(" reviews", " beurten", " révisions") + " · " + formatDay(evalRes.spanDays) + " d · " + evalRes.modeCount + localize(" task types", " soorten opdrachten", " types d’exercice")
+          : localize("Choose a preset or add a review.", "Kies een voorbeeld of voeg een beurt toe.", "Choisissez un exemple ou ajoutez une révision."));
 
       // 2. Live KPI cards
       var latest = sim.latest;
+      var dates = root.querySelector("#fs-review-dates");
+      dates.textContent = latest
+        ? dayLabel(latest.day) + " + " + latest.uncapped_interval_days + " = " + dayLabel(latest.optimalDueDay) +
+          " (FSRS) · " + dayLabel(latest.day) + " + " + latest.interval_days + " = " + dayLabel(latest.dueDay) + " (StudyState). " +
+          (latest.dueDay < latest.optimalDueDay
+            ? localize("The 30-day limit leaves time to spot a mistake while predicted recall is still high.",
+                "Dankzij de limiet van 30 dagen kan je fouten al opsporen terwijl de kans op een juist antwoord nog hoog is.",
+                "La limite de 30 jours permet de repérer une erreur quand la probabilité de rappel reste élevée.")
+            : localize("The interval fits within the 30-day limit.", "De tussenpoos valt binnen de limiet van 30 dagen.", "L’intervalle respecte la limite de 30 jours."))
+        : "";
       if (latest) {
         var rTone = evalRes.rNow >= state.desiredRetention ? "green" : (evalRes.rNow >= 0.70 ? "gold" : "red");
         els.kpiRNow.textContent = formatPct(evalRes.rNow);
         els.kpiRNow.className = "fs-kpi-value fs-tone-" + rTone;
         els.kpiRNowSub.innerHTML =
-          "Day " + formatDay(state.clockOffsetDays) + " · <span class=\"fs-pill fs-pill--" + dueToneClass(evalRes.dueStatus) + "\">" + evalRes.dueStatus + "</span>";
+          dayLabel(state.clockOffsetDays) + " · <span class=\"fs-pill fs-pill--" + dueToneClass(evalRes.dueStatus) + "\">" +
+          localize(evalRes.dueStatus, { scheduled: "gepland", due: "vandaag", overdue: "te laat" }[evalRes.dueStatus],
+            { scheduled: "prévue", due: "à faire", overdue: "en retard" }[evalRes.dueStatus]) + "</span>";
 
         els.kpiStability.textContent = latest.stability.toFixed(2) + " d";
-        els.kpiStabilitySub.textContent = "R drops 100% -> 90% in " + latest.stability.toFixed(1) + "d · lapses: " + latest.lapses;
+        els.kpiStabilitySub.textContent = "100% → 90% · " + latest.stability.toFixed(1) + " d · " + localize("lapses ", "fouten ", "oublis ") + latest.lapses;
 
         els.kpiDifficulty.textContent = latest.difficulty.toFixed(2) + " / 10";
-        els.kpiDifficultySub.textContent = latest.difficulty >= 7 ? "Hard item (slow S growth)" : (latest.difficulty <= 4.5 ? "Easy item (fast S growth)" : "Moderate item difficulty");
+        els.kpiDifficultySub.textContent = latest.difficulty >= 7
+          ? localize("Difficult", "Moeilijk", "Difficile") : latest.difficulty <= 4.5
+            ? localize("Easy", "Makkelijk", "Facile") : localize("Moderate", "Gemiddeld", "Intermédiaire");
 
-        els.kpiNextDue.textContent = "Day " + formatDay(latest.dueDay);
-        var optNote = latest.uncapped_interval_days > DEFAULT_MAX_INTERVAL_DAYS
-          ? "30d StudyState cap (+" + latest.interval_days + "d) · Uncapped FSRS optimal: Day " + formatDay(latest.optimalDueDay)
-          : "Interval +" + latest.interval_days + "d at " + Math.round(state.desiredRetention * 100) + "% target";
-        els.kpiNextDueSub.textContent = optNote;
+        els.kpiNextDue.textContent = dayLabel(latest.dueDay);
+        els.kpiNextDueSub.textContent = latest.uncapped_interval_days > DEFAULT_MAX_INTERVAL_DAYS
+          ? localize("30-day cap", "Limiet van 30 dagen", "Limite de 30 jours") + " · FSRS " + dayLabel(latest.optimalDueDay)
+          : "+" + latest.interval_days + " d · " + Math.round(state.desiredRetention * 100) + "%";
 
         var examTone = evalRes.rExam >= state.desiredRetention ? "green" : (evalRes.rExam >= 0.75 ? "orange" : "red");
         els.kpiExamR.textContent = formatPct(evalRes.rExam);
         els.kpiExamR.className = "fs-kpi-value fs-tone-" + examTone;
         els.kpiExamRSub.textContent =
-          "Exam Day " + formatDay(state.examDay) + (evalRes.rExam >= state.desiredRetention ? " · meets target" : " · below " + Math.round(state.desiredRetention * 100) + "% target");
+          dayLabel(state.examDay) + (evalRes.rExam >= state.desiredRetention ? " ≥ " : " < ") + Math.round(state.desiredRetention * 100) + "%";
       } else {
         els.kpiRNow.textContent = "0.0%";
         els.kpiRNow.className = "fs-kpi-value";
-        els.kpiRNowSub.textContent = "Unseen · no reviews yet";
+        els.kpiRNowSub.textContent = localize("No reviews yet", "Nog niet geoefend", "Aucune révision");
         els.kpiStability.textContent = "—";
-        els.kpiStabilitySub.textContent = "Days until 90% recall";
+        els.kpiStabilitySub.textContent = localize("Days until 90% recall", "Dagen tot 90% kans", "Jours avant un rappel de 90 %");
         els.kpiDifficulty.textContent = "—";
         els.kpiDifficultySub.textContent = "FSRS-5 scale [1.0, 10.0]";
-        els.kpiNextDue.textContent = "Day 0";
-        els.kpiNextDueSub.textContent = "Run baseline retrieval first";
+        els.kpiNextDue.textContent = dayLabel(0);
+        els.kpiNextDueSub.textContent = localize("Try a first question", "Probeer een eerste vraag", "Essayez une première question");
         els.kpiExamR.textContent = "0.0%";
         els.kpiExamR.className = "fs-kpi-value fs-tone-red";
-        els.kpiExamRSub.textContent = "Exam Day " + formatDay(state.examDay) + " · unseen";
+        els.kpiExamRSub.textContent = dayLabel(state.examDay);
       }
 
       var activeGate = state.conservativeGate ? evalRes.studyState : evalRes.naive;
       var vTone = tierToneClass(activeGate.tier);
       els.kpiVerdictCard.setAttribute("data-tier", activeGate.tier);
-      els.kpiVerdict.textContent = activeGate.tier + " (" + activeGate.score + ")";
+      els.kpiVerdict.textContent = tierLabel(activeGate.tier) + " (" + activeGate.score + "/100)";
+      var cautious = localize("Cautious rule", "Voorzichtige regel", "Règle prudente");
+      var simple = localize("Simple rule", "Eenvoudige regel", "Règle simple");
+      var skips = localize("Skipped reviews", "Overgeslagen beurten", "Révisions sautées") + " · " + state.overrideCount;
+      root.querySelector("#fs-skips").textContent = skips;
+      root.querySelector("#fs-skip-feedback").textContent = skips + " · " + dayLabel(state.clockOffsetDays) +
+        " · " + tierLabel(evalRes.studyState.tier) + " (" + evalRes.studyState.score + "/100)";
       els.kpiVerdict.className = "fs-kpi-value fs-tone-" + vTone;
       els.kpiVerdictSub.innerHTML =
-        (state.conservativeGate ? "StudyState" : "Naive Tutor") +
-        " · <span class=\"fs-pill fs-pill--" + vTone + "\">" + activeGate.skillStatus + "</span>" +
-        (!state.conservativeGate && evalRes.falseGreenRisk ? " <span class=\"fs-pill fs-pill--red\">FALSE GREEN</span>" : "");
+        (state.conservativeGate ? cautious : simple) +
+        " · <span class=\"fs-pill fs-pill--" + vTone + "\">" + skillLabel(activeGate.skillStatus) + "</span>" +
+        (!state.conservativeGate && evalRes.falseGreenRisk ? " <span class=\"fs-pill fs-pill--red\"> " + localize("False confidence", "Schijnzekerheid", "Fausse assurance") + "</span>" : "");
 
       // 3. SVG Chart
       renderSvgChart(els.svg, sim, evalRes, state);
@@ -1558,13 +1688,14 @@
       els.modeSelect.value = state.singleModeOnly ? "single" : "varied";
       els.undoBtn.disabled = state.reviews.length === 0;
       els.skipBtn.disabled = !latest;
+      root.querySelectorAll('[data-jump="last"], [data-jump="due"]').forEach(function (btn) { btn.disabled = !latest; });
 
       // 5. Review history chips
       els.historyList.innerHTML = "";
       if (sim.snapshots.length === 0) {
         var empty = document.createElement("p");
         empty.className = "fs-history-empty";
-        empty.textContent = "No reviews recorded yet. Click a rating button above to start at Day 0.";
+        empty.textContent = localize("Pick a rating to start on day 0.", "Kies een beoordeling om op dag 0 te starten.", "Choisissez une évaluation pour commencer au jour 0.");
         els.historyList.appendChild(empty);
       } else {
         for (var hi = 0; hi < sim.snapshots.length; hi++) {
@@ -1583,31 +1714,29 @@
 
       // 6. Sliders & Conservative Gate comparison
       els.clockSlider.value = String(Math.round(state.clockOffsetDays));
-      els.clockVal.textContent = "Day " + formatDay(state.clockOffsetDays) + " (" + isoFromDay(state.clockOffsetDays).slice(0, 10) + ")";
+      els.clockVal.textContent = dayLabel(state.clockOffsetDays) + " (" + isoFromDay(state.clockOffsetDays).slice(0, 10) + ")";
       els.retSlider.value = String(Math.round(state.desiredRetention * 100));
       els.retVal.textContent = Math.round(state.desiredRetention * 100) + "%";
       els.examSlider.value = String(Math.round(state.examDay));
-      els.examVal.textContent = "Day " + formatDay(state.examDay);
+      els.examVal.textContent = dayLabel(state.examDay);
 
       els.gateSwitch.setAttribute("aria-checked", state.conservativeGate ? "true" : "false");
-      els.gateSwitchText.textContent = state.conservativeGate ? "ON · StudyState Gate" : "OFF · Naive AI Tutor";
+      els.gateSwitchText.textContent = state.conservativeGate ? cautious : simple;
 
       var ssTone = tierToneClass(evalRes.studyState.tier);
       var nvTone = tierToneClass(evalRes.naive.tier);
       els.compareStudy.innerHTML =
-        "<strong>StudyState Gate</strong>" +
-        "<span class=\"fs-pill fs-pill--" + ssTone + "\">" + evalRes.studyState.tier + " · " + evalRes.studyState.score + "</span> " +
-        "<span>(" + evalRes.studyState.skillStatus + ")</span>";
+        "<strong>" + cautious + "</strong>" +
+        "<span class=\"fs-pill fs-pill--" + ssTone + "\">" + tierLabel(evalRes.studyState.tier) + " · " + evalRes.studyState.score + "</span> " +
+        "<span>(" + skillLabel(evalRes.studyState.skillStatus) + ")</span>";
       els.compareNaive.innerHTML =
-        "<strong>Naive AI Tutor</strong>" +
-        "<span class=\"fs-pill fs-pill--" + nvTone + "\">" + evalRes.naive.tier + " · " + evalRes.naive.score + "</span> " +
-        (evalRes.falseGreenRisk ? "<span class=\"fs-pill fs-pill--red\">FALSE GREEN</span>" : "<span>(" + evalRes.naive.skillStatus + ")</span>");
+        "<strong>" + simple + "</strong>" +
+        "<span class=\"fs-pill fs-pill--" + nvTone + "\">" + tierLabel(evalRes.naive.tier) + " · " + evalRes.naive.score + "</span> " +
+        (evalRes.falseGreenRisk ? "<span class=\"fs-pill fs-pill--red\"> " + localize("False confidence", "Schijnzekerheid", "Fausse assurance") + "</span>" : "<span>(" + skillLabel(evalRes.naive.skillStatus) + ")</span>");
 
-      els.gateReason.textContent = state.conservativeGate
-        ? evalRes.studyState.reason + " Selector: " + evalRes.selectorRule + "."
-        : evalRes.naive.summary + (evalRes.falseGreenRisk
-            ? " Reality check: StudyState holds this at " + evalRes.studyState.tier + " (" + evalRes.studyState.score + "/100) because " + evalRes.studyState.reason
-            : "");
+      els.gateReason.textContent = state.conservativeGate ? evalRes.studyState.reason :
+        localize("The simple score uses just the last answer.", "De eenvoudige score telt alleen het laatste antwoord mee.",
+          "Le score simple ne tient compte que de la dernière réponse.") + " " + evalRes.studyState.reason;
 
       // 7. Live YAML preview
       var yamlTabs = root.querySelectorAll(".fs-yaml-tab");
@@ -1620,6 +1749,21 @@
     }
 
     // --- Event wiring ---
+    root.querySelector("#fs-followup").addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-followup]");
+      if (!btn) return;
+      root.querySelector("#fs-followup-result").textContent = btn.dataset.followup === "explain"
+        ? localize("Yes. 20% of €60 is €12, leaving €48. An answer of €40 could reveal that the learner always subtracts €20.",
+          "Juist. 20% van €60 is €12. Je betaalt dus €48. Wie €40 antwoordt, trekt misschien telkens €20 af.",
+          "Oui. 20 % de 60 € font 12 €, il reste donc 48 €. Une réponse de 40 € peut révéler que l’élève enlève toujours 20 €.")
+        : localize("The learner could remember the option. Change the price and ask for the steps.",
+          "De leerling kan de optie onthouden hebben. Verander de prijs en vraag naar de tussenstappen.",
+          "L’élève peut reconnaître la réponse. Changez le prix et demandez les étapes du calcul.");
+    });
+    els.duelTasks.addEventListener("change", function () {
+      state.duelSingle = els.duelTasks.value === "single";
+      render();
+    });
     root.addEventListener("click", function (ev) {
       var presetBtn = ev.target.closest(".fs-preset-btn");
       if (presetBtn) {
@@ -1719,6 +1863,8 @@
         desiredRetention: state.desiredRetention,
         conservativeGate: state.conservativeGate,
         singleModeOnly: state.singleModeOnly,
+        overrideCount: state.overrideCount,
+        duelSingle: state.duelSingle,
         duelCount: state.duelCount,
         duelExamDay: state.duelExamDay,
         duelProfile: state.duelProfile
@@ -1728,20 +1874,30 @@
     if (els.shareBtn) {
       els.shareBtn.addEventListener("click", function () {
         if (global.LabInstrument) {
-          global.LabInstrument.copyShareLink("fsrs-visualizer", getShareableState(), els.shareBtn, els.toolbarStatus);
+          var li = global.LabInstrument;
+          var url = li.saveHash("fsrs-visualizer", getShareableState(), { updateUrl: true });
+          li.copyText(url).then(function (ok) {
+            els.toolbarStatus.textContent = (ok ? localize("Link copied", "Link gekopieerd", "Lien copié") :
+              localize("Copy the updated address", "Kopieer het aangepaste adres", "Copiez l’adresse mise à jour")) +
+              " · " + root.querySelector("#fs-skips").textContent;
+          });
         }
       });
     }
     if (els.toolbarReset) {
       els.toolbarReset.addEventListener("click", function () {
-        state.viewMode = "duel";
+        state.viewMode = "single";
+        state.duelSingle = false;
+        state.conservativeGate = true;
+        state.gapDays = 7;
+        state.yamlTab = "review";
         state.duelCount = 5;
         state.duelExamDay = 45;
         state.duelProfile = "good";
-        applyPreset("steady");
+        applyPreset("lucky");
         if (global.LabInstrument) {
           global.LabInstrument.clearStateHash();
-          global.LabInstrument.flashFeedback(els.toolbarReset, els.toolbarStatus, "Reset", "Restored Steady FSRS Spacing defaults.");
+          els.toolbarStatus.textContent = localize("Lucky guess restored.", "Gelukstreffer hersteld.", "Exemple du coup de chance rétabli.");
         }
       });
     }
@@ -1751,17 +1907,23 @@
         if (!li || !latestSim || !latestEval) return;
         var url = li.saveHash("fsrs-visualizer", getShareableState(), { updateUrl: false });
         var md = [
-          "## FSRS-5 Memory Decay & Schedule Duel Snapshot",
+          "## FSRS-5 Memory Decay & Schedule Comparison",
           "",
           "- **Engine:** `fsrs-rs` v2.0.0 (19-weight power-law forgetting model)",
-          "- **Active Mode:** " + (state.viewMode === "duel" ? "Exam-Day Schedule Duel" : "Single Timeline & Readiness Gate"),
+          "- **Active Mode:** " + (state.viewMode === "duel" ? "Three exam schedules" : "Single Timeline & Readiness Gate"),
           "- **Single Timeline:** " + latestSim.snapshots.length + " review(s) · S=" + (latestSim.latest ? latestSim.latest.stability.toFixed(2) + "d" : "—") + " · R(now D" + formatDay(state.clockOffsetDays) + ")=" + formatPct(latestEval.rNow) + " · R(exam D" + formatDay(state.examDay) + ")=" + formatPct(latestEval.rExam) + " · StudyState Gate=" + latestEval.studyState.tier + " (" + latestEval.studyState.score + "/100)",
-          latestDuel
-            ? "- **Exam-Day Duel (" + latestDuel.reviewCount + " reviews to Day " + latestDuel.examDay + "):** Spaced R(exam)=" + formatPct(latestDuel.spaced.examR) + " (S=" + latestDuel.spaced.stability.toFixed(1) + "d, min R=" + formatPct(latestDuel.spaced.minR) + ") vs Cramming R(exam)=" + formatPct(latestDuel.cram.examR) + " (S=" + latestDuel.cram.stability.toFixed(1) + "d, min R=" + formatPct(latestDuel.cram.minR) + ")"
-            : "",
+          "- Skipped reviews · " + state.overrideCount + ". " + latestEval.studyState.reason,
+          latestDuel ? "- Exam day " + latestDuel.examDay + "\n" + schedules(latestDuel).map(function (row) {
+            var r = row.result;
+            return "- " + row.label + " · " + reviewDays(r) + " · R=" + formatPct(r.examR) + " · S=" +
+              r.stability.toFixed(1) + "d · min R=" + formatPct(r.minR) + " · " + r.eval.studyState.score + "/100";
+          }).join("\n") : "",
           "- **Permalink:** " + url
         ].filter(Boolean).join("\n");
-        li.copyMarkdown(md, els.exportMdBtn, els.toolbarStatus);
+        li.copyText(md).then(function (ok) {
+          els.toolbarStatus.textContent = ok ? localize("Markdown copied.", "Markdown gekopieerd.", "Markdown copié.") :
+            localize("Copy failed.", "Kopiëren mislukt.", "Échec de la copie.");
+        });
       });
     }
     if (els.exportJsonBtn) {
@@ -1783,12 +1945,14 @@
           scheduleDuel: latestDuel ? {
             reviewCount: latestDuel.reviewCount,
             examDay: latestDuel.examDay,
-            spaced: { examR: Number(latestDuel.spaced.examR.toFixed(4)), minR: Number(latestDuel.spaced.minR.toFixed(4)), stability: latestDuel.spaced.stability, gate: latestDuel.spaced.eval.studyState.tier },
-            cramming: { examR: Number(latestDuel.cram.examR.toFixed(4)), minR: Number(latestDuel.cram.minR.toFixed(4)), stability: latestDuel.cram.stability, gate: latestDuel.cram.eval.studyState.tier }
+            early: seriesReport(latestDuel.cram),
+            lastMinute: seriesReport(latestDuel.late),
+            spaced: seriesReport(latestDuel.spaced),
+            cramming: seriesReport(latestDuel.cram) // Legacy alias for the early block.
           } : null
         };
         li.downloadText("fsrs-experiment.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
-        li.flashFeedback(els.exportJsonBtn, els.toolbarStatus, "JSON Saved", "Downloaded fsrs-experiment.json.");
+        els.toolbarStatus.textContent = localize("JSON downloaded.", "JSON gedownload.", "Fichier JSON téléchargé.");
       });
     }
 
@@ -1889,10 +2053,11 @@
     // One-click Copy YAML button
     els.copyYamlBtn.addEventListener("click", function () {
       var text = els.yamlPre.textContent || "";
+      var initialLabel = els.copyYamlBtn.textContent;
       function confirmCopied() {
-        els.copyYamlBtn.textContent = "Copied YAML";
+        els.copyYamlBtn.textContent = localize("YAML copied", "YAML gekopieerd", "YAML copié");
         setTimeout(function () {
-          els.copyYamlBtn.textContent = "Copy YAML";
+          els.copyYamlBtn.textContent = initialLabel;
         }, 1600);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1916,7 +2081,19 @@
       cb();
     }
 
+    // Existing links can point to individual controls inside either tab.
+    function showLinkedPanel() {
+      if (!root.isConnected) return;
+      var anchor = document.getElementById(location.hash.slice(1));
+      if (els.duelPanel.contains(anchor)) state.viewMode = "duel";
+      else if (els.singlePanel.contains(anchor)) state.viewMode = "single";
+      else return;
+      render();
+      anchor.scrollIntoView();
+    }
+    window.addEventListener("hashchange", showLinkedPanel);
     render();
+    showLinkedPanel();
   }
 
   // =========================================================================

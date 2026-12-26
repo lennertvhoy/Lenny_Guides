@@ -70,7 +70,7 @@ Gegeven gewichten `w_i` in `[0,00, 1,00]` en scores `g_i` in `[0,0, 10,0]`:
 
 - **Genormaliseerd aandeel:** `p_i = w_i / sum(w)`
 - **Gewogen totaalscore (0 tot 100):** `S = 10 * sum(p_i * g_i)`
-- **Afstemming gewicht-score:** Pearson-correlatie `r(w, g)` en Spearman-rangcorrelatie `rho(w, g)`. Een hoge positieve correlatie betekent dat je beste engineeringwerk op je belangrijkste dimensies zit. Een lage of negatieve correlatie wijst erop dat inspanning verkeerd verdeeld is.
+- Pearson `r` meet het lineaire verband tussen scores en gewichten. Spearman `rho` vergelijkt hun rangorde. Geen van beide meet de bestede tijd. De scores blijven een redactionele beoordeling op basis van controles.
 - **Optimalisatiehefboom (gewogen tekort):**
 
 ```text
@@ -82,7 +82,7 @@ gain_to_9.5_i = p_i * max(0, 9.5 - g_i) * 10   # points gained on 0-100 composit
 
 | Kwadrant | Regel | Actie |
 | :--- | :--- | :--- |
-| **Q1: Nu optimaliseren** | `w >= 0,70` en `g < 8,0` | Eerst aanpakken. Hoogste echte impact per besteed uur. |
+| **Q1: Nu optimaliseren** | `w >= 0,70` en `g < 8,0` | Onderzoek eerst. Schat de nodige tijd apart in. |
 | **Q2: Beschermen** | `w >= 0,70` en `g >= 8,0` | Kernsterktes. Borg ze met CI-controles zodat ze nooit achteruitgaan. |
 | **Q3: Bevriezen** | `w < 0,70` en `g >= 8,0` | Al boven doel. Stop met uren steken in oppoetsen hiervan. |
 | **Q4: Uitstellen** | `w < 0,70` en `g < 8,0` | Bewust uitstellen tot Q1 (en de grootste grensgevallen) opgelost zijn. |
@@ -110,7 +110,7 @@ Deze vijf-staps workflow toepassen over alle zeven repository's die `https://len
 | 5 | **Zoekbereik** | `0,60` | `5,8` | `0,252` | `+0,66 ptn` | Zoeken zat verspreid over drie losse indexen (homepage-JSON, MkDocs-zoeken en een apart toolfilter). |
 | 6 | **Weespagina-graad** | `0,55` | `6,0` | `0,220` | `+0,57 ptn` | Eén losse interactieve subsite had nul inkomende links vanuit startpagina of navigatie. |
 
-Alleen al die top zes oplossen zou volgens de berekening de gewogen totaalscore met **+5,2 punten** optillen en de afstemming gewicht-score boven `r = +0,60` brengen.
+**Raming.** Geef alleen deze zes rijen een score van 9,5 en behoud alle 50 gewichten. De berekende winst bedraagt 5,21 punten en Pearson `r` wordt +0,526. De eerdere voorspelling van meer dan +0,60 was te hoog. De volgende tabel toont de resultaten van de wijzigingen die werkelijk zijn doorgevoerd.
 
 ### Gemeten verschil na de eerste optimalisatieronde (2026-12-13)
 
@@ -119,7 +119,7 @@ Na een parallelle eerste optimalisatieronde over zes repository's (gestuurd door
 | Metriek | Nulmeting | Na eerste ronde | Verschil |
 | :--- | :---: | :---: | :--- |
 | **Gewogen totaalscore** | `82,1 / 100` | **`86,4 / 100`** | **`+4,3 ptn`** |
-| **Ongewogen gemiddelde** | `80,7 / 100` | **`85,7 / 100`** | **`+5,0 ptn`** (`+5,1` niet afgerond) |
+| **Ongewogen gemiddelde** | `80,7 / 100` | **`85,7 / 100`** | +5,0 punten op basis van de getoonde gemiddelden |
 | **Q1 (Nu optimaliseren: `w >= 0,70, g < 8,0`)** | `1` | **`0`** | **Weggewerkt (`25/25` zware dimensies >= 8,2)** |
 | **Nul-tracking zuiverheid (`w = 0,80`)** | `6,2` | **`9,6`** | `7/7` subsites deden 0 externe aanvragen (Google Fonts verwijderd, Mermaid lokaal meegeleverd) |
 | **Themabehoud (`w = 0,68`)** | `4,5` | **`8,8`** | `5/5` subsites met thema synchroniseerden een gedeelde `localStorage`-sleutel voor het tekenen en over tabbladen heen |
@@ -128,7 +128,7 @@ Na een parallelle eerste optimalisatieronde over zes repository's (gestuurd door
 | **Weespagina-graad (`w = 0,55`)** | `6,0` | **`9,0`** | `0/7` verweesde subsites (de losse subsite werd gelinkt vanuit de voettekst, `⌘K`-zoeken, **`llms.txt`** [een platte-tekst site-index voor AI-lezers] en gestructureerde **`JSON-LD`** [JavaScript Object Notation for Linked Data, machineleesbare metadata]) |
 | **Toetsenbordbruikbaarheid (`w = 0,54`)** | `7,0` | **`8,8`** | `7/7` subsites boden toegankelijke skip-to-content links als eerste focusdoel |
 
-**Opmerking over Pearson `r` na convergentie:** Na die eerste ronde verschoof Pearson `r` van `+0,348` naar `+0,205`, ook al zat elke zwaar gewogen dimensie op `>= 8,2/10`. Dat is een klassiek bereikbeperkingseffect: zodra 49 van de 50 dimensies samenklitten in een smalle hoge band (`7,2` tot `9,6`), domineerde die ene nog niet uitgeleverde uitschieter (`Audiobetrouwbaarheid`, `w = 0,67, g = 2,0`, waarvan de acht Engelstalige audiobegeleidingen later diezelfde dag live gingen) de variantie van de correlatie. Zodra Q1 op nul staat, volg je naast de ruwe correlatie best het **grootste overblijvende tekort** (`max(deficit_i)`).
+Na de eerste ronde steeg de gewogen score van 82,1 naar 86,4 en daalde Pearson `r` van +0,348 naar +0,205. Meerdere minder zwaar gewogen onderdelen haalden de sterkste in. Met 49 scores tussen 7,2 en 9,6 woog de resterende audioscore van 2,0 zwaarder door in de spreiding. Volg ook het grootste resterende tekort. Deze pagina toont de volledige nulmeting en een selectie uit de tweede meting.
 
 ### Waar de wiskunde zei om te stoppen met oppoetsen (Q3 Bevriezen)
 
@@ -192,6 +192,19 @@ Meerdere dimensies scoorden al `8,5` tot `9,6` ondanks gematigde gewichten (`0,4
 
 </details>
 
+### Kies een verbetering voor een les zonder internet
+
+Vergelijk rij 28 en rij 38. De vormgeving scoort 8,7 en het gebruik zonder internet 7,4. Met de oorspronkelijke gewichten (0,72 en 0,32) zijn de tekorten 0,0936 en 0,0832. Wat pak je eerst aan als de verbinding wegvalt? Bewaar deze rijen als `dimensions.json` en voer het script hieronder uit.
+
+```json
+[
+  {"name": "Visual polish", "weight": 0.30, "grade": 8.7},
+  {"name": "Offline portability", "weight": 0.95, "grade": 7.4}
+]
+```
+
+Gebruik zonder internet komt nu eerst met 0,247 tegenover 0,039. Alleen de doelgroep veranderde. Test voor een nieuwe score of een leerling zonder netwerk het lesmateriaal kan openen en [de importoefening](templates-and-checklists.md#first-repair) kan afwerken.
+
 ## Kopieerklare scorer (alleen Python-standaardbibliotheek)
 
 Bewaar je dimensies in `dimensions.json` als een lijst van `{"name": "...", "weight": 0.80, "grade": 6.2}`-items. Bewaar dit script als `score_dimensions.py` en draai `python3 score_dimensions.py dimensions.json` om de gewogen score, Pearson `r`, Spearman `rho` en de bovenste hefboomwachtrij te berekenen:
@@ -219,10 +232,14 @@ def pearson(xs: list[float], ys: list[float]) -> float:
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
     cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
     denom = math.sqrt(sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys))
-    return cov / denom if denom else 0.0
+    return cov / denom if denom else math.nan
 
 rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 w_sum = sum(r["weight"] for r in rows)
+if not rows or any(not 0 <= r["weight"] <= 1 or not 0 <= r["grade"] <= 10 for r in rows):
+    raise SystemExit("Check weights (0..1) and grades (0..10)")
+if not any(r["weight"] for r in rows):
+    raise SystemExit("At least one weight must be positive")
 weights = [r["weight"] for r in rows]
 grades = [r["grade"] for r in rows]
 
@@ -240,7 +257,7 @@ ranked = sorted(rows, key=lambda r: -(r["weight"] * (1.0 - r["grade"] / 10.0)))
 for r in ranked[:10]:
     deficit = r["weight"] * (1.0 - r["grade"] / 10.0)
     gain = (r["weight"] / w_sum) * max(0.0, 9.5 - r["grade"]) * 10.0
-    print(f"  {r['name']:<28} w={r['weight']:.2f}  g={r['grade']:4.1f}  deficit={deficit:.3f}  +pts={gain:+.2f}")
+    print(f"  {r['name']:<28} w={r['weight']:.2f}  g={r['grade']:4.1f}  deficit={deficit:.3f}  projected_pts={gain:+.2f}")
 ```
 
 ## Probleemoplossing
@@ -248,7 +265,7 @@ for r in ranked[:10]:
 | Symptoom | Waarschijnlijke oorzaak | Oplossing |
 | :--- | :--- | :--- |
 | `Pearson r` daalt zelfs nadat je de grootste Q1-gaten hebt gedicht | Bereikbeperking: zodra bijna alle dimensies rond 8,5 tot 9,5 klitten, domineert één achterblijvende lage score de variantie | Zodra Q1 nul bereikt, volg je `max(deficit_i)` en de gewogen totaalscore naast `r`. |
-| `score_dimensions.py` werpt `ZeroDivisionError` of print `r = +0.000` | Elk gewicht is `0`, of alle gewichten of scores zijn identiek | Geef minstens twee dimensies verschillende gewichten ongelijk aan nul en verschillende scores voordat je correlatie meet. |
+| `nan` | Identieke gewichten of scores | De correlatie is onbepaald. Behoud de echte scores en vergelijk de tekorten. |
 | Cijfers ogen hoog op papier terwijl echte gebruikers tegen kapotte flows botsen | Te veel makkelijk te automatiseren lintchecks wegen zwaarder dan echte gebruikersflows | Houd kernbegrijpelijkheid en gebruikersflows op gewicht `>= 0,85` en beoordeel ze met tests door lezers zonder voorkennis. |
 
 ## Faalwijzen en eerlijke grenzen

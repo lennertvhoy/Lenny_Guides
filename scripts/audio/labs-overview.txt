@@ -1,34 +1,32 @@
-# Audio Companion Script: Interactive Browser Labs Overview
-# Target page: docs/interactive/index.md (~2.5-3 min, 4 chapters)
+# Audio companion: Four experiments to try in your browser
+# Target page: docs/interactive/index.md
 
-[hoofdstuk Mutation Testing and False Green Suites]
+[hoofdstuk The missing row]
 
-Can a test suite report one hundred percent green and still ship broken code? The first browser lab, Would Your Tests Catch This, proves how easily that happens.
+Your tests pass, but someone just lost a row of data. How could that happen? In the first lab, two rows share the number seven. One holds the letter A, the other B. An exporter keeps just one row for each number. A test with a single row will never catch that.
 
-You pit ten selectable assertions against eight pre-injected boundary bugs in a CSV exporter, like skipping quotes around a field with a comma, trimming meaningful spaces, or dropping leading zeros from zero zero seven. Happy-path tests stay completely green. Meanwhile, a brittle test checking exact raw bytes rejects a valid alternate exporter that quotes every field.
+Start with the basic test that catches zero faults. Add check seven. It reads the file back and looks for both values in their original order.
 
-Takeaway: test consumer behavior through an independent parser, not happy-path examples and not exact formatting bytes.
+Now compare two files of comma-separated values. One exporter puts quotation marks around every field. The other uses them only where needed, for instance around a name containing a comma. Which file is right?
 
-[hoofdstuk Cramming Against Spaced Repetition]
+[pause 2s]
 
-Why does cramming feel productive the night before an exam yet collapse two weeks later? The second lab, the FSRS-5 Readiness Visualizer, puts memory decay on a real timeline.
+Both can be right. Use a separate reader to recover the rows and compare their values. If the rules allow both styles, demanding identical bytes would reject a good file.
 
-Using the nineteen-parameter Free Spaced Repetition Scheduler model, you pit last-minute cramming against short spaced reviews and scrub up to three hundred sixty-five days ahead. Recall drops fast after cramming while spaced reviews flatten the curve, and conservative readiness gates hold back topics until memory stability actually stays high.
+[hoofdstuk Five reviews on two schedules]
 
-Takeaway: review timing beats total study hours, and readiness means predicted recall on exam day.
+In the memory lab, try five reviews with the same ratings on both schedules. One groups the reviews close together. The other spreads them out. Move the exam date and compare the estimated chance of remembering the answer on that day.
 
-[hoofdstuk Quadratic Token Burn and Quota Traps]
+Check when each schedule last showed the question. A more recent review can affect the comparison. The lab counts reviews, without measuring study hours. The study planner rates readiness separately using graded work. Neither score tells you your exam grade.
 
-Why can one long chat cost more than a dozen focused sessions? The third lab, the Context-Burn and Quota Simulator, makes the math unmistakable.
+[hoofdstuk The cost of a short reply]
 
-Every turn resends the entire conversation history, so input tokens grow quadratically even on two-sentence replies. You can also test parallel sub-agents inheriting a flagship model, or a fifteen-minute telemetry lag while the gauge still reads green, then see what a one-hundred-twenty-turn reset saves.
+The chat simulator counts tokens, the pieces of text a model processes. Suppose each request includes all the earlier messages. Even a one-word reply can follow a long input.
 
-Takeaway: session length and inherited model tiers drain budgets far faster than reasoning effort.
+Change the number of turns. Compare that estimate with starting fresh from a summary. Check what your service actually sends, reuses and charges for before treating the difference as money you could save.
 
-[hoofdstuk Measuring Input Curves Instead of Guessing]
+[hoofdstuk A fair mouse test]
 
-How do you know whether a custom mouse acceleration curve improves aim instead of merely feeling smoother? The fourth lab, the 3D Aim Curve Benchmark, replaces gut feel with seeded A/B trials.
+For the last experiment, use a mouse and a desktop browser that can capture it. Press Escape to release it.
 
-Built alongside the Wayland raw acceleration daemon, it runs a local 3D WebGL target range with pointer lock so you can compare curves across identical paths and export real scores.
-
-Takeaway: test any workflow or hardware tweak against a controlled baseline before locking it in.
+Try tracking a moving target with fixed sensitivity, then with sensitivity that increases as you move faster. Keep the same seed, the number that recreates the target path. Alternate several runs and compare average time on target. Would you still pick the setting that felt better on the first try?

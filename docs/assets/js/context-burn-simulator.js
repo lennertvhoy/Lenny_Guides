@@ -75,7 +75,7 @@
       view: "fiveh"
     },
     consultant: {
-      label: "Pre-Digested Brief vs Live Tool Loop",
+      label: "Brief or direct access?",
       turns: 160,
       basePrompt: 14500,
       mcpServers: 3,
@@ -93,7 +93,7 @@
       view: "head2head"
     },
     split: {
-      label: "Guarded Reset + Cheap-Lane Split",
+      label: "Reset and use a cheaper model",
       turns: 623,
       basePrompt: 12000,
       mcpServers: 0,
@@ -125,7 +125,6 @@
   }
 
   function fmtPct(v) {
-    if (v >= 100) return v.toFixed(1) + "%";
     return v.toFixed(1) + "%";
   }
 
@@ -137,9 +136,13 @@
   }
 
   function thinkingTierLabel(pct) {
-    if (pct <= 8) return "low";
-    if (pct <= 15) return "high";
-    return "max";
+    if (pct < 20) return "below baseline";
+    if (pct > 20) return "above baseline";
+    return "baseline";
+  }
+
+  function effort(params) {
+    return 1 + (params.thinkingPct - 20) / 100;
   }
 
   function runCurve(params) {
@@ -151,7 +154,7 @@
     var checkpoint = params.checkpoint;
     var cheapOffload = params.cheapOffload;
     var cacheMult = 1 - params.cacheHitPct / 100;
-    var thinkingMult = 1 + (params.thinkingPct - 20) / 100;
+    var thinkingMult = effort(params);
     var offloadMult = (1 - cheapOffload / 100) + (cheapOffload / 100) * CHEAP_LANE_WEIGHT;
 
     var cumRaw = 0;
@@ -162,8 +165,6 @@
     var peakCtx = baseEff;
     var checkpointTurns = [];
     var points = [];
-    var replayCrossTurn = null;
-    var replayCrossPct = 0;
 
     for (var t = 1; t <= turns; t++) {
       var freshPerFork = ctx * cacheMult;
@@ -176,12 +177,6 @@
       sessionFresh += freshPerFork;
 
       if (ctx > peakCtx) peakCtx = ctx;
-
-      var replayShare = ctx / (ctx + AVG_OUTPUT_TOKENS);
-      if (replayCrossTurn === null && replayShare >= 0.985) {
-        replayCrossTurn = t;
-        replayCrossPct = replayShare * 100;
-      }
 
       var weeklyPct = (cumWeighted / WEEKLY_TOKENS_PER_PCT) * thinkingMult;
       var fiveHPct = (cumWeighted / FIVE_H_TOKENS_PER_PCT) * thinkingMult;
@@ -214,7 +209,7 @@
     }
 
     var totalOutput = turns * forks * AVG_OUTPUT_TOKENS;
-    var ioRatio = totalOutput > 0 ? cumWeighted / totalOutput : 0;
+    var ioRatio = totalOutput > 0 ? cumRaw / totalOutput : 0;
     var finalPt = points[points.length - 1];
 
     return {
@@ -225,11 +220,9 @@
       weeklyPct: finalPt ? finalPt.weeklyPct : 0,
       fiveHBurnPct: finalPt ? finalPt.fiveHPct : 0,
       ioRatio: ioRatio,
-      avgInputPerTurn: turns > 0 ? cumWeighted / (turns * forks) : 0,
+      avgInputPerTurn: turns > 0 ? cumRaw / (turns * forks) : 0,
       peakCtx: peakCtx,
-      baseEff: baseEff,
-      replayCrossTurn: replayCrossTurn,
-      replayCrossPct: replayCrossPct
+      baseEff: baseEff
     };
   }
 
@@ -241,7 +234,7 @@
     var consultCalls = Math.max(1, Math.round(params.consultCalls || 2));
     var consultBrief = Math.max(2000, Math.round(params.consultBrief || 10000));
     var cacheMult = 1 - (params.cacheHitPct || 0) / 100;
-    var thinkingMult = 1 + ((params.thinkingPct || 20) - 20) / 100;
+    var thinkingMult = effort(params);
 
     // Schedule consultant calls evenly across the task (Turn 1, midpoints, near-end)
     var callTurns = {};
@@ -256,22 +249,26 @@
     var localCtx = localBase;
     var sessionTurns = 0;
     var cumWeighted = preDigestFrontierEq;
+    var cumRaw = 45000;
     var points = [];
 
     for (var t = 1; t <= turns; t++) {
-      // Zero-tool consultant call(s) on this turn: brief + reply, zero MCP/tool schema replay
+      // Zero-tool consultant call(s) on this turn: brief input, zero MCP/tool schema replay
       if (callTurns[t]) {
+        cumRaw += callTurns[t] * consultBrief;
         cumWeighted += callTurns[t] * consultBrief;
       }
       // Local cheap-lane edit/test execution + deterministic verification
-      var localStep = localCtx * cacheMult * Math.min(forks, 3) * CHEAP_LANE_WEIGHT;
-      cumWeighted += localStep;
+      var localStep = localCtx * cacheMult * Math.min(forks, 3);
+      cumRaw += localStep;
+      cumWeighted += localStep * CHEAP_LANE_WEIGHT;
       sessionTurns += 1;
 
       var weeklyPct = (cumWeighted / WEEKLY_TOKENS_PER_PCT) * thinkingMult;
       points.push({
         turn: t,
         ctx: localCtx,
+        cumRaw: cumRaw,
         cumWeighted: cumWeighted,
         weeklyPct: weeklyPct,
         hadConsult: Boolean(callTurns[t])
@@ -288,6 +285,7 @@
     var finalPt = points[points.length - 1];
     return {
       points: points,
+      totalRaw: cumRaw,
       totalWeighted: cumWeighted,
       weeklyPct: finalPt ? finalPt.weeklyPct : 0,
       consultCalls: consultCalls,
@@ -298,70 +296,41 @@
   function simulateAll(state) {
     var hasUserGuards = state.checkpoint !== "off" || state.cheapOffload > 0;
 
-    // Monolith baseline: same workload, zero checkpoints, zero cheap-lane offload
-    var monolith = runCurve({
-      turns: state.turns,
-      basePrompt: state.basePrompt,
-      mcpServers: state.mcpServers,
-      growthPerTurn: state.growthPerTurn,
-      thinkingPct: state.thinkingPct,
-      forks: state.forks,
-      checkpoint: "off",
-      cheapOffload: 0,
-      cacheHitPct: state.cacheHitPct
-    });
-
-    // Guarded comparison: if user has guards enabled, use their exact settings;
-    // otherwise show the recommended Plain-File (120t / 6M) + 75% Cheap-Lane Split reference.
-    var guardedParams = hasUserGuards
-      ? {
-          turns: state.turns,
-          basePrompt: state.basePrompt,
-          mcpServers: state.mcpServers,
-          growthPerTurn: state.growthPerTurn,
-          thinkingPct: state.thinkingPct,
-          forks: state.forks,
-          checkpoint: state.checkpoint,
-          cheapOffload: state.cheapOffload,
-          cacheHitPct: state.cacheHitPct
-        }
-      : {
-          turns: state.turns,
-          basePrompt: state.basePrompt,
-          mcpServers: 0,
-          growthPerTurn: state.growthPerTurn,
-          thinkingPct: state.thinkingPct,
-          forks: state.forks,
-          checkpoint: "both",
-          cheapOffload: 75,
-          cacheHitPct: state.cacheHitPct
-        };
-
-    var guarded = runCurve(guardedParams);
+    var monolith = runCurve(Object.assign({}, state, { checkpoint: "off", cheapOffload: 0 }));
+    // In the first experiment change only when the chat restarts.
+    var guarded = runCurve(Object.assign({}, state, {
+      checkpoint: hasUserGuards ? state.checkpoint : "both"
+    }));
     var active = hasUserGuards ? guarded : monolith;
 
-    // Minute-by-minute 5h rolling window & telemetry-lag simulation
-    // The preset fixes elapsed time. Only the displayed reading is delayed.
-    var duration = state.windowMin || PRESETS.monolith.windowMin;
-    var startQ = state.startFiveH || 11;
+    // Separate five-hour comparison. Keep every job, even beyond three agents.
+    var duration = state.windowMin;
+    var startQ = state.startFiveH;
     var activeSeries = [];
     var laggedSeries = [];
     var safeSeries = [];
-
-    // Safe reference for 5h view: wave-capped (max 3 frontier-equiv) + 75% cheap offload + 90% hold
-    var safeOffload = Math.max(state.cheapOffload, 75);
-    var safeForks = Math.min(state.forks, Math.max(1, Math.min(3, state.forks)));
-    var safeCurve = runCurve({
-      turns: state.turns,
-      basePrompt: state.basePrompt,
-      mcpServers: hasUserGuards ? state.mcpServers : 0,
-      growthPerTurn: state.growthPerTurn,
-      thinkingPct: state.thinkingPct,
-      forks: safeForks,
-      checkpoint: hasUserGuards && state.checkpoint !== "off" ? state.checkpoint : "both",
-      cheapOffload: safeOffload,
-      cacheHitPct: state.cacheHitPct
+    var split = { mcpServers: 0, checkpoint: "both", cheapOffload: 75 };
+    var safeCurve = runCurve(Object.assign({}, state, split));
+    var budget = (HARD_HOLD_PCT - startQ) * FIVE_H_TOKENS_PER_PCT / effort(state);
+    // Each round advances every agent once. Admit only complete rounds.
+    var blocked = safeCurve.points.findIndex(function (p) {
+      return p.cumWeighted > budget + 1e-6;
     });
+    var completed = blocked === -1 ? state.turns : blocked;
+    var allowed = completed ? safeCurve.points[completed - 1].cumWeighted : 0;
+    var comparison = {
+      settings: split,
+      budgetWeighted: budget,
+      demandWeighted: safeCurve.totalWeighted,
+      demandPct: startQ + safeCurve.fiveHBurnPct,
+      allowedWeighted: allowed,
+      deferredWeighted: safeCurve.totalWeighted - allowed,
+      completedTurns: completed * state.forks,
+      deferredTurns: (state.turns - completed) * state.forks,
+      unfinishedJobs: blocked === -1 ? 0 : state.forks,
+      pauseMin: null,
+      completionMin: blocked === -1 ? duration : null
+    };
 
     var holdCrossMin = null;
     var holdCrossLaggedVal = null;
@@ -373,12 +342,13 @@
       var burnActual = m === 0 ? 0 : active.points[idx].fiveHPct;
       var actualQ = startQ + burnActual;
 
-      var safeIdx = Math.min(safeCurve.points.length - 1, Math.floor(frac * (safeCurve.points.length - 1)));
-      var burnSafe = m === 0 ? 0 : safeCurve.points[safeIdx].fiveHPct;
-      var safeQ = Math.min(HARD_HOLD_PCT - 2, startQ + burnSafe);
+      var rounds = m === 0 ? 0 : idx + 1;
+      if (rounds > completed && comparison.pauseMin === null) comparison.pauseMin = m;
+      var accepted = Math.min(rounds, completed);
+      var safeQ = startQ + (accepted ? safeCurve.points[accepted - 1].fiveHPct : 0);
 
       activeSeries.push({ min: m, pct: actualQ });
-      safeSeries.push({ min: m, pct: safeQ });
+      safeSeries.push({ min: m, pct: safeQ, demandPct: startQ + (rounds ? safeCurve.points[idx].fiveHPct : 0) });
     }
 
     var lagRounded = Math.max(0, Math.round(state.lagMin));
@@ -423,6 +393,7 @@
         activeSeries: activeSeries,
         laggedSeries: laggedSeries,
         safeSeries: safeSeries,
+        comparison: comparison,
         endFiveH: endFiveH,
         endLaggedFiveH: endLaggedFiveH,
         endSafeFiveH: endSafeFiveH,
@@ -530,7 +501,7 @@
         stroke: "var(--cb-grid)",
         "stroke-width": 1
       }));
-      var tokVal = pctVal * WEEKLY_TOKENS_PER_PCT;
+      var tokVal = pctVal * WEEKLY_TOKENS_PER_PCT / effort(state);
       svg.appendChild(svgEl("text", {
         x: pad.left - 8,
         y: (yPos + 3.5).toFixed(1),
@@ -577,7 +548,7 @@
       "font-size": 11,
       "font-weight": 700,
       fill: "var(--cb-axis)"
-    }, compact ? "Input tokens" : "CUMULATIVE FRESH INPUT"));
+    }, compact ? "Weighted" : "WEIGHTED INPUT UNITS"));
 
     svg.appendChild(svgEl("text", {
       x: pad.left + plotW,
@@ -586,7 +557,7 @@
       "font-size": 11,
       "font-weight": 700,
       fill: "var(--cb-axis)"
-    }, compact ? "Weekly %" : "WEEKLY QUOTA (600k = 1%)"));
+    }, compact ? "Weekly %" : "WEEKLY DEMAND (%)"));
 
     svg.appendChild(svgEl("text", {
       x: pad.left + plotW / 2,
@@ -628,7 +599,7 @@
         "font-size": 11,
         "font-weight": 700,
         fill: "var(--cb-accent)"
-      }, compact ? "90% stop" : "90% HARD HOLD GATE"));
+      }, compact ? "90%" : "90% WARNING"));
     }
 
     // Build sampled coordinates for both curves
@@ -770,8 +741,8 @@
           xNorm: norm,
           lines: [
             "Turn " + mp.turn + " of " + totalTurns,
-            "Monolith: " + fmtTokens(mp.cumWeighted) + " (" + mp.weeklyPct.toFixed(1) + "% wk | ctx " + fmtTokens(mp.ctx) + ")",
-            (sim.hasUserGuards ? "Your Guard: " : "Split Ref: ") + fmtTokens(gp.cumWeighted) + " (" + gp.weeklyPct.toFixed(1) + "% wk | ctx " + fmtTokens(gp.ctx) + ")"
+            "Baseline · " + fmtTokens(mp.cumRaw) + " fresh · " + fmtTokens(mp.cumWeighted) + " weighted" + " (" + mp.weeklyPct.toFixed(1) + "% wk | prompt " + fmtTokens(mp.ctx) + ")",
+            (sim.hasUserGuards ? "Your settings · " : "Reset only · ") + fmtTokens(gp.cumRaw) + " fresh · " + fmtTokens(gp.cumWeighted) + " weighted" + " (" + gp.weeklyPct.toFixed(1) + "% wk | prompt " + fmtTokens(gp.ctx) + ")"
           ]
         };
       },
@@ -795,7 +766,7 @@
 
     var fh = sim.fiveH;
     var duration = fh.duration;
-    var yMax = Math.max(110, Math.ceil((fh.endFiveH * 1.08) / 20) * 20);
+    var yMax = Math.max(110, Math.ceil((Math.max(fh.endFiveH, fh.comparison.demandPct) * 1.08) / 20) * 20);
 
     function xForMin(m) {
       return pad.left + (duration > 0 ? (m / duration) * plotW : 0);
@@ -908,7 +879,7 @@
       "font-size": 11,
       "font-weight": 700,
       fill: "var(--cb-accent)"
-    }, compact ? "90% stop" : "90% HARD HOLD GATE"));
+    }, compact ? "90%" : "90% SPLIT LIMIT"));
 
     if (100 <= yMax) {
       var yLock = yForPct(100);
@@ -950,7 +921,15 @@
       }));
     }
 
-    // Safe split-lane + wave-cap reference
+    // After a pause the dotted line continues to show outstanding demand.
+    if (fh.comparison.pauseMin !== null) {
+      svg.appendChild(svgEl("path", {
+        d: buildPolylinePath(fh.safeSeries.map(function (p) {
+          return [xForMin(p.min), yForPct(p.demandPct)];
+        })),
+        fill: "none", stroke: "var(--cb-good)", "stroke-width": 2, "stroke-dasharray": "2 4"
+      }));
+    }
     svg.appendChild(svgEl("path", {
       d: buildPolylinePath(safeCoords),
       fill: "none",
@@ -969,7 +948,7 @@
       }));
     }
 
-    // Actual 5h quota curve (solid danger)
+    // Projected 5h demand (solid danger)
     svg.appendChild(svgEl("path", {
       d: buildPolylinePath(actualCoords),
       fill: "none",
@@ -989,13 +968,13 @@
         stroke: "var(--cb-bg)",
         "stroke-width": 1.5
       }));
-      var calloutX = Math.min(pad.left + plotW - 10, Math.max(pad.left + 120, cx - 6));
+      var calloutX = Math.min(pad.left + plotW - 10, Math.max(pad.left + (compact ? 45 : 202), cx - 6));
       var noteText = lagRounded > 0
-        ? "90% @ " + fh.holdCrossMin + "m (gauge: " + fh.holdCrossLaggedVal.toFixed(0) + "%)"
+        ? "90% at " + fh.holdCrossMin + "m (meter " + fh.holdCrossLaggedVal.toFixed(1) + "%)"
         : "Crosses 90% @ " + fh.holdCrossMin + "m";
       svg.appendChild(svgEl("text", {
         x: calloutX.toFixed(1),
-        y: Math.max(pad.top + 12, cy - 8).toFixed(1),
+        y: Math.max(pad.top + 12, cy - 23).toFixed(1),
         "text-anchor": "end",
         "font-size": 11,
         "font-weight": 700,
@@ -1057,18 +1036,19 @@
 
         var lines = [
           "Minute " + m + " of " + duration,
-          "Actual 5h Quota: " + aPt.pct.toFixed(1) + "%"
+          "Simulated demand: " + aPt.pct.toFixed(1) + "%"
         ];
 
         if (lagRounded > 0) {
           hoverDotL.setAttribute("cx", x.toFixed(1));
           hoverDotL.setAttribute("cy", yForPct(lPt.pct).toFixed(1));
           hoverDotL.setAttribute("visibility", "visible");
-          lines.push("Lagged Gauge (-" + lagRounded + "m): " + lPt.pct.toFixed(1) + "% (blind gap " + (aPt.pct - lPt.pct).toFixed(1) + " pts)");
+          lines.push("Simulated meter (-" + lagRounded + "m): " + lPt.pct.toFixed(1) + "% (blind gap " + (aPt.pct - lPt.pct).toFixed(1) + " pts)");
         } else {
+          lines.push("Simulated meter " + fmtPct(aPt.pct) + " (no delay)");
           hoverDotL.setAttribute("visibility", "hidden");
         }
-        lines.push("Wave-Cap + Split Ref: " + sPt.pct.toFixed(1) + "%");
+        lines.push("Split demand " + fmtPct(sPt.demandPct) + " · allowed " + fmtPct(sPt.pct));
 
         return { xNorm: norm, lines: lines };
       },
@@ -1092,7 +1072,10 @@
     var plotH = H - pad.top - pad.bottom;
 
     var len = Math.max(curveA.points.length, curveB.points.length);
-    var maxWeekly = Math.max(25, curveA.weeklyPct * 1.1, curveB.weeklyPct * 1.15);
+    function weightedScale(point) {
+      return point.cumWeighted / WEEKLY_TOKENS_PER_PCT;
+    }
+    var maxWeekly = Math.max(25, curveA.totalWeighted / WEEKLY_TOKENS_PER_PCT * 1.1, curveB.totalWeighted / WEEKLY_TOKENS_PER_PCT * 1.15);
     var niceStep = maxWeekly > 220 ? 50 : (maxWeekly > 100 ? 25 : (maxWeekly > 40 ? 10 : 5));
     var yMaxPct = Math.ceil(maxWeekly / niceStep) * niceStep;
 
@@ -1151,11 +1134,11 @@
 
     svg.appendChild(svgEl("text", {
       x: pad.left, y: 12, "text-anchor": "start", "font-size": 11, "font-weight": 700, fill: "var(--cb-axis)"
-    }, compact ? "Input tokens" : pinnedLabel ? "HEAD-TO-HEAD (CURVE A PINNED)" : "HEAD-TO-HEAD: LIVE LOOP VS ZERO-TOOL"));
+    }, compact ? "Weighted" : pinnedLabel ? "WEIGHTED UNITS (A PINNED)" : "WEIGHTED INPUT UNITS"));
 
     svg.appendChild(svgEl("text", {
       x: pad.left + plotW, y: 12, "text-anchor": "end", "font-size": 11, "font-weight": 700, fill: "var(--cb-axis)"
-    }, compact ? "Weekly %" : "WEEKLY QUOTA EQ."));
+    }, compact ? "At 20%" : "WEEKLY % AT 20% EFFORT"));
 
     svg.appendChild(svgEl("text", {
       x: pad.left + plotW / 2, y: H - 3, "text-anchor": "middle", "font-size": 11, fill: "var(--cb-axis)"
@@ -1171,8 +1154,8 @@
 
     var idxsA = sampleIndices(curveA.points.length, 140);
     var idxsB = sampleIndices(curveB.points.length, 140);
-    var coordsA = idxsA.map(function (idx) { return [xForIdx(idx), yForPct(curveA.points[idx].weeklyPct)]; });
-    var coordsB = idxsB.map(function (idx) { return [xForIdx(idx), yForPct(curveB.points[idx].weeklyPct)]; });
+    var coordsA = idxsA.map(function (idx) { return [xForIdx(idx), yForPct(weightedScale(curveA.points[idx]))]; });
+    var coordsB = idxsB.map(function (idx) { return [xForIdx(idx), yForPct(weightedScale(curveB.points[idx]))]; });
 
     // Curve A (Live Tool Loop in Repo)
     svg.appendChild(svgEl("path", {
@@ -1194,7 +1177,7 @@
     for (var bi = 0; bi < curveB.points.length; bi++) {
       if (curveB.points[bi].hadConsult) {
         var bx = xForIdx(bi);
-        var by = yForPct(curveB.points[bi].weeklyPct);
+        var by = yForPct(weightedScale(curveB.points[bi]));
         svg.appendChild(svgEl("circle", {
           cx: bx.toFixed(1), cy: by.toFixed(1), r: 3.4,
           fill: "#7db4e8", stroke: "var(--cb-bg)", "stroke-width": 1.2
@@ -1205,7 +1188,7 @@
     // Crossover vertical cue
     if (crossoverIdx !== null) {
       var crossX = xForIdx(crossoverIdx);
-      var crossY = yForPct(curveB.points[crossoverIdx].weeklyPct);
+      var crossY = yForPct(weightedScale(curveB.points[crossoverIdx]));
       svg.appendChild(svgEl("line", {
         x1: crossX.toFixed(1), y1: pad.top, x2: crossX.toFixed(1), y2: pad.top + plotH,
         stroke: "var(--cb-good)", "stroke-width": 1.2, "stroke-dasharray": "3 3"
@@ -1256,18 +1239,18 @@
         hoverLine.setAttribute("x2", x.toFixed(1));
         hoverLine.setAttribute("visibility", "visible");
         hoverDotA.setAttribute("cx", x.toFixed(1));
-        hoverDotA.setAttribute("cy", yForPct(pa.weeklyPct).toFixed(1));
+        hoverDotA.setAttribute("cy", yForPct(weightedScale(pa)).toFixed(1));
         hoverDotA.setAttribute("visibility", "visible");
         hoverDotB.setAttribute("cx", x.toFixed(1));
-        hoverDotB.setAttribute("cy", yForPct(pb.weeklyPct).toFixed(1));
+        hoverDotB.setAttribute("cy", yForPct(weightedScale(pb)).toFixed(1));
         hoverDotB.setAttribute("visibility", "visible");
         var delta = pa.cumWeighted - pb.cumWeighted;
         return {
           xNorm: norm,
           lines: [
             "Turn " + (idx + 1) + " of " + len,
-            "Curve A (Live Loop): " + fmtTokens(pa.cumWeighted) + " (" + pa.weeklyPct.toFixed(1) + "% wk)",
-            "Curve B (Zero-Tool): " + fmtTokens(pb.cumWeighted) + " (" + pb.weeklyPct.toFixed(1) + "% wk)",
+            "A · T" + pa.turn + " weighted " + fmtTokens(pa.cumWeighted) + " (" + pa.weeklyPct.toFixed(1) + "% wk)",
+            "B · T" + pb.turn + " weighted " + fmtTokens(pb.cumWeighted) + " (" + pb.weeklyPct.toFixed(1) + "% wk)",
             delta >= 0 ? "Curve B saves " + fmtTokens(delta) + " here" : "Upfront brief delta: +" + fmtTokens(-delta)
           ]
         };
@@ -1280,100 +1263,80 @@
     };
   }
 
+  function units(n) {
+    return Math.round(n).toLocaleString("en-US");
+  }
+
   function buildDiagnosis(sim, state) {
-    var active = sim.active;
     var fh = sim.fiveH;
-    var forksR = Math.max(1, Math.round(state.forks));
-    var lagR = Math.max(0, Math.round(state.lagMin));
-    var thinkR = Math.round(state.thinkingPct);
-    var offloadR = Math.round(state.cheapOffload);
-    var mcpR = Math.max(0, Math.round(state.mcpServers));
-    var turnsR = Math.max(1, Math.round(state.turns));
-
-    // Case 1: Severe telemetry-lag overshoot in parallel burst
-    if (forksR >= 4 && lagR >= 10 && fh.holdCrossMin !== null) {
+    if (state.view === "fiveh") {
+      var minute = fh.holdCrossMin === null ? fh.duration : fh.holdCrossMin;
+      var reading = Math.max(0, minute - state.lagMin);
       return {
-        tone: "danger",
-        tag: "BLIND OVERSHOOT",
-        html:
-          "With <strong>" + forksR + " agents running the same model at once</strong> and a <strong>" + lagR + "-minute</strong> gauge lag, actual 5h burn crosses the <strong>90% Hard Hold</strong> at minute " + fh.holdCrossMin +
-          " while the stale provider meter still reads <strong>" + fh.holdCrossLaggedVal.toFixed(0) + "%</strong>. Cap concurrent frontier waves at <code>&lt;=3</code>, enforce two-timestamp freshness checks, and offload bulk workers to a cheap lane."
+        tone: fh.holdCrossMin === null ? "warn" : "danger",
+        tag: "SIMULATION",
+        html: "Minute <strong>" + minute + "</strong> · demand <strong>" + fmtPct(fh.activeSeries[minute].pct) +
+          "</strong> · meter <strong>" + fmtPct(fh.activeSeries[reading].pct) + "</strong> from minute " + reading +
+          ". " + (fh.holdCrossMin === null ? "Demand stays below 90%." : "First reading at or above 90% for demand.") +
+          " Check the timestamp before starting another job."
       };
     }
-
-    // Case 2: Parallel fork meltdown without offload
-    if (forksR >= 4 && offloadR < 40 && fh.endFiveH >= 75) {
+    if (state.view === "head2head") {
       return {
-        tone: "danger",
-        tag: "SHARED QUOTA",
-        html:
-          "<strong>" + forksR + " agents run the same model at once.</strong> They share one five-hour quota. Together they raise usage from <strong>" + fh.startQ + "% to " + fh.endFiveH.toFixed(1) + "%</strong> in " + fh.duration + " minutes (" + fmtTokens(active.totalWeighted) + " fresh input). Using a cheaper model for at least 75% of routine tasks lowers usage to <strong>" + fh.endSafeFiveH.toFixed(1) + "%</strong>."
+        tone: "warn", tag: "CHECK THE BRIEF",
+        html: "The cards describe your current settings. Below, A can be pinned. B uses up to three local workers, shorter chats and cheaper processing. Compare the answers and preparation time too."
       };
     }
-
-    // Case 3: Unbounded monolith with thinking effort lowered — expose the fallacy
-    if (!sim.hasUserGuards && thinkR <= 14 && active.weeklyPct >= 40) {
-      var savedByThinking = 20 - thinkR;
-      return {
-        tone: "warn",
-        tag: "WRONG LEVER",
-        html:
-          "Cutting reasoning effort to <strong>" + thinkR + "% (" + thinkingTierLabel(thinkR) + ")</strong> trims only ~<strong>" + savedByThinking + "%</strong> of burn while your unbounded transcript still consumes <strong>" + fmtTokens(active.totalWeighted) + "</strong> (" + active.weeklyPct.toFixed(1) + "% weekly). Keep reasoning at <code>max</code> and enable a <strong>120-turn / 6M-token</strong> checkpoint to save <strong>" + sim.savingsPct.toFixed(0) + "%</strong>."
-      };
-    }
-
-    // Case 4: Unbounded monolith context-resending diagnosis
-    if (!sim.hasUserGuards) {
-      var crossTurn = active.replayCrossTurn || Math.min(turnsR, 45);
-      var crossPct = active.replayCrossTurn ? active.replayCrossPct.toFixed(1) : "98.5";
-      var mcpNote = mcpR > 0
-        ? " Scoped MCP profiles alone trim <strong>" + fmtTokens(mcpR * MCP_TOKENS_PER_SERVER) + "/turn</strong> of idle schema tax."
-        : "";
-      return {
-        tone: active.weeklyPct >= 90 ? "danger" : "warn",
-        tag: "CHECKPOINT NOW",
-        html:
-          "At turn <strong>" + crossTurn + "</strong>, your system prompt + history replay crosses <strong>" + crossPct + "%</strong> of every turn (peak context <strong>" + fmtTokens(active.peakCtx) + "</strong>, <strong>" + Math.round(active.ioRatio) + ":1</strong> I/O) — checkpoint to <code>STATE.yaml</code> + <code>HANDOFF.md</code> at 120 turns or 6M tokens to cut frontier burn by <strong>" + sim.savingsPct.toFixed(1) + "%</strong>." + mcpNote
-      };
-    }
-
-    // Case 5: Guarded regime active!
-    var cpCount = sim.guarded.checkpointTurns.length;
-    var cpSummary = cpCount > 0
-      ? "<strong>" + cpCount + " mechanical checkpoint" + (cpCount === 1 ? "" : "s") + "</strong>"
-      : "<strong>0 checkpoints</strong> (turn count below trigger)";
     return {
-      tone: active.weeklyPct >= 90 ? "warn" : "good",
-      tag: "GUARDED REGIME",
-      html:
-        cpSummary + " plus <strong>" + offloadR + "% cheap-lane offload</strong> reduce frontier-equivalent burn from <strong>" + fmtTokens(sim.monolith.totalWeighted) + "</strong> to <strong>" + fmtTokens(active.totalWeighted) + "</strong> (<strong>" + sim.savingsPct.toFixed(1) + "% saved</strong>, <strong>" + sim.costMultiplier.toFixed(1) + "&times;</strong> leaner) while preserving <code>" + thinkingTierLabel(thinkR) + "</code> reasoning on synthesis turns."
+      tone: sim.active.weeklyPct >= 90 ? "warn" : "good",
+      tag: sim.hasUserGuards ? "YOUR SETTINGS" : "RESET ONLY",
+      html: "Fresh input goes from <strong>" + units(sim.monolith.totalRaw) + "</strong> to <strong>" +
+        units(sim.guarded.totalRaw) + "</strong> tokens with " + sim.guarded.checkpointTurns.length +
+        " resets per chat. " + state.cheapOffload + "% goes to the cheaper model. Changing that share alone leaves the text unchanged."
     };
   }
 
-  function buildGuardConfig(state, sim) {
-    var maxTurns = state.checkpoint === "tokens6m" ? "null" : "120";
-    var maxTokens = state.checkpoint === "turns120" ? "null" : "6000000";
-    var activeGate = state.checkpoint === "off"
-      ? "# WARNING: checkpoints currently OFF in simulator — recommended mechanical bounds below:"
-      : "# Active mechanical guard matching your simulator settings:";
-    var waveCap = Math.min(3, Math.max(1, Math.round(state.forks)));
-    var offload = Math.max(Math.round(state.cheapOffload), 75);
-
+  function describeComparison(fh) {
+    var c = fh.comparison;
     return [
-      activeGate,
+      "Split example · all agents, both reset rules, no tool servers, 75% sent to the cheaper model.",
+      "Budget from " + fh.startQ + "% to 90% · " + units(c.budgetWeighted) + " weighted units",
+      "Full demand · " + units(c.demandWeighted) + " (" + fmtPct(c.demandPct) + " including prior use)",
+      "Allowed · " + units(c.allowedWeighted) + " (" + fmtPct(fh.endSafeFiveH) + ") · " + units(c.completedTurns) + " turns completed",
+      "Deferred · " + units(c.deferredWeighted) + " units · " + units(c.deferredTurns) + " turns · " + c.unfinishedJobs + " unfinished jobs",
+      c.pauseMin === null ? "All jobs finish at minute " + c.completionMin + "." :
+        "Paused at minute " + c.pauseMin + " before the next round. Finish time depends on when quota returns."
+    ];
+  }
+
+  function buildGuardConfig(state, sim) {
+    var turns = state.checkpoint === "turns120" || state.checkpoint === "both";
+    var tokens = state.checkpoint === "tokens6m" || state.checkpoint === "both";
+    var savings = 100 * (1 - sim.active.totalWeighted / sim.monolith.totalWeighted);
+    return [
+      "# Selected settings only. Requires a custom wrapper.",
       "session_guard:",
-      "  max_turns: " + maxTurns + "                  # pause + write STATE.yaml & HANDOFF.md",
-      "  max_fresh_input_tokens: " + maxTokens + "  # ~10% weekly ceiling per session",
-      "  handoff_brief_max_chars: 6000   # ~1.5k tokens carried across reset",
-      "  reasoning_effort: " + thinkingTierLabel(state.thinkingPct) + "           # keep judgment high; shrink transcript instead",
-      "  mcp_profile: scoped             # drop unused servers (-4.5k tokens/server/turn)",
+      "  max_turns: " + (turns ? 120 : "null"),
+      "  max_fresh_input_tokens: " + (tokens ? 6000000 : "null"),
+      "  handoff_tokens: " + (turns || tokens ? HANDOFF_TOKENS : "null"),
+      "  reasoning_pct: " + state.thinkingPct,
+      "  mcp_servers: " + state.mcpServers,
       "quota_guard:",
-      "  hard_hold_pct: 90               # stop spawning forks; active workers wrap up",
-      "  max_parallel_frontier_forks: " + waveCap + "  # never default sub-agents to inherit flagship",
-      "  cheap_lane_offload_pct: " + offload + "      # deterministic scripts + bulk worker lane",
-      "  telemetry_max_age_sec: 1800     # two-timestamp freshness; stale -> unknown, never 0%",
-      "  close_stdin: /dev/null          # prevent non-interactive CLI pipe hangs",
-      "# Projected savings vs unbounded monolith: " + sim.savingsPct.toFixed(1) + "% (" + fmtTokens(sim.monolith.totalWeighted) + " -> " + fmtTokens(sim.guarded.totalWeighted) + ")"
+      "  parallel_agents: " + state.forks,
+      "  cheap_lane_offload_pct: " + state.cheapOffload,
+      "# Full workload before any quota pause",
+      "# " + state.turns + " turns each, base " + state.basePrompt + ", growth " + state.growthPerTurn +
+        ", cache " + state.cacheHitPct + "%",
+      "# Weighted savings vs no resets or split = " + savings.toFixed(1) + "%",
+      "# " + units(sim.monolith.totalWeighted) + " -> " + units(sim.active.totalWeighted) + " weighted units",
+      "# Separate example with both reset rules, no tool servers",
+      "# and 75% on the cheaper model, keeping every agent",
+      "# Weighted savings before any pause = " +
+        fmtPct(100 * (1 - sim.fiveH.comparison.demandWeighted / sim.monolith.totalWeighted)),
+      "# Optional safeguards outside this estimate",
+      "# Pause before exceeding 90%. Verify the meter timestamp.",
+      "# For parallel work consider a smaller group and queue remaining jobs.",
+      "# Close standard input for unattended commands that may wait for input."
     ].join("\n");
   }
 
@@ -1384,9 +1347,9 @@
 
     var state = Object.assign({}, PRESETS.monolith);
     var activePresetKey = "monolith";
-    var animFrame = null;
     var activeChartHandle = null;
     var pinnedCurveA = null;
+    var pinnedInputs = null;
     var lastSim = null;
 
     function hydrateFromHash() {
@@ -1394,17 +1357,32 @@
       if (!li || typeof li.loadHash !== "function") return;
       var restored = li.loadHash("context-burn");
       if (!restored) return;
-      var numKeys = ["turns", "basePrompt", "mcpServers", "growthPerTurn", "thinkingPct", "forks", "cheapOffload", "lagMin", "cacheHitPct", "consultCalls", "consultBrief"];
-      for (var i = 0; i < numKeys.length; i++) {
-        var nk = numKeys[i];
-        if (typeof restored[nk] === "number" && isFinite(restored[nk])) {
-          state[nk] = restored[nk];
+      function restore(target, source) {
+        var ids = {
+          turns: "turns", basePrompt: "base", mcpServers: "mcp", growthPerTurn: "growth",
+          thinkingPct: "thinking", forks: "forks", cheapOffload: "offload", lagMin: "lag",
+          cacheHitPct: "cache", consultCalls: "consult-calls", consultBrief: "consult-brief"
+        };
+        Object.keys(ids).forEach(function (key) {
+          var input = root.querySelector("#cb-in-" + ids[key]);
+          if (input && Number.isFinite(source[key])) {
+            input.value = String(source[key]);
+            target[key] = Number(input.value);
+          }
+        });
+        if (["off", "turns120", "tokens6m", "both"].includes(source.checkpoint)) {
+          target.checkpoint = source.checkpoint;
         }
+      }
+      restore(state, restored);
+      if (restored.pin && typeof restored.pin === "object") {
+        pinnedInputs = Object.assign({}, PRESETS.monolith);
+        restore(pinnedInputs, restored.pin);
+        pinnedCurveA = runCurve(pinnedInputs);
       }
       // Preserve the time scale and starting point when sharing a custom view.
       if (restored.windowMin === 20 || restored.windowMin === 70) state.windowMin = restored.windowMin;
       if (restored.startFiveH === 11 || restored.startFiveH === 12) state.startFiveH = restored.startFiveH;
-      if (typeof restored.checkpoint === "string") state.checkpoint = restored.checkpoint;
       if (restored.view === "cumulative" || restored.view === "fiveh" || restored.view === "head2head") {
         state.view = restored.view;
       }
@@ -1496,7 +1474,7 @@
       el.readouts.growthPerTurn.textContent = (state.growthPerTurn / 1000).toFixed(2) + "k / turn";
       el.readouts.thinkingPct.textContent = Math.round(state.thinkingPct) + "% (" + thinkingTierLabel(state.thinkingPct) + ")";
       el.readouts.forks.textContent = Math.round(state.forks) + (Math.round(state.forks) === 1 ? " agent" : " agents");
-      el.readouts.cheapOffload.textContent = Math.round(state.cheapOffload) + "% bulk";
+      el.readouts.cheapOffload.textContent = Math.round(state.cheapOffload) + "%";
       el.readouts.lagMin.textContent = Math.round(state.lagMin) + " min";
       if (el.inLagInline) el.inLagInline.value = String(Math.round(state.lagMin));
       if (el.valLagInline) el.valLagInline.textContent = Math.round(state.lagMin) + " min";
@@ -1515,7 +1493,7 @@
       }
 
       el.presetStatus.textContent = activePresetKey && PRESETS[activePresetKey]
-        ? "Preset: " + PRESETS[activePresetKey].label
+        ? root.querySelector('[data-preset="' + activePresetKey + '"] .cb-preset-title').textContent
         : "Custom scenario";
 
       if (el.inConsultCalls) el.inConsultCalls.value = String(Math.round(state.consultCalls || 2));
@@ -1529,30 +1507,31 @@
     }
 
     function renderLegend(sim) {
+      var fh = sim.fiveH;
       if (state.view === "cumulative") {
         el.legend.innerHTML =
-          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--danger"></span>Unbounded Monolith</span>' +
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--danger"></span>No resets or split</span>' +
           '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--good"></span>' +
-          (sim.hasUserGuards ? "Your Guarded Config" : "Plain-File + Split Ref") +
+          (sim.hasUserGuards ? "Your settings" : "Reset only") +
           "</span>" +
-          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--gate"></span>90% Hold Gate</span>';
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--gate"></span>90% threshold</span>';
         el.chartFoot.textContent =
-          "Calibrated to ~600k fresh uncached input = 1% weekly window · Guarded curve carries a 1.5k-token STATE.yaml + HANDOFF.md brief across resets.";
+          "Both lines show weighted units. A reset carries a 1,500-token summary. The 90% threshold is a warning. Curves show full demand even above 100%.";
       } else if (state.view === "head2head") {
         el.legend.innerHTML =
-          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--danger"></span>Curve A: Live Tool Loop' + (pinnedCurveA ? " (Pinned)" : "") + "</span>" +
-          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--consult"></span>Curve B: Zero-Tool Consultant + Local Exec</span>' +
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--danger"></span>A · Direct access' + (pinnedCurveA ? " (Pinned)" : "") + "</span>" +
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--consult"></span>B · Brief and local checks</span>' +
           '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--good"></span>Crossover Turn</span>';
         el.chartFoot.textContent =
-          "Curve B accounts for upfront local pre-digest (45k raw @ 0.12x), isolated zero-tool consultant calls (no MCP/tool schemas), and local cheap-lane verification.";
+          "B counts 45,000 input tokens to prepare the brief. Preparation and local checks cost 12% of the usual rate. Each brief goes to an adviser at full price. Replies and time are excluded.";
       } else {
         el.legend.innerHTML =
-          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--danger"></span>Actual 5h Quota %</span>' +
-          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--warn"></span>Lagged Meter (-' + Math.round(state.lagMin) + "m)</span>" +
-          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--good"></span>Wave-Cap + Split Ref</span>' +
-          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--gate"></span>90% Hold Gate</span>';
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--danger"></span>Simulated demand %</span>' +
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--warn"></span>Simulated meter · ' + state.lagMin + " min delay</span>" +
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--good"></span>Split allowed · dotted demand</span>' +
+          '<span class="cb-legend-item"><span class="cb-swatch cb-swatch--gate"></span>90% threshold</span>';
         el.chartFoot.textContent =
-          "Calibrated to ~240k fresh input = 1% rolling 5h window · Shaded amber gap shows quota burned invisibly while telemetry is stale.";
+          "Full demand over " + fh.duration + " minutes includes any prior use. " + (state.lagMin ? "The shaded gap shows what the delayed meter misses." : "The meter and demand coincide.") + " Only the split example pauses before a round would exceed 90%.";
       }
     }
 
@@ -1563,11 +1542,10 @@
       var active = sim.active;
       var fh = sim.fiveH;
 
-      // KPI 1: Total Input Tokens
-      el.kpiTokensVal.textContent = fmtTokens(active.totalWeighted);
-      el.kpiTokensSub.textContent = sim.hasUserGuards
-        ? "vs " + fmtTokens(sim.monolith.totalWeighted) + " monolith (" + sim.savingsPct.toFixed(1) + "% saved)"
-        : "vs " + fmtTokens(sim.guarded.totalWeighted) + " guarded (" + sim.savingsPct.toFixed(1) + "% reducible)";
+      // Fresh volume and weighted cost use separate units.
+      el.kpiTokensVal.textContent = fmtTokens(active.totalRaw);
+      el.kpiTokensSub.textContent = units(active.totalRaw) + " fresh · " +
+        units(active.totalWeighted) + " weighted (cheaper input × 0.12)";
       el.kpiTokensCard.setAttribute("data-tone", sim.hasUserGuards ? "good" : (active.totalWeighted >= 50000000 ? "danger" : "warn"));
 
       // KPI 2: Input:Output Ratio
@@ -1581,24 +1559,24 @@
       if (state.view === "fiveh") {
         el.kpiQuotaVal.textContent = fmtPct(fh.endFiveH) + " 5h";
         el.kpiQuotaSub.textContent =
-          "API ~" + apiStr + " (@$3/1M) · wk +" + fmtPct(active.weeklyPct) + (state.lagMin > 0 ? " · lagged " + fh.endLaggedFiveH.toFixed(0) + "%" : "");
+          "Input ~" + apiStr + " (@$3/1M) · wk +" + fmtPct(active.weeklyPct) + (state.lagMin > 0 ? " · lagged " + fh.endLaggedFiveH.toFixed(1) + "%" : "");
         el.kpiQuotaCard.setAttribute("data-tone", fh.endFiveH >= HARD_HOLD_PCT ? "danger" : (fh.endFiveH >= CAUTION_PCT ? "warn" : "good"));
       } else {
         el.kpiQuotaVal.textContent = fmtWeeklyQuota(active.weeklyPct);
         el.kpiQuotaSub.textContent =
           (active.weeklyPct > 100 ? fmtPct(active.weeklyPct) + " of weekly cap · " : "") +
-          "API ~" + apiStr + " (@$3/1M) · 5h burst " + fmtPct(fh.endFiveH);
+          "Input ~" + apiStr + " (@$3/1M) · 5h demand " + fmtPct(fh.endFiveH);
         el.kpiQuotaCard.setAttribute("data-tone", active.weeklyPct >= HARD_HOLD_PCT ? "danger" : (active.weeklyPct >= CAUTION_PCT ? "warn" : "good"));
       }
 
       // KPI 4: Savings vs Baseline (consistent direction: always savings relative to unbounded monolith)
       if (sim.hasUserGuards) {
         el.kpiMultVal.textContent = sim.savingsPct.toFixed(1) + "% saved";
-        el.kpiMultSub.textContent = sim.costMultiplier.toFixed(1) + "× leaner than unbounded baseline";
+        el.kpiMultSub.textContent = "Baseline costs " + sim.costMultiplier.toFixed(1) + "× as much";
         el.kpiMultCard.setAttribute("data-tone", "good");
       } else {
         el.kpiMultVal.textContent = "0.0% saved";
-        el.kpiMultSub.textContent = "Unbounded baseline (" + sim.costMultiplier.toFixed(1) + "× costlier than guarded ref)";
+        el.kpiMultSub.textContent = "No resets or split (" + sim.costMultiplier.toFixed(1) + "× the reset-only cost)";
         el.kpiMultCard.setAttribute("data-tone", sim.costMultiplier >= 4 ? "danger" : (sim.costMultiplier >= 2 ? "warn" : "accent"));
       }
 
@@ -1609,7 +1587,19 @@
 
       // Render active SVG chart
       renderLegend(sim);
-      el.tooltip.setAttribute("data-visible", "false");
+      inspectIndex = 0;
+      var keys = Array.from(el.legend.children, function (item) { return item.textContent; });
+      el.svg.setAttribute("aria-label", keys.join(", ") + ". " + el.chartFoot.textContent + " Use left and right arrows to inspect.");
+      if (state.view === "fiveh") {
+        var summary = root.querySelector("#cb-comparison");
+        summary.replaceChildren();
+        describeComparison(fh).forEach(function (line, i) {
+          var row = document.createElement(i === 0 ? "strong" : "div");
+          row.textContent = line;
+          summary.appendChild(row);
+        });
+      }
+      hideInspection();
       if (el.h2hBar) el.h2hBar.hidden = state.view !== "head2head";
       if (el.fivehBar) el.fivehBar.hidden = state.view !== "fiveh";
       if (state.view === "cumulative") {
@@ -1620,8 +1610,8 @@
         activeChartHandle = renderHeadToHeadChart(el.svg, curveA, curveB, state, Boolean(pinnedCurveA));
         var h2hSavings = curveA.totalWeighted > 0 ? ((1 - curveB.totalWeighted / curveA.totalWeighted) * 100) : 0;
         var h2hMult = curveB.totalWeighted > 0 ? (curveA.totalWeighted / curveB.totalWeighted) : 1;
-        if (el.h2hA) el.h2hA.textContent = fmtTokens(curveA.totalWeighted) + " (" + curveA.weeklyPct.toFixed(1) + "% wk)";
-        if (el.h2hB) el.h2hB.textContent = fmtTokens(curveB.totalWeighted) + " (" + curveB.weeklyPct.toFixed(1) + "% wk)";
+        if (el.h2hA) el.h2hA.textContent = units(curveA.totalRaw) + " fresh · " + units(curveA.totalWeighted) + " weighted (" + curveA.weeklyPct.toFixed(1) + "% wk)";
+        if (el.h2hB) el.h2hB.textContent = units(curveB.totalRaw) + " fresh · " + units(curveB.totalWeighted) + " weighted (" + curveB.weeklyPct.toFixed(1) + "% wk)";
         if (el.h2hSave) el.h2hSave.textContent = (h2hSavings >= 0 ? h2hSavings.toFixed(1) + "% saved" : "+" + (-h2hSavings).toFixed(1) + "%") + " · " + h2hMult.toFixed(1) + "x";
         if (el.h2hCross) el.h2hCross.textContent = activeChartHandle.crossoverTurn ? "Turn " + activeChartHandle.crossoverTurn : "No crossover";
       } else {
@@ -1636,56 +1626,8 @@
       var target = PRESETS[key];
       if (!target) return;
       activePresetKey = key;
-      state.checkpoint = target.checkpoint;
-      state.view = target.view;
-      state.startFiveH = target.startFiveH;
-      state.windowMin = target.windowMin;
-      state.consultCalls = target.consultCalls || 2;
-      state.consultBrief = target.consultBrief || 10000;
-
-      if (animFrame) {
-        cancelAnimationFrame(animFrame);
-        animFrame = null;
-      }
-
-      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var numericKeys = ["turns", "basePrompt", "mcpServers", "growthPerTurn", "thinkingPct", "forks", "cheapOffload", "lagMin", "cacheHitPct"];
-
-      if (reducedMotion) {
-        for (var r = 0; r < numericKeys.length; r++) {
-          state[numericKeys[r]] = target[numericKeys[r]];
-        }
-        render();
-        return;
-      }
-
-      var startVals = {};
-      for (var i = 0; i < numericKeys.length; i++) {
-        startVals[numericKeys[i]] = state[numericKeys[i]];
-      }
-      var startTime = performance.now();
-      var dur = 240;
-
-      function step(now) {
-        if (!document.body.contains(root)) return;
-        var t = Math.min(1, (now - startTime) / dur);
-        var ease = 1 - Math.pow(1 - t, 3);
-        for (var j = 0; j < numericKeys.length; j++) {
-          var k = numericKeys[j];
-          state[k] = startVals[k] + (target[k] - startVals[k]) * ease;
-        }
-        if (t >= 1) {
-          for (var f = 0; f < numericKeys.length; f++) {
-            state[numericKeys[f]] = target[numericKeys[f]];
-          }
-          animFrame = null;
-          render();
-        } else {
-          render();
-          animFrame = requestAnimationFrame(step);
-        }
-      }
-      animFrame = requestAnimationFrame(step);
+      Object.assign(state, target);
+      render();
     }
 
     // Slider input bindings
@@ -1695,10 +1637,6 @@
         var input = el.sliders[key];
         if (!input) return;
         input.addEventListener("input", function () {
-          if (animFrame) {
-            cancelAnimationFrame(animFrame);
-            animFrame = null;
-          }
           state[key] = Number(input.value);
           activePresetKey = null;
           render();
@@ -1737,10 +1675,6 @@
 
     if (el.inLagInline) {
       el.inLagInline.addEventListener("input", function () {
-        if (animFrame) {
-          cancelAnimationFrame(animFrame);
-          animFrame = null;
-        }
         state.lagMin = Number(el.inLagInline.value);
         activePresetKey = null;
         render();
@@ -1766,6 +1700,7 @@
         if (pinnedCurveA) {
           pinnedCurveA = null;
         } else if (lastSim) {
+          pinnedInputs = Object.assign({}, state);
           pinnedCurveA = lastSim.active;
         }
         render();
@@ -1788,6 +1723,7 @@
         cacheHitPct: Math.round(state.cacheHitPct),
         consultCalls: Math.round(state.consultCalls || 2),
         consultBrief: Math.round(state.consultBrief || 10000),
+        pin: pinnedCurveA ? pinnedInputs : null,
         view: state.view
       };
     }
@@ -1805,7 +1741,7 @@
         applyPreset("monolith");
         if (window.LabInstrument) {
           window.LabInstrument.clearStateHash();
-          window.LabInstrument.flashFeedback(el.toolbarReset, el.toolbarStatus, "Reset", "Restored 153.1M Monolith defaults.");
+          window.LabInstrument.flashFeedback(el.toolbarReset, el.toolbarStatus, "Reset", "Restored 623 turns without resets.");
         }
       });
     }
@@ -1816,16 +1752,17 @@
         var url = li.saveHash("context-burn", getShareableState(), { updateUrl: false });
         var curveA = pinnedCurveA || lastSim.active;
         var curveB = lastSim.consultant;
-        var h2hMult = curveB.totalWeighted > 0 ? (curveA.totalWeighted / curveB.totalWeighted) : 1;
         var md = [
-          "## Context-Burn Simulator Evidence Snapshot",
+          "## Chat cost estimate",
           "",
-          "- **Scenario:** " + (activePresetKey && PRESETS[activePresetKey] ? PRESETS[activePresetKey].label : "Custom"),
-          "- **Workload:** " + Math.round(state.turns) + " turns · " + Math.round(state.forks) + " fork(s) · " + Math.round(state.mcpServers) + " MCP server(s) · checkpoint=" + state.checkpoint + " · cheapOffload=" + Math.round(state.cheapOffload) + "%",
-          "- **Active Burn:** " + fmtTokens(lastSim.active.totalWeighted) + " (" + lastSim.active.weeklyPct.toFixed(1) + "% weekly · " + Math.round(lastSim.active.ioRatio) + ":1 I/O)",
-          "- **Guarded Reference:** " + fmtTokens(lastSim.guarded.totalWeighted) + " (" + lastSim.savingsPct.toFixed(1) + "% reducible)",
-          "- **Zero-Tool Consultant Curve B:** " + fmtTokens(curveB.totalWeighted) + " (" + curveB.weeklyPct.toFixed(1) + "% weekly · " + h2hMult.toFixed(1) + "x vs Curve A)",
-          "- **Permalink:** " + url
+          "- Scenario · " + (activePresetKey && PRESETS[activePresetKey] ? PRESETS[activePresetKey].label : "Custom"),
+          "- Workload · " + Math.round(state.turns) + " turns · " + Math.round(state.forks) + " agents · " + Math.round(state.mcpServers) + " tool servers · checkpoint=" + state.checkpoint + " · cheaper share=" + Math.round(state.cheapOffload) + "%",
+          "- Active input " + units(lastSim.active.totalRaw) + " fresh tokens · " + units(lastSim.active.totalWeighted) + " weighted units (" + fmtPct(lastSim.active.weeklyPct) + " weekly)",
+          "- Savings vs baseline " + fmtPct(100 * (1 - lastSim.active.totalWeighted / lastSim.monolith.totalWeighted)),
+          "- " + describeComparison(lastSim.fiveH).join("\n- "),
+          "- A " + (pinnedCurveA ? "(pinned) " : "") + units(curveA.totalRaw) + " fresh · " + units(curveA.totalWeighted) + " weighted",
+          "- B " + units(curveB.totalRaw) + " fresh · " + units(curveB.totalWeighted) + " weighted",
+          "- Link · " + url
         ].join("\n");
         li.copyMarkdown(md, el.exportMdBtn, el.toolbarStatus);
       });
@@ -1836,16 +1773,21 @@
         if (!li || !lastSim) return;
         var payload = {
           lab: "context-burn-simulator",
-          version: "2.1.0",
-          calibration: { weeklyTokensPerPct: WEEKLY_TOKENS_PER_PCT, fiveHTokensPerPct: FIVE_H_TOKENS_PER_PCT },
+          version: "3.0.0",
+          calibration: { cheaperWeight: CHEAP_LANE_WEIGHT, pricePerMillionWeighted: 3, weeklyTokensPerPct: WEEKLY_TOKENS_PER_PCT, fiveHTokensPerPct: FIVE_H_TOKENS_PER_PCT },
           inputs: getShareableState(),
           results: {
-            activeTokens: Math.round(lastSim.active.totalWeighted),
+            activeFreshTokens: Math.round(lastSim.active.totalRaw),
+            activeWeightedUnits: Math.round(lastSim.active.totalWeighted),
             activeWeeklyPct: Number(lastSim.active.weeklyPct.toFixed(2)),
             ioRatio: Number(lastSim.active.ioRatio.toFixed(1)),
-            guardedTokens: Math.round(lastSim.guarded.totalWeighted),
-            consultantTokens: Math.round(lastSim.consultant.totalWeighted),
-            savingsPct: Number(lastSim.savingsPct.toFixed(2))
+            baselineFreshTokens: Math.round(lastSim.monolith.totalRaw),
+            curveAFreshTokens: Math.round((pinnedCurveA || lastSim.active).totalRaw),
+            curveAWeightedUnits: Math.round((pinnedCurveA || lastSim.active).totalWeighted),
+            consultantFreshTokens: Math.round(lastSim.consultant.totalRaw),
+            consultantWeightedUnits: Math.round(lastSim.consultant.totalWeighted),
+            savingsPct: Number((100 * (1 - lastSim.active.totalWeighted / lastSim.monolith.totalWeighted)).toFixed(2)),
+            fiveH: lastSim.fiveH
           }
         };
         li.downloadText("context-burn-experiment.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
@@ -1856,19 +1798,24 @@
       el.exportCsvBtn.addEventListener("click", function () {
         var li = window.LabInstrument;
         if (!li || !lastSim) return;
-        var headers = ["turn", "monolith_tokens", "monolith_weekly_pct", "guarded_tokens", "guarded_weekly_pct", "consultant_tokens", "consultant_weekly_pct"];
-        var rows = lastSim.monolith.points.map(function (mp, i) {
-          var gp = lastSim.guarded.points[i];
-          var cp = lastSim.consultant.points[i];
-          return [
-            mp.turn,
-            Math.round(mp.cumWeighted),
-            mp.weeklyPct.toFixed(2),
-            gp ? Math.round(gp.cumWeighted) : "",
-            gp ? gp.weeklyPct.toFixed(2) : "",
-            cp ? Math.round(cp.cumWeighted) : "",
-            cp ? cp.weeklyPct.toFixed(2) : ""
-          ];
+        var curves = {
+          baseline: lastSim.monolith, active: lastSim.active,
+          comparison: lastSim.guarded, curve_a: pinnedCurveA || lastSim.active,
+          consultant: lastSim.consultant
+        };
+        var headers = ["turn"];
+        var length = 0;
+        Object.keys(curves).forEach(function (name) {
+          length = Math.max(length, curves[name].points.length);
+          headers.push(name + "_fresh_tokens", name + "_weighted_units", name + "_weekly_pct");
+        });
+        var rows = Array.from({ length: length }, function (_, i) {
+          var row = [i + 1];
+          Object.values(curves).forEach(function (curve) {
+            var p = curve.points[i];
+            row.push(p ? Math.round(p.cumRaw) : "", p ? Math.round(p.cumWeighted) : "", p ? p.weeklyPct.toFixed(2) : "");
+          });
+          return row;
         });
         li.downloadText("context-burn-curves.csv", li.toCsv(headers, rows), "text/csv;charset=utf-8");
         li.flashFeedback(el.exportCsvBtn, el.toolbarStatus, "CSV Saved", "Downloaded context-burn-curves.csv.");
@@ -1881,11 +1828,12 @@
     }, { once: true });
 
     if (el.copyBtn) {
+      var copyLabel = el.copyBtn.textContent;
       el.copyBtn.addEventListener("click", function () {
         var text = el.configPre.textContent || "";
         function markCopied() {
           el.copyBtn.textContent = "Copied";
-          setTimeout(function () { el.copyBtn.textContent = "Copy guard config"; }, 1600);
+          setTimeout(function () { el.copyBtn.textContent = copyLabel; }, 1600);
         }
         function fallbackCopy() {
           var ta = document.createElement("textarea");
@@ -1895,9 +1843,12 @@
           ta.style.opacity = "0";
           document.body.appendChild(ta);
           ta.select();
-          try { document.execCommand("copy"); } catch (e) {}
+          var copied = false;
+          try { copied = document.execCommand("copy"); } catch (e) {}
           document.body.removeChild(ta);
-          markCopied();
+          if (copied) markCopied();
+          else el.copyBtn.textContent = "Select the text to copy";
+
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(markCopied, fallbackCopy);
@@ -1907,6 +1858,33 @@
       });
     }
 
+    var inspectIndex = 0;
+    el.svg.setAttribute("tabindex", "0");
+    function lastIndex() {
+      if (state.view === "fiveh") return lastSim.fiveH.duration;
+      return Math.max(state.turns, state.view === "head2head" && pinnedCurveA ? pinnedCurveA.points.length : 0) - 1;
+    }
+
+    function hideInspection() {
+      if (activeChartHandle) activeChartHandle.clearInspect();
+      el.tooltip.setAttribute("data-visible", "false");
+      el.tooltip.setAttribute("aria-hidden", "true");
+    }
+
+    el.svg.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") return hideInspection();
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key)) return;
+      ev.preventDefault();
+      var max = lastIndex();
+      if (ev.key === "Home") inspectIndex = 0;
+      else if (ev.key === "End") inspectIndex = max;
+      else inspectIndex = Math.max(0, Math.min(max, inspectIndex + (ev.key === "ArrowRight" ? 1 : -1)));
+      el.tooltip.setAttribute("aria-hidden", "false");
+      showInspection(inspectIndex / max);
+    });
+    el.svg.addEventListener("blur", hideInspection);
+    el.tooltip.setAttribute("aria-live", "polite");
+
     // Interactive SVG pointer inspection
     function handlePointer(clientX) {
       if (!activeChartHandle) return;
@@ -1915,6 +1893,11 @@
       var svgX = ((clientX - rect.left) / rect.width) * activeChartHandle.W;
       var norm = (svgX - activeChartHandle.pad.left) / activeChartHandle.plotW;
       norm = Math.max(0, Math.min(1, norm));
+      inspectIndex = Math.round(norm * lastIndex());
+      showInspection(norm);
+    }
+
+    function showInspection(norm) {
       var info = activeChartHandle.inspectAtNorm(norm);
       if (!info) return;
 
@@ -1933,15 +1916,15 @@
     el.svg.addEventListener("mousemove", function (ev) {
       handlePointer(ev.clientX);
     });
+    el.svg.addEventListener("touchstart", function (ev) {
+      if (ev.touches.length) handlePointer(ev.touches[0].clientX);
+    }, { passive: true });
     el.svg.addEventListener("touchmove", function (ev) {
       if (ev.touches && ev.touches.length) {
         handlePointer(ev.touches[0].clientX);
       }
     }, { passive: true });
-    el.svg.addEventListener("mouseleave", function () {
-      if (activeChartHandle) activeChartHandle.clearInspect();
-      el.tooltip.setAttribute("data-visible", "false");
-    });
+    el.svg.addEventListener("mouseleave", hideInspection);
 
     render();
     var lastWidth = el.svg.clientWidth;

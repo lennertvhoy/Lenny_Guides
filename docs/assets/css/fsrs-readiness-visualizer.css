@@ -1097,3 +1097,44 @@
     font-size: 1.02rem;
   }
 }
+
+.fs-svg-duel-late {
+  fill: none;
+  stroke: var(--fs-orange);
+  stroke-width: 3;
+  stroke-dasharray: 2 2;
+}
+
+.fs-swatch--late {
+  border-top: 3px dotted var(--fs-orange);
+  height: 0;
+  background: transparent;
+}
+
+#fs-duel-svg { cursor: default; }
+.fs-duel-kpi-v > span,
+.fs-duel-dates > span { display: block; }
+.fs-duel-kpi-v > span {
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+.fs-duel-dates,
+#fs-followup {
+  margin-bottom: 0.6rem;
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+#fs-followup[hidden] { display: none; }
+.fs-duel-controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+#fs-app .li-btn,
+#fs-app .fs-btn-subtle { white-space: normal; }
+#fs-app .fs-slider-row { flex-wrap: wrap; }
+#fs-app .fs-select { max-width: 100%; }
+
+@media (max-width: 32rem) {
+  #fs-app .fs-gate-compare { grid-template-columns: 1fr; }
+  #fs-app { padding: 0.65rem; }
+  #fs-app .fs-duel-panel { padding: 0.5rem; }
+  #fs-chart-svg .fs-review-marker { font-size: 23px; }
+  #fs-app .fs-kpi-value { overflow-wrap: anywhere; }
+}

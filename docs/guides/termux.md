@@ -36,7 +36,7 @@ Leave large diffs, merges, security decisions, and installs for a full keyboard 
 ## What you need
 
 - An Android phone or tablet (referred to as `student-phone` in examples below).
-- Termux installed from **F-Droid** (the Google Play build is unmaintained and outdated).
+- Termux installed from **F-Droid**.
 - Your host computer (referred to as `studybox` in examples below) reachable over LAN or [Tailscale](tailscale.md) (a private WireGuard mesh VPN), with SSH enabled.
 - About 15 minutes for initial setup.
 
@@ -60,26 +60,23 @@ Leave large diffs, merges, security decisions, and installs for a full keyboard 
 
 ## Your first real workflow
 
-### 1. Create or copy an SSH key
+### 1. Create a key for this phone { #1-create-or-copy-an-ssh-key }
 
-Generate a dedicated key pair on the phone (or copy an existing private key into `~/.ssh/`):
-
-```bash
-ssh-keygen -t ed25519 -C "<your-username>@student-phone"
-```
-
-Copy the public key to `studybox` using `ssh-copy-id` (replacing `<your-username>` and `100.x.y.z` with your host username and Tailscale IP):
+Create a new Secure Shell (SSH) key pair on each phone. Give it a unique label and a passphrase. Keep the private file on that phone. If the filename exists, stop and choose another name throughout. Replace `alex` and `100.x.y.z` with the account and address on the computer running the SSH server.
 
 ```bash
-ssh-copy-id <your-username>@100.x.y.z
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -f ~/.ssh/study_phone -C study-phone-01
+ssh-keygen -lf ~/.ssh/study_phone.pub
 ```
 
-If `ssh-copy-id` is not available or password login is disabled on `studybox`, print the public key with `cat ~/.ssh/id_ed25519.pub` and append that single line to `~/.ssh/authorized_keys` on `studybox`, then lock permissions on the host:
+On the host, read the server fingerprint with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Compare it with the Ed25519 prompt on the phone before accepting. If password login is available, run this in Termux.
 
 ```bash
-# Run on studybox if you copied the key manually
-mkdir -p ~/.ssh && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+ssh-copy-id -i ~/.ssh/study_phone.pub alex@100.x.y.z
 ```
+
+Otherwise display `cat ~/.ssh/study_phone.pub` on your phone. On the host run `mkdir -p ~/.ssh && chmod 700 ~/.ssh`, append that one public line with `nano ~/.ssh/authorized_keys` and run `chmod 600 ~/.ssh/authorized_keys`. Compare the phone key fingerprint with `ssh-keygen -lf ~/.ssh/authorized_keys` and keep a record of the label and fingerprint.
 
 ### 2. Add mobile SSH keepalives (`~/.ssh/config`)
 
@@ -87,8 +84,10 @@ Mobile carriers and Wi-Fi handoffs drop idle TCP connections quietly. Add `Serve
 
 ```sshconfig
 Host studybox
-  HostName 100.x.y.z       # replace with your Tailscale IP (or MagicDNS name)
-  User <your-username>     # replace with your Linux/macOS username
+  HostName 100.x.y.z
+  User alex
+  IdentityFile ~/.ssh/study_phone
+  IdentitiesOnly yes
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -97,7 +96,7 @@ Lock permissions on your SSH directory and config:
 
 ```bash
 chmod 700 ~/.ssh
-chmod 600 ~/.ssh/config ~/.ssh/id_ed25519
+chmod 600 ~/.ssh/config ~/.ssh/study_phone
 ```
 
 ### 3. Connect and check your project
@@ -116,7 +115,7 @@ If you run background tasks or coding agents inside `tmux` on `studybox`, reatta
 | --- | --- | --- |
 | `ssh: command not found` | OpenSSH is not installed. | Run `pkg install -y openssh`. |
 | `Connection refused` | SSH server stopped on `studybox` or firewall blocks port 22. | Check `sudo systemctl status sshd` (`ssh` on Debian/Ubuntu) on `studybox` and confirm Tailscale is up. |
-| `Permission denied (publickey)` | Public key missing on `studybox` or key permissions too open. | Add the `.pub` line to `~/.ssh/authorized_keys`; run `chmod 600 ~/.ssh/id_ed25519` in Termux. |
+| `Permission denied (publickey)` | Public key missing on `studybox` or key permissions too open. | Add the `.pub` line to `~/.ssh/authorized_keys`; run `chmod 600 ~/.ssh/study_phone` in Termux. |
 | Termux freezes or closes when switching apps | Android battery optimization or an old Play Store build. | Reinstall from F-Droid and exempt Termux from battery optimization in Android settings. |
 | SSH hangs after switching Wi-Fi to 4G/5G | Idle NAT table dropped without keepalive packets. | Add `ServerAliveInterval 30` and `ServerAliveCountMax 3` to `~/.ssh/config`. |
 | Special keys (`Ctrl`, `Esc`, `|`) are hard to type | Default mobile keyboard hides terminal keys. | Use Termux's built-in extra keys row above the keyboard or install a programmer keyboard. |
@@ -128,7 +127,7 @@ If you run background tasks or coding agents inside `tmux` on `studybox`, reatta
 
 - Keep a screen lock and full-device encryption enabled if you store SSH private keys on your phone.
 - Never store passwords or API keys in plain-text phone notes.
-- If you lose your phone, delete its line from `~/.ssh/authorized_keys` on `studybox` immediately.
+- Lost phone? Revoke its network access and remove only the public key matching the recorded fingerprint and label from each host. Close existing sessions. Check a second device still works.
 - Connect over [Tailscale](tailscale.md) rather than exposing port 22 directly on public Wi-Fi.
 
 ## What to read next

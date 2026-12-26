@@ -69,7 +69,7 @@ Mesurez un maximum de dimensions directement sur le site en ligne et les artefac
 
 - **Part normalisée :** `p_i = w_i / sum(w)`
 - **Score composite pondéré (0 à 100) :** `S = 10 * sum(p_i * g_i)`
-- **Alignement poids-note :** corrélation de Pearson `r(w, g)` et corrélation de rang de Spearman `rho(w, g)`. Une forte corrélation positive signifie que votre meilleur travail d'ingénierie porte sur vos dimensions les plus importantes. Une corrélation faible ou négative indique que l'effort est mal alloué.
+- Le coefficient `r` de Pearson mesure la relation linéaire entre notes et poids. Le coefficient `rho` de Spearman compare leurs rangs. Aucun des deux ne mesure le temps consacré. Les notes restent des appréciations éditoriales fondées sur les contrôles.
 - **Levier d'optimisation (déficit pondéré) :**
 
 ```text
@@ -81,7 +81,7 @@ Utiliser `9,5/10` comme plafond cible évite de poursuivre des rendements décro
 
 | Quadrant | Règle | Action |
 | :--- | :--- | :--- |
-| **Q1 : Optimiser maintenant** | `w >= 0.70` et `g < 8.0` | Corriger en premier. Plus fort impact réel par heure investie. |
+| **Q1 : Optimiser maintenant** | `w >= 0.70` et `g < 8.0` | Examiner en priorité. Estimer séparément le temps nécessaire. |
 | **Q2 : Protéger** | `w >= 0.70` et `g >= 8.0` | Points forts majeurs. Verrouiller par des contrôles CI pour éviter toute régression. |
 | **Q3 : Geler** | `w < 0.70` et `g >= 8.0` | Déjà au-dessus de la cible. Cesser de dépenser des cycles à polir ces points. |
 | **Q4 : Différer** | `w < 0.70` et `g < 8.0` | Différer volontairement jusqu'à ce que Q1 (et les principaux déficits limites) soient résorbés. |
@@ -109,7 +109,7 @@ L'application de ce workflow en cinq étapes sur les sept dépôts servant `http
 | 5 | **Portée de recherche** | `0.60` | `5.8` | `0.252` | `+0.66 pts` | La recherche était éclatée entre trois index distincts (JSON d'accueil, recherche MkDocs et un filtre d'outils séparé). |
 | 6 | **Taux d'orphelins** | `0.55` | `6.0` | `0.220` | `+0.57 pts` | Un sous-site interactif autonome n'avait zéro lien entrant depuis la page d'accueil ou la navigation. |
 
-Corriger uniquement ces six premiers éléments devait relever le composite pondéré de **+5,2 points** et pousser l'alignement poids-note au-dessus de `r = +0,60`.
+**Projection.** Portez uniquement ces six notes à 9,5 sans changer les 50 poids. Le gain calculé vaut 5,21 points et le coefficient `r` de Pearson atteint +0,526. La prévision initiale supérieure à +0,60 était trop élevée. Le tableau suivant porte sur les modifications effectivement publiées.
 
 ### Écart mesuré après la première passe d'optimisation (2026-12-13)
 
@@ -118,7 +118,7 @@ Après avoir exécuté une première passe d'optimisation parallèle sur six dé
 | Métrique | État initial | Après 1re passe | Écart |
 | :--- | :---: | :---: | :--- |
 | **Composite pondéré** | `82.1 / 100` | **`86.4 / 100`** | **`+4.3 pts`** |
-| **Moyenne non pondérée** | `80.7 / 100` | **`85.7 / 100`** | **`+5.0 pts`** (`+5.1` non arrondi) |
+| **Moyenne non pondérée** | `80.7 / 100` | **`85.7 / 100`** | +5,0 points avec les moyennes affichées |
 | **Q1 (Optimiser maintenant : `w >= 0.70, g < 8.0`)** | `1` | **`0`** | **Vidé (`25/25` dimensions à poids élevé >= 8.2)** |
 | **Pureté zéro traçage (`w = 0.80`)** | `6.2` | **`9.6`** | `7/7` sous-sites à 0 requête tierce (Google Fonts retirées, Mermaid embarqué localement) |
 | **Persistance du thème (`w = 0.68`)** | `4.5` | **`8.8`** | `5/5` sous-sites thématisés synchronisent une clé `localStorage` partagée avant affichage et entre onglets |
@@ -127,7 +127,7 @@ Après avoir exécuté une première passe d'optimisation parallèle sur six dé
 | **Taux d'orphelins (`w = 0.55`)** | `6.0` | **`9.0`** | `0/7` sous-sites orphelins (le sous-site autonome a été relié depuis le pied de page d'accueil, la recherche `⌘K`, **`llms.txt`** [un index du site en texte brut conçu pour les lecteurs IA] et les métadonnées structurées **`JSON-LD`** [JavaScript Object Notation for Linked Data, métadonnées lisibles par machine]) |
 | **Utilisabilité au clavier (`w = 0.54`)** | `7.0` | **`8.8`** | `7/7` sous-sites livrent des liens accessibles d'accès direct au contenu en premier focus |
 
-**Note sur le `r` de Pearson après convergence :** Après cette première passe, le `r` de Pearson est passé de `+0,348` à `+0,205` alors même que chaque dimension à fort poids se situait à `>= 8,2/10`. C'est un effet classique de restriction de plage : dès que 49 des 50 dimensions se regroupent dans une bande haute étroite (`7,2` à `9,6`), l'unique valeur aberrante non encore livrée (`Fiabilité audio`, `w = 0,67, g = 2,0`, dont les huit compléments audio en anglais ont été livrés plus tard ce jour-là) domine la variance de corrélation. Une fois Q1 tombé à zéro, suivez le **déficit maximal restant** (`max(deficit_i)`) plutôt que la corrélation brute seule.
+Après la première série de corrections, la note pondérée est passée de 82,1 à 86,4 et le coefficient `r` de Pearson de +0,348 à +0,205. Plusieurs critères de moindre poids ont rattrapé les mieux notés. Avec 49 notes entre 7,2 et 9,6, la note audio de 2,0 influençait davantage la dispersion. Surveillez aussi le plus grand déficit restant. Cette page donne toutes les notes initiales et une sélection des notes suivantes.
 
 ### Ce que les chiffres ont conseillé d'arrêter de polir (Gel Q3)
 
@@ -191,6 +191,19 @@ Plusieurs dimensions obtenaient déjà `8,5` à `9,6` malgré des poids modéré
 
 </details>
 
+### Choisir une correction pour un cours hors ligne
+
+Comparez les lignes 28 et 38. La présentation obtient 8,7 et l’utilisation hors ligne 7,4. Avec leurs poids initiaux (0,72 et 0,32), les déficits valent 0,0936 et 0,0832. Que traiter en premier sans connexion fiable ? Enregistrez ces lignes dans `dimensions.json` puis lancez le script ci-dessous.
+
+```json
+[
+  {"name": "Visual polish", "weight": 0.30, "grade": 8.7},
+  {"name": "Offline portability", "weight": 0.95, "grade": 7.4}
+]
+```
+
+L’utilisation hors ligne passe en tête avec 0,247 contre 0,039. Seul le public a changé. Avant de modifier les notes, coupez le réseau et demandez à un élève d’ouvrir les documents et de terminer [l’exercice d’importation](templates-and-checklists.md#first-repair).
+
 ## Calculateur prêt à copier (bibliothèque standard Python uniquement)
 
 Enregistrez vos dimensions dans `dimensions.json` sous forme d'une liste d'entrées `{"name": "...", "weight": 0.80, "grade": 6.2}`. Enregistrez ce script sous `score_dimensions.py` et lancez `python3 score_dimensions.py dimensions.json` pour calculer le score pondéré, l'alignement `r` de Pearson et `rho` de Spearman, ainsi que le haut de la file de levier :
@@ -218,10 +231,14 @@ def pearson(xs: list[float], ys: list[float]) -> float:
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
     cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
     denom = math.sqrt(sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys))
-    return cov / denom if denom else 0.0
+    return cov / denom if denom else math.nan
 
 rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 w_sum = sum(r["weight"] for r in rows)
+if not rows or any(not 0 <= r["weight"] <= 1 or not 0 <= r["grade"] <= 10 for r in rows):
+    raise SystemExit("Check weights (0..1) and grades (0..10)")
+if not any(r["weight"] for r in rows):
+    raise SystemExit("At least one weight must be positive")
 weights = [r["weight"] for r in rows]
 grades = [r["grade"] for r in rows]
 
@@ -239,7 +256,7 @@ ranked = sorted(rows, key=lambda r: -(r["weight"] * (1.0 - r["grade"] / 10.0)))
 for r in ranked[:10]:
     deficit = r["weight"] * (1.0 - r["grade"] / 10.0)
     gain = (r["weight"] / w_sum) * max(0.0, 9.5 - r["grade"]) * 10.0
-    print(f"  {r['name']:<28} w={r['weight']:.2f}  g={r['grade']:4.1f}  deficit={deficit:.3f}  +pts={gain:+.2f}")
+    print(f"  {r['name']:<28} w={r['weight']:.2f}  g={r['grade']:4.1f}  deficit={deficit:.3f}  projected_pts={gain:+.2f}")
 ```
 
 ## Dépannage
@@ -247,7 +264,7 @@ for r in ranked[:10]:
 | Symptôme | Cause probable | Correctif |
 | :--- | :--- | :--- |
 | Le `r` de Pearson baisse même après correction des principaux écarts Q1 | Restriction de plage : dès que presque toutes les dimensions se regroupent entre 8,5 et 9,5, un seul score bas restant domine la variance | Une fois Q1 tombé à zéro, suivez `max(deficit_i)` et le composite pondéré en parallèle de `r`. |
-| `score_dimensions.py` lève `ZeroDivisionError` ou affiche `r = +0.000` | Tous les poids valent `0`, ou tous les poids/notes sont identiques | Donnez à au moins deux dimensions des poids non nuls et des notes distincts avant de mesurer la corrélation. |
+| `nan` | Poids ou notes identiques | La corrélation est indéfinie. Conservez les notes réelles et comparez les déficits. |
 | Les scores paraissent élevés sur le papier alors que les vrais utilisateurs rencontrent des flux cassés | Trop de contrôles lint faciles à automatiser pondérés plus haut que les parcours utilisateurs de bout en bout | Gardez la compréhensibilité de base et les parcours utilisateurs pondérés `>= 0,85` et notez-les avec des sondes de lecteur froid. |
 
 ## Modes d'échec et limites honnêtes

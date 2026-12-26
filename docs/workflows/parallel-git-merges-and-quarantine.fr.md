@@ -1,15 +1,15 @@
 ---
 title: Fusions Git parallèles, quarantaine sûre et journaux de plantage
-description: Fusionner les branches parallèles d'agents dans le store d'objets Git avec sécurité compare-and-swap, mettre en quarantaine les scripts intacts depuis 30 jours avec fils-pièges auto-restaurateurs et capturer les journaux OOM et de plantage.
+description: Testez une fusion Git avant de déplacer la branche, restaurez un script en quarantaine et analysez les incidents sous Linux.
 ---
 
 # Fusions Git parallèles, quarantaine sûre et journaux de plantage
 
-Gardez votre arborescence de travail Git active propre pendant que plusieurs agents IA livrent du code en parallèle, élaguez les vieux scripts et images de conteneurs sans casser des tâches oubliées et journalisez les arrêts système silencieux pour que les pannes en arrière-plan laissent une trace claire.
+Pour intégrer des branches, commencez par la [fusion conditionnelle](#object-store-merge). Une tâche planifiée dépend peut-être encore d’un ancien script. Prévoyez sa [restauration](#quarantine-cleanup). Si un processus a disparu pendant la nuit, consultez les [journaux Linux](#system-event-logs).
 
 !!! info "Périmètre et prérequis"
     - **Scripts de fusion Git et de quarantaine :** Git 2.38+ (requis pour `git merge-tree --write-tree`), Bash 4+ et Python 3.11+ avec SQLite. Fonctionne sous Linux, macOS et Windows via WSL (Windows Subsystem for Linux).
-    - **Note Bash sur macOS :** macOS embarque Bash 3.2, qui ne dispose pas de `mapfile`. Installez Bash 4+ via Homebrew (`brew install bash`) et assurez-vous que `/opt/homebrew/bin` (ou `/usr/local/bin` sur Mac Intel) précède `/bin` dans `PATH` pour que `#!/usr/bin/env bash` l'utilise.
+    - Sur macOS, installez une version récente de Bash (`brew install bash`) et GNU find (`brew install findutils`, remplacez `find` par `gfind`).
     - **Quarantaine de conteneurs :** CLI Docker ou Podman optionnelle (Command-Line Interface).
     - **Journaux de plantage système et OOM (Out-Of-Memory, manque de mémoire) :** Linux avec `systemd` (`journalctl`, `coredumpctl`, `systemd-oomd` optionnel) et journalisation optionnelle de bureau Wayland/X11.
 
@@ -23,7 +23,7 @@ Lorsque des démons d'arrière-plan ajoutent des lignes d'état à des fichiers 
 
 ### Pourquoi les fusions sur l'arborescence active cassent les workflows parallèles
 
-Exécuter `git checkout main && git merge worker-branch` dans votre checkout principal échoue dès que deux agents terminent de manière rapprochée ou que vous avez des modifications non validées ouvertes dans votre éditeur. Pire encore, une fusion Git à 3 voies purement textuelle peut sortir avec le code `0` tout en introduisant un **conflit sémantique** : par exemple, le Worker A change `retry_delay(value)` de secondes en millisecondes pendant que le Worker B ajoute un nouvel appelant `retry_delay(30)` qui suppose des secondes. Git fusionne les deux fichiers proprement, et la production casse en silence.
+Exécuter `git checkout main && git merge worker-branch` dans votre checkout principal peut perturber vos modifications si deux agents terminent de manière rapprochée ou que vous avez des modifications non validées ouvertes dans votre éditeur. Pire encore, une fusion Git à 3 voies purement textuelle peut sortir avec le code `0` tout en introduisant un **conflit sémantique** : par exemple, le Worker A change `retry_delay(value)` de secondes en millisecondes pendant que le Worker B ajoute un nouvel appelant `retry_delay(30)` qui suppose des secondes. Git fusionne les deux fichiers proprement, et la production casse en silence.
 
 ### Ce qui fonctionne en pratique
 
@@ -36,69 +36,79 @@ flowchart LR
     C --> D["Worktree temp détaché<br/>(exécuter les vrais tests unitaires/intégration)"]
     D -->|"Tests réussis"| E["git update-ref --stdin<br/>(CAS : OLD_SHA attendu)"]
     D -->|"Tests échoués"| F["Abandonner & supprimer le worktree temp<br/>(main intacte)"]
-    E -->|"OLD_SHA a bougé"| G["Conflit CAS : réessayer sur le nouveau HEAD"]
+    E -->|"OLD_SHA a bougé"| G["Refaire la fusion et les tests depuis la nouvelle version de main"]
 ```
 
-Créez d'abord `~/.local/bin` (`mkdir -p ~/.local/bin`), enregistrez ce script sous `~/.local/bin/merge-branch-cas.sh`, et rendez-le exécutable (`chmod +x ~/.local/bin/merge-branch-cas.sh`) :
+Après `mkdir -p ~/.local/bin`, enregistrez ce script sous `~/.local/bin/merge-branch-cas.sh`. Utilisez Bash dans un dépôt de confiance avec une identité Git configurée. Indiquez une branche locale ou un identifiant de commit complet, la branche cible, une commande de test fiable puis les autres branches dans l’ordre de fusion. L’[exemple à deux branches](wave-orchestration.md#combine-streams) utilise le même script. Un répertoire de travail distinct ne protège pas des tests malveillants.
 
 ```bash
 #!/usr/bin/env bash
-# Usage: ~/.local/bin/merge-branch-cas.sh <worker-branch> [target-branch] [test-command]
+# merge-branch-cas.sh worker [target [test-command [extra-workers...]]]
 set -euo pipefail
-
-WORKER_BRANCH="${1:?Usage: merge-branch-cas.sh <worker-branch> [target-branch] [test-command]}"
-TARGET_BRANCH="${2:-main}"
+first="${1:?missing worker}"
+target="${2:-main}"
 TEST_CMD="${3:-pytest -q}"
-TARGET_REF="refs/heads/${TARGET_BRANCH}"
+ref="refs/heads/$target"
+git check-ref-format "$ref"
+OLD_SHA=$(git rev-parse --verify "$ref^{commit}")
+[[ ${EXPECTED_BASE:-$OLD_SHA} == "$OLD_SHA" ]] || { echo "Base moved" >&2; exit 1; }
+inputs=()
+for rev in "$first" "${@:4}"; do
+  sha=$(git rev-parse --verify --end-of-options "$rev^{commit}")
+  inputs+=("$sha")
+done
 
-OLD_SHA="$(git rev-parse --verify "${TARGET_REF}")"
-WORKER_SHA="$(git rev-parse --verify "${WORKER_BRANCH}")"
-
-if git merge-base --is-ancestor "${WORKER_SHA}" "${OLD_SHA}"; then
-  echo "SKIP: ${WORKER_BRANCH} (${WORKER_SHA:0:8}) is already merged into ${TARGET_BRANCH} (${OLD_SHA:0:8})"
-  exit 0
-fi
-
-echo "==> Computing object-store merge: ${WORKER_BRANCH} (${WORKER_SHA:0:8}) -> ${TARGET_BRANCH} (${OLD_SHA:0:8})"
-# Requires Git 2.38+: exits non-zero on textual merge conflicts without touching the working tree
-TREE_SHA="$(git merge-tree --write-tree --no-messages "${OLD_SHA}" "${WORKER_SHA}")"
-
-CANDIDATE_SHA="$(
-  git commit-tree "${TREE_SHA}" \
-    -p "${OLD_SHA}" \
-    -p "${WORKER_SHA}" \
-    -m "Merge ${WORKER_BRANCH} into ${TARGET_BRANCH} (verified object-store CAS)"
-)"
-
-TMP_WT="$(mktemp -d "${TMPDIR:-/tmp}/git-verify-XXXXXX")"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/git-verify-XXXXXX")
 cleanup() {
-  git worktree remove --force "${TMP_WT}" >/dev/null 2>&1 || rm -rf "${TMP_WT}"
-  git worktree prune >/dev/null 2>&1 || true
+  if [[ -d "$tmp/test" ]]; then
+    git worktree remove --force "$tmp/test" || return 1
+  fi
+  rm -f "$tmp/paths" "$tmp/shared"
+  rmdir "$tmp"
 }
 trap cleanup EXIT
+for sha in "${inputs[@]}"; do
+  git diff --no-renames --name-only "$OLD_SHA...$sha" >> "$tmp/paths"
+done
+LC_ALL=C sort "$tmp/paths" | LC_ALL=C uniq -d > "$tmp/shared"
+if [[ -s "$tmp/shared" ]]; then
+  echo "Review overlapping paths before merging" >&2
+  cat "$tmp/shared" >&2
+  exit 1
+fi
 
-echo "==> Checking out candidate ${CANDIDATE_SHA:0:8} into detached worktree ${TMP_WT}"
-git worktree add --detach --quiet "${TMP_WT}" "${CANDIDATE_SHA}"
-
-echo "==> Running semantic verification: ${TEST_CMD}"
-(
-  cd "${TMP_WT}"
-  bash -lc "${TEST_CMD}"
-)
-
-echo "==> Advancing ${TARGET_REF} atomically (CAS expected ${OLD_SHA:0:8})"
-printf 'update %s %s %s\n' "${TARGET_REF}" "${CANDIDATE_SHA}" "${OLD_SHA}" | git update-ref --stdin
-
-echo "OK: ${TARGET_BRANCH} updated to ${CANDIDATE_SHA:0:8}"
+candidate=$OLD_SHA
+for sha in "${inputs[@]}"; do
+  if git merge-base --is-ancestor "$sha" "$candidate"; then
+    continue
+  fi
+  tree=$(git merge-tree --write-tree --no-messages "$candidate" "$sha")
+  candidate=$(git commit-tree "$tree" -p "$candidate" -p "$sha" \
+    -m "Merge $sha into $target")
+done
+if [[ $candidate == "$OLD_SHA" ]]; then
+  echo "Already integrated"
+  exit 0
+fi
+git worktree add --quiet --detach "$tmp/test" "$candidate"
+echo "Testing $candidate against base $OLD_SHA"
+(cd "$tmp/test" && OLD_SHA="$OLD_SHA" bash -euo pipefail -c "$TEST_CMD")
+git merge-base --is-ancestor "$OLD_SHA" "$candidate"
+printf 'update %s %s %s\n' "$ref" "$candidate" "$OLD_SHA" | git update-ref --stdin
+echo "Updated $ref to $candidate"
 ```
 
-!!! tip "Synchroniser votre branche courante après une mise à jour CAS"
-    `git update-ref` déplace `refs/heads/main` sans modifier votre arborescence de travail ni votre index. Si votre checkout interactif est actuellement sur `main`, `git status` affichera des annulations indexées des commits fusionnés tant que vous n'aurez pas synchronisé. Le schéma le plus propre consiste à garder le travail interactif sur des branches de fonctionnalités et à récupérer les mises à jour avec `git merge --ff-only main` (`--ff-only` signifie avance rapide uniquement, refusant de créer un commit de fusion). Si vous restez sur un `main` propre, synchronisez votre arborescence de travail avec `git reset --keep HEAD`.
+Travaillez de préférence sur une autre branche. `update-ref` déplace uniquement la référence. Si vous travaillez sur `main`, les fichiers et l’index restent en place et peuvent donner l’impression d’une annulation préparée. Examinez `git diff` et `git diff --cached` et préservez vos modifications avant de synchroniser.
 
 <!-- check-procedure -->
-- **Vérification :** Créez un dépôt de test jetable (`git init -b main`), validez un fichier de base, créez une branche avec un test unitaire et exécutez `~/.local/bin/merge-branch-cas.sh <branch> main "python3 -m unittest"` ; testez ensuite la sécurité CAS en fournissant manuellement un `OLD_SHA` périmé à `printf 'update refs/heads/main %s %s\n' "$NEW" "$STALE" | git update-ref --stdin`.
-- **Attendu :** L'exécution valide fait avancer `refs/heads/main` tout en laissant intact un fichier non suivi dans l'arborescence de travail principale, et la commande au SHA périmé échoue avec `fatal: update_ref failed` sans modifier `main`.
-- **Si différent :** Vérifiez que `git --version` est au moins `2.38` (`git merge-tree --write-tree` n'existait pas avant), et vérifiez que la commande de test s'exécute bien dans le worktree détaché au lieu de coder en dur le chemin du dépôt parent.
+- **Vérification:** Dans un dépôt jetable, créez `worker` et `other` avec deux commits distincts à partir de `main`. Gardez une modification locale et un fichier non suivi. Essayez d’abord `false` comme test, puis lancez la commande ci-dessous.
+- **Attendu:** Les deux essais échouent. Le premier laisse `main` intacte. Le second simule une mise à jour concurrente pendant le test. `main` doit toujours pointer sur `other` et vos deux fichiers doivent rester intacts.
+- **Si différent:** Vérifiez la mention « expected » et les deux lignes identiques de `git rev-parse main other`. Recommencez la fusion et les tests à partir du nouveau commit. Ne relisez jamais `OLD_SHA` après les tests.
+
+```bash
+bash ~/.local/bin/merge-branch-cas.sh worker main \
+  'git merge-base --is-ancestor "$OLD_SHA" refs/heads/other && git update-ref refs/heads/main refs/heads/other "$OLD_SHA"'
+```
 
 ## Quarantaine sûre de 14 jours (pour scripts intacts depuis 30 jours) et cartes de dépendances à la demande { #quarantine-cleanup }
 
@@ -174,60 +184,57 @@ if __name__ == "__main__":
 
 ### 2. Quarantaine des scripts intacts depuis 30 jours avec fil-piège auto-restaurateur de 14 jours
 
-Au lieu de supprimer des scripts non référencés dont `mtime` (dernière date de modification) et `atime` (dernier accès) datent tous deux de plus de 30 jours, déplacez chaque candidat dans un répertoire de quarantaine daté et laissez un **bouchon fil-piège** exécutable à sa place pendant 14 jours. Si une tâche inconnue appelle le script pendant ces 14 jours, le bouchon journalise le `PPID` de l'appelant (Parent Process ID, le `PID` ou identifiant du processus qui l'a invoqué), restaure le fichier d'origine de façon atomique et l'exécute de manière transparente avec tous ses arguments initiaux. Gardez `Q_ROOT` sur le même système de fichiers que `BIN_DIR` afin que `mv` effectue un renommage atomique plutôt qu'une copie entre systèmes de fichiers.
-
-Enregistrez ceci sous `~/.local/bin/quarantine-scripts.sh` et lancez `chmod +x ~/.local/bin/quarantine-scripts.sh` :
+Utilisez un dossier privé sur un système de fichiers qui accepte les liens physiques. Vérifiez les tâches planifiées et gardez une sauvegarde séparée. Le relevé peut manquer les appels dynamiques. Consultez les dates de lecture et de modification avant l’analyse, qui peut modifier la date d’accès. Passez à `quarantine-scripts.sh` un seul exécutable approuvé à la fois. Suspendez les écritures et les appels pendant l’installation. Un lien physique conserve l’original pendant qu’un renommage atomique le remplace par un script provisoire.
 
 ```bash
 #!/usr/bin/env bash
-# Usage: ~/.local/bin/quarantine-scripts.sh <bin-dir> [days-untouched]
+# bash quarantine-scripts.sh /absolute/path/to/approved-script
 set -euo pipefail
-
-BIN_DIR="${1:-$HOME/.local/bin}"
-DAYS="${2:-30}"
-Q_ROOT="${HOME}/.local/state/script-quarantine"
-STAMP="$(date -u +%Y-%m-%d)"
-Q_DIR="${Q_ROOT}/${STAMP}"
-LOG_FILE="${Q_ROOT}/tripwire.log"
-
-[[ -d "${BIN_DIR}" ]] || exit 0
-mkdir -p "${Q_DIR}"
-
-# Find regular owner-executable files untouched (mtime & atime) for > DAYS, skipping existing stubs
-while IFS= read -r -d '' script; do
-  if grep -q 'QUARANTINE_TRIPWIRE_STUB' "${script}" 2>/dev/null; then
-    continue
-  fi
-  base="$(basename "${script}")"
-  archived="${Q_DIR}/${base}"
-  mv "${script}" "${archived}"
-
-  cat > "${script}" <<EOF
-#!/usr/bin/env bash
-# QUARANTINE_TRIPWIRE_STUB (quarantined ${STAMP}; safe to purge after 14 days)
+umask 077
+script=${1:?supply one reviewed script}
+[[ $script == /* && -f $script && -O $script && -x $script && ! -L $script ]]
+[[ -n $(find "$script" -type f -perm -100 -mtime +30 -atime +30 -print) ]] ||
+  { echo "Too recent or unsuitable" >&2; exit 1; }
+marker=QUARANTINE_TRIPWIRE_STUB
+if grep -q "$marker" "$script"; then exit 1; else [[ $? == 1 ]]; fi
+dir=$(mktemp -d "${script%/*}/.quarantine-$(date -u +%F)-XXXXXX")
+ln "$script" "$dir/original"
+{
+  printf '#!/usr/bin/env bash\n# %s\n' "$marker"
+  printf 'dir=%q\nscript=%q\n' "$dir" "$script"
+  cat <<'STUB'
 set -euo pipefail
-printf '%s RESTORED %s caller_ppid=%s args=%s\n' "\$(date -u +%FT%TZ)" "${base}" "\$PPID" "\$*" >> "${LOG_FILE}"
-if [[ -e "${archived}" ]]; then
-  mv -f "${archived}" "${script}"
-fi
-chmod +x "${script}"
-exec "${script}" "\$@"
-EOF
-  chmod +x "${script}"
-  echo "Quarantined ${base} -> ${archived} (14-day auto-restoring stub installed)"
-done < <(find "${BIN_DIR}" -maxdepth 1 -type f -perm -100 -mtime +"${DAYS}" -atime +"${DAYS}" -print0)
+log() {
+  (umask 077; printf '%s %s ppid=%s\n' "$(date -u +%FT%TZ)" "$1" "$PPID" >> "$dir/tripwire.log")
+}
+fail() {
+  echo "Recovery failed. Check $dir/original and the backup." >&2
+  log FAILED
+  exit 1
+}
+src=$dir/original
+[[ -f $src && -x $src && ! -L $src && ! $src -ef $script ]] || fail
+if grep -q QUARANTINE_TRIPWIRE_STUB "$src"; then fail; else [[ $? == 1 ]] || fail; fi
+mv -f "$src" "$script" || fail
+log RESTORED || echo "Could not write recovery log" >&2
+exec "$script" "$@"
+STUB
+} > "$dir/stub"
+chmod 700 "$dir/stub"
+mv -f "$dir/stub" "$script"
+printf 'Archive: %s/original\n' "$dir"
 ```
 
-Après 14 jours, examinez `${Q_ROOT}/tripwire.log`. Tout bouchon qui ne s'est jamais déclenché peut être supprimé avec sa copie archivée :
+Essayez dans un dossier jetable avec un script lu et modifié pour la dernière fois il y a 32 jours. Déplacez `original`, puis appelez le remplaçant avec un argument fictif. Attendez un code non nul et une seule ligne `FAILED` avec l’heure et l’identifiant du processus parent, sans argument. Remettez `original` en place et vérifiez que le programme reçoit les arguments intacts. Deux appels simultanés peuvent imposer un nouvel essai. Après 14 jours, consultez chaque journal et la liste ci-dessous. Une tâche mensuelle peut encore avoir besoin du script.
 
 ```bash
-# Preview stubs older than 14 days before deleting
-find "$HOME/.local/bin" -maxdepth 1 -type f -mtime +14 -exec grep -l 'QUARANTINE_TRIPWIRE_STUB' {} +
+find "$HOME/.local/bin" -maxdepth 1 -type f -mtime +14 \
+  -exec grep -l '^# QUARANTINE_TRIPWIRE_STUB$' {} +
 ```
 
 ### 3. Quarantaine de 14 jours des images de conteneurs (jamais `prune -a`)
 
-Lancer `docker system prune -a` ou `podman system prune -a` efface chaque image qui n'est pas attachée à un conteneur actuellement en cours d'exécution, y compris les caches de build **CI** (intégration continue) et les images de repli hors ligne. À la place, consignez les images inutilisées et ne supprimez que celles qui restent inutilisées pendant 14 jours complets. Enregistrez ceci sous `~/.local/bin/quarantine-images.sh` et lancez `chmod +x ~/.local/bin/quarantine-images.sh` :
+Une image peut servir à restaurer une version même sans conteneur. Enregistrez cet exemple sous `quarantine-images.sh`. Il indique les candidats après 14 jours d’observation. Lancez-le régulièrement et vérifiez les conteneurs arrêtés ou actifs, les étiquettes modifiées et les compilations hors ligne. Les relevés ponctuels ne prouvent pas une absence continue d’utilisation.
 
 ```bash
 #!/usr/bin/env bash
@@ -235,23 +242,26 @@ Lancer `docker system prune -a` ou `podman system prune -a` efface chaque image 
 set -euo pipefail
 
 CLI="${CONTAINER_CLI:-docker}"
-STATE_DIR="${HOME}/.local/state/image-quarantine"
+STATE_DIR="${HOME}/.local/state/image-quarantine/${CLI##*/}"
 LEDGER="${STATE_DIR}/unused-since.tsv"
 GRACE_SEC=$((14 * 86400))
 NOW="$(date +%s)"
 mkdir -p "${STATE_DIR}"
 touch "${LEDGER}"
 
-# Resolve every image referenced by any container (running or stopped) to its full image ID
-mapfile -t IN_USE_IDS < <(
-  "${CLI}" ps -a --format '{{.Image}}' | sort -u | while IFS= read -r img; do
-    [[ -z "${img}" ]] && continue
-    "${CLI}" image inspect --format '{{.Id}}' "${img}" 2>/dev/null || echo "${img}"
-  done | sort -u
-)
+# Keep the old ledger if an inventory command fails.
+containers=$("$CLI" ps -aq --no-trunc)
+images=$("$CLI" images --no-trunc --format '{{.Repository}}:{{.Tag}}\t{{.ID}}' | sort -u)
+IN_USE_IDS=()
+while IFS= read -r container; do
+  [[ -n $container ]] || continue
+  img=$("$CLI" container inspect --format '{{.Image}}' "$container")
+  [[ -n $img ]]
+  IN_USE_IDS+=("${img#sha256:}")
+done <<< "$containers"
 in_use() {
-  local target_id="$1"
-  for img_id in "${IN_USE_IDS[@]}"; do
+  local target_id="${1#sha256:}"
+  for img_id in "${IN_USE_IDS[@]:-}"; do
     [[ "${img_id}" == "${target_id}" ]] && return 0
   done
   return 1
@@ -269,14 +279,14 @@ while IFS=$'\t' read -r ref id; do
     printf '%s\t%s\t%s\n' "${id}" "${NOW}" "${ref}" >> "${TMP}"
     echo "QUARANTINE_START: ${ref} (${id})"
   elif (( NOW - first_seen >= GRACE_SEC )); then
-    echo "EXPIRED (>14d unused): ${ref} (${id}) -> run '${CLI} rmi ${id}' to delete"
+    echo "REVIEW (>=14d since first observation): ${ref} (${id})"
     printf '%s\t%s\t%s\n' "${id}" "${first_seen}" "${ref}" >> "${TMP}"
   else
     days_left=$(( (GRACE_SEC - (NOW - first_seen)) / 86400 ))
     printf '%s\t%s\t%s\n' "${id}" "${first_seen}" "${ref}" >> "${TMP}"
     echo "KEEP (${days_left}d left): ${ref}"
   fi
-done < <("${CLI}" images --no-trunc --format '{{.Repository}}:{{.Tag}}\t{{.ID}}' | sort -u)
+done <<< "$images"
 
 mv "${TMP}" "${LEDGER}"
 ```
@@ -330,11 +340,11 @@ log_window_event() {
 | Symptôme | Cause probable | Correctif |
 | :--- | :--- | :--- |
 | `git merge-tree: unknown option --write-tree` | Version de Git antérieure à `2.38` | Mettez Git à jour (`git --version`) avant d'utiliser les fusions en store d'objets. |
-| `fatal: update_ref failed for ref 'refs/heads/main': is at <NEW> but expected <OLD>` | Un autre worker a fait avancer `main` pendant l'exécution des tests | Relancez `~/.local/bin/merge-branch-cas.sh` ; le mécanisme CAS a intercepté la course proprement. |
+| `fatal: update_ref failed for ref 'refs/heads/main': is at <NEW> but expected <OLD>` | Un autre worker a fait avancer `main` pendant l'exécution des tests | Relancez la fusion et les tests avec `bash ~/.local/bin/merge-branch-cas.sh worker main "pytest -q"`. |
 | Les tests échouent dans le worktree détaché faute de `.venv` ou `node_modules` | Les dossiers locaux de dépendances non suivis ne sont pas copiés dans un nouveau worktree Git | Pointez `TEST_CMD` vers votre binaire virtualenv partagé (par exemple `"$PWD/.venv/bin/pytest -q"` résolu avant `cd`) ou lancez `npm ci --offline` / `uv sync --frozen` à l'étape de vérification. |
 | `git status` montre des annulations indexées sur `main` après une fusion CAS | `git update-ref` a déplacé `refs/heads/main` sans mettre à jour l'index ni l'arborescence de travail active | Gardez les modifications interactives sur des branches de fonctionnalités (`git merge --ff-only main`), ou synchronisez un checkout propre de `main` avec `git reset --keep HEAD`. |
 | La fusion textuelle a réussi, les tests de production ont échoué | Conflit sémantique (par ex. secondes vs millisecondes entre deux branches) | Gardez les tests d'intégration dans le verrou du worktree détaché pour qu'aucune mauvaise fusion n'atteigne `main`. |
-| Le script de quarantaine ignore des fichiers sur les montages `relatime` | Sous Linux, `relatime` (temps d'accès relatif, option de montage par défaut) ne met à jour `atime` que toutes les 24h ou lorsqu'il est plus ancien que `mtime` | C'est sûr pour un seuil de 30 jours ; vérifiez que `find ... -mtime +30 -atime +30` ne sélectionne que des scripts réellement périmés. |
+| Ancienne date d’accès | Les options de montage peuvent retarder ou empêcher la mise à jour | Vérifiez les tâches planifiées. |
 | `coredumpctl list` renvoie vide après un plantage | `systemd-coredump` non installé ou `ulimit -c` à `0` | Installez `systemd-coredump` et vérifiez `/etc/systemd/coredump.conf`. |
 
 Pour le modèle de gouvernance visant à garder les branches parallèles d'agents sans conflit et le nettoyage automatisé réversible, voir le chapitre 6 (*Parallel Merges & Hygiene*) de [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch6) `[EN]`.
@@ -359,8 +369,8 @@ gate rejects the merge without modifying the main working tree.
 Scan my scripts directory at <PATH> and generate a static JSON dependency map
 checking references in crontab, ~/.config/systemd/user, and ~/Projects.
 List every executable untouched for > 30 days with zero references.
-Do not delete anything: move approved candidates to a dated quarantine folder and
-install 14-day auto-restoring tripwire stubs that log caller PID and arguments on use.
+Conservez une sauvegarde. Isolez les scripts approuvés et réexaminez-les après 14 jours.
+Journalisez uniquement heure, résultat et identifiant du processus parent. Arrêtez-vous si l’original manque.
 ```
 
 ### 3. Ajouter une journalisation persistante des événements OOM et plantages

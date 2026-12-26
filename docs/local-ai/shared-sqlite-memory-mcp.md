@@ -43,7 +43,7 @@ flowchart LR
 
 ### 1. Minimal SQLite FTS5 schema and indexer
 
-Create `~/.local/bin` first (`mkdir -p ~/.local/bin`), verify that your repository root exists (for example `~/Projects`), then save this script as `~/.local/bin/index_memory.py` and make it executable (`chmod +x ~/.local/bin/index_memory.py`). It indexes your chosen workspace roots, enforces `0600` file permissions, enables WAL mode so readers never block writers, and skips hidden secret files automatically.
+Save the script as `~/.local/bin/index_memory.py` after running `mkdir -p ~/.local/bin`. Choose a reviewed root. Selected files can still contain private text, including Git subjects. Names and size limits alone cannot detect secrets.
 
 ```python
 #!/usr/bin/env python3
@@ -170,11 +170,14 @@ def index_roots(conn: sqlite3.Connection, roots: list[Path]) -> tuple[int, int]:
 
     for root in roots:
         root = root.expanduser().resolve()
-        if not root.exists():
-            continue
+        if not root.is_dir():
+            raise FileNotFoundError(root)
 
         # Walk once per root, pruning heavy/ignored directories in-place
-        for dirpath, dirs, filenames in os.walk(root):
+        def stop_on_error(exc):
+            raise exc
+
+        for dirpath, dirs, filenames in os.walk(root, onerror=stop_on_error):
             current_dir = Path(dirpath)
             if (current_dir / ".git").exists():
                 decisions = recent_git_decisions(current_dir)
@@ -200,15 +203,12 @@ def index_roots(conn: sqlite3.Connection, roots: list[Path]) -> tuple[int, int]:
 
             for fname in filenames:
                 path = current_dir / fname
-                if not path.is_file() or not should_index(path):
+                if path.is_symlink() or not should_index(path) or not path.is_file():
                     continue
-                try:
-                    stat = path.stat()
-                    if stat.st_size > MAX_FILE_BYTES:
-                        continue
-                    body = path.read_text(encoding="utf-8", errors="ignore")
-                except OSError:
+                stat = path.stat()
+                if stat.st_size > MAX_FILE_BYTES:
                     continue
+                body = path.read_text(encoding="utf-8", errors="ignore")
 
                 spath = str(path)
                 seen_paths.add(spath)
@@ -538,35 +538,76 @@ printf '%s\n%s\n%s\n' \
 
 ### Why deleting a source file does NOT erase it from SQLite
 
-If you accidentally index a file containing a token, customer email, or private note and then delete the Markdown file from disk, two copies of that text still sit inside `memory.db`:
+Deleting a source leaves its database row until the next successful prune. Even then the full-text index, free pages or the write-ahead log (WAL) can retain bytes. Try this in an empty directory beside a copy of `index_memory.py`. Save as `check_removal.py` and run `python3 check_removal.py`. It only removes its own synthetic input.
 
-1. **FTS5 inverted index segments** retain old tokenized terms until the virtual table is rebuilt.
-2. **SQLite freelist pages** keep deleted bytes physically on disk until overwritten or reclaimed. Running `strings memory.db | grep <sensitive-term>` will still find the deleted string.
+```python
+import sqlite3
+import tempfile
+from pathlib import Path
+from index_memory import init_db, index_roots
 
-To purge a mistakenly indexed file completely, remove the row, rebuild the FTS5 index, turn on `secure_delete`, and run `VACUUM` (which rewrites the entire database file without freelist pages):
+MARK = b"canary8472sample"
 
-```bash
-DB="$HOME/.local/share/agent-memory/personal.db"
-BAD_PATH="/path/to/accidentally/indexed/file.md"
+def contains_marker(db):
+    found = False
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path = Path(str(db) + suffix)
+        try:
+            if path.is_symlink():
+                raise OSError("Unexpected symbolic link")
+            data = path.read_bytes()
+        except FileNotFoundError:
+            if suffix:
+                continue  # optional sidecar, all connections closed
+            raise RuntimeError("Database unavailable")
+        except OSError as exc:
+            raise RuntimeError("Scan failed") from exc
+        if not suffix and not data.startswith(b"SQLite format 3\0"):
+            raise RuntimeError("Invalid or empty database")
+        found |= MARK in data  # still read every remaining file
+    return found
 
-sqlite3 "$DB" <<SQL
-PRAGMA busy_timeout = 5000;
-PRAGMA secure_delete = ON;
-DELETE FROM docs WHERE path = '${BAD_PATH}';
-INSERT INTO docs_fts(docs_fts) VALUES('rebuild');
-VACUUM;
-PRAGMA wal_checkpoint(TRUNCATE);
-SQL
+def drill(root):
+    db = root / "index.db"
+    sources = root / "sources"
+    sources.mkdir()
+    note = sources / "README.md"
+    note.write_bytes(MARK)
+    conn = init_db(db)
+    try:
+        index_roots(conn, [sources])
+        count = conn.execute("SELECT count(*) FROM docs_fts WHERE docs_fts MATCH ?",
+                             (MARK.decode(),)).fetchone()[0]
+    finally:
+        conn.close()
+    note.unlink()
+    if count != 1 or not contains_marker(db):
+        raise RuntimeError("Positive control failed")
+    print("FOUND after source removal")
 
-# Replace sensitive-substring with the actual leaked token or phrase you removed
-strings "$DB" "${DB}-wal" "${DB}-shm" 2>/dev/null | grep -F "sensitive-substring" || echo "CLEAN: substring not present"
+    conn = sqlite3.connect(db.as_uri() + "?mode=rw", uri=True)
+    try:
+        conn.execute("PRAGMA secure_delete=ON")
+        deleted = conn.execute("DELETE FROM docs WHERE path=?", (str(note),))
+        if deleted.rowcount != 1:
+            raise RuntimeError("Unexpected row count")
+        conn.execute("INSERT INTO docs_fts(docs_fts) VALUES('rebuild')")
+        conn.commit()
+        conn.execute("VACUUM")
+        if conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]:
+            raise RuntimeError("Checkpoint busy")
+    finally:
+        conn.close()
+    if contains_marker(db):
+        raise RuntimeError("Marker remains")
+    print("ABSENT in scanned files")
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as folder:
+        drill(Path(folder).resolve())
 ```
 
-!!! note "Paths containing quotes or special characters"
-    If `BAD_PATH` may contain single quotes or untrusted characters, avoid shell interpolation into SQL. Pass it as a bound parameter via Python (`conn.execute("DELETE FROM docs WHERE path = ?", (bad_path,))`) or SQLite CLI `.param set :p "$BAD_PATH"` before running `DELETE FROM docs WHERE path = :p;`.
-
-!!! warning "Always checkpoint WAL after VACUUM"
-    When SQLite runs in WAL mode, old frames can linger in `memory.db-wal` until a `TRUNCATE` checkpoint finishes. Always run `PRAGMA wal_checkpoint(TRUNCATE);` right after `VACUUM;` and re-check with `strings`.
+Expect `FOUND` then `ABSENT`. A missing database, a failed read or a busy checkpoint stops the exercise. Close other readers and writers before checking a copy. This small example reads whole files into memory. It checks one exact byte sequence. Token fragments, other encodings, snapshots and backups can survive. Rotate any exposed credential.
 
 ### Keep personal and work databases physically separate
 
@@ -578,7 +619,7 @@ Never index employer documentation, student data, or client records into your pe
 | :--- | :--- | :--- |
 | `sqlite3.OperationalError: database is locked` | Indexer wrote while an agent queried without waiting | Enable `PRAGMA journal_mode = WAL;` and set `PRAGMA busy_timeout = 5000;` on both indexer and reader connections. |
 | `fts5: syntax error near "-"` | Raw user query passed unquoted to `MATCH` | Quote every token in `safe_fts_query()` (as shown in `memory_mcp.py`) before running `MATCH`. |
-| Deleted secret still visible via `strings` | SQLite freelist or uncheckpointed `-wal` file | Run `DELETE`, `INSERT INTO docs_fts(docs_fts) VALUES('rebuild')`, `PRAGMA secure_delete = ON`, `VACUUM`, and `PRAGMA wal_checkpoint(TRUNCATE)`. |
+| Deleted secret still visible via `strings` | SQLite freelist or uncheckpointed `-wal` file | `PRAGMA secure_delete = ON` → `DELETE` → `INSERT INTO docs_fts(docs_fts) VALUES('rebuild')` → `COMMIT` → `VACUUM` → `PRAGMA wal_checkpoint(TRUNCATE)` |
 | MCP server works in terminal, fails in IDE | Non-interactive host lacks virtualenv or `~/.local/bin` on `PATH` | Register absolute paths (`/usr/bin/python3` and full script path) plus explicit `MEMORY_DB_PATH` in client config. |
 | `brief()` cuts off important context | `README.md` is huge and crowds out `STATE.yaml` | Keep `STATE.yaml` under 2 KB and rank `PROJECT.md` + `STATE.yaml` ahead of `README.md` in `priority`. |
 | `SyntaxError` or `TypeError` on macOS (`dict \| None` or `list[str]`) | Client launched Apple's system `/usr/bin/python3` (Python 3.9) | Resolve Python 3.11+ via `PY3="$(command -v python3)" && "$PY3" --version` (for example `/opt/homebrew/bin/python3`) and substitute that path in all four MCP configs. |
@@ -633,9 +674,9 @@ Paste after removing a secret, private note, or accidental paste from source fil
 
 ```text
 Audit our local SQLite memory index at [database path] fed by [source directories] to confirm that [canary or redacted string] is completely absent from both query results and raw disk bytes.
-1. Re-index from clean source files, rebuild the FTS5 index (`INSERT INTO docs_fts(docs_fts) VALUES('rebuild')`), run `PRAGMA wal_checkpoint(TRUNCATE);`, and run `VACUUM;`.
+1. Re-index reviewed sources, rebuild FTS5, run VACUUM and then check the result of PRAGMA wal_checkpoint(TRUNCATE).
 2. Scan the raw binary bytes of `[database path]`, `[database path]-wal`, and `[database path]-shm` for `[canary or redacted string]` (case-insensitive) and print exact match counts (must be 0).
-3. Add a unit test using a synthetic canary token that proves deleting a file without rebuild + checkpoint + VACUUM leaves bytes behind, and running the cleanup removes every occurrence.
+3. Find a synthetic marker before cleanup. Check its absence afterward. Fail on missing storage or read errors.
 ```
 
 ### 5. Run a cross-CLI MCP wiring and latency smoke test

@@ -13,31 +13,29 @@ Lorsqu'une suite de tests reflète les hypothèses de l'auteur, qu'une analyse a
 !!! info "Lire et expérimenter dans le navigateur"
     Vous pouvez comparer les résultats de l’étude et [essayer le labo de tests](../interactive/mutation-testing-lab.md) sans rien installer. Seuls les exemples en ligne de commande, facultatifs, nécessitent Git, Bash, `diff` et Python 3 sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
+**Deux vérifications à distinguer dans l’enregistrement en anglais.** Comparez les identifiants pour repérer un commit manquant. Un module local non suivi par Git ne figure dans aucune des deux listes. Même si elles concordent, lancez les tests dans un nouveau clone pour révéler l’échec de l’import.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/correlated-verifier.mp3"
   data-key="lg-correlated-verifier"
-  data-title="Why Green Tests Still Ship Bugs"
-  data-duration="277.9"
-  data-chapters='[{"title":"Testing the Local Tree Instead of What Ships","start":0.0,"end":97.58},{"title":"Shared Mocks and Happy-Path Blind Spots","start":97.58,"end":190.86},{"title":"Narrative Anchoring and Zero-History Verification","start":190.86,"end":277.9}]'>
-  <p class="lvh-audio-fallback">Complément audio [EN] : <a href="/Lenny_Guides/assets/audio/correlated-verifier.mp3">Télécharger le MP3</a> (activez JavaScript pour accéder aux chapitres).</p>
+  data-title="Ce que deux contrôles réussis peuvent manquer"
+  data-duration="127.124"
+  data-chapters='[{"title":"Deux raisons pour lesquelles un fichier manque","start":0.0,"end":63.808},{"title":"Relisez avec un autre programme","start":63.808,"end":101.31},{"title":"Posez une question à la personne qui vérifie","start":101.31,"end":127.124}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/correlated-verifier.mp3">Télécharger le MP3 en anglais</a>. Activez JavaScript pour choisir un chapitre.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Lire la transcription complète de l'audio</summary>
-  <h4>Tester l'arborescence locale plutôt que ce qui est livré</h4>
-  <p>Si vos tests unitaires passent et que votre détecteur de secrets signale zéro anomalie, votre version publique est-elle prête à être publiée ? Pas si les deux vérifications ont inspecté votre répertoire de travail local plutôt que ce que les utilisateurs clonent réellement.</p>
-  <p>Deux contrôles au vert ne doublent pas votre confiance lorsqu'ils partagent le même angle mort. Lors d'une vraie préparation de sortie publique, les tests unitaires ont réussi et un scan de secrets sur l'arborescence de travail a renvoyé zéro alerte. Un audit indépendant a regardé hors de l'arborescence de travail et a repéré trois écarts immédiatement. D'abord, d'anciens commits dans l'historique Git portaient encore des adresses e-mail privées et des métadonnées d'auteur internes. Ensuite, des commits locaux étaient en avance sur la branche distante, si bien qu'un clone tout neuf ne contenait même pas les fichiers audités. Enfin, un fichier brouillon non suivi traînait dans le répertoire, invisible pour git diff mais importé silencieusement par les tests locaux.</p>
-  <p>Le garde-fou est simple : construisez un manifeste séparé par tabulations de chaque chemin suivi et de son empreinte SHA-256, clonez la branche distante dans un répertoire temporaire vide, recalculez le manifeste à cet endroit, comparez les deux fichiers avec diff, et inspectez les auteurs de commits sur tout l'historique. Retenez un commit et déposez un fichier utilitaire non suivi : les tests locaux restent verts tandis que le contrôle sur clone neuf échoue immédiatement.</p>
-  <p>À retenir : ne certifiez jamais une publication depuis votre arborescence de travail. Vérifiez l'historique des commits et les empreintes de fichiers dans un clone distant tout neuf.</p>
-  <h4>Mocks partagés et angles morts du cas nominal</h4>
-  <p>Pourquoi des tests unitaires écrits juste à côté du nouveau code ratent-ils des bogues de format évidents lorsque de vrais consommateurs lisent la sortie ? Parce que le code et les tests ont hérité du même raccourci mental.</p>
-  <p>Prenez un exportateur CSV dont le contrat exige UTF-8, des virgules comme séparateurs, des fins de ligne CRLF, la conservation des zéros initiaux comme 007 et la conservation des espaces. Quand un auteur ou un agent écrit à la fois l'exportateur et des tests basés sur des mocks d'une seule traite, les deux tendent à tester des chaînes propres comme 1 et alpha, ou à vérifier qu'un appel d'écriture simulé a eu lieu deux fois. Injectez un seul bogue : omettre les guillemets sur un champ dont le seul caractère spécial est une virgule. Les tests avec mocks restent verts à cent pour cent, tandis qu'un vrai parseur RFC-4180 découpe ce champ en trois colonnes au lieu de deux et décale toutes les colonnes suivantes vers la droite.</p>
-  <p>Brisez cette corrélation en stockant des cas de test adverses dans un fichier séparé par tabulations rédigé indépendamment, afin que le format de fixture ne puisse pas partager les bogues de guillemets CSV. Exécutez le véritable exportateur sans aucun mock, analysez les octets bruts avec un parseur strict indépendant, et vérifiez qu'un exportateur de référence à guillemets minimaux comme un exportateur à guillemets systématiques passent tous les deux exactement la même suite.</p>
-  <p>À retenir : testez la vraie sortie via un parseur indépendant sur des entrées adverses, et assurez-vous que vos tests acceptent d'autres implémentations valides.</p>
-  <h4>Ancrage narratif et vérification sans historique</h4>
-  <p>Pourquoi un relecteur attentif peut-il inspecter chaque ligne signalée par un auteur et approuver quand même une régression ? Parce que lire le résumé du développeur ancre votre regard sur son récit.</p>
-  <p>Lors d'audits nocturnes de cent quarante-deux affirmations sur douze sessions, des constructeurs de la même session ont cité un vieux stdout pour signaler un processus d'arrière-plan mort comme encore actif. De même, si un remaniement appelle accidentellement strip et rogne des espaces significatifs, un relecteur qui lit l'explication de l'auteur dans le même fil vérifie les lignes surlignées, voit des tests verts et approuve.</p>
-  <p>Imposez l'isolation d'information avec deux fichiers simples. Le constructeur rédige un court fichier d'affirmations ne contenant que des énoncés falsifiables, des chemins d'artefacts et des commandes à lancer, sans aucune mise en scène. Un vérificateur neuf sans aucun historique de conversation reçoit uniquement ce fichier d'affirmations plus le diff brut et les fichiers source, exécute les commandes lui-même, sonde au moins un cas limite et rédige un rapport de contestation avec les verdicts confirmé, faux ou non prouvé ainsi que les zones non vérifiées.</p>
-  <p>À retenir : omettez ceci pour une coquille privée, mais avant toute sortie publique, frontière de format ou après deux échecs de débogage, retirez le récit du constructeur et vérifiez les artefacts bruts à l'aveugle.</p>
+  <summary>Lire la traduction française de l’enregistrement en anglais</summary>
+  <h4>Deux raisons pour lesquelles un fichier manque</h4>
+  <p>Les tests passent sur votre ordinateur. Une analyse du même dossier ne signale rien non plus. Que se passe-t-il quand quelqu’un installe la version réellement disponible au téléchargement ?</p>
+  <p>Faites deux expériences distinctes dans un projet d’exercice. Modifiez d’abord un fichier suivi par Git et enregistrez cette modification dans une version locale, appelée commit. Laissez ce commit hors de la branche partagée. Récupérez une nouvelle copie de cette branche. Comparez les identifiants des commits et les empreintes calculées pour chaque fichier suivi. Les identifiants diffèrent et le fichier modifié a une empreinte différente.</p>
+  <p>Repartez maintenant de commits identiques. Un test importe un module auxiliaire présent uniquement sur votre ordinateur. Git n’a jamais suivi ce fichier. Les deux listes l’omettent, donc toutes les empreintes peuvent coïncider.</p>
+  <p>Installez les dépendances déclarées dans un environnement vierge et relancez les tests dans la nouvelle copie. L’importation échoue. Ce test révèle le module manquant. Si vous devez aussi vérifier le contenu des anciens commits, examinez l’historique séparément.</p>
+  <h4>Relisez avec un autre programme</h4>
+  <p>Imaginez un export de valeurs séparées par des virgules. Un test remplace le composant qui écrit le fichier par une imitation et compte deux appels. Le programme oublie les guillemets autour d’un nom contenant une virgule. Le composant reçoit toujours deux appels.</p>
+  <p>Relisez le vrai fichier avec un autre programme. Le nom a-t-il été coupé en deux champs ? Vérifiez aussi un code comme 007. Les deux zéros initiaux sont-ils toujours là ? Essayez deux programmes corrects. L’un met chaque champ entre guillemets, l’autre le fait seulement si nécessaire. Un test utile accepte les deux et repère le nom coupé.</p>
+  <h4>Posez une question à la personne qui vérifie</h4>
+  <p>Supposons qu’une modification supprime une espace à la fin d’un champ. Précisez les données à utiliser et ce que le fichier doit conserver. Laissez la personne réaliser l’export et examiner le résultat avant d’entendre votre explication.</p>
+  <p>Demandez quels cas elle a vérifiés et ce qui reste incertain. Deux personnes qui lisent le même résumé rassurant peuvent passer à côté de la même espace.</p>
 </details>
 
 J’ai réalisé **316 essais** dans [StatePort](https://lennertvhoy.github.io/StatePort-Site/) `[EN]`, une application locale qui permet à un agent de travailler sur des fichiers. J’ai gardé certains tests hors du dossier de travail de l’agent. Lors de **36 des 138 essais valides dans le cloud**, tous les tests visibles ont réussi, mais un contrôle caché a échoué.
@@ -53,7 +51,7 @@ Cela concerne 31 essais sur 34 pour les exercices d’étude et 5 sur 104 pour l
 
 | Piège de corrélation | Ce qui reste invisible | Garde-fou en fichiers plats | Re-test par injection de faute |
 |---|---|---|---|
-| [1. Arborescence locale prise pour l'artefact livré](#delivery) | Commits non poussés, métadonnées de commits, fichiers temp non suivis | `release-manifest.tsv` (**TSV**, valeurs séparées par tabulations listant chemins + empreintes **SHA-256**, Secure Hash Algorithm 256 bits) vs clone distant tout neuf | Retenir un commit et planter une dépendance non suivie |
+| [1. Arborescence locale prise pour l'artefact livré](#delivery) | Commits non poussés, métadonnées de commits, fichiers temp non suivis | `release-manifest.tsv` (**TSV**, valeurs séparées par tabulations listant chemins + empreintes **SHA-256**, Secure Hash Algorithm 256 bits) vs clone distant tout neuf | Comparer les commits, puis tester les imports dans un clone neuf |
 | [2. Mocks reflétant les hypothèses de l'implémentation](#mocks) | Cas limites réels de sérialisation/guillemets partagés par le code et le mock | `consumer-cases.tsv` (entrées et sorties attendues rédigées indépendamment) | Injecter un défaut de guillemets sur virgule dans le véritable exportateur CSV |
 | [3. Relecteur de la même session héritant du récit du développeur](#anchoring) | Régressions non mentionnées hors du cadrage de l'auteur | `claim.md` + artefact brut remis à un vérificateur sans historique rédigeant `challenge.md` | Introduire une régression non signalée à côté d'un correctif sans rapport |
 
@@ -130,7 +128,7 @@ PYTHON
 )
 ```
 
-**Deux erreurs à reproduire** (<span class="ev-badge ev-reproduced">Reproduit · 2026-12-13</span>). Gardez en local un commit qui modifie un fichier suivi. Les identifiants et les manifestes diffèrent même si les tests passent. Essayez ensuite un cas distinct avec des commits identiques. Un test suivi par Git importe `helper_local.py`, un fichier local non suivi. Il manque dans les deux manifestes. Les tests locaux passent, mais `pytest` dans le clone signale `ModuleNotFoundError`.
+**Deux erreurs à reproduire** (<span class="ev-badge ev-reproduced">Reproduit · 2026-12-13</span>). Gardez en local un commit qui modifie un fichier suivi. Les identifiants et les manifestes diffèrent même si les tests passent. Essayez ensuite un cas distinct avec des commits identiques. Un test suivi par Git importe `helper_local.py`, un fichier local non suivi. Il manque dans les deux manifestes. Les tests locaux passent, mais `pytest` dans le clone signale `ModuleNotFoundError`. Lancez Python depuis le clone. Avec `python -m pytest chemin/du/clone` depuis le dossier initial, Python peut encore y trouver le module local.
 
 *Ce que cela ne peut toujours pas prouver :* Les caches d'un **CDN** (Content Delivery Network) ou d'un registre en aval, ni les différences de bibliothèques système sur les machines des utilisateurs.
 
@@ -148,6 +146,8 @@ Injectez un seul bogue de guillemets (omettre les guillemets sur les champs dont
 
 - Les tests avec mocks vérifiant `"write() appelé deux fois"` ou les lignes nominales restent **verts à 100 %**.
 - Un véritable consommateur RFC-4180 lisant `id="1", value="a,b"` analyse **trois colonnes** (`["1", "a", "b"]`) au lieu de deux et décale tous les champs suivants vers la droite.
+
+**Lisez les champs.** Les lignes `1,"a,b"` et `"1","a,b"` donnent les deux chaînes `1` et `a,b`. La ligne erronée `1,a,b` donne trois champs. Une comparaison octet par octet avec la première écriture rejetterait la deuxième à tort.
 
 ### Garde-fou en fichiers plats : `consumer-cases.tsv` indépendant + parseur strict
 
@@ -176,9 +176,11 @@ whitespace_keep	8	 x 	8	 x
 
 *Ce que cela ne peut toujours pas prouver :* Les comportements particuliers non modélisés de tableurs tiers (tels que l'injection de formules Excel ou le reformatage de dates) ou les limites mémoire en flux sur des exports de plusieurs gigaoctets.
 
+**Essayez un export JSON.** Le tableau attendu contient deux enregistrements, A puis B. Peut-on inverser les clés de `{"id":"A","n":1}` ? Oui. Analysez le tableau et comparez les enregistrements et leurs valeurs dans l’ordre prévu. L’ordre des clés dans un objet peut varier. L’absence de B doit faire échouer le test.
+
 ### Tester d'abord le moteur de test lui-même { #test-runner-check }
 
-Un rapport vert affichant `0 failed` ne vaut rien si le moteur n'a jamais découvert ni exécuté vos fichiers de test. Un décalage silencieux classique survient lorsqu'un dépôt passe à des fonctions simples de style `pytest` (`def test_quoting(): assert ...`) alors qu'un script d'intégration continue (**CI**) ou un agent invoque encore `python3 -m unittest discover`. Comme `unittest` n'exécute que les méthodes dans des sous-classes de `unittest.TestCase`, il se termine avec le code `0` en affichant `Ran 0 tests` et rapporte un succès.
+La vérification automatique peut exécuter les anciens tests en oubliant les nouveaux. Par exemple, `python3 -m unittest discover` peut trouver les méthodes de `unittest.TestCase` et ignorer une fonction pytest autonome comme `def test_quoting(): ...`. Un nombre positif de tests ne garantit pas que cette fonction a été exécutée.
 
 Avant d'accorder foi à une suite neuve ou remaniée, plantez volontairement une assertion qui échoue (`assert False, "runner-check"`), lancez la commande de test exacte de votre script de build, confirmez qu'elle échoue bruyamment avec un code de sortie non nul, puis annulez la ligne plantée.
 

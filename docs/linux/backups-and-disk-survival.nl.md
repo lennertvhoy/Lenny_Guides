@@ -22,8 +22,8 @@ Geheimgescande, versleutelde cloudbackups draaien vanuit Btrfs-snapshots zonder 
 
 Drie stille valkuilen verpesten backups op een Linux-werkstation lang voordat je iets merkt:
 
-1. **Lege mappen in Btrfs-snapshots:** `btrfs subvolume snapshot -r /home` daalt **niet** af in geneste subvolumes. Elke map die tot genest subvolume werd gemaakt, verschijnt als een lege map in de snapshot, en een onbewaakte `rclone sync` ziet die lege map als de waarheid en wist de cloudkopie.
-2. **Alles-of-niets-controles op geheimen en blinde opruimacties:** Eén per ongeluk bewaard token in één bestand laat een volledige nachtelijke backup afbreken, of een agressieve `git gc --prune=now` wist niet-gepushte branches omdat niemand de repo eerst spiegelde.
+1. **Lege mappen in Btrfs-snapshots:** `btrfs subvolume snapshot -r /home /path/to/snapshots/home-test` daalt **niet** af in geneste subvolumes. Elke map die tot genest subvolume werd gemaakt, verschijnt als een lege map in de snapshot, en een onbewaakte `rclone sync` ziet die lege map als de waarheid en wist de cloudkopie.
+2. **Onvolledige kopieën.** Een scan kan een belangrijk bestand uitsluiten. Git kan onbereikbare objecten opruimen. Lokale branches blijven behouden, ook als je ze nooit naar de server stuurde.
 3. **Sluipend schijfverbruik:** Verwijderde games, **VM**-images (virtuele machines), `.cache`-mappen en oude Snapper-snapshots houden ongemerkt 100+ GiB bezet tot een build faalt met `ENOSPC` (geen schijfruimte meer).
 
 ## Wat in de praktijk werkt
@@ -40,7 +40,7 @@ Splits mappen op in twee duidelijke klassen:
 Laat één verdwaald token de volledige nachtelijke backup niet annuleren:
 
 1. **Scan de alleen-lezen Btrfs-snapshot met `gitleaks`:** Scan de werkmap (`dir`), de volledige Git-geschiedenis (`--log-opts=--all`) en gestagede blobs. Strip `Match`-fragmenten zodat geheime waarden nooit in backuplogs belanden.
-2. **Genereer per run een `rclone`-filter:** Houd alleen de gemarkeerde paden tegen (of `.git`-mappen bij vondsten in de geschiedenis) en verpak uitgesloten `.git`-repos (via gecontroleerde `git bundle create --all`) en `.env`-bestanden in een apart versleuteld archief.
+2. **Genereer per run een `rclone`-filter:** Houd alleen de gemarkeerde paden tegen (of `.git`-mappen bij vondsten in de geschiedenis) en verpak uitgesloten `.git`-repos (via gecontroleerde `git bundle create /path/to/private/repo.bundle --all`) en `.env`-bestanden in een apart versleuteld archief.
 3. **Verifieer uploads incrementeel:** Standaard `rclone check` kan versleutelde `crypt`-hashes niet rechtstreeks vergelijken. Geef `--combined` mee aan `rclone sync`, haal alleen toegevoegde of gewijzigde paden uit de uitvoer en controleer die paden met `rclone cryptcheck --files-from-raw` voordat je een tijdstempel als geslaagd wegschrijft. Combineer dat met een periodieke, in tijd begrensde rollende `cryptcheck` over oudere mappen.
 
 ### 3. `git clone --mirror` + `git fsck --full` vóór destructieve repo-opkuis
@@ -63,18 +63,20 @@ sudo btrfs subvolume list -o /home
 btrfs filesystem du -s ~/Games ~/vms ~/.cache
 ```
 
-Om een snel wisselende map atomisch naar een nevensubvolume te verhuizen:
+Stop eerst alle schrijfacties en maak een back-up. De verhuizing verloopt in stappen. Vergelijk ook de inhoud en stop bij elk verschil.
 
 ```bash
 # 1. Copy with CoW reflinks into the new sibling subvolume mounted at /path/to/new_subvol
-cp -a --reflink=always /path/to/source/. /path/to/new_subvol/
+cp -a --reflink=always /path/to/source/. /path/to/new_subvol/ || exit 1
 
 # 2. Verify file counts match before swapping names
 find /path/to/source -mindepth 1 | wc -l
 find /path/to/new_subvol -mindepth 1 | wc -l
 
-# 3. Swap into place, keeping an atomic rollback copy (.pre-subvol-backup)
-mv /path/to/source /path/to/source.pre-subvol-backup
+diff -qr /path/to/source /path/to/new_subvol || exit 1
+# 3. Keep the original as a rollback copy. Check the target name is unused.
+test ! -e /path/to/source.pre-subvol-backup || exit 1
+mv -T /path/to/source /path/to/source.pre-subvol-backup || exit 1
 mkdir -p /path/to/source
 # Mount the sibling subvolume at /path/to/source, then delete .pre-subvol-backup only after verification
 ```
@@ -84,35 +86,52 @@ Wacht tot 120 seconden na `snapper delete` voor achtergrondopkuis van Btrfs voor
 ### 2. Git-repository spiegelen en controleren vóór destructieve opkuis
 
 ```bash
-git clone --mirror /path/to/repo /path/to/backups/repo-pre-cleanup.git
+git clone --mirror --no-local /path/to/repo /path/to/backups/repo-pre-cleanup.git &&
 git -C /path/to/backups/repo-pre-cleanup.git fsck --full
 ```
 
 Geeft `fsck --full` een foutcode terug, stop dan en inspecteer voordat je iets verwijdert.
 
+Een spiegelkopie bevat de aangeboden Git-referenties en hun geschiedenis. Bewaar ook je lokale wijzigingen, nieuwe bestanden en werk dat je alleen via de reflog terugvindt apart.
+
 ### 3. Incrementele `rclone cryptcheck` uit `sync --combined`
 
-Zet `SNAP_DIR` op het alleen-lezen snapshotpad dat je net aanmaakte (bijvoorbeeld `sudo btrfs subvolume snapshot -r /home /var/tmp/home-snap-$(date +%F)`) en `RUN_FILTER` op het per-run `rclone`-filterbestand uit je `gitleaks`-lijst (regels zoals `- pad/naar/gemarkeerd-bestand`):
+Gebruik Bash en een aparte `crypt`-testmap op opslag die controlesommen ondersteunt. Vul de drie paden hieronder in. Controleer in de snapshot of de verwachte bestanden er zijn. Kijk de uitsluitingen na en bekijk met `rclone sync "$SNAP_DIR" "$DEST" --filter-from "$RUN_FILTER" --dry-run` wat zou verdwijnen. Stop bij onverwachte verwijderingen. Een synchronisatie kan bestanden op de bestemming wissen.
+
+In het [gecombineerde verslag](https://rclone.org/commands/rclone_sync/) [EN] volgt na de status één spatie. Bij `+ notes/week 1.md` en `* summary.md` verwacht je twee paden en twee overeenkomsten. Behoud de spaties in de namen. Gebruik voor deze oefening geen namen met een regeleinde. Die passen niet betrouwbaar in één regel.
 
 ```bash
-SNAP_DIR="/var/tmp/home-snap-$(date +%F)"
-RUN_FILTER="/tmp/rclone-run-filter.txt"
+(
+set -euo pipefail
+export LC_ALL=C
+SNAP_DIR=/path/to/read-only-snapshot
+RUN_FILTER=/path/to/reviewed-filter.txt
+DEST=encrypted:backup-drill
+run=$(mktemp -d)
+echo "Reports: $run"
+rclone sync "$SNAP_DIR" "$DEST" --filter-from "$RUN_FILTER" --retries 1 \
+  --combined "$run/report" --missing-on-dst "$run/new" --differ "$run/changed"
 
-# 1. Sync (keep --drive-use-trash=false on Google Drive remotes so purged archives do not fill hidden cloud trash)
-rclone sync "$SNAP_DIR" "<crypt-remote>:" \
-  --filter-from "$RUN_FILTER" \
-  --drive-use-trash=false \
-  --combined /tmp/rclone-combined.txt
-
-# 2. Extract added or updated paths (+ / *) for targeted verification
-awk -F'\t' '$1 ~ /^[*+]$/ {print $2}' /tmp/rclone-combined.txt > /tmp/verify-paths.txt
-
-# 3. Verify encrypted hashes only for touched files before writing a timestamped status marker
-rclone cryptcheck "$SNAP_DIR" "<crypt-remote>:" \
-  --files-from-raw /tmp/verify-paths.txt
+awk '
+  !/^[=+*-] .+/ || /\r/ { exit 1 }
+  /^[+*] / { print substr($0, 3) }
+  END { if (!NR) exit 1 }
+' "$run/report" | sort > "$run/paths"
+sort "$run/new" "$run/changed" > "$run/expected"
+cmp "$run/expected" "$run/paths"
+if [[ ! -s "$run/paths" ]]; then
+  echo "No changes reported. No files checked."
+  exit 0
+fi
+rclone cryptcheck "$SNAP_DIR" "$DEST" --files-from-raw "$run/paths" \
+  --match "$run/matches"
+sort "$run/matches" > "$run/verified"
+cmp "$run/paths" "$run/verified"
+echo "Verified changed files: $(wc -l < "$run/verified")"
+)
 ```
 
-Ruim verweesde snapshot-tussenmappen pas op zodra ze ouder zijn dan de `TimeoutStartSec` van je backup-unit (de systemd-opstarttime-out plus een veiligheidsmarge), zodat een handmatige test nooit een actieve nachtelijke snapshot wist.
+Bewaar de verslagen privé. Na een fout blijft deze kopie ongecontroleerd. Controleer de bewaarde lijst opnieuw of test de volledige snapshot, ook als de volgende synchronisatie niets wijzigt. Kijk vóór het opruimen na of een taak de snapshot nog gebruikt. De leeftijd alleen zegt te weinig.
 
 ### 4. Dagelijkse schijfgroei opsporen
 
@@ -121,7 +140,10 @@ du -xhd 2 ~ | sort -h | tail -n 25
 du -sh ~/Games ~/vms ~/.cache 2>/dev/null
 
 # Safe uv cache prune (check the lock file directly instead of pgrep -f)
-fuser ~/.cache/uv/.lock 2>/dev/null || UV_LOCK_TIMEOUT=1800 uv cache prune
+# Review errors and stop if a cache operation is active.
+fuser ~/.cache/uv/.lock
+# Run only after checking the cache is idle:
+# UV_LOCK_TIMEOUT=1800 uv cache prune
 ```
 
 Draai nooit `uv cache prune --force`, `podman volume prune` of `docker volume prune` vanuit onbeheerde timers; containervolumes bevatten blijvende data en `--force` kan actieve toolomgevingen beschadigen.
@@ -130,29 +152,30 @@ Draai nooit `uv cache prune --force`, `podman volume prune` of `docker volume pr
 
 Een versleutelde cloudbackup die je nog nooit in een schone omgeving hebt teruggezet, is alleen een theorie. Een herstel draaien vanuit je gewone shell leunt immers nog steeds op caches op de host, lokale sleutelbossen en impliciete `~/.config/rclone`-status die na een schijfcrash niet meer bestaat.
 
-Test herstel elk kwartaal in een tijdelijke container zonder cache, met alleen je offline herstel-`rclone.conf` alleen-lezen aangekoppeld, vergelijk **SHA-256**-controlesommen (Secure Hash Algorithm 256-bit) met het origineel en ruim de container meteen daarna op:
+Kies voor de driemaandelijkse oefening een ongewijzigd bestand uit die snapshot. Vul de paden en dezelfde bestemming in. Gebruik een vertrouwd Docker-image met een shell, `rclone` en `sha256sum`. Alleen het offline bewaarde configuratiebestand gaat de container in. Het moet zonder tussenkomst werken. SHA-256 geeft een vingerafdruk van 64 hexadecimale tekens.
 
 ```bash
-# 1. Pick a real canary file on the host and record its SHA-256 checksum
-CANARY_REL="Documents/canary.txt"
-HOST_SHA=$(sha256sum "$HOME/$CANARY_REL" | awk '{print $1}')
-echo "Host SHA-256: $HOST_SHA"
-
-# 2. Restore inside a fresh zero-cache container using only a read-only recovery rclone.conf
-#    (Pin the image to a verified @sha256:... digest for production scripts.)
-RESTORE_SHA=$(docker run --rm \
-  --read-only \
-  --tmpfs /tmp:rw,noexec,nosuid \
-  -v /path/to/recovery/rclone.conf:/config/rclone/rclone.conf:ro \
-  --entrypoint /bin/sh \
-  rclone/rclone:1.68 \
-  -c 'rclone copyto "<crypt-remote>:'"$CANARY_REL"'" /tmp/restored && sha256sum /tmp/restored | awk "{print \$1}"')
-
-echo "Restored SHA-256: $RESTORE_SHA"
-test "$HOST_SHA" = "$RESTORE_SHA" && echo "PASS: checksums match"
+(
+set -euo pipefail
+SNAP_DIR=/path/to/read-only-snapshot
+DEST=encrypted:backup-drill
+RECOVERY=/path/to/recovery/rclone.conf
+CANARY_REL=Documents/canary.txt
+host=$(sha256sum < "$SNAP_DIR/$CANARY_REL") || exit 1
+restored=$(docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid \
+  --mount "type=bind,src=$RECOVERY,dst=/config/rclone/rclone.conf,readonly" \
+  --entrypoint /bin/sh rclone/rclone:1.68 \
+  -c 'rclone --config /config/rclone/rclone.conf copyto "$1" /tmp/restored &&
+      sha256sum < /tmp/restored' sh "$DEST/$CANARY_REL") || exit 1
+for result in "$host" "$restored"; do
+  [[ $result =~ ^[0-9a-f]{64}[[:space:]]{2}-$ ]] || exit 1
+done
+[[ $host == "$restored" ]] || exit 1
+echo "PASS: checksums match"
+)
 ```
 
-Omdat de container draait met `--rm` en ontsleutelde bytes alleen naar een in-memory `--tmpfs /tmp`-aankoppeling schrijft, wist het afsluiten automatisch de herstelde leesbare tekst.
+Je hebt alleen dit bestand getest. Probeer ook andere mappen en oudere versies. Bij een ontbrekend origineel, een mislukte terugzetting of een ongeldige of afwijkende controlesom moet de test stoppen met een foutcode zonder PASS. De tijdelijke map verdwijnt na afloop. Het systeem kan geheugen naar schijf schrijven.
 
 <!-- check-procedure -->
 - **Controle:** Draai de schone-container-hersteloefening hierboven op één bekend testbestand met alleen je alleen-lezen herstel-`rclone.conf` (zonder `$HOME` of caches van de host) en vergelijk de SHA-256-hashes van host en hersteld bestand.
@@ -226,11 +249,11 @@ Een eendagspiek van 60 GiB die de volgende dag weer opgeruimd wordt, verschuift 
 | :--- | :--- | :--- |
 | `rclone sync` wil na een Btrfs-snapshot mappen op de remote wissen | Een map in `/home` is een genest Btrfs-subvolume en oogt leeg in de snapshot | Draai `sudo btrfs subvolume list -o /home` vóór elke snapshot; houd gebackupte mappen als gewone mappen en verhuis snel wisselende mappen naar nevensubvolumes. |
 | `df -h` toont nauwelijks vrijgekomen ruimte vlak na `snapper delete` | Btrfs ruimt gewiste snapshot-extents asynchroon op de achtergrond op | Wacht tot 120 seconden (of draai `sudo btrfs filesystem sync /home`) en bekijk gedeelde extents met `btrfs filesystem du -s`. |
-| `rclone sync` faalt met quotafouten terwijl `rclone about` ruimte toont | Verwijderde cloudbestanden hopen zich op in een verborgen remote-prullenbak | Geef `--drive-use-trash=false` mee (voor Google Drive-remotes) en maak de remote-prullenbak eenmaal leeg. |
+| `rclone sync` faalt met quotafouten terwijl `rclone about` ruimte toont | Verwijderde cloudbestanden hopen zich op in een verborgen remote-prullenbak | Bekijk het opslaggebruik en de prullenbak voordat je de bewaartermijn aanpast. Zonder prullenbak kan een verwijdering definitief zijn. |
 
 ## Faalwijzen en eerlijke grenzen
 
-- **Valstrik met cloud-prullenbakquota:** `rclone about` kan ruim voldoende vrije ruimte tonen terwijl uploads toch falen als `--drive-use-trash=false` ontbrak en oude opgeruimde bestanden in de prullenbak op de remote blijven staan.
+- **Valstrik met cloud-prullenbakquota:** Bekijk het opslaggebruik en de prullenbak voordat je de bewaartermijn aanpast. Zonder prullenbak kan een verwijdering definitief zijn.
 - **Reflink-illusies:** Gewoon `du -sh` telt gereflinkte Btrfs-blokken dubbel over bestanden en snapshots heen. Controleer eerst met `btrfs filesystem du -s`.
 - **Uitsluitingen halen geen al gepushte geheimen terug:** Een `.git`-repo uitsluiten beschermt toekomstige cloudbackups, maar als een geheim eerder al naar een publieke Git-remote gepusht werd, moet je de sleutel meteen intrekken en vervangen.
 
@@ -242,7 +265,7 @@ Vervang de tekst tussen `[vierkante haken]` door je eigen remote, testbestandspa
 
 ```text
 Bouw twee kleine, omkeerbare operationele checks voor deze Linux-host:
-1. Een script voor een schone-container-hersteloefening van een versleutelde backup op remote [rclone crypt remote] en testbestand [pad naar testbestand, bv. Documents/canary.txt], dat alleen een alleen-lezen herstel-`rclone.conf` aankoppelt in een tijdelijke `--rm`-container met `--tmpfs /tmp`, het testbestand terugzet, de SHA-256-hash vergelijkt met het bestand op de host, PASS/FAIL afdrukt en nul leesbare tekst op schijf achterlaat.
+1. Een script voor een schone-container-hersteloefening van een versleutelde backup op remote [rclone crypt remote] en testbestand [pad naar testbestand, bv. Documents/canary.txt], dat alleen een alleen-lezen herstel-`rclone.conf` aankoppelt in een tijdelijke `--rm`-container met `--tmpfs /tmp`, het testbestand terugzet, de SHA-256-hash vergelijkt met het bestand op de host, PASS/FAIL afdrukt en vermeldt dat het systeem geheugen naar schijf kan schrijven.
 2. Een dagelijkse Python-check (alleen standaardbibliotheek) voor schijfverloop op [aankoppelpad, bv. /home] die `(date, free_gib)` toevoegt aan `~/.local/state/disk-trend.csv` en alleen een foutcode teruggeeft als de vrije ruimte onder [ondergrens GB, bv. 40 GB] zakt of de 14-daagse rollende mediaan met minstens [daling GiB, bv. 5 GiB] daalt (en eendagspieken van VM's of games negeert).
 Druk geen inloggegevens uit `rclone.conf` af en kopieer ze nergens heen. Draai beide scripts lokaal op synthetische of alleen-lezen invoer en toon de ruwe exitcodes en uitvoer.
 ```

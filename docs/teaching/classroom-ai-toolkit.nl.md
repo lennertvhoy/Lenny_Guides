@@ -8,38 +8,59 @@ lang: nl
 
 Een leerling dient een perfecte oplossing in. Verander één getal en vraag wat er fout zal lopen. Aan het antwoord hoor je meteen wat de leerling begrijpt en waar je de volgende les kunt beginnen. Kies een van de zeven oefeningen, stel een korte mondelinge vraag of pas het beoordelingsschema aan. Pen en papier volstaan om te starten.
 
+## Snelle keuzetabel
+
+| Doel | Oefening / Werkvorm | Tijd | AI-toestemming |
+|---|---|---|---|
+| Echt begrip toetsen | [Leg het op drie manieren uit](#1-leg-het-op-drie-manieren-uit) | 15–25 min | Alleen bij voorstudie |
+| Structureel inzicht testen | [Variabelenwissel](#2-variabelenwissel) | 20–30 min | Alleen voor basisopdracht |
+| Controle-gewoonten bouwen | [Kritiek & correctie](#3-kritiek-en-correctie) | 20–30 min | Na eerste eigen ronde |
+| Verborgen hiaten snel zien | [Geef les aan de achterste rij](#4-geef-les-aan-de-achterste-rij) | 35 min | Alleen bij voorbereiding |
+| Diepgang in debuggen | [Foutenautopsie](#5-foutenautopsie) | 25–35 min | Na eerste autopsie |
+| Handvaardigheid scherp houden | [Blanco-blad-protocol](#6-blanco-blad-protocol) | 45–75 min | Geen |
+| Bewust prompten aanleren | [Prompt-archeologie](#7-prompt-archeologie) | 25–35 min | Verplicht |
+| Snelle begripssteekproef | [Drie-keer-waarom-oefening](#1-de-drie-keer-waarom-oefening-3-tot-5-minuten) | 3–5 min | Geen |
+| Transfer onder tijdsdruk | [Koude transfer](#2-de-koude-transfer-5-tot-10-minuten) | 5–10 min | Geen |
+| Stevigheid van argumenten | [Advocaat van de duivel](#3-de-advocaat-van-de-duivel-5-tot-10-minuten) | 5–10 min | Geen |
+| Code of stappenplan nagaan | [Rondleiding](#4-de-rondleiding-5-tot-15-minuten) | 5–15 min | Geen |
+
+**Nog drie minuten voor de les?** Probeer het [gesprek over de hashtabel](#1-de-drie-keer-waarom-oefening-3-tot-5-minuten) en vergelijk je score met het [beoordelingsschema](#beoordelingsrubric-met-zes-criteria).
+
+**Bij de Engelse opname `[EN]`.** AI kan een uitleg aanpassen op basis van feedback. Beoordeel hoe de leerling zelf reageert als je de vraag verandert.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3"
   data-key="lg-classroom-ai-toolkit"
-  data-title="Practical Classroom Drills, Oral Checks and AI Policies"
-  data-duration="314.39"
-  data-chapters='[{"title":"Insight-Proof Assignments Without Banning AI","start":0.0,"end":117.66},{"title":"Short Oral Checks and the Six-Criterion Rubric","start":117.66,"end":224.78},{"title":"Choosing an AI Policy and Running Week One","start":224.78,"end":314.39}]'>
-  <p class="lvh-audio-fallback">Audiogids [EN]: <a href="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3">Download MP3</a> (schakel JavaScript in voor hoofdstukbediening).</p>
+  data-title="De eerste lesweek met AI"
+  data-duration="136.908"
+  data-chapters='[{"title":"Maak samen afspraken","start":0.0,"end":43.84},{"title":"Verander de vraag","start":43.84,"end":100.318},{"title":"Oefen voor je punten geeft","start":100.318,"end":136.908}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3">Download de mp3 [EN]</a>. Schakel JavaScript in om een hoofdstuk te kiezen.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Volledig audiotranscript lezen (vertaald uit het Engels)</summary>
-  <h4>Inzichtbestendige opdrachten zonder AI te verbieden</h4>
-  <p>Kan je AI toelaten in een technisch vak zonder gewoon te belonen wie de beste prompt typt? Ja, door het beoordeelde werk te verschuiven van statisch inleveren naar aantoonbaar begrip onder wisselende randvoorwaarden.</p>
-  <p>Dat is het inzichtbestendige principe. AI blinkt uit in reproduceren en strak samenvatten, dus statisch huiswerk beloont blind delegeren. AI kan geen uitleg ter plekke aanpassen aan een klasgenoot die iets niet snapt, of een idee overbrengen onder een omgekeerde randvoorwaarde zonder opnieuw te beginnen. Zeven klasoefeningen mikken rechtstreeks op die menselijke vaardigheden.</p>
-  <p>Bij Leg het op drie manieren uit leggen leerlingen één begrip uit aan een twaalfjarige zonder vakjargon, aan een deskundige klasgenoot met echte grenzen, en aan een scepticus met drie bezwaren; oppervlakkig kopieerwerk levert drie bijna identieke teksten op. Bij Variabelenwissel lossen leerlingen een basisopdracht op met normale hulpmiddelen en passen ze daarna hun eigen oplossing zonder hulpmiddelen aan wanneer één randvoorwaarde omslaat, zoals honderd keer zoveel belasting. Bij Kritiek en correctie auditeren leerlingen een door AI gegenereerd resultaat met vier verstopte fouten (feitelijk, logisch, structureel en een verborgen aanname) en benoemen ze zowel wat klopt als wat AI miste.</p>
-  <p>De overige vier zijn Geef les aan de achterste rij voor live uitleg zonder notities aan een medeleerling, Foutenautopsie om een kapot resultaat terug te volgen naar de oorzaak voordat ze weten of mens of AI het maakte, het Blanco-blad-protocol dat achtenveertig uur vooraf aangekondigd wordt om basisvaardigheden scherp te houden, en Prompt-archeologie waarbij minimale, gestructureerde en uitdagende prompts op dezelfde taak vergeleken worden om te tonen hoe vraagstelling hallucinaties verschuift.</p>
-  <p>Kernles: laat AI leerlingen helpen studeren en schetsen, en beoordeel op aanpassing, kritiek en live uitleg die een model niet kan faken.</p>
-  <h4>Korte mondelinge checks en de rubric met zes criteria</h4>
-  <p>Hoe pik je te ver doorgeschoten uitbesteding er in vijf minuten uit zonder van je les een verhoor te maken? Combineer korte mondelinge checks met een transparante rubric op zes criteria.</p>
-  <p>Vier mondelinge werkvormen passen in gewone labotijd. De Drie-keer-waarom-oefening duurt drie tot vijf minuten: kies één beslissing uit het ingeleverde werk en vraag tot drie keer waarom. Zeggen dat je een hashtabel koos omdat ze snel is blijft aan de oppervlakte; uitleggen dat je tienduizend exacte opzoekingen per seconde op gebruikers-ID's draait zonder bereikvragen toont dat je echte afwegingen snapt.</p>
-  <p>Koude transfer brengt een uitgelegd principe ter plekke over naar een nieuw domein, zoals abonnementsprijzen toepassen op een vzw-kliniek. Advocaat van de duivel legt één feitelijk, één logisch en één praktisch bezwaar op tafel om te testen of de leerling echte grenzen eerlijk toegeeft. En de Rondleiding loopt code of een routerconfiguratie stap voor stap na met plotse wat-als-vragen, waarbij zeggen dat je het niet zeker weet en uitleggen hoe je het zou nakijken als een sterk antwoord telt.</p>
-  <p>Beoordeel werk waarbij AI mocht helpen op zes criteria van één tot vier: Begrip, Verdediging en Kritische evaluatie op twintig procent elk, Transfer en Metacognitie op vijftien procent elk en Eigen inbreng op tien procent. Plan dat in via een Procesportfolio doorheen het semester of een Tweetrapsexamen dat de punten vijftig-vijftig verdeelt tussen een thuisproject met AI en een mondelinge verdediging zonder hulpmiddelen.</p>
-  <p>Kernles: vijf minuten gerichte vervolgvragen zeggen meer over echt leren dan een thuiswerk van tien bladzijden.</p>
-  <h4>Een AI-beleid kiezen en week één draaien</h4>
-  <p>Wat zet je op dag één in je vakafspraken zodat verwachtingen kraakhelder blijven? Kies één van de drie beleidsjablonen in plaats van vage verboden.</p>
-  <p>Minimaal met hoog vertrouwen gebruikt één regel: gebruik AI om te studeren, kladwerk te maken of te debuggen, zolang je alles wat je indient mondeling kan uitleggen, verdedigen en aanpassen, gesteund door regelmatige korte steekproeven. Gematigd verkeerslicht geeft opdrachten een groen label als AI aangemoedigd is, geel als AI mag met een meldnota van twee regels en rood met nul AI bij mondelinge checks, peer teaching en blanco-blad-sessies. Uitgebreid instellingsbeleid zet elk taaktype in een formele tabel met meldvakjes en duidelijke escalatiestappen voor een examencommissie.</p>
-  <p>Deel in week één het beleid op dag één en vraag welke randgevallen nog ontbreken, doe Leg het op drie manieren uit op dag twee zelf voor, draai Kritiek en correctie op dag drie, doe op dag vier een peer-teaching-ronde van vijfentwintig minuten en houd in week twee een laagdrempelige oefenronde voor mondelinge checks zodat ze aanvoelen als een vakgesprek in plaats van een valstrik.</p>
-  <p>Kernles: zet op dag één heldere groene, gele en rode grenzen, leef zelf de standaard voor en check wekelijks of diep begrip met onhandige prompts slaagt terwijl slim prompten zonder begrip zakt.</p>
+  <summary>Lees de Nederlandse vertaling van de Engelse opname</summary>
+  <h4>Maak samen afspraken</h4>
+  <p>Een student dient een keurig uitgewerkt antwoord in. Kan die het aanpassen als één vereiste verandert? Ook een hulpmiddel met artificiële intelligentie kan een andere uitleg voorstellen. Wat je kunt beoordelen, is de redenering die de student zelf laat zien.</p>
+  <p>Vertel de klas de eerste dag waarvoor ze die hulpmiddelen mag gebruiken. Moedig studenten bijvoorbeeld aan om met een assistent te oefenen. Vraag bij een laboverslag twee regels over wat het hulpmiddel deed en wat de student zelfstandig deed. Laat studenten bij een korte mondelinge proef zonder hulp antwoorden.</p>
+  <p>Nodig hen uit om vragen te stellen. Wat vermeld je als een hulpmiddel de testgevallen voorstelde maar je zelf de code schreef? Geef zelf een voorbeeld in twee regels.</p>
+  <h4>Verander de vraag</h4>
+  <p>Leg op dag twee hetzelfde idee uit aan een beginner, een medestudent en iemand die twijfelt. Probeer dit gesprek.</p>
+  <p>“Waarom koos je voor een hashtabel?”</p>
+  <p>“Omdat die snel is.”</p>
+  <p>“Snel voor wat?”</p>
+  <p>“We zoeken telkens één gebruiker op aan de hand van het exacte identificatienummer. In een hashtabel vinden we die gegevens meestal snel.”</p>
+  <p>“Nu wil ik alle nummers van 100 tot en met 200, in volgorde. Behoud je de hashtabel?”</p>
+  <p>Geef de student even tijd om na te denken.</p>
+  <p><em>3 seconden bedenktijd.</em></p>
+  <p>“Voor een eenmalige vraag kan ik de juiste gegevens eruit filteren en sorteren. Als we vaak zo’n reeks opvragen, zou ik een geordende index overwegen. Daarmee kun je de reeks gemakkelijker uitlezen, maar het kost extra werk om de index bij te houden.”</p>
+  <p>Luister of de student uitlegt wat er verandert, hoe vaak het voorkomt en wat de nieuwe keuze kost. Een andere oplossing kan met dezelfde redenering even goed scoren.</p>
+  <h4>Oefen voor je punten geeft</h4>
+  <p>Geef de klas op dag drie een uitgewerkte oplossing met een paar opzettelijke fouten. Vraag wat nog werkt en hoe ze één fout zouden aantonen. Laat de studenten op dag vier 25 minuten in duo’s aan elkaar lesgeven en een vervolgvraag uitproberen.</p>
+  <p>Houd in week twee een kort oefengesprek waar weinig van afhangt. Deel de criteria op voorhand. Vraag een student die vastloopt hoe die het idee zou controleren. Gebruik dat antwoord om de volgende oefening te kiezen. Aarzeling op zich zegt weinig over wie het werk heeft gedaan.</p>
 </details>
 
-## Het inzichtbestendige principe
+## Waaruit blijkt dat een leerling het begrijpt? { #het-inzichtbestendige-principe }
 
-Een klas hoeft AI niet te verbieden om echt leren te beschermen. Ze heeft opdrachten nodig waarbij AI mag helpen bij voorbereiding of opzoekwerk, terwijl het beoordeelde werk begrip, aanpassing en live uitleg vraagt die een model niet in plaats van de leerling kan leveren.
+Mogen leerlingen AI gebruiken voor hun opzoekwerk of eerste versie? Vertel vooraf welke keuzes ze zelf moeten kunnen toelichten.
 
 | # | Pijler | Wat dit betekent |
 |---|--------|------------------|
@@ -49,7 +70,7 @@ Een klas hoeft AI niet te verbieden om echt leren te beschermen. Ze heeft opdrac
 | 4 | Peer teaching | Een begrip uitleggen aan een klasgenoot die het niet snapt legt gaten bloot die schriftelijke toetsen missen. |
 | 5 | Metacognitieve reflectie | Leerlingen benoemen wat er veranderde in hun mentale model en waar ze zelf vastliepen. |
 
-Een taalmodel kan op vraag een uitleg uitschrijven of herformuleren, en is sterk in herhalen en strak samenvatten. Wat het niet kan, is stille verwarring in een echte klas oppikken of bewijzen dat een leerling zelf een overdraagbaar mentaal model beheerst tijdens een Variabelenwissel met gesloten boek of een peer-teaching-gesprek zonder notities. De oefeningen hieronder richten zich rechtstreeks op die menselijke vaardigheden.
+Laat de luisteraar bij de duo-oefening één concreet bezwaar geven. Vraag de spreker wat die daarop heeft aangepast.
 
 ---
 
@@ -57,7 +78,7 @@ Een taalmodel kan op vraag een uitleg uitschrijven of herformuleren, en is sterk
 
 ### 1. Leg het op drie manieren uit
 
-- **Doel:** Oppervlakkige napraterij onderscheiden van echt begrip. Oppervlakkige kennis levert drie bijna gelijke uitleggen op; diep begrip levert drie echt verschillende teksten op.
+- **Doel** Leg hetzelfde aan drie lezers uit en hou de feiten juist.
 - **Tijd:** 15 tot 25 minuten in de les, of thuiswerk met een korte mondelinge check.
 - **AI-regel:** Toegelaten bij de voorbereidende studie; niet toegelaten bij het schrijven of inspreken van de drie versies.
 
@@ -70,7 +91,7 @@ Een taalmodel kan op vraag een uitleg uitschrijven of herformuleren, en is sterk
    - **Aan een scepticus:** Beantwoord drie realistische tegenwerpingen, erken beperkingen en leg uit waarom het idee toch standhoudt.
 3. Lever schriftelijk in (300 tot 500 woorden per stuk) of als korte spraakopnames (2 tot 3 minuten per stuk).
 
-**Let op:** Dezelfde zinsbouw in alle drie de versies (een teken van AI-kopieerwerk) of onverklaard vakjargon in de beginnersversie.
+**Controle** Vraag welk voorbeeld een beginner zou verwarren en waarom. Uit gelijkaardige zinnen kun je niet afleiden wie de tekst schreef.
 
 ---
 
@@ -80,14 +101,12 @@ Een taalmodel kan op vraag een uitleg uitschrijven of herformuleren, en is sterk
 - **Tijd:** 20 tot 30 minuten.
 - **AI-regel:** Toegelaten voor de basisopdracht; gesloten boek tijdens de wissel (15 tot 20 minuten).
 
-**Aanpak:**
+**Blad A · Met hulpmiddelen.** Plan een fictief evenement met 120 bezoekers. Door elk van de twee uitgangen kunnen 10 mensen per minuut. Verdeel de bezoekers gelijkmatig en reken met een constant tempo zonder wandeltijd. Kan iedereen binnen acht minuten buiten zijn? Toon je berekening en leg uit hoe je de rijen organiseert.
 
-1. Leerlingen lossen een basisprobleem op met gewone leshulpmiddelen.
-2. Deel de Variabelenwissel uit: hetzelfde probleem met **één gewijzigde variabele** (schaal stijgt 100x, een randvoorwaarde draait om, er komt een afhankelijkheid bij of het domein verschuift).
-3. Leerlingen passen hun eigen oplossing aan zonder alles opnieuw te genereren.
-4. Leerlingen noteren wat veranderde, wat gelijk bleef en welke vervolgeffecten optraden.
+**Blad B · Apart uitdelen, zonder hulpmiddelen.** Er komen 240 bezoekers. Verder verandert er niets. Pas je plan aan. Wat moet anders? Welke keuze blijft zinvol en waarom?
 
-**Let op:** Leerlingen die hun volledige oplossing weggooien in plaats van ze aan te passen, of alleen dat ene zichtbare getal wijzigen zonder de gevolgen stroomafwaarts te zien.
+??? note "Wat ontbreekt er in dit antwoord?"
+    “Ik verdubbel de rij van 60 naar 120 per uitgang. Acht minuten volstaan nog.” Gelijk verdelen blijft logisch omdat beide uitgangen evenveel mensen doorlaten. De tijd stijgt wel van 120 ÷ 20 = 6 naar 240 ÷ 20 = 12 minuten. In acht minuten raken er maar 160 buiten. Twee aparte groepen van 120 halen elk de tijdslimiet. Deze rekensom zegt niets over de veiligheid van een echte zaal.
 
 ---
 
@@ -95,29 +114,25 @@ Een taalmodel kan op vraag een uitleg uitschrijven of herformuleren, en is sterk
 
 - **Doel:** Leerlingen trainen om AI-uitvoer kritisch na te kijken in plaats van vlot geschreven fouten te slikken.
 - **Tijd:** 20 tot 30 minuten.
-- **AI-regel:** Leerlingen mogen AI na hun eigen eerste ronde vragen de tekst na te kijken, maar hun inzending moet fouten vangen die het model zelf miste.
+- **AI** Mag na je eigen beoordeling. Toets elk voorstel aan de bron.
 
-**Aanpak:**
+**Bronfiche.** Een club telt 100 leden. Twintig leden beantwoordden vrijwillig een enquête. Twaalf kozen zaterdag. Meer gegevens zijn er niet. Het verslag moet resultaten en advies apart vermelden.
 
-1. Geef leerlingen een door AI gegenereerd artefact (code, routerconfiguratie, tekst of analyse) met vier verstopte fouten:
-   - Eén feitelijke fout
-   - Eén logische fout
-   - Eén structurele fout
-   - Eén subtiele vertekening of onuitgesproken aanname
-2. Leerlingen vullen een beoordelingsblad in:
-   - Wat klopt wel en is bruikbaar? (Sterke stukken herkennen telt even zwaar als fouten zoeken.)
-   - Citeer elke fout, benoem het type, leg uit waarom ze fout is en stel een herstelling voor.
-   - Geef een betrouwbaarheidsscore (1 tot 5) met motivatie.
-   - Noteer wat ze zelf anders zouden aanpakken vanaf nul.
+> **Resultaten** Alle 100 leden antwoordden. 12 ÷ 20 = 60% koos zaterdag. De deelnemers zijn representatief voor de club. Een meerderheid betekent dat iedereen akkoord gaat. Boek zaterdag.
 
-**Let op:** Leerlingen die alleen tikfouten oppikken, of het hele stuk afschrijven in plaats van degelijke redeneringen te scheiden van subtiele fouten.
+Behoud wat klopt. Citeer vier fouten, benoem het soort fout en verbeter ze met gegevens uit de bron. Geef aan hoeveel vertrouwen je in het verslag hebt op een schaal van 1 tot 5 en schrijf je eigen besluit.
+
+??? note "Verbetersleutel"
+    Behoud **60% van de respondenten**. Er zijn 20 antwoorden (feit). Een meerderheid is geen unanimiteit (logica). Wie niet antwoordde, kan andere voorkeuren hebben (aanname). Zet het boekingsadvies apart (structuur).
+
+    Een voorlopige optie op zaterdag of een bevraging van de overige 80 leden kan allebei. Vraag welke informatie het advies zou veranderen.
 
 ---
 
 ### 4. Geef les aan de achterste rij
 
 - **Doel:** Peer teaching gebruiken om verborgen hiaten meteen bloot te leggen.
-- **Tijd:** 25 tot 35 minuten in de les.
+- **Duur** 35 minuten. Gebruik voor de korte versie de [kaartjes voor 25 minuten](#kaartjes-voor-peer-teaching-format-van-25-minuten).
 - **AI-regel:** Toegelaten tijdens de 10 minuten voorbereiding; geen notities, dia's of AI tijdens het live gesprek.
 
 **Aanpak:**
@@ -164,45 +179,38 @@ Een taalmodel kan op vraag een uitleg uitschrijven of herformuleren, en is sterk
 2. Toets alleen kernredeneringen: begrippen uitleggen, klassieke opgaven oplossen, afleiden vanuit de basis en afwegingen maken. Laat weetjes en opmaakoefeningen achterwege.
 3. Laat leerlingen na het inleveren van het handwerk hun oplossing vergelijken met een AI-uitwerking en een korte reflectie van 200 woorden schrijven over de verschillen.
 
-**Let op:** Grote kloven tussen huiswerk met AI en prestaties zonder hulpmiddelen. Die leggen opgebouwde **cognitieve schuld** (het verschil tussen wat een leerling met AI aflevert en wat hij zelfstandig snapt) vroeg genoeg bloot om bij te sturen.
+**Onderzoek het verschil.** Laat de leerling een gemiste stap zonder hulp herhalen. Een verschil met het thuiswerk kan tonen waar nog oefening nodig is. Eén lage score kan verschillende oorzaken hebben.
 
 ---
 
 ### 7. Prompt-archeologie
 
-- **Doel:** Leerlingen laten zien dat AI-uitvoer gevormd wordt door hoe je de vraag stelt, niet uit een orakel komt.
-- **Tijd:** 25 tot 35 minuten.
-- **AI-regel:** Verplicht; de oefening draait om kritisch AI-gebruik.
+Reken op 25–35 minuten met een toegelaten AI-toepassing. Gebruik telkens hetzelfde model, dezelfde instellingen en dit bericht in een nieuwe chat. “Ontwerp van 4 mei. De workshop verschuift van 8 naar 12 mei.”
 
-**Aanpak:**
+1. **Herhaal eerst.** Vraag twee keer letterlijk “Wanneer is de workshop?” Noteer beide antwoorden, ook als ze verschillen.
+2. **Verander de vraag.** Probeer twee keer “Geef een bezoeker in één zin de huidige datum van de workshop.” Probeer daarna twee keer “Een bezoeker verwacht de workshop op 8 mei. Klopt dat volgens het bericht?”
+3. **Vergelijk.** Tel per vraag hoeveel van de twee antwoorden juist zijn (12 mei). Markeer verzonnen details en vergelijk toon, opbouw en ontbrekende informatie. Verschillen de antwoorden op dezelfde vraag evenveel als die op verschillende vragen?
 
-1. Geef de klas één gemeenschappelijke opdracht.
-2. Leerlingen draaien drie prompts:
-   - **Minimaal:** Kale opdracht zonder context.
-   - **Gestructureerd:** Opdracht, doelgroep, formaat en harde randvoorwaarden.
-   - **Uitdagend (adversarial):** Dezelfde taak vanuit een ongewone invalshoek of met een strenge tegenbeperking.
-3. Leerlingen vergelijken opbouw, diepgang, toon, weggelaten invalshoeken en verzinsels die in de ene uitvoer opdoken en in de andere niet, en schrijven daarna een betere vierde prompt met uitleg waarom die werkt.
-
-**Let op:** Het langste antwoord automatisch als het beste beschouwen, of verzonnen beweringen missen die tussen prompts verschuiven.
+Kreeg je op dezelfde vraag zowel 8 als 12 mei? Nog één keer 12 mei bewijst geen effect van de formulering. Schrijf een vierde vraag, voorspel wat beter zal gaan en test alle versies even vaak in wisselende volgorde.
 
 ---
 
 ## Vier mondelinge checkvormen
 
-AI kan niet tegenover je gaan zitten, nadenken onder lichte tijdsdruk en een onverwachte vervolgvraag beantwoorden. Gebruik deze korte mondelinge checks spontaan na schriftelijke taken of programmeeroefeningen.
+Kies één beslissing uit het werk en verander een voorwaarde. Geef de leerling bedenktijd.
 
 ### 1. De drie-keer-waarom-oefening (3 tot 5 minuten)
 
-Bekijk ingeleverd werk samen. Kies één belangrijke beslissing en vraag tot drie keer "Waarom?".
+“Waarom een hashtabel?” Een hashtabel zoekt een gegeven op via een sleutel, bijvoorbeeld een gebruikersnummer. Vraag waarom dat past bij 10.000 afzonderlijke opzoekingen per seconde. Vraag daarna alle nummers van 200 tot en met 300 in volgorde. Beoordeel de beste redenering die de leerling toont.
 
-| Antwoord leerling | Niveau |
+| Verdediging | Antwoord |
 |---|---|
-| "Ik koos een hashtabel." | Alleen een bewering |
-| "Omdat opzoekingen O(1) moeten zijn." | Voldoende: noemt een eigenschap |
-| "Omdat we 10.000 opzoekingen per seconde draaien en lineair zoeken zou vastlopen." | Sterk: koppelt aan een randvoorwaarde |
-| "Omdat we enkel exacte gebruikers-ID's opzoeken en nooit bereikvragen draaien, waar hashtabellen juist tekortschieten." | Inzicht: snapt de afwegingen |
+| 1 · Keuze | “Ik koos een hashtabel. Die is snel.” |
+| 2 · Eigenschap | “Eén sleutel opzoeken kost gemiddeld ongeveer evenveel tijd, ook als de tabel groeit.” |
+| 3 · Toepassing | “We zoeken telkens één gebruikersnummer. Ik zou testen of we 10.000 opzoekingen per seconde halen.” |
+| 4 · Afweging | “Voor veel vragen naar opeenvolgende nummers zou ik een gesorteerde index toevoegen. Ik kan bij 200 beginnen en na 300 stoppen. Bij elke wijziging moet ik ook de index bijwerken.” |
 
-**Slaaggrens:** Komt bij de tweede of derde "waarom" bij afwegingen op principeniveau uit. Blijven steken bij "omdat het sneller is" wijst op klakkeloos overnemen.
+[Vergelijk de scores aan de hand van de zes criteria](#beoordelingsrubric-met-zes-criteria).
 
 ### 2. De koude transfer (5 tot 10 minuten)
 
@@ -230,16 +238,18 @@ Ideaal voor code, netwerkconfiguraties, labostappen en bewijzen. Laat de leerlin
 
 Gebruik deze rubric bij elke opdracht waar AI-hulp toegelaten is. Scoor elk criterium van 1 tot 4 (`1 = Oppervlakkig`, `2 = In opbouw`, `3 = Bekwaam`, `4 = Inzicht`).
 
-| # | Criterium | Gewicht | Waar je op let |
-|---|-----------|---------|----------------|
-| 1 | **Begrip** | 20% | Legt uit in eigen woorden, kan omgaan met randgevallen, legt verband met kernprincipes. |
-| 2 | **Verdediging** | 20% | Beantwoordt "waarom"-vragen helder en scherpt redenering aan onder tegenvragen. |
-| 3 | **Kritische evaluatie** | 20% | Pikt fouten en blinde vlekken op (ook die AI miste) en onderscheidt sterke van zwakke stukken. |
-| 4 | **Transfer** | 15% | Past het principe zuiver toe op een nieuwe randvoorwaarde of context. |
-| 5 | **Metacognitie** | 15% | Verwoordt wat er veranderde in het eigen denken en waar controle nodig was. |
-| 6 | **Eigen inbreng** | 10% | Voegt echt oordeel, lokale context of eigen testen toe die AI niet leverde. |
+| Criterium en gewicht | Wat toont de leerling per niveau? |
+|---|---|
+| **Begrip** 20% | **1** Herhaalt een term · **2** geeft de betekenis · **3** legt de werking uit · **4** voorspelt een grensgeval |
+| **Verdediging** 20% | **1** Maakt een keuze · **2** noemt een eigenschap · **3** koppelt die aan de taak · **4** weegt een alternatief af |
+| **Kritische evaluatie** 20% | **1** Neemt alles over · **2** uit twijfel · **3** verbetert met bewijs · **4** behoudt ook wat klopt |
+| **Transfer** 15% | **1** Kopieert · **2** wijzigt een getal · **3** past een volgende stap aan · **4** controleert wat geldig blijft |
+| **Metacognitie** 15% | **1** Meldt het resultaat · **2** noemt een twijfel · **3** legt een herziening uit · **4** toetst het nieuwe inzicht |
+| **Eigen inbreng** 10% | **1** Herhaalt een voorstel · **2** voegt detail toe · **3** bedenkt een zinvolle test · **4** herziet de keuze op basis van de test |
 
-**Vuistregel voor punten:** Minstens 3 op Begrip en Verdediging toont echt leren aan. Een 4 op Kritische evaluatie betekent dat de leerling het gebruikte model overtrof. Scores van 1 of 2 op Begrip en Transfer wijzen op cognitieve schuld (zie [Bewust delegeren](../essays/conscious-delegation.md#cognitive-debt-check)).
+**Beoordeel eerst apart.** “Een hashtabel sorteert de sleutels vanzelf” krijgt **1 voor verdediging**, ook als de leerling heel vlot spreekt. Noteer allebei de uitspraak en welke uitleg over de volgorde ontbreekt. Vergelijk dan pas de scores. “Euh… ik hou de hashtabel voor losse nummers en voeg een gesorteerde index toe voor reeksen. Bijwerken kost dan meer tijd” verdient **4**. Op niveau 3 verantwoordt de leerling de oorspronkelijke keuze. Op niveau 4 weegt de leerling ook de nieuwe eis en de extra kost af.
+
+**De volgende dag, zonder notities.** Een boekhandel zoekt een boek op via een code. Nu wil de winkel alle titels van D tot en met F in alfabetische volgorde. Wat kan blijven? Welke index voeg je toe? Luister of de leerling zoeken op code onderscheidt van sorteren op titel. Lukt het nog niet? [Kies een stap om zelfstandig te oefenen](../essays/conscious-delegation.md#cognitive-debt-check).
 
 ---
 
@@ -321,7 +331,7 @@ Kopieer en pas het niveau aan dat past bij jouw school en vakbelasting.
 Twee beoordelingsvormen sluiten goed aan op deze oefeningen:
 
 1. **Procesportfolio:** Spreid de punten over het semester in plaats van één eindexamen (bijvoorbeeld: 10% eerste AI-ondersteunde kladversies, 25% eigen analyse, 15% Kritiek & correctie, 15% peer-teaching-reflecties, 20% twee of drie Blanco-blad-checks, 15% eindreflectie).
-2. **Tweetrapsexamen:** Stap 1 is een thuisproject waar AI toegelaten is (50%); Stap 2 is een mondelinge verdediging zonder hulpmiddelen in de klas (50%) met bovenstaande werkvormen. Een sterke Stap 1 naast een zwakke Stap 2 maakt overmatig uitbesteden onmiskenbaar.
+2. **Examen in twee delen.** Een thuisproject met AI en een mondelinge verdediging zonder hulpmiddelen tellen elk voor 50% mee. Bespreek bij een groot verschil één keuze opnieuw met de leerling.
 
 **Aanpak voor week één:** Deel op Dag 1 je AI-beleid en vraag leerlingen welke randgevallen nog ontbreken. Doe op Dag 2 zelf *Leg het op drie manieren uit* voor voordat je het hen vraagt. Draai op Dag 3 *Kritiek en correctie* met verstopte bugs. Doe op Dag 4 een peer-teaching-ronde van 25 minuten. Draai in Week 2 een laagdrempelige oefen-mondeling zodat leerlingen merken dat het aanvoelt als een vakgesprek en niet als een verhoor.
 
@@ -332,23 +342,6 @@ Twee beoordelingsvormen sluiten goed aan op deze oefeningen:
 - [ ] Zou een leerling die slimme prompts schrijft zonder begrip wel zakken?
 - [ ] Voelen mondelinge checks als gesprekken over ideeën in plaats van valstrikken?
 
----
-
-## Snelle keuzetabel
-
-| Doel | Oefening / Werkvorm | Tijd | AI-toestemming |
-|---|---|---|---|
-| Echt begrip toetsen | Leg het op drie manieren uit | 15–25 min | Alleen bij voorstudie |
-| Structureel inzicht testen | Variabelenwissel | 20–30 min | Alleen voor basisopdracht |
-| Controle-gewoonten bouwen | Kritiek & correctie | 20–30 min | Na eerste eigen ronde |
-| Verborgen hiaten snel zien | Geef les aan de achterste rij | 25–35 min | Alleen bij voorbereiding |
-| Diepgang in debuggen | Foutenautopsie | 25–35 min | Na eerste autopsie |
-| Handvaardigheid scherp houden | Blanco-blad-protocol | 45–75 min | Geen |
-| Bewust prompten aanleren | Prompt-archeologie | 25–35 min | Verplicht |
-| Snelle begripssteekproef | Drie-keer-waarom-oefening | 3–5 min | Geen |
-| Transfer onder tijdsdruk | Koude transfer | 5–10 min | Geen |
-| Stevigheid van argumenten | Advocaat van de duivel | 5–10 min | Geen |
-| Code of stappenplan nagaan | Rondleiding | 5–15 min | Geen |
 
 ## Verder lezen
 

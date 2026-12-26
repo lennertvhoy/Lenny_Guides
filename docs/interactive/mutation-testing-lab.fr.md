@@ -5,7 +5,7 @@ description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV R
 
 # Laboratoire interactif : Vos tests attraperaient-ils ceci ?
 
-Deux lignes ont le même identifiant. Une disparaît à l’export. Le labo démarre avec **Trois contrôles (3/8)**. Choisissez **Test de base seul (0/8)**, puis cochez le contrôle **n° 7**.
+Vous vérifiez du code généré qui exporte des valeurs séparées par des virgules (CSV). Deux commandes portent le même numéro de client. L’une disparaît. Le labo démarre avec **Trois contrôles (3/8)**. Choisissez **Test de base seul (0/8)**, puis cochez le contrôle **n° 7**.
 
 **1/8 signifie que vous avez repéré la ligne manquante.** Les sept autres erreurs passent encore inaperçues. Le compteur indique combien d’erreurs vos tests détectent.
 
@@ -25,6 +25,7 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
 <div class="mt-wrap" id="mt-app" role="region" aria-label="Laboratoire de tests par mutation : Vos tests attraperaient-ils ceci ?">
 
+  <p class="mt-lesson" id="mt-restore" hidden></p>
   <div class="mt-presets-bar" role="group" aria-label="Préréglages de suites de tests">
     <span class="mt-eyebrow">Suites :</span>
     <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Test de base seul (0/8)</button>
@@ -40,9 +41,13 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
   <div class="mt-pred-panel" id="mt-pred-panel" hidden>
     <div class="mt-pred-head">
-      <span class="mt-pred-title">Cliquez sur les mutants qui selon vous vont SURVIVRE à vos assertions cochées, puis lancez la suite :</span>
-      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Lancer la suite &amp; noter les prédictions</button>
+      <span class="mt-pred-title">Sélectionnez les erreurs qui devraient échapper à vos contrôles. Lancez les tests pour comparer.</span>
+      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Vérifier mes prévisions</button>
     </div>
+    <p class="mt-lesson">Essayez les trois contrôles. Après le test, examinez une erreur de prédiction dans la matrice. Un saut de ligne peut-il perdre un de ses deux caractères ? Avant de lancer les huit contrôles, écrivez un champ qui révèle M2. Il ne double que le premier guillemet droit. Saisissez la valeur telle que vous voulez la lire, sans mise en forme CSV.</p>
+    <label class="mt-lesson" for="mt-quote-field">Votre champ fictif pour M2</label>
+    <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-quote-result">
+    <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
     <div class="mt-pred-grid" id="mt-pred-grid"></div>
     <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
   </div>
@@ -81,17 +86,21 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
         <span class="mt-panel-title">Choisissez vos contrôles (1 à 10)</span>
         <span class="mt-panel-sub">Le test de base reste actif</span>
       </div>
+      <p class="mt-lesson">Le client 7 passe deux commandes. Le fichier doit contenir <code>7,a</code> puis <code>7,b</code>. Le contrôle n° 7 vérifie les deux lignes et leur ordre. M7 ne garde que la seconde commande.</p>
       <div class="mt-assert-list" id="mt-assert-list"></div>
 
       <div class="mt-custom-wrap" id="mt-custom-wrap" hidden>
         <div class="mt-custom-head">
-          <label for="mt-custom-csv">#9 CSV rectangulaire personnalisé (exécuté 100% localement)</label>
+          <label for="mt-custom-csv">#9 Fichier CSV local · même nombre de colonnes par ligne</label>
           <label class="mt-file-label">
             Charger un .csv local
             <input type="file" accept=".csv,text/csv" class="mt-file-input" id="mt-custom-file">
           </label>
         </div>
-        <textarea class="mt-custom-area" id="mt-custom-csv" spellcheck="false" aria-label="Entrée CSV rectangulaire personnalisée"></textarea>
+        <p class="mt-lesson">Utilisez des données fictives. Le lien partage les contrôles et la ligne sélectionnée. Les rapports contiennent les résultats. Votre texte et le nom du fichier restent ici. Si vous modifiez ou chargez des données, le lien omet le contrôle n° 9 et le score peut changer. Chargez les lignes fictives pour partager un exemple reproductible.</p>
+        <button type="button" class="mt-preset-btn" id="mt-example">Charger les lignes fictives</button>
+        <textarea class="mt-custom-area" autocomplete="off" id="mt-custom-csv" spellcheck="false" aria-label="Entrée CSV rectangulaire personnalisée"></textarea>
+        <p class="mt-lesson" id="mt-custom-result" aria-live="polite"></p>
         <p class="mt-custom-err" id="mt-custom-err" hidden aria-live="polite"></p>
       </div>
     </div>
@@ -122,6 +131,7 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
   <div class="mt-inspector-card" id="mt-inspector" aria-live="polite"></div>
 
+  <p class="mt-lesson" id="mt-privacy" aria-live="polite"></p>
   <div class="li-toolbar" role="toolbar" aria-label="Partage d'expérience et export de preuves" style="margin-top: 1rem;">
     <div class="li-toolbar-group">
       <span class="li-toolbar-label">Partager &amp; Exporter</span>
@@ -171,7 +181,12 @@ Les deux sorties s'analysent exactement en la même matrice `[["id","value"], ["
 1. **Faux positifs sur des refactorisations valides :** Changer de bibliothèque, de règle de guillemets ou d'ordre de clés JSON casse l'intégration continue alors que le comportement est identique.
 2. **Angles morts corrélés :** Si le test ne fait que refléter la mise en forme d'un cas nominal choisi par l'auteur, il peut rejeter des variantes conformes tout en laissant passer une corruption silencieuse des données.
 
-**Règle pratique :** Testez toujours via un analyseur indépendant par rapport aux **invariants observables du contrat** (nombre de cellules, égalité exacte des chaînes, ordre, encodage), et validez vos assertions sur au moins deux implémentations conformes dès que la spécification autorise des degrés de liberté.
+Relisez le fichier avec un analyseur indépendant. Vérifiez le nombre de cellules, les chaînes exactes, l’encodage et l’ordre. Testez les deux façons valides de placer les guillemets.
+
+**Les espaces comptent-ils ?** Un programme lit `[1,2]` et `[1, 2]` comme la même liste. Accepteriez-vous le second fichier comme copie exacte d’un original signé ?
+
+??? tip "Vérifiez votre réponse"
+    Comparez les valeurs lues pour la liste. Si la signature couvre les octets d’origine, conservez chaque octet, espaces compris. Dans une cellule CSV, un espace peut changer la valeur. Essayez le contrôle n° 6.
 
 ---
 

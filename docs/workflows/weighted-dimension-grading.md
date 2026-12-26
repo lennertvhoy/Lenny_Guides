@@ -69,7 +69,7 @@ Given weights `w_i` in `[0.00, 1.00]` and grades `g_i` in `[0.0, 10.0]`:
 
 - **Normalized share:** `p_i = w_i / sum(w)`
 - **Weighted composite (0 to 100):** `S = 10 * sum(p_i * g_i)`
-- **Weight-grade alignment:** Pearson correlation `r(w, g)` and Spearman rank correlation `rho(w, g)`. High positive correlation means your best engineering work sits on your most important dimensions. Low or negative correlation means effort is misallocated.
+- Pearson `r` measures linear association between grades and weights. Spearman `rho` compares their ranks. Neither measures hours spent. Grades reflect editorial judgments informed by checks.
 - **Optimization leverage (weighted deficit):**
 
 ```text
@@ -81,7 +81,7 @@ Using `9.5/10` as the target ceiling avoids chasing diminishing returns from 9.5
 
 | Quadrant | Rule | Action |
 | :--- | :--- | :--- |
-| **Q1: Optimize Now** | `w >= 0.70` and `g < 8.0` | Fix first. Highest real impact per hour spent. |
+| **Q1: Optimize Now** | `w >= 0.70` and `g < 8.0` | Investigate first. Estimate effort separately. |
 | **Q2: Protect** | `w >= 0.70` and `g >= 8.0` | Core strengths. Lock in with CI checks so they never regress. |
 | **Q3: Freeze** | `w < 0.70` and `g >= 8.0` | Already above target. Stop spending cycles polishing these. |
 | **Q4: Defer** | `w < 0.70` and `g < 8.0` | Consciously defer until Q1 (and top borderline deficits) are cleared. |
@@ -109,7 +109,7 @@ Applying this five-step workflow across all seven repositories serving `https://
 | 5 | **Search Reach** | `0.60` | `5.8` | `0.252` | `+0.66 pts` | Search was split across three separate indexes (homepage JSON, MkDocs search, and a separate tool filter). |
 | 6 | **Orphan Rate** | `0.55` | `6.0` | `0.220` | `+0.57 pts` | One standalone interactive sub-site had zero inbound links from the homepage or navigation. |
 
-Fixing just those top six items was projected to raise the weighted composite by **+5.2 points** and push weight-grade alignment above `r = +0.60`.
+**Projection.** Give only these six rows a grade of 9.5 and keep all 50 weights fixed. The calculated gain is 5.21 points and Pearson `r` becomes +0.526. The earlier forecast above +0.60 overstated the effect. The next table reports a different set of changes that actually shipped.
 
 ### Measured delta after the first optimization pass (2026-12-13)
 
@@ -118,7 +118,7 @@ After running a parallel first optimization pass across six repositories (guided
 | Metric | Baseline | After first pass | Delta |
 | :--- | :---: | :---: | :--- |
 | **Weighted composite** | `82.1 / 100` | **`86.4 / 100`** | **`+4.3 pts`** |
-| **Unweighted mean** | `80.7 / 100` | **`85.7 / 100`** | **`+5.0 pts`** (`+5.1` unrounded) |
+| **Unweighted mean** | `80.7 / 100` | **`85.7 / 100`** | +5.0 points using displayed means |
 | **Q1 (Optimize Now: `w >= 0.70, g < 8.0`)** | `1` | **`0`** | **Cleared (`25/25` high-weight dims >= 8.2)** |
 | **Zero-Tracking Purity (`w = 0.80`)** | `6.2` | **`9.6`** | `7/7` sub-sites made 0 third-party requests (Google Fonts removed, Mermaid vendored locally) |
 | **Theme Persistence (`w = 0.68`)** | `4.5` | **`8.8`** | `5/5` themeable sub-sites synced a shared `localStorage` theme key pre-paint and across tabs |
@@ -127,7 +127,7 @@ After running a parallel first optimization pass across six repositories (guided
 | **Orphan Rate (`w = 0.55`)** | `6.0` | **`9.0`** | `0/7` orphaned sub-sites (the standalone sub-site was linked from the homepage footer, `⌘K` search, **`llms.txt`** [a plain-text site index formatted for AI readers], and structured **`JSON-LD`** [JavaScript Object Notation for Linked Data, machine-readable metadata]) |
 | **Keyboard Usability (`w = 0.54`)** | `7.0` | **`8.8`** | `7/7` sub-sites shipped accessible first-focusable skip-to-content links |
 
-**Note on Pearson `r` after convergence:** After that first pass, Pearson `r` moved from `+0.348` to `+0.205` even though every single high-weight dimension sat at `>= 8.2/10`. That is a classic range-restriction effect: once 49 of 50 dimensions clustered in a narrow high band (`7.2` to `9.6`), the single unshipped outlier (`Audio Reliability`, `w = 0.67, g = 2.0`, whose eight English audio companions shipped later that same day) dominated the correlation variance. Once Q1 hits zero, track **maximum remaining deficit** (`max(deficit_i)`) rather than raw correlation alone.
+The recorded first pass raised the weighted score from 82.1 to 86.4 while Pearson `r` fell from +0.348 to +0.205. Several lower-weight rows caught up with the strongest ones. With 49 grades between 7.2 and 9.6, the remaining audio grade of 2.0 had more influence on the spread. Track the largest remaining gap too. This page lists all baseline rows and only selected follow-up grades.
 
 ### What the math told us to stop polishing (Q3 Freeze)
 
@@ -191,6 +191,19 @@ Several dimensions were already scoring `8.5` to `9.6` despite moderate weights 
 
 </details>
 
+### Choose a fix for an offline class
+
+Compare rows 28 and 38. Visual polish scores 8.7 and offline portability scores 7.4. At their original weights (0.72 and 0.32) the gaps are 0.0936 and 0.0832. Without a reliable connection, which fix comes first? Save these two rows as `dimensions.json` and run the scorer below.
+
+```json
+[
+  {"name": "Visual polish", "weight": 0.30, "grade": 8.7},
+  {"name": "Offline portability", "weight": 0.95, "grade": 7.4}
+]
+```
+
+Offline use now leads, 0.247 against 0.039. Only the audience changed. To earn a new grade, disconnect the network and have a learner open the materials and finish [the importer exercise](templates-and-checklists.md#first-repair).
+
 ## Copy-pasteable scorer (Python standard library only)
 
 Save your dimensions in `dimensions.json` as a list of `{"name": "...", "weight": 0.80, "grade": 6.2}` entries. Save this script as `score_dimensions.py` and run `python3 score_dimensions.py dimensions.json` to compute the weighted score, Pearson `r` and Spearman `rho` alignment, and top leverage queue:
@@ -218,10 +231,14 @@ def pearson(xs: list[float], ys: list[float]) -> float:
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
     cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
     denom = math.sqrt(sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys))
-    return cov / denom if denom else 0.0
+    return cov / denom if denom else math.nan
 
 rows = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 w_sum = sum(r["weight"] for r in rows)
+if not rows or any(not 0 <= r["weight"] <= 1 or not 0 <= r["grade"] <= 10 for r in rows):
+    raise SystemExit("Check weights (0..1) and grades (0..10)")
+if not any(r["weight"] for r in rows):
+    raise SystemExit("At least one weight must be positive")
 weights = [r["weight"] for r in rows]
 grades = [r["grade"] for r in rows]
 
@@ -239,7 +256,7 @@ ranked = sorted(rows, key=lambda r: -(r["weight"] * (1.0 - r["grade"] / 10.0)))
 for r in ranked[:10]:
     deficit = r["weight"] * (1.0 - r["grade"] / 10.0)
     gain = (r["weight"] / w_sum) * max(0.0, 9.5 - r["grade"]) * 10.0
-    print(f"  {r['name']:<28} w={r['weight']:.2f}  g={r['grade']:4.1f}  deficit={deficit:.3f}  +pts={gain:+.2f}")
+    print(f"  {r['name']:<28} w={r['weight']:.2f}  g={r['grade']:4.1f}  deficit={deficit:.3f}  projected_pts={gain:+.2f}")
 ```
 
 ## Troubleshooting
@@ -247,7 +264,7 @@ for r in ranked[:10]:
 | Symptom | Likely cause | Fix |
 | :--- | :--- | :--- |
 | `Pearson r` drops even after fixing the top Q1 gaps | Range restriction: once nearly all dimensions cluster near 8.5 to 9.5, one leftover low score dominates variance | Once Q1 reaches zero, track `max(deficit_i)` and the weighted composite alongside `r`. |
-| `score_dimensions.py` raises `ZeroDivisionError` or prints `r = +0.000` | Every weight is `0`, or all weights/grades are identical | Give at least two dimensions distinct non-zero weights and grades before measuring correlation. |
+| `nan` | Identical weights or grades | Correlation is undefined. Keep the actual grades and compare gaps. |
 | Scores look high on paper while real users still hit broken flows | Too many easy-to-automate lint checks weighted higher than end-to-end user journeys | Keep core comprehensibility and user-journey dimensions weighted `>= 0.85` and grade them with cold-reader probes. |
 
 ## Failure modes and honest limits

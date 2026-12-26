@@ -6,7 +6,7 @@ lang: nl
 
 # Gaming-samenleven & Linux cgroup-isolatie
 
-Interactieve frametijden strak houden op een Linux-werkstation waarop ook containers, databanken, builds en lokale AI-diensten draaien, met behulp van `systemd` cgroup-plaatsing en `cgroup.freeze`-pauzering zonder Btrfs `io.max`-deadlocks of `systemd-oomd`-kills uit te lokken.
+Op dit Linux-systeem duurde een kleine schrijfactie op de voorgrond veel langer als we het schrijfverkeer op de achtergrond beperkten. De mediaan steeg van **110–136 ms** zonder limiet naar **5,9–10,2 seconden** met limiet. Ook zonder limiet liep de langste wachttijd op tot 17,7 seconden. Meet beide. Met een controlegroep (cgroup) beheert Linux meerdere processen samen.
 
 !!! note "Testomgeving"
     De metingen hieronder zijn verzameld op Arch Linux met een NVMe Btrfs-rootpartitie, een **dual-CCD** AMD Ryzen 7900X3D (twee Core Complex Dies op één CPU-pakket: CCD0 met 3D V-Cache op kernen `0-5,12-17`; CCD1 met frequentiekernen `6-11,18-23`), een AMD Radeon RX 7800 XT en Hyprland (een Wayland-vensterbeheerder met tegels). De mechanismen rond cgroups, `io.max` en `systemd-oomd` gelden voor elke moderne Linux-desktop met systemd.
@@ -15,7 +15,7 @@ Interactieve frametijden strak houden op een Linux-werkstation waarop ook contai
 
 Een Linux-werkstation dat achtergrondbuilds, containers en desktop-pollers draait, botst op vier concrete manieren met latentiegevoelige fullscreen-apps:
 
-1. **Btrfs-deadlocks door prioriteitsomkering via `io.max`:** Achtergrondunits afknijpen met `IOReadBandwidthMax` / `IOWriteBandwidthMax` (`io.max`) veroorzaakt secondenlange vastlopers over het hele systeem op Btrfs. Een afgeknepen schrijver houdt gedeelde Btrfs-transactie- en commitlocks plus gelockte pagina's vast, waardoor onbegrensde voorgrondprogramma's (ook games en `systemd-journald`) achter hem in de wachtrij belanden terwijl `iostat` aangeeft dat de NVMe-schijf grotendeels stilstaat.
+1. **Lange wachttijden op Btrfs.** Met `io.max` kan een vertraagde schrijftaak een vergrendeling vasthouden die een andere taak nodig heeft. Dat kan verklaren waarom je lang wacht terwijl de schijf weinig doet. De meting alleen bewijst geen impasse.
 2. **Onverwachte `systemd-oomd`-kills:** Op desktops met **zram** (gecomprimeerde swap in RAM) gaat de standaarddrempel `SwapUsedLimit=80%` van `systemd-oomd` tijdens lange sessies af en negeert `oom_score_adj` (de out-of-memory-prioriteitsscore van de kernel) en `ManagedOOMPreference` binnen gebruikerscgroups onder `app.slice`.
 3. **Onafgeremde shell-pollers binnen `session.slice`:** CPU-limieten zetten op `app.slice` en `background.slice` mist widgets die door je windowmanager binnen `session.slice/wayland-wm@*.service` zijn gestart. Eén zwaar balkscript dat grote lokale databanken scant kan midden in een match threads en NVMe-lezingen verzadigen.
 4. **Thread-migratie tussen CCD's op asymmetrische multi-CCD-CPU's:** Op asymmetrische X3D-chips waar maar één CCD 3D V-Cache draagt, drijven niet-vastgepinde gamethreads af naar de cacheloze CCD naast achtergrondbuilds.
@@ -44,19 +44,15 @@ Gemeten op een NVMe Btrfs-root terwijl identieke achtergrondschrijfoperaties van
 | Afgeknepen via `io.max` (`40M`) | 5.900–10.200 ms | 9.400–10.200 ms | 5–39% (geblokkeerd op Btrfs-locks) |
 | Onbegrensde achtergrond-I/O | 110–136 ms | 9,9–17,7 s (één keer per commit) | 93–99% |
 
-Zet nooit `IOReadBandwidthMax` of `IOWriteBandwidthMax` op Btrfs om voorgrondapps te "beschermen". Begrens in plaats daarvan CPU (`CPUQuota` + `AllowedCPUs`) en **bevries** zware achtergrondtaken (builds, testsuites, scrubs, lokale indexering) met `systemctl --user freeze` (`cgroup.freeze`) zolang een fullscreen-game draait, en dooi ze daarna weer netjes op.
+Herhaal dezelfde synchrone schrijfactie met dezelfde gegevens en achtergrondtaak. Wijzig telkens één instelling. Vergelijk de mediaan en de langste wachttijd met de meting in rust. Aan een lage schijfbelasting zie je niet of een taak op een vergrendeld bestand wacht.
 
 ### Structurele `systemd-oomd`-bescherming via `game.slice`
 
-`systemd-oomd` beëindigt alleen cgroups onder een slice die `ManagedOOMSwap=kill` of `ManagedOOMMemoryPressure=kill` draagt (op systemd-desktops is dat `app.slice`). Games starten in een nevenslice `game.slice` haalt ze volledig uit het kandidatenoverzicht van `oomd`, terwijl `SwapUsedLimit=95%` als echt vangnet tegen op hol geslagen processen op `app.slice` behouden blijft.
+Controleer met `oomctl` welke bovenliggende groepen bewaakt worden. Een groep naast `app.slice` valt buiten de bewaking van die ene groep. Een gemeenschappelijke bovenliggende groep kan beide bewaken. De grens van 95% hieronder was een lokale keuze.
 
 ### `session.slice` isoleren zonder de compositor af te knijpen
 
 Zet nooit een `CPUQuota` op `wayland-wm@*.service`. Pin in plaats daarvan kindscripts binnen de cgroup van de compositor (alles behalve de compositor en `Xwayland`) vast op achtergrondkernen zodat onderliggende processen automatisch achtergrondaffiniteit overnemen.
-
-### Asymmetrische X3D-CPU-pinning (hardwarespecifieke noot)
-
-Op dual-CCD X3D-CPU's (zoals de Ryzen 7900X3D in de testomgeving) bracht het zetten van de AMD 3D V-Cache-driver op `cache`-modus (`echo cache | sudo tee /sys/bus/platform/drivers/amd_x3d_vcache/AMDI0101:00/amd_x3d_mode`, controleer het exacte apparaatpad op jouw moederbord) en het vastpinnen van games op CCD0 (`0-5,12-17`) plus optioneel drie frequentiekernen (`7-9,19-21`) voor zwaar gethreade engines (via `AllowedCPUs=` in een slice-drop-in of `taskset -c 0-5,12-17,7-9,19-21`) de wachtrijvertraging op een gamebelasting van 40 threads omlaag van ~10% naar ~1–2%, terwijl `system.slice`, `app.slice` en `background.slice` op de overige kernen (`6,10,11,18,22,23`) bleven.
 
 ## Configuratie en commando's
 
@@ -97,7 +93,7 @@ Zet `MemoryLow=8G` op de bovenliggende units zodat geheugenbescherming van de ke
 Plak deze regel vervolgens in **Steam -> Game Properties -> General -> Launch Options** (waar Steam `%command%` vervangt door het uitvoerbare spelbestand; plak `%command%` niet rechtstreeks in bash):
 
 ```text
-systemd-run --user --scope --slice=game.slice -p KillMode=none %command%
+systemd-run --user --scope --slice=game.slice %command%
 ```
 
 Om achtergrond-userslices weg te pinnen van je voorgrondkernen, voeg je `AllowedCPUs=<achtergrondkernen>` toe onder `[Slice]` in `~/.config/systemd/user/background.slice.d/50-cpus.conf` (en eventueel hetzelfde voor `app.slice`).
@@ -114,7 +110,7 @@ Toont `/proc/pressure/io` (Linux PSI, Pressure Stall Information) `full avg10 > 
 
 ### 3. Bevries zware achtergrondtaken zodra een game draait (`cgroup.freeze`)
 
-Wikkel builds, testsuites en scrubs in een kleine `systemd-run`-helper die de tijdelijke unit bevriest zolang je doel-voorgrondproces draait en ze daarna automatisch ontdooit:
+Pauzeer alleen een onafhankelijke taak die veilig kan wachten terwijl ze middelen bezet houdt. Kies een unieke naam zoals `demo-build.service` en een korte procesnaam. Valt de bewaking weg, voer dan `systemctl --user thaw demo-build.service` uit met je eigen servicenaam. Controleer met `systemctl --user show demo-build.service -p FreezerState` of je `running` ziet.
 
 ```bash
 #!/usr/bin/env bash
@@ -128,13 +124,32 @@ systemd-run --user --quiet --collect --unit="$unit" \
   --working-directory="$PWD" "$@" || exit 1
 
 frozen=0
-while systemctl --user is-active -q "$unit"; do
-  if pgrep -x "$fg_proc" >/dev/null; then
-    [ "$frozen" -eq 0 ] && systemctl --user freeze "$unit" && frozen=1
-  elif [ "$frozen" -eq 1 ]; then
-    systemctl --user thaw "$unit" && frozen=0
+cleanup() {
+  if (( frozen )); then
+    systemctl --user thaw "$unit" || {
+      echo "Check manually: systemctl --user thaw $unit" >&2
+      exit 1
+    }
   fi
-  sleep 2
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+while systemctl --user is-active -q "$unit"; do
+  if pgrep -x -- "$fg_proc" >/dev/null; then
+    if (( ! frozen )); then
+      frozen=1
+      systemctl --user freeze "$unit" || exit 1
+    fi
+  else
+    [[ $? == 1 ]] || exit 1
+    if (( frozen )); then
+      systemctl --user thaw "$unit" || exit 1
+      frozen=0
+    fi
+  fi
+  sleep 2 || exit 1
 done
 ```
 
@@ -149,10 +164,14 @@ journalctl _TRANSPORT=kernel --since "7 days ago" | grep -E 'ring .* timeout|GPU
 
 ## Faalwijzen en eerlijke grenzen
 
-- **Onafgeremde Btrfs-commits kunnen alsnog één piek geven:** `io.max` weghalen stopt secondenlange lock-deadlocks, maar zware snapshots of het uitpakken van containers geeft nog steeds een korte commitpauze tenzij het bevroren wordt met `cgroup.freeze`.
-- **Kernel-OOM versus `systemd-oomd`:** `game.slice` beschermt tegen `systemd-oomd`, niet tegen de kernel-OOM-killer. Combineer het met `oom_score_adj = -300` op de procesboom van het spel als je tegelijk zware geheugentaken draait.
+- Zonder limiet duurde de langste onderbreking nog altijd 17,7 seconden.
+- De kernel kan nog steeds processen stoppen als het geheugen volloopt.
 - **Zram-paginering bij luie heaps in JVM's/apps:** Luie heaps (`-Xms512m -Xmx8196m`) wijken uit naar zram en veroorzaken major page faults zodra ze worden aangeraakt; controleer `/proc/<pid>/stat` veld 12 (`majflt`, zware paginafouten waarvoor swap of schijf nodig is) en zet `-Xms` gelijk aan `-Xmx` waar het RAM dat toelaat.
 - **Vastlopers door focus stelen onder Hyprland:** De standaard `misc.focus_on_activate = true` kan achtergrondvensters laten vechten met fullscreen Proton-games om focus; zet `focus_on_activate = false` in je Hyprland-configuratie.
+
+### Asymmetrische X3D-CPU-pinning (hardwarespecifieke noot)
+
+Op dual-CCD X3D-CPU's (zoals de Ryzen 7900X3D in de testomgeving) bracht het zetten van de AMD 3D V-Cache-driver op `cache`-modus (`echo cache | sudo tee /sys/bus/platform/drivers/amd_x3d_vcache/AMDI0101:00/amd_x3d_mode`, controleer het exacte apparaatpad op jouw moederbord) en het vastpinnen van games op CCD0 (`0-5,12-17`) plus optioneel drie frequentiekernen (`7-9,19-21`) voor zwaar gethreade engines (via `AllowedCPUs=` in een slice-drop-in of `taskset -c 0-5,12-17,7-9,19-21`) de wachtrijvertraging op een gamebelasting van 40 threads omlaag van ~10% naar ~1–2%, terwijl `system.slice`, `app.slice` en `background.slice` op de overige kernen (`6,10,11,18,22,23`) bleven.
 
 ## Verder lezen
 

@@ -13,31 +13,29 @@ When a test suite mirrors the author's assumptions, a release scan checks the wr
 !!! info "Read and experiment in your browser"
     You can compare the study results and [try the testing lab](../interactive/mutation-testing-lab.md) without installing anything. Only the optional command examples use Git, Bash, `diff` and Python 3 on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
+**Two separate checks in the recording.** Compare commit identifiers to catch a missing commit. An untracked helper appears in neither list of tracked files, so both lists can match. Run the tests in a fresh clone to expose the missing import.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/correlated-verifier.mp3"
   data-key="lg-correlated-verifier"
-  data-title="Why Green Tests Still Ship Bugs"
-  data-duration="277.9"
-  data-chapters='[{"title":"Testing the Local Tree Instead of What Ships","start":0.0,"end":97.58},{"title":"Shared Mocks and Happy-Path Blind Spots","start":97.58,"end":190.86},{"title":"Narrative Anchoring and Zero-History Verification","start":190.86,"end":277.9}]'>
-  <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/correlated-verifier.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
+  data-title="What two passing checks can miss"
+  data-duration="127.124"
+  data-chapters='[{"title":"Two different missing files","start":0.0,"end":63.808},{"title":"Ask a different reader","start":63.808,"end":101.31},{"title":"Give the reviewer a question","start":101.31,"end":127.124}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/correlated-verifier.mp3">Download MP3</a>. Enable JavaScript for chapter controls.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Read full audio transcript</summary>
-  <h4>Testing the Local Tree Instead of What Ships</h4>
-  <p>If your unit tests pass and your secret scanner reports zero findings, is your public release safe to publish? Not if both checks inspected your local working directory instead of what users actually clone.</p>
-  <p>Two green checks do not double your confidence when both share the same blind spot. During a real public-release pass, unit tests passed and a working-tree secret scan returned zero findings. An independent audit looked outside the working tree and caught three gaps immediately. First, older commits in Git history still carried private email addresses and internal author metadata. Second, local commits sat ahead of the remote branch, so a fresh clone lacked the audited files. Third, an untracked scratch file sat in the directory, invisible to Git diff yet silently imported by local tests.</p>
-  <p>The guardrail is plain: build a tab-separated manifest of every tracked file path and its SHA-256 hash, clone the remote branch into an empty temporary directory, recompute the manifest there, diff both files, and inspect commit authors across the full history. Withhold one commit and drop an untracked helper file, and local tests stay green while the fresh-clone check fails immediately.</p>
-  <p>Takeaway: never certify a release from your working tree. Verify the commit history and file hashes inside a fresh remote clone.</p>
-  <h4>Shared Mocks and Happy-Path Blind Spots</h4>
-  <p>Why do unit tests written right beside new code miss obvious format bugs when real consumers read the output? Because the code and the tests inherited the same mental shortcut.</p>
-  <p>Consider a CSV exporter whose contract requires UTF-8, comma delimiters, carriage-return line-feed endings, preserved leading zeros like zero zero seven, and preserved spaces. When one author or agent writes both the exporter and mock-backed tests in one sitting, both tend to test clean strings like one and alpha, or check that a mocked write call fired twice. Inject one bug: skip quoting a field whose only special character is a comma. Mocked tests stay one hundred percent green, while a real RFC-4180 parser splits that field into three columns instead of two and shifts every later column right.</p>
-  <p>Break that correlation by storing adversarial test cases in an independently authored tab-separated file so the fixture format cannot share CSV quoting bugs. Run the real exporter with no mocks, parse raw bytes through an independent strict parser, and verify that both a minimal-quoting and an always-quoted valid reference exporter pass the exact same suite.</p>
-  <p>Takeaway: test real output through an independent parser against adversarial inputs, and ensure your tests accept valid alternate implementations.</p>
-  <h4>Narrative Anchoring and Zero-History Verification</h4>
-  <p>Why can a careful reviewer inspect every line an author highlighted and still approve a regression? Because reading the fixer&#x27;s summary anchors your eyes to the fixer&#x27;s story.</p>
-  <p>In overnight audits of one hundred forty-two claims across twelve sessions, same-session builders cited stale stdout to report a dead background process as still running. Likewise, if a refactor accidentally calls strip and trims significant spaces, a reviewer reading the author&#x27;s explanation in the same thread checks the highlighted lines, sees green tests, and approves it.</p>
-  <p>Enforce information isolation with two plain files. The builder writes a short claim file holding only falsifiable assertions, artifact paths, and commands to run, with zero storytelling. A fresh verifier with zero conversation history receives only that claim file plus the raw diff and source files, runs commands itself, probes at least one boundary case, and writes a challenge report with confirmed, wrong, or not proven verdicts plus unchecked gaps.</p>
-  <p>Takeaway: skip this for a private typo fix, but before public releases, format boundaries, or after two failed debugging attempts, strip out the builder&#x27;s story and verify raw artifacts blind.</p>
+  <summary>Read the full transcript</summary>
+  <h4>Two different missing files</h4>
+  <p>The tests pass on your computer. A scan of the same folder also passes. What happens when someone installs the version they can actually download?</p>
+  <p>Try two separate experiments in a practice project. First, change a tracked file and save the change in a local Git commit. Leave that commit off the shared branch. Get a fresh copy from the shared branch. Compare the commit identifiers and the fingerprints calculated from each tracked file. The identifiers differ, and the changed file has a different fingerprint.</p>
+  <p>Now start with matching commits. A test imports a helper that exists only on your computer. Git has never tracked that file. Both lists omit it, so every fingerprint can match.</p>
+  <p>Install the declared dependencies in a clean environment and run the tests again in the fresh copy. The import fails. That test exposes the missing helper. If you also need to check what earlier commits contain, inspect the history separately.</p>
+  <h4>Ask a different reader</h4>
+  <p>Imagine an exporter for comma-separated values. A test replaces the file writer with a stand-in and counts two calls. The exporter forgets to put quotes around a name containing a comma. The writer still gets two calls.</p>
+  <p>Read the real file with a separate program. Did that name turn into two fields? Check a code like zero zero seven too. Did both leading zeros survive? Try two correct exporters, one quoting every field and one quoting only when needed. A useful test accepts both and catches the split name.</p>
+  <h4>Give the reviewer a question</h4>
+  <p>Suppose a change removes a space at the end of a field. Tell a reviewer exactly which input to use and what the file must preserve. Let them run the export and inspect the result before they hear your explanation.</p>
+  <p>Ask which cases they checked and what remains uncertain. Two people reading the same reassuring summary can overlook exactly the same space.</p>
 </details>
 
 I ran **316 trials** in [StatePort](https://lennertvhoy.github.io/StatePort-Site/), a local app that lets an agent work on files. I kept some tests outside the agent’s workspace. In **36 of 138 valid cloud runs**, every visible test passed but a hidden check failed.
@@ -53,7 +51,7 @@ The split matters. It happened in 31 of 34 runs on study tasks and 5 of 104 on s
 
 | Correlation trap | What stays blind | Plain-file guardrail | Fault-injection retest |
 |---|---|---|---|
-| [1. Local tree mistaken for delivered artifact](#delivery) | Unpushed commits, commit metadata, untracked temp files | `release-manifest.tsv` (**TSV**, tab-separated values, listing paths + **SHA-256**, Secure Hash Algorithm 256-bit, hashes) vs. fresh remote checkout | Withhold a commit and plant an untracked dependency |
+| [1. Local tree mistaken for delivered artifact](#delivery) | Unpushed commits, commit metadata, untracked temp files | `release-manifest.tsv` (**TSV**, tab-separated values, listing paths + **SHA-256**, Secure Hash Algorithm 256-bit, hashes) vs. fresh remote checkout | Compare commits, then test imports in a clean clone |
 | [2. Mocks mirror implementation assumptions](#mocks) | Real serialization/quoting edge cases shared by code and mock | `consumer-cases.tsv` (independently authored inputs + expected outputs) | Inject a comma-quoting defect into the real CSV exporter |
 | [3. Same-session reviewer inherits fixer's narrative](#anchoring) | Unmentioned regressions outside the author's framing | `claim.md` + raw artifact handed to a zero-history verifier writing `challenge.md` | Plant an undisclosed regression alongside an unrelated fix |
 
@@ -130,7 +128,7 @@ PYTHON
 )
 ```
 
-**Fault injection** (<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span>). Keep a local commit that changes a tracked file off the remote. The commit IDs and manifests differ even if the tests pass. Now try a separate case with matching commits. A tracked test imports `helper_local.py`, which exists only as an untracked local file. Both manifests omit it. Local tests pass, but running `pytest` inside the clone raises `ModuleNotFoundError`.
+**Fault injection** (<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span>). Keep a local commit that changes a tracked file off the remote. The commit IDs and manifests differ even if the tests pass. Now try a separate case with matching commits. A tracked test imports `helper_local.py`, which exists only as an untracked local file. Both manifests omit it. Local tests pass, but running `pytest` inside the clone raises `ModuleNotFoundError`. Start Python inside the clone. Running `python -m pytest path/to/clone` from the original directory can still make its helper importable.
 
 *What it still cannot prove:* Downstream **CDN** (Content Delivery Network) or registry caches, or OS library differences on consumer machines.
 
@@ -148,6 +146,8 @@ Inject a single quoting bug (skip quoting fields whose only special character is
 
 - Mock tests checking `"write() called twice"` or happy-path rows stay **100% green**.
 - A real RFC-4180 consumer reading `id="1", value="a,b"` parses **three columns** (`["1", "a", "b"]`) instead of two and shifts every later field right.
+
+**Read the cells.** Both `1,"a,b"` and `"1","a,b"` give the two strings `1` and `a,b`. The broken row `1,a,b` gives three. A byte comparison against the first spelling would reject the second valid exporter.
 
 ### Plain-File Guardrail: Independent `consumer-cases.tsv` + Strict Parser
 
@@ -176,9 +176,11 @@ whitespace_keep	8	 x 	8	 x
 
 *What it still cannot prove:* Unmodeled quirks in third-party spreadsheet apps (such as Excel formula injection or date reformatting) or streaming memory limits on multi-gigabyte exports.
 
+**Try a JSON export.** Expect an array of two records, A then B. Should `{"id":"A","n":1}` pass if its keys are reversed? Yes. Parse the array and compare the records and their values in order. Object key order can vary. Dropping B changes the array and must fail.
+
 ### Test the Test Runner First { #test-runner-check }
 
-A green `0 failed` report is worthless if the runner never discovered or executed your test files. A classic silent mismatch happens when a repository switches to `pytest`-style plain functions (`def test_quoting(): assert ...`) while a Continuous Integration (CI) script or agent still invokes `python3 -m unittest discover`. Because `unittest` only executes methods inside `unittest.TestCase` subclasses, it exits `0` with `Ran 0 tests` and reports a clean pass.
+A build may still run old tests while skipping new ones. For example, `python3 -m unittest discover` can run existing `unittest.TestCase` methods and miss a standalone pytest function such as `def test_quoting(): ...`. A positive count alone does not establish that the new function ran.
 
 Before trusting a new or refactored suite, plant one deliberately failing assertion (`assert False, "runner-check"`), run the exact test command from your build script, confirm it fails loudly with a non-zero exit code, and then revert the planted line.
 

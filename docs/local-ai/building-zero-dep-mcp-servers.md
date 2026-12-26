@@ -38,21 +38,30 @@ Five engineering boundaries keep `krita-mcp` predictable:
 
 ### Minimal stdlib JSON-RPC 2.0 `stdio` skeleton
 
-Any local zero-dependency MCP server can start with ~25 lines of Python standard library reading newline-delimited JSON-RPC 2.0 messages from `stdin` and writing responses to `stdout`:
+Save this Python 3 example as `ping_server.py`. It demonstrates dispatch for well-formed JSON requests over standard input and output. It needs no drawing application.
 
 ```python
 #!/usr/bin/env python3
 import json, sys
 
-TOOLS = [{"name": "ping", "description": "Verify bridge health", "inputSchema": {"type": "object", "properties": {}}}]
+TOOLS = [{"name": "ping", "description": "Verify bridge health", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}}]
 
 def handle(req):
     method, req_id = req.get("method"), req.get("id")
+    if "id" not in req:
+        return None  # notification
     if method == "initialize":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "stdlib-mcp", "version": "0.1"}}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
     if method == "tools/call":
+        params = req.get("params")
+        if not isinstance(params, dict) or params.get("name") != "ping":
+            return {"jsonrpc": "2.0", "id": req_id,
+                    "error": {"code": -32602, "message": "Unknown tool"}}
+        if params.get("arguments", {}) != {}:
+            return {"jsonrpc": "2.0", "id": req_id,
+                    "error": {"code": -32602, "message": "ping takes no arguments"}}
         return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": "pong"}]}}
     return None if req_id is None else {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": "Method not found"}}
 
@@ -65,17 +74,28 @@ for line in sys.stdin:
         sys.stdout.flush()
 ```
 
+```bash
+python3 ping_server.py <<'JSON'
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ping","arguments":{}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"absent","arguments":{}}}
+JSON
+```
+
+Only request 1 returns `pong`. Request 2 keeps its ID and reports `-32602` for invalid parameters. Both use the same method. In the full drawing bridge, `handle_call` in `krita_mcp.py` looks up the tool and runs its configured checks before calling the socket. An unknown name returns a tool result with `isError`. The plugin also uses `rules.py` to check operations inside Krita.
+
 ### Installing and checking `krita-mcp`
 
 Verify the socket bridge with zero third-party Python dependencies:
 
 ```bash
+# Close Krita before installing.
 git clone https://github.com/lennertvhoy/krita-mcp.git
 cd krita-mcp
 
 ./install.sh --dry-run
 ./install.sh
-krita-mcp --check
+# Restart Krita and enable agent_bridge before checking.
+./krita-mcp --check
 ```
 
 Minimal MCP client registration (`mcpServers` JSON):
@@ -96,14 +116,16 @@ Non-interactive MCP hosts (IDE sidecars, GUI desktop launchers, or systemd servi
 
 <!-- check-procedure -->
 - **Check:** Compare your interactive shell environment against a clean non-interactive launcher (`env -i HOME="$HOME" PATH="/usr/bin:/bin" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" /path/to/krita-mcp/krita-mcp --check`).
-- **Expected:** The launcher prints `ok` using absolute executable paths and resolves `$XDG_RUNTIME_DIR/krita-mcp.sock` without relying on shell aliases, virtualenv activation, or custom `PATH` additions.
+- **Expected:** Both commands exit successfully and print the Krita version, socket and status.
 - **If different:** Replace bare command names (`python3`, `uvx`, `node`) in `mcpServers` JSON with absolute binary paths, pass explicit `env` keys (`XDG_RUNTIME_DIR`, `KRITA_MCP_SOCKET`) in client registration, and confirm `chmod 0600` ownership on the socket path.
 
 ### Concrete JSON-RPC 2.0 Wire Exchange & SHA-1 Undo Guard
 
+The messages below illustrate the conflict. The response fields and values are fictional.
+
 ```json
 // 1. Client -> krita_mcp.py (stdio)
-{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"krita_draw_shapes","arguments":{"layer":"Ink","shapes":[{"type":"rect","x":120,"y":80,"w":240,"h":120,"stroke":"#d9a441"}]}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"krita_draw_shapes","arguments":{"layer":"Ink","shapes":[{"type":"rect","x":120,"y":80,"width":240,"height":120,"stroke":"#d9a441"}]}}}
 
 // 2. krita_mcp.py -> Client (returns region SHA-1 snapshot ID)
 {"jsonrpc":"2.0","id":14,"result":{"content":[{"type":"text","text":"{\"ok\":true,\"undo_id\":\"u-0014\",\"region_sha1\":\"9f2c8e1a4b7d...\",\"bytes_saved\":115200}"}]}}

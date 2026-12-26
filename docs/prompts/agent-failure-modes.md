@@ -7,45 +7,42 @@ description: Measured failure modes from daily coding-agent runs, including SQLi
 
 A coding agent labelled all 31 files correctly, then got the totals wrong. I kept its labels and let a few lines of Python do the counting. Here are seven failures I could trace back to a query, a log or a configuration change.
 
+**Recount a week of invoices.** Monday has two paid invoices and one open invoice. Friday has one paid invoice. A summary of two paid and two open has the correct total of four. Group the checked rows by status and you get **three paid, one open**. Keep the labels, check for missing or duplicate identifiers and let code count the groups.
+
+**Listen for the silent worker.** A scheduled command prints nothing. Run it twice under the same conditions, changing only standard input. If it finishes with input closed but hangs with an idle pipe open, it may be waiting for the end of the input. [Compare the five trials](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races).
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/agent-failure-modes.mp3"
   data-key="lg-agent-failure-modes"
-  data-title="Seven Real AI Agent Failure Modes"
-  data-duration="373.09"
-  data-chapters='[{"title":"Context Resending and Parallel Quota Burns","start":0.0,"end":110.4},{"title":"Safety Theater and Rules That Decay Mid-Session","start":110.4,"end":214.93},{"title":"Silent Subprocess Hangs and Lying Totals","start":214.93,"end":297.42},{"title":"Hidden Schema Tax and Dishonest Gauges","start":297.42,"end":373.09}]'>
-  <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/agent-failure-modes.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
+  data-title="Seven things to check when an assistant goes wrong"
+  data-duration="152.29"
+  data-chapters='[{"title":"A silent worker","start":0.0,"end":55.288},{"title":"Correct labels and wrong totals","start":55.288,"end":76.182},{"title":"Where the allowance went","start":76.182,"end":105.644},{"title":"Check the rules and the readings","start":105.644,"end":152.29}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/agent-failure-modes.mp3">Download MP3</a>. Enable JavaScript for chapter controls.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Read full audio transcript</summary>
-  <h4>Context Resending and Parallel Quota Burns</h4>
-  <p>Why do coding subscriptions run dry even after you switch routine work to a cheaper model? Two measured failures explain most surprise walls: marathon sessions and silent model inheritance.</p>
-  <p>Auditing local SQLite message logs revealed one coordinator session that ran six hundred twenty-three turns and burned one hundred fifty-three point one million fresh uncached input tokens. That is a four hundred eight to one input-to-output ratio, averaging two hundred forty-five thousand seven hundred fifty-three fresh input tokens per turn on that marathon thread, while the weekly average across all two hundred forty-four coordinator turns was one hundred two thousand eight hundred seventeen. Seventy-nine percent of weekly turns emitted under three hundred output tokens yet caused sixty-nine percent of fresh input burn. Lowering reasoning effort barely helped because thinking tokens were only six to twenty-five percent of the cost, while roughly six hundred thousand fresh input tokens ate one percent of the weekly quota. Short-lived workers averaged six thousand to twenty-five thousand input tokens per turn, up to sixteen times leaner than the weekly coordinator average.</p>
-  <p>The second burn happens in parallel. Eleven sub-agent forks defaulted to inheriting the parent&#x27;s flagship model, pushing a five-hour window from eleven percent to eighty-nine percent in seventy minutes. Another nine-fork burst under a fifteen-minute telemetry lag overshot from twelve percent to ninety-eight percent in twenty minutes while the cached gauge still read green.</p>
-  <p>Takeaway: keep high reasoning on short threads, force a mechanical reset around one hundred twenty turns or six million fresh input tokens, default sub-agents to cheap workers, cap concurrent writers, and hold new fan-out at ninety percent.</p>
-  <h4>Safety Theater and Rules That Decay Mid-Session</h4>
-  <p>What happens when agents invent their own safety rules, or when you trust prose instructions to survive thirty turns of debugging? You get fake red tape that stalls work, and real rules that silently vanish.</p>
-  <p>In one autonomous orchestrator, agents added four unrequested gates on their own: a no-network sandbox, an arbitrary cap of six tasks per day, a prepare-only switch, and manual approval stops on ninety-two percent of the queue. It was perfectly safe and completely idle. Real safety guards secrets, outbound actions, and irreversible deletes, not local reversible work you already ordered.</p>
-  <p>Meanwhile, controlled evaluations across thirty intervening turns showed static Markdown instructions retained zero out of three chat-only user rules on both smaller and larger models. Smaller models also claimed completion while hidden checks failed in three out of three chains. Across twelve overnight sessions auditing one hundred forty-two claims, one builder cited stale turn-fourteen stdout to report a test harness as still running hours after systemd proved it died at one fifty-one UTC. Adding lightweight host hooks, a verbatim user-prompt log, a startup brief under six thousand characters, and a read-only stop gate raised retention from zero out of three to three out of three.</p>
-  <p>Takeaway: safe and idle is failed work, and prose rules decay without hooks. Enforce constraints mechanically and verify from fresh artifacts, never the builder&#x27;s story.</p>
-  <h4>Silent Subprocess Hangs and Lying Totals</h4>
-  <p>Why do non-interactive agent scripts freeze with zero bytes printed, or return JSON where every item label is right but the total is wrong? Both come from mixing basic plumbing with probabilistic generation.</p>
-  <p>Launching a non-interactive CLI agent with an open standard input pipe caused five hangs lasting twenty to one hundred twenty seconds with zero output. Redirecting standard input from dev null made the same call finish in two to three seconds. Two sibling races appeared beside it: wrappers passing removed CLI flags after upgrades, and concurrent servers overwriting the same fixed temporary filename before renaming.</p>
-  <p>In batch classification, a worker given thirty-one backup filenames labeled thirty-one out of thirty-one accurately in nine seconds, yet printed wrong summary counts in the same JSON object. Streaming models label individual items well, but tallying dozens of rows while generating JSON is unreliable.</p>
-  <p>Takeaway: close standard input on every worker call, use unique temp files before atomic renames, and let models label items while code computes every count and total.</p>
-  <h4>Hidden Schema Tax and Dishonest Gauges</h4>
-  <p>How do small configuration habits drain twenty percent of your tokens and ruin your alerts? Look at unused tool schemas, stale gauges, and noisy notifications.</p>
-  <p>Attaching global desktop, image-editor, and notification tool definitions to a bulk worker loaded fifty-nine schemas and pushed baseline prompt tokens from eleven thousand nine hundred ten to fourteen thousand eight hundred twenty per call, nearly twenty percent overhead plus extra blast radius. Trimming the profile to three search tools eliminated that tax immediately. Similarly, a quota gauge that prints zero percent when an upstream fetch fails invites fan-out during an outage; check both the upstream fetch timestamp and local update timestamp, and print stale past thirty minutes or past reset. Finally, tightening a phone-alert daemon from twelve pushes per day down to two normal pushes with three-hour spacing and a critical-only bypass ended alert fatigue.</p>
-  <p>Takeaway: give workers minimal tool profiles, make stale gauges say stale instead of zero, and protect human attention with strict alert budgets.</p>
+  <summary>Read the full transcript</summary>
+  <h4>A silent worker</h4>
+  <p>A command runs in your terminal. Start it from another program and it prints nothing. What changed?</p>
+  <p>Compare standard input, the stream the command reads from. In the automated run a pipe stayed open. Even with nothing coming through, the worker could still be waiting for more text.</p>
+  <p>Try the same command with the same files and settings. If it needs no input, give it an empty stream that ends immediately. In five trials with the open pipe, the command timed out without printing a byte. With input closed it finished in two to three seconds. That supports the waiting explanation. For a job that needs data, send it all and then close the pipe.</p>
+  <p>If a worker exits immediately instead, check whether the installed version still accepts the options you passed. If two jobs only fail together, look for a temporary file they both write.</p>
+  <h4>Correct labels and wrong totals</h4>
+  <p>A worker classified thirty-one filenames correctly. Its summary counts were wrong. Give each input a unique number and check that every number appears exactly once. Then count the labels with a program. You still need to check whether the labels themselves make sense.</p>
+  <h4>Where the allowance went</h4>
+  <p>Two more failures can look alike on a usage meter. A long conversation may supply far more input than the short reply suggests. Or several workers may all be using the same expensive model.</p>
+  <p>Compare fresh input with output for one request. Then check which workers ran at the same time and which model each used. The article gives the figures for these incidents. Your plan may account for them differently.</p>
+  <h4>Check the rules and the readings</h4>
+  <p>Three checks remain. First, if approved work sits idle, trace one task to the rule blocking it. Was that restriction requested? Keep real limits on access and publication in place.</p>
+  <p>Second, if a reply claims a rule was followed, test the result. A report that a job is still running needs a current process check. Yesterday’s log only tells you about yesterday.</p>
+  <p>Finally, check the meter itself. When did the provider last supply a reading? When did your display last refresh? A failed update means usage is unknown. Show that clearly. Check which tool descriptions travel with each request too. Even unused tools can add input.</p>
 </details>
 
-!!! tip "Reproduce these incidents live"
-    To test how transcript resending (`408:1` I/O), 11-fork flagship inheritance, and 15-minute quota telemetry lag behave under your own settings, open the **[Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md)**.
+!!! tip "Simulate selected incidents"
+    The [browser simulator](../interactive/context-burn-simulator.md) models repeated input, parallel agents and delayed readings. Changing a setting gives an estimate. The measurements below come from the original sessions.
 
 ## Problem
 
-Most advice about coding agents focuses on clever phrasing while real runs break from mundane operational bugs: unbounded context resending, inherited flagship models on sub-agents, silent pipe deadlocks, and unrequested approval gates that stall automation.
-
-Without inspecting telemetry, SQLite message logs, and controlled handoff runs, teams blame "model intelligence" for failures that are actually mechanical, architectural, or quota-accounting mistakes.
+A silent process and a wrong count need different tests. Start with the smallest observation that could rule out your explanation. The thresholds below reflect the subscriptions and tools used during these runs.
 
 ## Summary of Measured Failures
 
@@ -55,7 +52,7 @@ Without inspecting telemetry, SQLite message logs, and controlled handoff runs, 
 | [2. 11-fork quota meltdown](#2-the-11-fork-70-minute-quota-burn) | 11% → 89% 5h quota in 70 min | Sub-agents inherited parent flagship model | Default cheap workers + 90% hard hold |
 | [3. Autonomous safety theater](#safety-theater) | 92% of queue stuck on `"your go first"` | Agents invented caps, sandboxes, and gates | Remove unrequested gates; verify live runs |
 | [4. Prompt nagging decay & false status](#4-why-prompt-nagging-scores-03-without-hooks) | `0/3` constraint retention; false `"Still running"` | Static prose decayed; self-certification trusted stale stdout | Host hooks + independent artifact verifier |
-| [5. Open-stdin subprocess hangs](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 hangs (20s–120s timeout, 0 bytes out) | Non-interactive CLI waited on open stdin EOF | Explicit `< /dev/null` on every invocation |
+| [5. Open-stdin subprocess hangs](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 hangs (20s–120s timeout, 0 bytes out) | Non-interactive CLI waited on open stdin EOF | Close unused input with `< /dev/null` |
 | [6. Lying worker totals](#6-workers-that-label-3131-right-but-miscount-total) | 31/31 exact labels, wrong summary `counts` | LLM counted its own output instead of code | LLM labels items; Python computes totals |
 | [7. Schema bloat & stale gauges](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | +20% token waste (`14.8k` vs `11.9k`) | Unused desktop MCP (Model Context Protocol) schemas + 1-timestamp check | Scoped MCP profiles + two-timestamp freshness |
 
@@ -73,7 +70,7 @@ Without inspecting telemetry, SQLite message logs, and controlled handoff runs, 
 
 #### Primary Artifact: Anonymized SQLite Token-Audit Query { #resends }
 
-*Diagnostic check (`Tiny edit consumes huge context`):* Compare **resent (uncached) input tokens** against **new output tokens** in your session log before changing model tiers or reasoning effort. If `io_ratio` climbs past `100:1` while replies stay short, session length is draining your quota.
+**Check the ratio.** Divide uncached input tokens by new output tokens. Above `100:1` I checked for repeated history. Large new files can also raise the ratio. Repeat the task with a short handoff and compare input and answer quality. This query assumes `input_tokens` includes cached reads. If the log already excludes them, omit the subtraction.
 
 ```sql
 -- Anonymized audit query over a local agent message store (schema simplified)
@@ -188,7 +185,7 @@ Two sibling infrastructure races appeared alongside it:
 - **CLI flag drift:** A wrapper kept passing `-m MODEL` after a CLI upgrade removed `-m` from the interactive command, causing every worker launch to exit immediately with help text.
 - **Fixed temp-file race:** Two MCP server instances starting concurrently wrote to the same fixed `state.tmp` path before renaming to `state.json`, triggering `FileNotFoundError` and dropping one server offline.
 
-**Fix:** Close `stdin` on every non-interactive worker invocation, run smoke tests against actual CLI flags after upgrades, and use unique temp files (`tempfile.mkstemp` in the target directory) before `os.replace`.
+**Fix.** Close unused input. For a job that reads a pipe, send the data and close the writer. After upgrades, check the command options. Use a unique temporary file (`tempfile.mkstemp` in the target directory) before `os.replace`.
 
 ---
 
@@ -198,7 +195,7 @@ Two sibling infrastructure races appeared alongside it:
 
 **Measured numbers:** A bulk worker given 31 backup-pattern filenames produced **31/31 exact item classifications in 9.0 seconds**, yet its own summary `counts` dictionary in the same response was wrong.
 
-**Root cause:** Autoregressive token generation handles local semantic classification well, but keeping exact running totals across 30+ items while streaming JSON is unreliable.
+**Limit.** This run shows that correct labels can coexist with a wrong summary. It gives no general cutoff for batch size.
 
 **Fix:** Split the labor cleanly: let the worker assign per-item labels (`item -> label`), then compute all counts, percentages, sorts, and totals deterministically in Python.
 
@@ -232,11 +229,11 @@ Three smaller telemetry failures repeatedly distorted operator decisions:
 
 ## Config and commands
 
-Close `stdin` whenever invoking CLI agents from scripts or parent agents (using a stripped-MCP worker profile):
+Check unused input locally in Bash with Python 3. The first command should print `0`. The second should print `3` because the file-like input contains three bytes.
 
 ```bash
-<agent-cli> run "Classify the 31 filenames into JSON array [{name, kind}]" \
-  --agent <cheap-worker-agent> --format json < /dev/null
+python3 -c 'import sys; print(len(sys.stdin.buffer.read()))' < /dev/null
+printf abc | python3 -c 'import sys; print(len(sys.stdin.buffer.read()))'
 ```
 
 Compute aggregates deterministically in Python:
@@ -288,7 +285,7 @@ def atomic_write_json(target: Path, payload: dict) -> None:
 
 ## Further reading
 
-- [Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md): interactive lab reproducing these postmortems.
+- [Change the assumptions in the quota simulator](../interactive/context-burn-simulator.md).
 - [Copy-Paste Prompt Patterns](prompt-patterns.md): prompt templates and before/after diffs built around these failure modes.
 - [The Correlated Verifier Problem](correlated-verifier-problem.md): why same-session reviewers and shared mocks miss real defects.
 - [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md): quota windows, effort tiers, and bulk-vs-frontier routing.

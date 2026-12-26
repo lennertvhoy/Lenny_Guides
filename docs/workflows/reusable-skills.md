@@ -43,69 +43,99 @@ The `description` field is the discovery interface. Write it for the model decid
 
 - **Lead with concrete actions and exact trigger phrases:** State what the skill produces, the exact commands or file formats involved, and phrases a user actually types.
 - **State negative scope (`Do NOT use for...`):** If two skills overlap (for example, building a new slide deck vs. restyling an existing PDF), add one sentence routing the adjacent task to the right skill.
-- **Always quote `description` in YAML:** Strict YAML parsers (including GitHub Copilot CLI) **silently drop** any skill whose `description` contains an unquoted `: ` or exceeds **1024 characters**.
+- Quote the YAML description so a colon followed by a space is read as text. The 1,024-character limit here is a compatibility check for this example. Each tool has its own discovery rules.
 
 ### Cross-agent discovery and verification
 
-- **Symlinks over copies:** OpenCode, Codex, and Copilot CLI read `~/.agents/skills` natively. Claude Code and Gemini read their own skill directories via per-skill symlinks (`ln -s ~/.agents/skills/<name> ~/.claude/skills/<name>` and `~/.gemini/skills/<name>`).
+- The diagram shows one possible layout. Check where each installed version looks for skills and whether it follows symbolic links.
 - **Automated weekly validation:** Run a small validation script on a schedule to check folder-to-`name` parity, strict YAML parsing, `< 1024`-character description length, live symlinks, and every skill's `tests/test.sh`. For GPU or audio tools, have `test.sh` render a minimal sample clip and verify duration with `ffprobe` (from FFmpeg).
 - **Local full-text search:** Indexing `SKILL.md` files into a local SQLite FTS5 table lets any agent find the right skill in milliseconds without loading every skill body into context.
 
 ## Config and commands
 
-Create a new skill skeleton, symlink it into agent directories, and verify strict YAML and smoke tests:
+In an empty directory with PyYAML installed, build a small converter. Ask for “a comma-separated row as an array” and expect this skill. Ask for “a spreadsheet formula” and expect another tool. Use the [starter repair](templates-and-checklists.md#first-repair) to practise preserving empty fields.
 
 ```bash
-# 1. Scaffold the canonical skill directory
-mkdir -p ~/.agents/skills/my-skill/{scripts,reference,tests}
+mkdir -p my-skill/{scripts,reference,tests}
+cat > my-skill/SKILL.md <<'SKILL'
+---
+name: my-skill
+description: "Convert a comma-separated row to a JSON array, keeping blank fields. Do not use for spreadsheet formulas."
+---
+From this folder run `python3 scripts/run_tool.py 'A,,C'`.
+Check field positions with `bash tests/test.sh`.
+SKILL
 
-# 2. Link into Claude Code and Gemini skill directories
-mkdir -p ~/.claude/skills ~/.gemini/skills
-ln -s ~/.agents/skills/my-skill ~/.claude/skills/my-skill
-ln -s ~/.agents/skills/my-skill ~/.gemini/skills/my-skill
+cat > my-skill/scripts/run_tool.py <<'PY'
+import argparse, csv, json
 
-# Create ~/.agents/skills/my-skill/SKILL.md and tests/test.sh first
-# (see Starter Templates & Checklists for the SKILL.md skeleton).
+parser = argparse.ArgumentParser()
+parser.add_argument("row")
+args = parser.parse_args()
+print(json.dumps(next(csv.reader([args.row]))))
+PY
 
-# 3. Verify YAML frontmatter length/syntax and run the skill smoke test
-# Requires PyYAML (pip install pyyaml)
-python3 -c '
-import pathlib, yaml
-p = pathlib.Path.home() / ".agents/skills/my-skill/SKILL.md"
-fm = yaml.safe_load(p.read_text().split("---")[1])
-assert fm["name"] == "my-skill"
-assert len(fm["description"]) < 1024
-print("OK:", fm["name"], len(fm["description"]), "chars")
-'
-bash ~/.agents/skills/my-skill/tests/test.sh
-```
-
-Verify individual agent runtimes detect the skill:
-
-```bash
-# Codex (local prompt-input check, zero model call)
-codex debug prompt-input hi | grep my-skill
-
-# GitHub Copilot CLI (strict YAML check)
-copilot skill list
-
-# OpenCode (close stdin so non-interactive run does not hang)
-AGENT_PROFILE="flash-bulk"
-opencode run "List the exact names of every skill your skill tool offers" --agent "$AGENT_PROFILE" < /dev/null
-```
-
-Example `tests/test.sh` smoke test structure (fast, deterministic, zero secrets):
-
-```bash
+cat > my-skill/tests/test.sh <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
-
-SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
-# Verify helper script parses CLI flags and outputs expected structure on synthetic input
-python3 "$SKILL_DIR/scripts/run_tool.py" --help >/dev/null
-echo "PASS: my-skill smoke test"
+cd "$(dirname "$0")/.."
+python3 scripts/run_tool.py --help >/dev/null
+python3 scripts/run_tool.py 'A,,"C,D",' | python3 -c '
+import json, sys
+actual = json.load(sys.stdin)
+expected = ["A", "", "C,D", ""]
+if actual != expected:
+    raise SystemExit(f"expected {expected}, got {actual}")
+print("PASS", actual)
+'
+SH
 ```
+
+Check the description and then the transformation. A quoted comma belongs inside the third field. The fourth field must still exist.
+
+```bash
+(
+  set -euo pipefail
+  python3 - <<'PY'
+from pathlib import Path
+import yaml
+
+p = Path("my-skill/SKILL.md")
+start, fields, body = p.read_text(encoding="utf-8").split("---\n", 2)
+meta = yaml.safe_load(fields)
+desc = meta["description"]
+if start or meta["name"] != p.parent.name or not body.strip():
+    raise SystemExit("Check skill name and instructions")
+if not isinstance(desc, str) or not 0 < len(desc.strip()) or len(desc) >= 1024:
+    raise SystemExit("Check description")
+print("OK", meta["name"])
+PY
+  bash my-skill/tests/test.sh
+)
+```
+
+Expect `OK my-skill` and `PASS ['A', '', 'C,D', '']`. In the practice copy replace the helper’s last line with `print("[]")` and repeat. Metadata and `--help` still pass. The comparison fails with `got []`. Restore the converter and retest before installing.
+
+Optional installation for the layout above. This copies the tested folder once and links both tools to it. Start with unused destinations.
+
+```bash
+(
+  set -euo pipefail
+  root="$HOME/.agents/skills"
+  mkdir -p "$root"
+  [[ ! -e "$root/my-skill" && ! -L "$root/my-skill" ]]
+  cp -R my-skill "$root/my-skill"
+  for dir in "$HOME/.claude/skills" "$HOME/.gemini/skills"; do
+    mkdir -p "$dir"
+    [[ ! -e "$dir/my-skill" && ! -L "$dir/my-skill" ]]
+    ln -s "$root/my-skill" "$dir/my-skill"
+    [[ "$dir/my-skill/SKILL.md" -ef "$root/my-skill/SKILL.md" ]]
+    bash "$dir/my-skill/tests/test.sh"
+  done
+)
+```
+
+Open a new session in each tool. Check its skill list for `my-skill` and the exact description. Where supported, inspect `codex debug prompt-input hi` or `copilot skill list`. In OpenCode, use the skill picker or ask it to list skills (a model request may use quota). Test both requests above. A working link alone cannot prove discovery or selection.
 
 ## Troubleshooting
 
@@ -117,7 +147,7 @@ echo "PASS: my-skill smoke test"
 
 ## Failure modes and honest limits
 
-- **Green smoke tests do not prove output quality:** `tests/test.sh` confirms that YAML parses, symlinks resolve, and scripts run without crashing. It does **not** prove that an **LLM** (large language model) generated report, slide deck, or code change meets human quality standards.
+- The test checks one conversion. Verify metadata and discovery separately, then check a new row from your own use case.
 - **Silent strict-YAML drops:** An unquoted colon followed by a space inside `description:` (for example, `Use for: X`) causes strict parsers to skip the entire skill without raising an interactive error. Always wrap `description` in double quotes.
 - **Personal data leaking into shared skills:** Never embed personal home paths, credentials, student records, or client details inside `SKILL.md` or `tests/test.sh`; use synthetic fixtures only.
 - **Writing skills too early:** Do not author a skill before a workflow has succeeded end-to-end on a real task. Package what already worked, including the traps that actually bit you.

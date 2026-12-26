@@ -1,7 +1,7 @@
 ---
 title: Wachtrijplanning, quotabanden en anti-stilstandbewaking
 description: Vervang misleidende groene servicedashboards door twee eerlijke anti-stilstandmetrieken, routeer werk over echte 0-70% / 70-90% / 90%+ quotabanden en dwing rustige meldingen af die bestand zijn tegen de wet van Goodhart.
-lang: nl
+description: Spoor verouderde controles, te lang lopende taken en vastgelopen wachtrijen op met Python en SQLite. Plan werk op basis van het beschikbare quotum.
 ---
 
 # Wachtrijplanning, quotabanden en anti-stilstandbewaking
@@ -9,7 +9,7 @@ lang: nl
 Spoor vastgelopen agentwachtrijen op zelfs wanneer elke daemon-healthcheck op groen staat, routeer geautomatiseerd werk op basis van echte quotavensters van de provider in plaats van verzonnen daglimieten en houd meldingen rustig zodat waarschuwingen echt gelezen worden.
 
 !!! info "Bereik en vereisten"
-    - **Wat je bouwt:** Een eerlijke anti-stilstand wachtrijmonitor-CLI, een provider-quotarouter met drie banden, een SQL-weeklimiet per categorie tegen bezigheidstherapie en een rustig meldingsbudget.
+    - Bouw een controleprogramma voor de terminal. De quotagrenzen en meldingslimieten zijn voorbeelden van beleid. De SQL-query toont welke categorieën je best nakijkt.
     - **Runtime:** Python 3.11+ standaardbibliotheek met SQLite (`sqlite3`), plus optionele `sqlite3`-CLI om de categoriequery rechtstreeks te draaien. Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux).
     - **Planners:** Optioneel cron of Linux `systemd`-usertimers voor periodieke wachtrijcontroles.
     - **Doelgroep:** Ontwikkelaars en beheerders die AI-agents op de achtergrond, terugkerende automatiseringen of multi-model takenwachtrijen draaien.
@@ -20,18 +20,18 @@ Klassieke infrastructuurdashboards meten of processen nog leven: draait de daemo
 
 Een AI-agentorchestrator kan 100% groen scoren op elke beschikbaarheidsprobe en toch nul echt werk verzetten. In echte productieopstellingen kunnen goedbedoelde veiligheidsschillen (ongevraagde dry-run-vlaggen, willekeurige limieten van `"max 6 taken/dag"`, gepauzeerde projecten en `"bevestig eerst"`-blokkades) meer dan 90% van een goedgekeurde wachtrij bevriezen terwijl de planner elke minuut braaf ronddraait en `"healthy"` meldt.
 
-## Twee anti-stilstandmetrieken die niet kunnen liegen { #anti-stall-metrics }
+## Twee cijfers over de wachtrij en wat ze missen { #anti-stall-metrics }
 
 Zet precies twee getallen bovenaan je statusscherm en CLI-samenvatting (Command-Line Interface):
 
-1. **`oldest_approved_wait_age`**: hoe lang (in uren of seconden) de oudste door een mens goedgekeurde taak onaangeroerd in de wachtrij ligt te wachten.
+1. **`oldest_approved_wait_age_sec`**: hoe lang (in seconden) de oudste door een mens goedgekeurde taak onaangeroerd in de wachtrij ligt te wachten.
 2. **`verified_jobs_finished_today`**: hoeveel taken de status `VERIFIED_DONE` haalden (afgesloten door een onafhankelijke controle op echte artefacten, niet zelfgemeld `"klaar"`) sinds `00:00` UTC (Coordinated Universal Time).
 
-Overschrijdt `oldest_approved_wait_age` je drempel (bijvoorbeeld `> 4 uur`) of wachten goedgekeurde taken terwijl `verified_jobs_finished_today == 0` voorbij je eerste geplande runvenster, dan springt het dashboard op **RED**, ongeacht hoeveel service-heartbeats groen zijn.
+Het voorbeeld slaat alarm als een taak langer dan vier uur wacht, als er na minstens een halfuur wachten vandaag nog niets gecontroleerd en afgerond is of als minstens de helft van de wachtende taken geblokkeerd is. Een taak die meteen start, telt niet meer mee. Vul bij de start `started_at` in. Een ontbrekende starttijd, een start in de toekomst of een looptijd van meer dan acht uur geeft ook alarm. Hetzelfde geldt voor ontbrekende, mislukte of meer dan vijf minuten oude controles en tijdstippen in de toekomst. Pas de grenzen aan je planning aan. Een taak kan tussen controles vastlopen. [Controleer het resultaat](projectstate.md#count-check) voor je ze afvinkt.
 
 ### Uitvoerbaar SQLite-schema en eerlijke status-CLI
 
-Bewaar dit als `queue_status.py` (`chmod +x queue_status.py`). Het maakt een gebruikersgebonden (`0600`) SQLite-database aan in **WAL**-modus (Write-Ahead Logging, zodat statuslezers schrijvers nooit blokkeren):
+Bewaar `queue_status.py` en gebruik een nieuwe databank in een privémap. Ontbreekt de kolom in een oude databank, voer dan één keer `ALTER TABLE jobs ADD COLUMN started_at INTEGER` uit op een kopie. Vul de echte starttijden in als Unix-tijd in seconden. Zet de verwachte diensten in `required`.
 
 ```python
 #!/usr/bin/env python3
@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     category TEXT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('APPROVED', 'RUNNING', 'BLOCKED_GATE', 'VERIFIED_DONE', 'FAILED')),
     approved_at INTEGER NOT NULL,
-    finished_at INTEGER
+    finished_at INTEGER,
+    started_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS service_probes (
@@ -82,6 +83,8 @@ def evaluate_queue(
     *,
     now: int | None = None,
     max_wait_sec: int = 4 * 3600,
+    max_run_sec: int = 8 * 3600,
+    max_probe_sec: int = 300,
 ) -> dict:
     now_ts = int(time.time()) if now is None else now
     utc_day_start = int(
@@ -97,8 +100,8 @@ def evaluate_queue(
     oldest_wait_sec = max(0, now_ts - oldest_approved_at) if oldest_approved_at is not None else 0
 
     verified_today = conn.execute(
-        "SELECT COUNT(*) FROM jobs WHERE status = 'VERIFIED_DONE' AND finished_at >= ?",
-        (utc_day_start,),
+        "SELECT COUNT(*) FROM jobs WHERE status = 'VERIFIED_DONE' AND finished_at BETWEEN ? AND ?",
+        (utc_day_start, now_ts),
     ).fetchone()[0]
 
     waiting_total = conn.execute(
@@ -109,19 +112,29 @@ def evaluate_queue(
         "SELECT COUNT(*) FROM jobs WHERE status = 'BLOCKED_GATE'"
     ).fetchone()[0]
 
-    probes = conn.execute("SELECT name, ok FROM service_probes").fetchall()
-    all_probes_green = bool(probes) and all(ok == 1 for _, ok in probes)
+    required = {"scheduler", "worker-pool"}
+    probes = conn.execute("SELECT name, ok, checked_at FROM service_probes").fetchall()
+    reasons = [f"missing probe: {name}" for name in sorted(required - {p[0] for p in probes})]
+    for name, ok, checked in probes:
+        if ok != 1:
+            reasons.append(f"failed probe: {name}")
+        if not 0 <= now_ts - checked <= max_probe_sec:
+            reasons.append(f"stale or future probe: {name}")
+    all_probes_green = not reasons
 
-    reasons: list[str] = []
+    running = conn.execute("SELECT id, started_at FROM jobs WHERE status = 'RUNNING'").fetchall()
+    for job, start in running:
+        if start is None or start > now_ts:
+            reasons.append(f"unknown or future start: {job}")
+        elif now_ts - start > max_run_sec:
+            reasons.append(f"run too long: {job} ({now_ts - start}s)")
     if oldest_wait_sec > max_wait_sec:
-        reasons.append(f"oldest_approved_wait_age={oldest_wait_sec / 3600:.1f}h exceeds {max_wait_sec / 3600:.1f}h")
+        reasons.append(f"oldest_approved_wait_age_sec={oldest_wait_sec / 3600:.1f}h exceeds {max_wait_sec / 3600:.1f}h")
     if waiting_total > 0 and verified_today == 0 and oldest_wait_sec >= 1800:
         reasons.append("approved jobs waiting with 0 verified_jobs_finished_today")
     if waiting_total > 0 and (blocked_gates / waiting_total) >= 0.5:
         pct = round(100 * blocked_gates / waiting_total)
         reasons.append(f"{pct}% of waiting queue frozen behind gates")
-    if probes and not all_probes_green:
-        reasons.append("one or more service probes failed")
 
     health = "RED" if reasons else "GREEN"
     return {
@@ -130,6 +143,7 @@ def evaluate_queue(
         "oldest_approved_wait_age_sec": oldest_wait_sec,
         "verified_jobs_finished_today": verified_today,
         "waiting_total": waiting_total,
+        "running_total": len(running),
         "blocked_gates": blocked_gates,
         "reasons": reasons,
     }
@@ -143,6 +157,7 @@ def main() -> int:
 
     conn = init_queue_db(Path(args.db).expanduser())
     try:
+        conn.execute("BEGIN")
         report = evaluate_queue(conn, max_wait_sec=args.max_wait_hours * 3600)
     finally:
         conn.close()
@@ -202,15 +217,44 @@ class TestAntiStallMetrics(unittest.TestCase):
             finally:
                 conn.close()
 
+    def test_running_without_waiters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = init_queue_db(Path(tmp) / "queue.db")
+            now = 1_700_050_000
+            conn.executemany("INSERT INTO service_probes VALUES (?, 1, ?)",
+                             [("scheduler", now), ("worker-pool", now)])
+            conn.execute("""INSERT INTO jobs(title,category,status,approved_at,started_at)
+                            VALUES ('night','ops','RUNNING',?,?)""", (now-43200, now-43200))
+            report = evaluate_queue(conn, now=now)
+            self.assertEqual(report["waiting_total"], 0)
+            self.assertTrue(report["all_probes_green"])
+            self.assertEqual(report["health"], "RED")
+            self.assertIn("run too long", report["reasons"][0])
+            conn.execute("UPDATE jobs SET started_at=?", (now,))
+            self.assertEqual(evaluate_queue(conn, now=now)["health"], "GREEN")
+            conn.close()
+
+    def test_stale_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = init_queue_db(Path(tmp) / "queue.db")
+            now = 1_700_050_000
+            conn.executemany("INSERT INTO service_probes VALUES (?, 1, ?)",
+                             [("scheduler", now), ("worker-pool", now-301)])
+            report = evaluate_queue(conn, now=now)
+            self.assertFalse(report["all_probes_green"])
+            self.assertIn("stale or future probe: worker-pool", report["reasons"])
+            self.assertEqual(report["health"], "RED")
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()
 ```
 
 <!-- check-procedure -->
-- **Controle:** Draai `python3 -m unittest -v test_queue_status.py` en inspecteer een echte of synthetische DB via `python3 queue_status.py --db /tmp/test-queue.db`.
-- **Verwacht:** `test_frozen_queue_is_red_despite_green_probes` slaagt (`OK`), wat bevestigt dat `all_probes_green: true` toch `"health": "RED"` en exitcode `2` teruggeeft wanneer goedgekeurde taken vastzitten met nul geverifieerde opleveringen.
-- **Indien anders:** Controleer of je SQLite-query zowel `APPROVED` als `BLOCKED_GATE` meeneemt bij het berekenen van `oldest_approved_wait_age` en kijk na dat tijdstempels consequent UTC Unix epoch-seconden gebruiken.
+- **Controle:** Voer `python3 -m unittest -v test_queue_status.py` uit. Probeer in een lege oefenmap `python3 queue_status.py --db demo.db`.
+- **Verwacht:** Drie tests slagen. Het aparte commando geeft `RED` en afsluitcode 2 omdat de nieuwe databank nog geen controles bevat.
+- **Indien anders:** Maak de laatste controle precies 300 seconden oud. Welke test zal nu mislukken? Een recente controle verhelpt een looptijd van twaalf uur niet.
 
 ## Werk prioriteren en routeren per quotaband { #quota-bands }
 
@@ -236,7 +280,7 @@ flowchart LR
     BAND -->|">= 90% (Stop)"| HOLD["Start geen nieuwe modellen op deze baan;<br/>draai enkel scripts zonder tokens"]
 ```
 
-4. **Handhaaf de 30-dagenregel voor onaangeroerde ruis:** Levert een terugkerende geplande taak rapporten of concepten op die geen mens 30 opeenvolgende dagen opent of gebruikt, pauzeer haar dan en zet het script in quarantaine (zie [Veilige 14-dagenquarantaine](parallel-git-merges-and-quarantine.md#quarantine-cleanup)) in plaats van eindeloos geruisloos quotum te verbranden.
+4. Gebruikt niemand een rapport gedurende 30 dagen? Controleer de planning en de afnemers voor je de taak pauzeert. Overweeg [quarantaine](parallel-git-merges-and-quarantine.md#quarantine-cleanup) pas nadat je het script zelf hebt nagekeken.
 
 ## Bezigheidstherapie voorkomen en rustige meldingsbudgetten afdwingen { #calm-alerts }
 
@@ -246,7 +290,7 @@ De wet van Goodhart stelt dat zodra een maatstaf een doel wordt, ze ophoudt een 
 
 Gebruik drie mechanische verdedigingen:
 
-1. **Wekelijkse limiet van 35% per categorie:** Dwing in SQL voor je een taak uitstuurt af dat geen enkele categorie (bijvoorbeeld `docs-polish`, `lint-sweep`, `refactor` of `housekeeping`) meer dan 35% van de voltooide taken van die week mag uitmaken, zodra er minstens 10 taken in het rollende 7-dagenvenster zijn afgerond (om een `1/1 = 100%`-blokkade op maandagochtend te vermijden):
+1. Zodra er in zeven dagen tien gecontroleerde taken klaar zijn, toont deze query de categorieën met een aandeel van minstens 35%. De planner moet de lijst vóór de volgende start raadplegen. De query voorspelt het nieuwe aandeel niet en legt zelf geen maximum op.
 
 ```sql
 WITH recent AS (
@@ -254,6 +298,7 @@ WITH recent AS (
     FROM jobs
     WHERE status = 'VERIFIED_DONE'
       AND finished_at >= CAST(strftime('%s', 'now', '-7 days') AS INTEGER)
+      AND finished_at <= CAST(strftime('%s', 'now') AS INTEGER)
 ),
 totals AS (
     SELECT COUNT(*) AS total_done FROM recent
@@ -265,7 +310,7 @@ FROM recent r
 CROSS JOIN totals t
 WHERE t.total_done >= 10
 GROUP BY r.category, t.total_done
-HAVING pct_share >= 35.0;
+HAVING 100 * COUNT(*) >= 35 * t.total_done;
 ```
 
 2. **Alleen geverifieerde uitkomsten:** Verhoog `verified_jobs_finished_today` nooit wanneer een worker enkel `"klaar"` schrijft. Eis een geslaagde exitcode van een echte artefactcheck (unittests, build-uitvoer, diff-validatie of linter).
@@ -285,7 +330,7 @@ Zodra elke achtergrondstap naar je telefoon of chatapp pingt, demp je het kanaal
 
 | Symptoom | Waarschijnlijke oorzaak | Oplossing |
 | :--- | :--- | :--- |
-| Dashboard staat op groen, maar er wordt niets opgeleverd | Monitor checkt daemon-uptime in plaats van wachtrijvoortgang | Vervang pure uptime-badges door `oldest_approved_wait_age` en `verified_jobs_finished_today`. |
+| Dashboard staat op groen, maar er wordt niets opgeleverd | Monitor checkt daemon-uptime in plaats van wachtrijvoortgang | Vervang pure uptime-badges door `oldest_approved_wait_age_sec` en `verified_jobs_finished_today`. |
 | Wachtrij botst halverwege de dag tegen limieten van de provider | Planner telt taken/dag in plaats van echte quotavensters uit te lezen | Lees het echte gebruikspercentage bij de provider uit en schakel `Krap` in bij 70% en `Stop` bij 90%. |
 | Weeklog staat vol piepkleine cosmetische edits | Agent optimaliseert op kaal aantal afgevinkte taken (wet van Goodhart) | Dwing de weeklimiet van 35% per categorie af en eis alleen-lezen verificatie op echte artefacten. |
 | Gebruiker negeert dringende foutmeldingen | Routine-updates overstroomden hetzelfde meldingskanaal | Scheid urgente waarschuwingen van `<= 2/dag`-overzichten, werk voortgangsberichten ter plekke bij en archiveer na 72 uur. |
@@ -301,13 +346,14 @@ Voor het bredere kader rond planning, prioriteiten en rustige meldingen achter d
 
 ```text
 Inspecteer mijn wachtrijdatabase en statuscommando in <PAD>.
-Voeg twee hoofdmetrieken toe: `oldest_approved_wait_age` (seconden sinds de oudste
+Voeg twee hoofdmetrieken toe: `oldest_approved_wait_age_sec` (seconden sinds de oudste
 taak met status APPROVED of BLOCKED_GATE werd goedgekeurd) en `verified_jobs_finished_today`
 (aantal taken met status VERIFIED_DONE sinds 00:00 UTC).
 Laat het statuscommando afsluiten met exitcode ongelijk aan nul (RED) als
-oldest_approved_wait_age > 4 uur of als >= 50% van de wachtende taken vastzit achter
+oldest_approved_wait_age_sec > 4 uur of als >= 50% van de wachtende taken vastzit achter
 blokkades, zelfs wanneer alle daemonprobes groen zijn. Voeg een unittest toe die een
 voor 92% bevroren wachtrij nabootst.
+Test een verouderde controle en een taak die de hele nacht loopt apart, zonder wachtende taken.
 ```
 
 ### 2. Bouw `0% tot < 70%` / `70% tot < 90%` / `>= 90%` quotaband-routing in
@@ -329,7 +375,7 @@ In onze autonome takenverdeler op <PAD>:
    VERIFIED_DONE-afrondingen in het rollende 7-dagenvenster.
 2. Scheid het verificatiecommando in een alleen-lezen controle die enkel geproduceerde
    artefacten en test-exitcodes bekijkt voordat een taak op VERIFIED_DONE komt.
-Schrijf unittests die aantonen dat een bezigheidscategorie op 35% wordt begrensd.
+Pas regel 1 pas toe vanaf tien gecontroleerde resultaten. Test 7 op 20 en een steekproef van negen.
 ```
 
 ### 4. Vervang chatspam door een rustig meldingsbudget (`<= 2/dag`, ter plekke bijwerken, 72u archiveren)

@@ -7,6 +7,8 @@ description: Faire cohabiter Mullvad VPN en mode lockdown et un réseau maillé 
 
 Faire tourner Mullvad VPN avec le mode lockdown activé aux côtés d'un réseau maillé Tailscale sous Linux sans perte de réponses asymétriques, sans course de cgroup au démarrage, sans blocages dual-stack IPv6, sans fuites torrent et sans point de défaillance unique MagicDNS.
 
+Commencez sur la console locale par les [contrôles en lecture seule](#route-check). Il faut Linux, les droits d’administration, deux réseaux privés virtuels (VPN) configurés et l’autorisation de modifier les routes. Une modification peut couper l’accès distant.
+
 ## Problème
 
 Faire cohabiter un VPN WireGuard commercial (`wg0-mullvad`) doté d'un coupe-circuit strict et un réseau pair-à-pair (`tailscale0`) casse de cinq manières subtiles :
@@ -24,13 +26,13 @@ Faire cohabiter un VPN WireGuard commercial (`wg0-mullvad`) doté d'un coupe-cir
 ```mermaid
 flowchart TD
     A["Un service local envoie un paquet de réponse"] --> B{"ip rule prio 100 :<br/>lookup table 52"}
-    B -->|"Dest correspond à 100.x.y.z / MagicDNS"| C["Router via tailscale0"]
-    B -->|"Pas de correspondance dans table 52"| D{"ip rule prio 5199 :<br/>fwmark != 0x6d6f6c65 ?"}
+    B -->|Un seul pair choisi| C[tailscale0]
+    B -->|"Autre destination"| D{"ip rule prio 5199 :<br/>fwmark != 0x6d6f6c65 ?"}
     D -->|"Non exclu / sans marque"| E["Router via wg0-mullvad"]
     D -->|"Dans net_cls:/mullvad-exclusions"| F["Contourner le tunnel via LAN/WAN"]
 ```
 
-1. **Prendre l'avantage sur la règle de routage de Mullvad pour les réponses du tailnet.** Linux évalue les entrées `ip rule` du numéro de priorité le plus bas au plus élevé, si bien que la règle `5199` s'exécute toujours avant la règle `5200`. La règle de Mullvad (`5199: not from all fwmark 0x6d6f6c65 lookup <vpn-table>`) se place avant celle de Tailscale (`5200: from all lookup 52`). `tailscale ping` fonctionne uniquement parce que le socket propre à `tailscaled` tourne dans le cgroup d'exclusion. Les paquets de réponse (`SYN-ACK`, HTTP, flux média) émis par les démons locaux sur `tailscale0` ne portent pas la marque `0x6d6f6c65`, tombent d'abord sur la règle `5199` et sortent par `wg0-mullvad`. Ajouter une règle prioritaire (`ip rule add from all lookup 52 priority 100`) consulte d'abord la table `52` de Tailscale. Comme la table `52` ne contient que les routes des pairs du tailnet et de MagicDNS, tout le trafic Internet général manque la table `52` et continue directement vers Mullvad comme prévu.
+1. **Suivez la réponse.** Ici, la règle 5199 de Mullvad précédait la règle 5200 de Tailscale. Le service réseau exclu joignait le pair, mais une réponse applicative sans marque partait par Mullvad. Un `tailscale ping` réussi teste un autre trajet. Vérifiez vos priorités et vos routes.
 2. **Attendre le cgroup `net_cls` avant de démarrer `tailscaled`.** Ordonnez `tailscaled.service` après `mullvad-daemon.service` et vérifiez brièvement la présence de `/sys/fs/cgroup/net_cls/mullvad-exclusions` dans `ExecStartPre` avant d'appeler `mullvad-exclude`.
 
 ### Isoler le split tunneling par profil de navigateur, pas par binaire
@@ -76,7 +78,7 @@ Vérifiez d'abord les chemins exacts des binaires et les arguments `ExecStart=` 
 After=mullvad-daemon.service
 
 [Service]
-ExecStartPre=/bin/sh -c 'for i in $(seq 1 20); do [ -d /sys/fs/cgroup/net_cls/mullvad-exclusions ] && exit 0; sleep 0.5; done; exit 0'
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 20); do [ -d /sys/fs/cgroup/net_cls/mullvad-exclusions ] && exit 0; sleep 0.5; done; exit 1'
 ExecStart=
 ExecStart=/usr/bin/mullvad-exclude /usr/bin/tailscaled --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock --port=${PORT} $FLAGS
 ```
@@ -86,22 +88,34 @@ Rechargez et vérifiez que `tailscaled` tourne bien dans `/mullvad-exclusions` :
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl restart tailscaled
-sed -n 's/^1:net_cls://p' /proc/$(systemctl show tailscaled -p MainPID --value)/cgroup
+sed -n 's/^[0-9][0-9]*:net_cls://p' /proc/$(systemctl show tailscaled -p MainPID --value)/cgroup
 # Expected: /mullvad-exclusions
 ```
 
 ### 3. Ajouter et persister la règle prioritaire pour la table 52
 
-Insérez la règle immédiatement et vérifiez les deux routes :
+<span id="route-check"></span>
+Remplacez l’adresse d’exemple par celle d’un pair réel. Comparez son trajet à celui d’une adresse publique avant tout changement. Le plus petit numéro passe en premier.
 
 ```bash
-sudo ip rule add from all lookup 52 priority 100
-TAILNET_PEER_IP="100.x.y.z"
-ip route get "$TAILNET_PEER_IP"   # Expected: ... dev tailscale0 table 52
-ip route get 1.1.1.1             # Expected: ... dev wg0-mullvad
+peer=100.100.10.20
+ip -4 rule show
+ip -4 route show table 52
+ip -4 route get "$peer"
+ip -4 route get 1.1.1.1
+ip -6 rule show
+ip -6 route show table 52
 ```
 
-Rendez-la persistante avec un petit service systemd et un timer de 60 secondes afin que les reconnexions Mullvad ou réinitialisations d'interface ne puissent jamais la faire disparaître.
+Arrêtez-vous si la priorité 100 est prise, si le pair passe déjà par `tailscale0` ou si sa route spécifique via `tailscale0` manque. Avec une règle générale, la route `default` d’un nœud de sortie peut détourner le trafic public. Un sous-réseau annoncé `192.0.2.0/24` inclut aussi `192.0.2.8`, même si le test public réussit. Vérifiez chaque destination concernée. Cet exemple ne vise qu’un pair IPv4.
+
+```bash
+sudo ip -4 rule add to "$peer/32" lookup 52 priority 100
+ip -4 route get "$peer"     # tailscale0
+ip -4 route get 1.1.1.1     # wg0-mullvad
+```
+
+Retestez l’application. Annulez l’essai avec `sudo ip -4 rule del to "$peer/32" lookup 52 priority 100`. Ne conservez qu’une règle testée. Indiquez la même adresse dans le service facultatif suivant et désactivez le minuteur avant de retirer une règle persistante.
 
 `/etc/systemd/system/tailscale-mullvad-rule.service` :
 
@@ -112,7 +126,7 @@ After=network-online.target tailscaled.service mullvad-daemon.service
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'ip rule show priority 100 | grep -q "lookup 52" || ip rule add from all lookup 52 priority 100'
+ExecStart=/bin/sh -ec 'rules=$$(ip -4 rule show priority 100); [ -z "$$rules" ] || exit 0; ip -4 route show table 52 exact 100.100.10.20/32 | grep -qw tailscale0; ip -4 rule add to 100.100.10.20/32 lookup 52 priority 100'
 ```
 
 `/etc/systemd/system/tailscale-mullvad-rule.timer` :
@@ -175,7 +189,7 @@ PortForwardingEnabled=false
 Vérifiez que chaque socket d'écoute et sortant est strictement lié à `%wg0-mullvad` :
 
 ```bash
-ss -ltnup | grep qbittorrent
+ss -antup | grep qbittorrent
 ```
 
 ### 7. Optionnel (pour réseaux mixtes Linux/Windows ou tailnets d'entreprise) : verrouiller la politique DNS Windows de Tailscale

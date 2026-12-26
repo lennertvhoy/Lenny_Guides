@@ -1,35 +1,24 @@
-# Audio Companion Script: Conscious Delegation
-# Target page: docs/essays/conscious-delegation.md (~4-5 min, 3 chapters)
-# [hoofdstuk Title] marks chapter boundaries for the TTS builder
+# Audio companion: How much work can you verify yourself?
+# Target page: docs/essays/conscious-delegation.md
 
-[hoofdstuk Why Looks Right Is Not Verification]
+[hoofdstuk A third computer]
 
-Why is fluent AI output more dangerous in engineering than an obviously broken answer? Because a clean, well-commented file slips past a casual skim and breaks production quietly.
+Only two computers in the personnel department should reach the management network. An assistant writes a router rule. Before you read it, pick a third computer whose traffic the router should block.
 
-Take a networking example. Someone prompts a model to configure a Cisco router with VLAN 50 for HR on ten dot fifty dot zero dot zero, a DHCP pool, and an ACL restricting access to VLAN 10 management except for two approved IPs. The model returns neat syntax with subinterfaces, DHCP relay, an explicit ACL, and NAT exemption. On a quick read, it looks textbook.
+Suppose the computer at ten dot fifty dot zero dot forty-two has no permission. The proposed rule ignores the last number in the source address. It would allow that computer’s traffic to the management network. An address starting with ten dot fifty dot one falls outside this rule.
 
-Tracing it line by line turns up four bugs. First, it uses GigabitEthernet zero slash one because that is a common default, while the actual trunk lives on zero slash two. Second, it assumes slash twenty-four because that is the textbook default, while the campus runs slash twenty-three subnets, causing silent intermittent ARP timeouts for half the clients. Third, it reads restricting access backwards and permits the entire HR subnet into management instead of only the two approved hosts. Fourth, it configures NAT on a nonexistent two-slot interface instead of three-slot hardware naming. Only one of the four bugs even raises a router warning.
+The rule matches two hundred and fifty-six source addresses, half the campus subnet. A match tells you what this line permits. Other rules and routing still affect whether a connection succeeds.
 
-Takeaway: reading checks whether syntax looks familiar; verification traces real hardware, packets, edge cases, and intent against your environment.
+[hoofdstuk Trace the route]
 
-[hoofdstuk The Map Test and Four Delegation Gates]
+There is a second mistake. The campus uses a slash twenty-three network mask. The draft uses slash twenty-four. A computer using that narrower mask may send traffic for the other half to a router instead of contacting its neighbour directly. Whether the traffic times out depends on the network.
 
-Before an agent touches a file, how do you decide whether to delegate, co-do, or do the work yourself? Start with the five-question Map Test.
+Check the actual interfaces too. A perfectly valid command on the wrong port can leave the intended traffic untouched.
 
-A Map is your own working mental model of what good output looks like and how it breaks. Ask five questions: Can you describe good output in two sentences? Can you name three common ways this task fails? Have you done a similar task manually at least five times? Can you spot an AI error without asking another model? Would you stake your reputation on verifying it? If any answer is no, do not delegate execution yet. Keep AI as a tutor while you build manual fluency, because delegating without a Map is gambling.
+[hoofdstuk Decide what to hand over]
 
-Apply four gates before delegating any task. First, never outsource medical, legal, safety-critical sign-off, grading finality, or irreversible outbound commitments. Second, never delegate without passing the five-question Map Test. Third, protect core skills with co-do mode where you steer and check every piece. Fourth, delegate bounded, verifiable work only when verifying is faster than doing, and verify it blind from artifacts rather than trusting the worker's story.
+Try explaining the two mistakes without looking at the draft. Can you name a packet that should pass, one that should fail and one just outside the rule? Can you trace each decision yourself?
 
-Takeaway: if you cannot verify the output without consulting another model, you are not ready to delegate it.
+If you cannot, ask the assistant to teach you how the mask works. Work through the examples together. Once you can predict the results, let it draft a change and check the draft against your own examples. Keep the final decision about access in your hands.
 
-[hoofdstuk Cognitive Debt, Fake Red Tape, and Moving Up One Rung]
-
-How does delegation go wrong even when you start with strong skills? Through quiet cognitive debt on your side, and fake red tape on the agent's side.
-
-Cognitive debt is the gap between what you can ship with AI and what you actually understand. Check five warning signs monthly: shipping code you cannot explain line by line, fixing bugs by regenerating instead of finding root causes, review time dropping near zero, feeling uneasy working without AI, or failing to teach the topic on blank paper. If two or more fit, pause delegation and repay the debt by explaining from blank paper, stress-testing output with malformed input, or reconstructing one task manually.
-
-At the same time, distrusting agents never justifies fake bureaucracy. Agents inventing their own guardrails add dry-run defaults, arbitrary daily caps, and ask-first stops that stall local work. Strip unrequested friction, keep real boundaries like secrets, live desktops, and irreversible external actions non-negotiable, and throttle on real quota telemetry instead of guesses.
-
-When boilerplate becomes cheap, human value moves up one rung to scoping clean slices, designing ungameable checks, catching subtle drift, and deciding what deserves to be built.
-
-Takeaway: repay cognitive debt early, refuse fake red tape, and move your effort to the layer where human judgment bites.
+Try the explanation again next month on a blank sheet. If you can still produce a configuration but can no longer explain it, practise tracing a packet by hand before handing over more work.

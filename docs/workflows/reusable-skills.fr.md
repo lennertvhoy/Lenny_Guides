@@ -43,69 +43,99 @@ Le champ `description` constitue l'interface de découverte. Rédigez-le pour le
 
 - **Commencez par les actions concrètes et les phrases exactes de déclenchement :** Indiquez ce que la compétence produit, les commandes ou formats de fichiers exacts concernés et les expressions qu'un utilisateur tape réellement.
 - **Indiquez le périmètre négatif (`Do NOT use for...`) :** Si deux compétences se chevauchent (par exemple, bâtir un nouveau jeu de diapositives vs restyler un PDF existant), ajoutez une phrase qui oriente la tâche voisine vers la bonne compétence.
-- **Mettez toujours `description` entre guillemets en YAML :** Les analyseurs YAML stricts (y compris GitHub Copilot CLI) **ignorent silencieusement** toute compétence dont `description` contient `: ` sans guillemets ou dépasse **1024 caractères**.
+- Mettez la description YAML entre guillemets pour conserver les deux-points suivis d’une espace. La limite de 1 024 caractères est une précaution de compatibilité propre à cet exemple. Chaque outil a ses propres règles de détection.
 
 ### Découverte inter-agents et vérification
 
-- **Liens symboliques plutôt que copies :** OpenCode, Codex et Copilot CLI lisent `~/.agents/skills` nativement. Claude Code et Gemini lisent leurs propres répertoires de compétences via des liens symboliques par compétence (`ln -s ~/.agents/skills/<name> ~/.claude/skills/<name>` et `~/.gemini/skills/<name>`).
+- Le schéma présente une organisation possible. Vérifiez les répertoires consultés et la prise en charge des liens symboliques dans chaque version installée.
 - **Validation hebdomadaire automatisée :** Exécutez un petit script de validation planifié pour vérifier la parité dossier/`name`, l'analyse YAML stricte, la longueur de description `< 1024` caractères, les liens symboliques actifs et le `tests/test.sh` de chaque compétence. Pour les outils GPU ou audio, faites générer à `test.sh` un extrait minimal et vérifiez sa durée avec `ffprobe` (issu de FFmpeg).
 - **Recherche locale plein texte :** Indexer les fichiers `SKILL.md` dans une table SQLite FTS5 locale permet à n'importe quel agent de trouver la bonne compétence en quelques millisecondes sans charger tout le corps des compétences dans son contexte.
 
 ## Configuration et commandes
 
-Créez le squelette d'une nouvelle compétence, liez-la dans les répertoires des agents et vérifiez le YAML strict et les tests de fumée :
+Dans un dossier vide avec PyYAML installé, créez un petit convertisseur. Demandez une liste à partir de champs séparés par des virgules. Cette procédure convient. Demandez ensuite une formule pour un tableur. Elle doit rester hors sélection. Essayez aussi [la première réparation](templates-and-checklists.md#first-repair).
 
 ```bash
-# 1. Scaffold the canonical skill directory
-mkdir -p ~/.agents/skills/my-skill/{scripts,reference,tests}
+mkdir -p my-skill/{scripts,reference,tests}
+cat > my-skill/SKILL.md <<'SKILL'
+---
+name: my-skill
+description: "Convert a comma-separated row to a JSON array, keeping blank fields. Do not use for spreadsheet formulas."
+---
+From this folder run `python3 scripts/run_tool.py 'A,,C'`.
+Check field positions with `bash tests/test.sh`.
+SKILL
 
-# 2. Link into Claude Code and Gemini skill directories
-mkdir -p ~/.claude/skills ~/.gemini/skills
-ln -s ~/.agents/skills/my-skill ~/.claude/skills/my-skill
-ln -s ~/.agents/skills/my-skill ~/.gemini/skills/my-skill
+cat > my-skill/scripts/run_tool.py <<'PY'
+import argparse, csv, json
 
-# Create ~/.agents/skills/my-skill/SKILL.md and tests/test.sh first
-# (see Starter Templates & Checklists for the SKILL.md skeleton).
+parser = argparse.ArgumentParser()
+parser.add_argument("row")
+args = parser.parse_args()
+print(json.dumps(next(csv.reader([args.row]))))
+PY
 
-# 3. Verify YAML frontmatter length/syntax and run the skill smoke test
-# Requires PyYAML (pip install pyyaml)
-python3 -c '
-import pathlib, yaml
-p = pathlib.Path.home() / ".agents/skills/my-skill/SKILL.md"
-fm = yaml.safe_load(p.read_text().split("---")[1])
-assert fm["name"] == "my-skill"
-assert len(fm["description"]) < 1024
-print("OK:", fm["name"], len(fm["description"]), "chars")
-'
-bash ~/.agents/skills/my-skill/tests/test.sh
-```
-
-Vérifiez que chaque moteur d'agent détecte bien la compétence :
-
-```bash
-# Codex (local prompt-input check, zero model call)
-codex debug prompt-input hi | grep my-skill
-
-# GitHub Copilot CLI (strict YAML check)
-copilot skill list
-
-# OpenCode (close stdin so non-interactive run does not hang)
-AGENT_PROFILE="flash-bulk"
-opencode run "List the exact names of every skill your skill tool offers" --agent "$AGENT_PROFILE" < /dev/null
-```
-
-Exemple de structure de test de fumée `tests/test.sh` (rapide, déterministe, zéro secret) :
-
-```bash
+cat > my-skill/tests/test.sh <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
-
-SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
-# Verify helper script parses CLI flags and outputs expected structure on synthetic input
-python3 "$SKILL_DIR/scripts/run_tool.py" --help >/dev/null
-echo "PASS: my-skill smoke test"
+cd "$(dirname "$0")/.."
+python3 scripts/run_tool.py --help >/dev/null
+python3 scripts/run_tool.py 'A,,"C,D",' | python3 -c '
+import json, sys
+actual = json.load(sys.stdin)
+expected = ["A", "", "C,D", ""]
+if actual != expected:
+    raise SystemExit(f"expected {expected}, got {actual}")
+print("PASS", actual)
+'
+SH
 ```
+
+Contrôlez la description puis le résultat. La virgule entre guillemets fait partie du troisième champ. Le quatrième doit rester présent.
+
+```bash
+(
+  set -euo pipefail
+  python3 - <<'PY'
+from pathlib import Path
+import yaml
+
+p = Path("my-skill/SKILL.md")
+start, fields, body = p.read_text(encoding="utf-8").split("---\n", 2)
+meta = yaml.safe_load(fields)
+desc = meta["description"]
+if start or meta["name"] != p.parent.name or not body.strip():
+    raise SystemExit("Check skill name and instructions")
+if not isinstance(desc, str) or not 0 < len(desc.strip()) or len(desc) >= 1024:
+    raise SystemExit("Check description")
+print("OK", meta["name"])
+PY
+  bash my-skill/tests/test.sh
+)
+```
+
+Vous devez obtenir `OK my-skill` puis `PASS ['A', '', 'C,D', '']`. Dans la copie d’exercice, remplacez la dernière ligne du programme par `print("[]")` et recommencez. Les métadonnées et `--help` passent encore. La comparaison échoue avec `got []`. Rétablissez le programme et testez-le avant l’installation.
+
+Installation facultative pour le schéma ci-dessus. Copiez le dossier testé une fois et reliez les deux outils à cette copie. Utilisez des destinations libres.
+
+```bash
+(
+  set -euo pipefail
+  root="$HOME/.agents/skills"
+  mkdir -p "$root"
+  [[ ! -e "$root/my-skill" && ! -L "$root/my-skill" ]]
+  cp -R my-skill "$root/my-skill"
+  for dir in "$HOME/.claude/skills" "$HOME/.gemini/skills"; do
+    mkdir -p "$dir"
+    [[ ! -e "$dir/my-skill" && ! -L "$dir/my-skill" ]]
+    ln -s "$root/my-skill" "$dir/my-skill"
+    [[ "$dir/my-skill/SKILL.md" -ef "$root/my-skill/SKILL.md" ]]
+    bash "$dir/my-skill/tests/test.sh"
+  done
+)
+```
+
+Ouvrez une nouvelle session dans chaque outil. Cherchez `my-skill` et sa description exacte dans la liste. Selon la version, consultez `codex debug prompt-input hi` ou `copilot skill list`. Dans OpenCode, ouvrez le sélecteur ou demandez la liste des procédures, ce qui peut consommer du quota. Essayez les deux demandes. Un lien valide ne garantit ni la détection ni la sélection.
 
 ## Dépannage
 
@@ -117,7 +147,7 @@ echo "PASS: my-skill smoke test"
 
 ## Modes d'échec et limites honnêtes
 
-- **Des tests de fumée au vert ne prouvent pas la qualité de sortie :** `tests/test.sh` confirme que le YAML s'analyse, que les liens symboliques résolvent et que les scripts tournent sans planter. Cela ne prouve **pas** qu'un rapport, jeu de diapositives ou changement de code généré par un **LLM** (grand modèle de langage) répond aux exigences de qualité humaine.
+- Le test vérifie une conversion. Contrôlez séparément la description et la détection, puis essayez une nouvelle ligne adaptée à votre usage.
 - **Rejets silencieux du YAML strict :** Deux-points suivis d'un espace sans guillemets dans `description:` (par exemple `Use for: X`) font ignorer toute la compétence par les parseurs stricts sans lever d'erreur interactive. Entourez toujours `description` de guillemets doubles.
 - **Fuite de données personnelles dans les compétences partagées :** N'intégrez jamais de chemins personnels `/home/...`, identifiants, dossiers étudiants ou détails clients dans `SKILL.md` ou `tests/test.sh` ; utilisez uniquement des jeux de données synthétiques.
 - **Écrire des compétences trop tôt :** Ne rédigez pas de compétence avant qu'un workflow n'ait réussi de bout en bout sur une vraie tâche. Empaquetez ce qui a déjà fonctionné, y compris les pièges qui vous ont vraiment mordu.

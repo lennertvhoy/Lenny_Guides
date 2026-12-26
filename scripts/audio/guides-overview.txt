@@ -1,27 +1,24 @@
-# Audio Companion Script: Lenny Guides Overview
-# Target page: docs/index.md (~2.5-3 min, 3 chapters)
-# [hoofdstuk Title] marks chapter boundaries for the TTS builder
+# Audio companion: Where to start when a short reply uses a lot of quota
+# Target page: docs/index.md
 
-[hoofdstuk Start With What Broke]
+[hoofdstuk Start with the symptom]
 
-How do you actually use a technical handbook without reading thirty pages you do not need today? Start from the failure in front of you, not from a table of contents.
+Your coding assistant says “Done.” One word. Yet the usage meter has jumped. Should you switch models?
 
-Suppose your coding agent just burned half your rolling quota in twenty minutes, or ignored a rule you gave it ten turns ago, or passed every unit test while breaking the real app. You do not need general advice about prompt engineering. You need one deterministic first check that separates a model mistake from a plumbing bug. That is why these guides lead with a symptom-first diagnostic map covering nineteen common failures across agents, test verification, Linux systems, and classroom setups.
+Open the troubleshooting guide and look for a small edit that used a lot of context. Look up the usage record for that request. Compare the number of fresh input tokens with the number of output tokens. Tokens are pieces of text the model processes. Fresh input is the part the service reports as uncached.
 
-Takeaway: treat this site like a troubleshooting bench, not a textbook. Name the exact failure first, run one concrete check, and only read the guide attached to the cause you just proved.
+Imagine twenty thousand fresh tokens going in and just ten coming out. The reply is short. What filled the request?
 
-[hoofdstuk Plain Files Over Chat Memory]
+[hoofdstuk Test one explanation]
 
-Why do the workflows here keep insisting on plain Markdown and YAML files instead of trusting long chat histories? Because language models are stateless, and long conversations degrade quietly.
+Perhaps the app included a long conversation or a large tool result. The counts alone cannot tell you which. Check the request details if available. Then ask the same question in a fresh chat with a short summary. Keep the model, tools and task the same.
 
-When you leave rules, project status, or study progress trapped inside one chat window, three things go wrong. Older constraints drift out of focus, resending the full transcript every turn drains your quota, and a fresh session starts blind. Moving project state, spaced-repetition schedules, and handoff briefs into small plain files inside your repository fixes all three. You can inspect them with standard tools, diff them in Git, and hand them to a fresh agent that has zero chat baggage.
+Compare the new counts. Did fresh input fall? Did the answer still pass the same check? If both are true, try a short handoff next time. If input stays high, look at files and tool descriptions added to every request.
 
-Takeaway: if a rule, status update, or study checkpoint matters tomorrow, get it out of the chat transcript and onto disk in a plain file.
+If you only have a quota meter, check its update time and whether other jobs share the allowance. A jump on that meter cannot tell you what one reply cost.
 
-[hoofdstuk Test Assumptions With Concrete Proofs]
+[hoofdstuk Leave a repeatable check]
 
-What separates a useful engineering guide from opinionated blog prose? Numbers you can reproduce and experiments you can break yourself.
+Write a plain text note for the next session. Include the task, the model and tools, the exact question, both pairs of counts and the check you ran. Leave out private data.
 
-Every setup here, from shared SQLite memory, safe parallel Git merges, and crash-safe outboxes to local GPU text-to-speech, split-tunnel VPN configs, and classroom AI rubrics, documents what actually breaks when you skip a flag or trust a shortcut. All thirty-six guides are available in English, Dutch, and French, and alongside the written guides sit four local browser labs where you can inject bugs into a green test suite, compare cramming against spaced repetition, model quadratic token burn, or test mouse acceleration curves with zero tracking.
-
-Takeaway: do not take any rule here on faith. Pick one habit you rely on today, test it against a real failure case or one of the browser labs, and keep only what survives.
+For example, if the task was to fix an export, record that two rows with the same number must survive in order. The next session can repeat that check before accepting a shorter prompt. You now have a way to test whether a smaller request still gets the job done.

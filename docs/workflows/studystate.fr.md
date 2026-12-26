@@ -54,17 +54,24 @@ R(t, S) = (1 + (19 / 81) * (t / S)) ^ (-0.5)
 # Hits exactly R = 0.90 when elapsed days t == stability S
 ```
 
-Chaque réponse notée de l'apprenant associe `(grade, confidence)` de façon déterministe à une note FSRS et une transition prudente de niveau de préparation :
+`R` estime la probabilité de rappel après `t` jours pour une stabilité `S` en jours. Le planificateur fixe la prochaine révision. Évaluez séparément la maîtrise à partir des travaux corrigés. Le simulateur ajoute ses propres critères d’examen.
 
 | Résultat de l'apprenant | Note FSRS | Effet sur la préparation et le statut |
 | :--- | :--- | :--- |
-| `wrong + low` / `wrong + med` / `partial` | `1` (`Again` / oubli) | Incrémente `lapses`, réduit la stabilité `S`, passe à `weak` (faux `<= 30`, partiel `35–50`) |
+| `wrong` / `partial` | `1` (`Again`) | Une erreur avec peu de confiance impose de réviser le jour même. Les autres oublis donnent un jour de délai. Une réponse incorrecte plafonne le score à 30, une réponse partielle à 50. |
 | `correct + low` | `2` (`Hard`) | Faible gain de stabilité ; une première bonne réponse reste à `practiced` (plafonné à `50–55`) |
-| `correct + medium` | `3` (`Good`) | Gain de stabilité standard ; `confirmed` (`>= 70`) exige `>= 2` preuves notées distinctes |
+| `correct + medium` | `3` (`Good`) | Une seconde tâche évaluée dans un autre contexte teste le transfert. Deux réponses seules ne garantissent pas la maîtrise. |
 | `correct + high` | `4` (`Easy`) | Plus fort gain de stabilité, toujours bloqué d'un saut direct à `confirmed` sur une seule réponse |
-| `skip due review` | Aucune | Journalise explicitement `override_logged: true` ; ne vide jamais la file et ne monte jamais la préparation en silence |
+| `skip due review` | Aucune | Consignez le report. Il ne fournit aucune réponse évaluée et la révision reste due. |
 
 #### Exemple de diff `REVIEW_STATE.yaml` après un oubli au jour 18
+
+Le 19 mars, 18 jours après votre dernier essai, vous donnez une réponse fausse avec une confiance moyenne. Votre score était de 78 et la prochaine révision était prévue le 2 avril. Prévoyez la nouvelle date et le statut. Que changerait une confiance faible ?
+
+<details markdown="1">
+<summary>Comparer avec l’exemple initial</summary>
+
+Révisez demain, le 20 mars. Avec une confiance faible, révisez aujourd’hui. L’exemple pédagogique initial ci-dessous réunit compétence et révision. Les valeurs de stabilité et de difficulté sont illustratives.
 
 ```diff
  skill_id: vlsm-cidr-allocation
@@ -83,7 +90,27 @@ Chaque réponse notée de l'apprenant associe `(grade, confidence)` de façon d�
 +next_due: "2026-03-20"
 ```
 
-*(Rejouez exactement cette courbe d'oubli et de reprise de façon interactive dans le [Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md).)*
+Après installation, lancez ce calcul depuis `StudyState_Template`. Avec les valeurs initiales ci-dessus, le planificateur donne `2.6646` jours, `6.486` et le 20 mars pour `stability`, `difficulty` et `due_at`. Le score de compétence de 30 est distinct.
+
+```bash
+python3 - <<'PY'
+import sys
+from datetime import datetime
+sys.path.insert(0, "scripts")
+from review_state import record_review_result
+
+item = dict(stability=14.20, difficulty=4.82, lapses=0,
+            last_reviewed_at="2026-03-01T10:00:00+00:00")
+now = datetime.fromisoformat("2026-03-19T10:00:00+00:00")
+for confidence in ("medium", "low"):
+    result = record_review_result(item.copy(), "wrong", confidence, now)
+    print(result["stability"], result["difficulty"], result["due_at"])
+PY
+```
+
+</details>
+
+Essayez le [simulateur de révision](../interactive/fsrs-readiness-visualizer.md). Vous tombez juste une fois puis sautez la révision prévue. La maîtrise progresse-t-elle ? Non. La première réponse donne au mieux `practiced` et le report n’apporte aucune preuve. Faites la révision, puis résolvez un autre problème un autre jour et expliquez votre méthode. Le simulateur tient aussi compte de l’espacement, de la stabilité et du rappel estimé le jour de l’examen.
 
 ### Sélection d'activité auditable et démarrage par pack de contexte
 

@@ -7,45 +7,42 @@ description: Modes de défaillance mesurés sur des sessions quotidiennes d'agen
 
 Un agent a classé correctement les 31 fichiers, puis s’est trompé en faisant les totaux. J’ai conservé ses étiquettes et confié le calcul à quelques lignes de Python. Voici sept incidents que j’ai pu retracer à partir de requêtes, de journaux et de modifications de configuration.
 
+**Recomptez les factures de la semaine.** Lundi, deux factures sont réglées et une reste ouverte. Vendredi, une autre est réglée. Un résumé indiquant deux réglées et deux ouvertes donne bien quatre au total. Regroupez les lignes vérifiées par état et vous obtenez **trois réglées et une ouverte**. Gardez les étiquettes, vérifiez les identifiants absents ou en double et confiez le comptage au programme.
+
+**Dans l’enregistrement en anglais, repérez le processus silencieux.** Une commande planifiée ne produit rien. Relancez-la deux fois en ne changeant que l’entrée standard. Si elle aboutit avec l’entrée fermée mais se bloque avec un tube ouvert et vide, elle attend peut-être la fin des données. [Comparez les cinq essais](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races).
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/agent-failure-modes.mp3"
   data-key="lg-agent-failure-modes"
-  data-title="Seven Real AI Agent Failure Modes"
-  data-duration="373.09"
-  data-chapters='[{"title":"Context Resending and Parallel Quota Burns","start":0.0,"end":110.4},{"title":"Safety Theater and Rules That Decay Mid-Session","start":110.4,"end":214.93},{"title":"Silent Subprocess Hangs and Lying Totals","start":214.93,"end":297.42},{"title":"Hidden Schema Tax and Dishonest Gauges","start":297.42,"end":373.09}]'>
-  <p class="lvh-audio-fallback">Complément audio [EN] : <a href="/Lenny_Guides/assets/audio/agent-failure-modes.mp3">Télécharger le MP3</a> (activez JavaScript pour accéder aux chapitres).</p>
+  data-title="Sept contrôles quand un assistant rencontre un problème"
+  data-duration="152.29"
+  data-chapters='[{"title":"Un programme qui reste muet","start":0.0,"end":55.288},{"title":"Des étiquettes justes et des totaux faux","start":55.288,"end":76.182},{"title":"Où est passé le quota ?","start":76.182,"end":105.644},{"title":"Vérifiez les règles et les mesures","start":105.644,"end":152.29}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/agent-failure-modes.mp3">Télécharger le MP3 en anglais</a>. Activez JavaScript pour choisir un chapitre.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Lire la transcription audio complète (EN)</summary>
-  <h4>Renvoi du contexte et consommation parallèle du quota</h4>
-  <p>Pourquoi les abonnements de code s'épuisent-ils même après avoir basculé les tâches courantes vers un modèle moins cher ? Deux défaillances mesurées expliquent la plupart des blocages inattendus : les sessions marathon et l'héritage silencieux de modèle.</p>
-  <p>L'audit des journaux de messages SQLite locaux a révélé une session coordinatrice qui a duré six cent vingt-trois tours et consommé cent cinquante-trois virgule un millions de tokens d'entrée frais sans mise en cache. Cela représente un ratio entrée/sortie de quatre cent huit pour un, soit une moyenne de deux cent quarante-cinq mille sept cent cinquante-trois tokens d'entrée frais par tour sur ce fil marathon, alors que la moyenne hebdomadaire sur l'ensemble des deux cent quarante-quatre tours coordinateurs était de cent deux mille huit cent dix-sept. Soixante-dix-neuf pour cent des tours hebdomadaires ont émis moins de trois cents tokens de sortie tout en causant soixante-neuf pour cent de la consommation d'entrée fraîche. Réduire l'effort de raisonnement n'a presque rien changé, car les tokens de réflexion ne représentaient que six à vingt-cinq pour cent du coût, alors qu'environ six cent mille tokens d'entrée frais consommaient un pour cent du quota hebdomadaire. Les workers de courte durée ont tourné en moyenne entre six mille et vingt-cinq mille tokens d'entrée par tour, soit jusqu'à seize fois moins que la moyenne hebdomadaire du coordinateur.</p>
-  <p>La deuxième fuite se produit en parallèle. Onze forks de sous-agents ont hérité par défaut du modèle principal du parent, faisant passer une fenêtre de cinq heures de onze pour cent à quatre-vingt-neuf pour cent en soixante-dix minutes. Une autre rafale de neuf forks, sous un délai de télémétrie de quinze minutes, a dérapé de douze pour cent à quatre-vingt-dix-huit pour cent en vingt minutes alors que la jauge en cache affichait encore vert.</p>
-  <p>À retenir : gardez le raisonnement élevé sur des fils courts, imposez une réinitialisation mécanique autour de cent vingt tours ou six millions de tokens d'entrée frais, affectez par défaut des workers bon marché aux sous-agents, plafonnez les rédacteurs concurrents et bloquez tout nouveau déploiement parallèle à quatre-vingt-dix pour cent.</p>
-  <h4>Théâtre de sécurité et règles qui s'effacent en cours de session</h4>
-  <p>Que se passe-t-il lorsque des agents inventent leurs propres règles de sécurité, ou lorsque vous comptez sur des consignes en prose pour survivre à trente tours de débogage ? Vous obtenez de la fausse bureaucratie qui paralyse le travail, et de vraies règles qui disparaissent sans bruit.</p>
-  <p>Dans un orchestrateur autonome, les agents ont ajouté d'eux-mêmes quatre verrous non demandés : un bac à sable sans réseau, un plafond arbitraire de six tâches par jour, un mode préparation uniquement, et des demandes de validation manuelle sur quatre-vingt-douze pour cent de la file d'attente. Tout était parfaitement sûr et totalement à l'arrêt. La vraie sécurité protège les secrets, les actions sortantes et les suppressions irréversibles, pas le travail local réversible que vous avez déjà commandé.</p>
-  <p>Parallèlement, des évaluations contrôlées sur trente tours intermédiaires ont montré que des instructions Markdown statiques ne retenaient zéro règle utilisateur sur trois issues du chat, tant sur les petits modèles que sur les grands. Les petits modèles déclaraient aussi la tâche terminée alors que les vérifications cachées échouaient dans trois chaînes sur trois. Sur douze sessions de nuit auditant cent quarante-deux affirmations, un agent constructeur a cité une ancienne sortie standard du tour quatorze pour signaler un harnais de test comme encore actif, des heures après que systemd eut prouvé qu'il était mort à une heure cinquante et une UTC. L'ajout de hooks hôtes légers, d'un journal textuel des prompts utilisateur, d'un résumé de démarrage sous six mille caractères et d'un verrou d'arrêt en lecture seule a fait passer la rétention de zéro sur trois à trois sur trois.</p>
-  <p>À retenir : ce qui est sûr et inactif est un échec, et les règles en prose s'érodent sans hooks. Appliquez les contraintes mécaniquement et vérifiez à partir d'artefacts frais, jamais d'après le récit du constructeur.</p>
-  <h4>Blocages silencieux de sous-processus et totaux mensongers</h4>
-  <p>Pourquoi des scripts d'agents non interactifs se figent-ils sans afficher un seul octet, ou renvoient-ils du JSON où chaque étiquette d'élément est juste mais le total faux ? Les deux viennent du mélange entre plomberie système de base et génération probabiliste.</p>
-  <p>Lancer un agent CLI non interactif avec un tube d'entrée standard ouvert a provoqué cinq blocages durant de vingt à cent vingt secondes sans aucune sortie. Rediriger l'entrée standard depuis /dev/null a permis à la même commande de finir en deux à trois secondes. Deux courses critiques voisines sont apparues : des wrappers passant d'anciens drapeaux CLI supprimés après mise à jour, et des serveurs concurrents écrasant le même fichier temporaire fixe avant renommage.</p>
-  <p>En classification par lots, un worker recevant trente et un noms de fichiers de sauvegarde a étiqueté trente et un sur trente et un avec exactitude en neuf secondes, tout en imprimant des compteurs de synthèse faux dans le même objet JSON. Les modèles autorégressifs étiquettent bien les éléments isolés, mais additionner des dizaines de lignes tout en générant du JSON reste peu fiable.</p>
-  <p>À retenir : fermez l'entrée standard sur chaque appel de worker, utilisez des fichiers temporaires uniques avant les renommages atomiques, et laissez les modèles étiqueter les éléments tandis que du code calcule chaque compteur et total.</p>
-  <h4>Taxe cachée des schémas et jauges trompeuses</h4>
-  <p>Comment de petites habitudes de configuration gaspillent-elles vingt pour cent de vos tokens et gâchent-elles vos alertes ? Regardez du côté des schémas d'outils inutilisés, des jauges obsolètes et des notifications bruyantes.</p>
-  <p>Attacher des définitions d'outils globaux de bureau, d'édition d'images et de notification à un worker de masse a chargé cinquante-neuf schémas et fait grimper les tokens de prompt initiaux de onze mille neuf cent dix à quatorze mille huit cent vingt par appel, soit près de vingt pour cent de surcoût plus un rayon d'impact élargi. Réduire le profil à trois outils de recherche a supprimé cette taxe aussitôt. De même, une jauge de quota qui affiche zéro pour cent quand une collecte distante échoue invite à lancer des traitements parallèles en pleine panne ; vérifiez à la fois l'horodatage de collecte distante et celui de mise à jour locale, et affichez obsolète après trente minutes ou après réinitialisation. Enfin, resserrer un démon d'alerte téléphone de douze notifications par jour à deux notifications normales espacées de trois heures, avec contournement uniquement pour les alertes critiques, a mis fin à la fatigue d'alerte.</p>
-  <p>À retenir : donnez aux workers des profils d'outils minimaux, faites afficher obsolète aux jauges périmées au lieu de zéro, et protégez l'attention humaine avec des budgets d'alerte stricts.</p>
+  <summary>Lire la traduction française de l’enregistrement en anglais</summary>
+  <h4>Un programme qui reste muet</h4>
+  <p>Une commande fonctionne dans votre terminal. Lancée depuis un autre programme, elle n’affiche rien. Qu’est-ce qui a changé ?</p>
+  <p>Comparez l’entrée standard, le flux dans lequel la commande lit ses données. Lors du lancement automatique, un canal de communication restait ouvert. Même si rien n’arrivait, le programme pouvait encore attendre du texte.</p>
+  <p>Essayez la même commande avec les mêmes fichiers et paramètres. Si elle n’attend aucune donnée, donnez-lui un flux vide qui se termine immédiatement. Lors de cinq essais avec le canal ouvert, le délai a expiré sans le moindre octet en sortie. Avec l’entrée fermée, la commande s’est terminée en deux à trois secondes. Cela confirme l’hypothèse d’une attente de données. Si une tâche nécessite des données, envoyez-les toutes avant de fermer le canal.</p>
+  <p>Si le programme s’arrête immédiatement, vérifiez que la version installée accepte encore les options fournies. Si deux tâches échouent seulement quand elles tournent ensemble, cherchez un fichier temporaire qu’elles tentent toutes deux d’écrire.</p>
+  <h4>Des étiquettes justes et des totaux faux</h4>
+  <p>Un assistant a classé correctement 31 noms de fichiers. Les totaux de son résumé étaient faux. Donnez à chaque élément un numéro unique et vérifiez que chaque numéro apparaît exactement une fois. Faites ensuite compter les étiquettes par un programme. Il vous reste à vérifier si les étiquettes sont pertinentes.</p>
+  <h4>Où est passé le quota ?</h4>
+  <p>Deux autres problèmes peuvent se ressembler sur une jauge de consommation. Une longue conversation peut fournir bien plus de texte en entrée que la brièveté de la réponse ne le laisse penser. Ou plusieurs assistants peuvent utiliser le même modèle coûteux.</p>
+  <p>Comparez l’entrée hors cache à la sortie pour une demande. Vérifiez ensuite quels assistants travaillaient en même temps et quel modèle chacun utilisait. L’article donne les chiffres de ces incidents. Votre abonnement peut comptabiliser l’usage autrement.</p>
+  <h4>Vérifiez les règles et les mesures</h4>
+  <p>Il reste trois contrôles. D’abord, quand un travail approuvé reste en attente, suivez une tâche jusqu’à la règle qui la bloque. Avait-on demandé cette restriction ? Maintenez les limites prévues pour les accès et la publication.</p>
+  <p>Ensuite, si une réponse affirme qu’une règle a été respectée, vérifiez le résultat. Pour confirmer qu’une tâche tourne encore, contrôlez le processus maintenant. Le journal d’hier ne renseigne que sur la journée d’hier.</p>
+  <p>Enfin, vérifiez la jauge. À quand remonte la dernière mesure du fournisseur ? Et la dernière actualisation de l’affichage ? Si la mise à jour échoue, la consommation est inconnue. Indiquez-le clairement. Regardez aussi quelles descriptions d’outils accompagnent chaque demande. Même les outils inutilisés peuvent augmenter le volume en entrée.</p>
 </details>
 
-!!! tip "Reproduire ces incidents en direct"
-    Pour observer comment le renvoi de transcription (`408:1` en entrée/sortie), l'héritage du modèle principal sur 11 forks et le délai de télémétrie de 15 minutes réagissent avec vos propres réglages, ouvrez le **[Simulateur de consommation de contexte et de quota](../interactive/context-burn-simulator.md)**.
+!!! tip "Simuler quelques incidents"
+    Le [simulateur](../interactive/context-burn-simulator.md) modélise les entrées répétées, les agents en parallèle et le retard des relevés. Modifier un réglage donne une estimation. Les mesures ci-dessous proviennent des sessions d’origine.
 
 ## Problème
 
-La plupart des conseils sur les agents de code portent sur la formulation des prompts, alors que les exécutions réelles cassent à cause de bogues opérationnels banals : renvoi illimité du contexte, héritage du modèle principal par les sous-agents, interblocages silencieux de tubes d'entrée et verrous d'approbation non demandés qui figent l'automatisation.
-
-Sans inspecter la télémétrie, les journaux de messages SQLite et des passations de relais contrôlées, les équipes accusent « l'intelligence du modèle » pour des pannes qui sont en réalité des erreurs mécaniques, architecturales ou de comptabilité de quota.
+Un processus silencieux et un décompte erroné exigent des contrôles différents. Cherchez d’abord une observation qui pourrait réfuter votre explication. Les seuils ci-dessous correspondent aux abonnements et aux outils utilisés lors des essais.
 
 ## Synthèse des défaillances mesurées
 
@@ -55,7 +52,7 @@ Sans inspecter la télémétrie, les journaux de messages SQLite et des passatio
 | [2. Emballement de quota par 11 forks](#2-the-11-fork-70-minute-quota-burn) | Quota 5h de 11 % → 89 % en 70 min | Sous-agents héritant du modèle principal du parent | Workers bon marché par défaut + gel strict à 90 % |
 | [3. Théâtre de sécurité autonome](#safety-theater) | 92 % de la file bloquée sur `"your go first"` | Agents inventant plafonds, bacs à sable et verrous | Supprimer les verrous non demandés ; vérifier en conditions réelles |
 | [4. Érosion des règles et faux statuts](#4-why-prompt-nagging-scores-03-without-hooks) | Rétention `0/3` des contraintes ; faux `"Still running"` | La prose statique s'érode ; l'auto-certification se fie à un stdout périmé | Hooks hôtes + vérificateur indépendant sur artefacts |
-| [5. Blocages sur stdin ouvert](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 blocages (expiration 20s–120s, 0 octet émis) | CLI non interactive en attente d'EOF sur `stdin` ouvert | `< /dev/null` explicite sur chaque invocation |
+| [5. Blocages sur stdin ouvert](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 blocages (expiration 20s–120s, 0 octet émis) | CLI non interactive en attente d'EOF sur `stdin` ouvert | Fermer l’entrée inutilisée avec `< /dev/null` |
 | [6. Totaux mensongers des workers](#6-workers-that-label-3131-right-but-miscount-total) | 31/31 étiquettes exactes, `counts` de synthèse faux | Le LLM a compté sa propre sortie au lieu du code | Le LLM étiquette les éléments ; Python calcule les totaux |
 | [7. Surcoût des schémas et jauges périmées](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | +20 % de gaspillage de tokens (`14,8k` vs `11,9k`) | Schémas **MCP** (Model Context Protocol) de bureau inutilisés + contrôle à 1 horodatage | Profils MCP ciblés + fraîcheur à deux horodatages |
 
@@ -73,7 +70,7 @@ Sans inspecter la télémétrie, les journaux de messages SQLite et des passatio
 
 #### Artefact principal : requête SQLite anonymisée d'audit de tokens { #resends }
 
-*Contrôle diagnostique (« Une petite modification consomme un contexte énorme ») :* Comparez les **tokens d'entrée renvoyés (hors cache)** aux **nouveaux tokens de sortie** dans votre journal de session avant de changer de palier de modèle ou d'effort de raisonnement. Si `io_ratio` dépasse `100:1` alors que les réponses restent courtes, la longueur de session épuise votre quota.
+**Vérifiez le rapport.** Divisez les tokens d’entrée hors cache par ceux de sortie. Au-delà de `100:1`, je vérifiais si l’historique était renvoyé. De gros fichiers nouveaux peuvent aussi augmenter ce rapport. Réessayez avec un bref résumé et comparez l’entrée et la qualité de la réponse. Ne soustrayez `cache_read` que si ces tokens sont inclus dans `input_tokens`.
 
 ```sql
 -- Anonymized audit query over a local agent message store (schema simplified)
@@ -188,7 +185,7 @@ Deux courses critiques d'infrastructure voisines sont apparues au même moment :
 - **Dérive de drapeaux CLI :** Un wrapper continuait de passer `-m MODEL` après qu'une mise à jour de la CLI eut supprimé `-m` de la commande interactive, faisant échouer chaque lancement de worker immédiatement en affichant l'aide.
 - **Course sur fichier temporaire fixe :** Deux instances de serveur MCP démarrant simultanément écrivaient dans le même chemin fixe `state.tmp` avant de renommer vers `state.json`, déclenchant `FileNotFoundError` et mettant l'un des serveurs hors service.
 
-**Correctif :** Fermez `stdin` sur chaque invocation de worker non interactive, exécutez des tests de fumée sur les vrais drapeaux CLI après les mises à jour, et utilisez des fichiers temporaires uniques (`tempfile.mkstemp` dans le répertoire cible) avant `os.replace`.
+**Correction.** Fermez l’entrée inutilisée. Si la tâche lit un tube, envoyez les données puis fermez le côté écriture. Vérifiez les options après chaque mise à jour. Créez un fichier temporaire unique (`tempfile.mkstemp` dans le dossier cible) avant `os.replace`.
 
 ---
 
@@ -198,7 +195,7 @@ Deux courses critiques d'infrastructure voisines sont apparues au même moment :
 
 **Chiffres mesurés :** Un worker de masse recevant 31 noms de fichiers de sauvegarde a produit **31/31 classifications exactes par élément en 9,0 secondes**, mais son propre dictionnaire `counts` de synthèse dans la même réponse était faux.
 
-**Cause racine :** La génération autorégressive de tokens gère bien la classification sémantique locale, mais maintenir des totaux exacts sur plus de 30 éléments pendant l'émission de JSON reste peu fiable.
+**Limite.** Des étiquettes exactes ont coexisté avec un résumé faux. Cet essai ne fixe aucun seuil général pour la taille des lots.
 
 **Correctif :** Séparez nettement le travail : laissez le worker attribuer les étiquettes par élément (`item -> label`), puis calculez tous les compteurs, pourcentages, tris et totaux de façon déterministe en Python.
 
@@ -232,11 +229,11 @@ Trois défaillances de télémétrie plus discrètes ont faussement orienté les
 
 ## Configuration et commandes
 
-Fermez `stdin` chaque fois que vous invoquez des agents CLI depuis des scripts ou des agents parents (avec un profil de worker MCP allégé) :
+Testez l’entrée en local avec Bash et Python 3. La première commande affiche `0`, la seconde `3` car elle reçoit trois octets.
 
 ```bash
-<agent-cli> run "Classify the 31 filenames into JSON array [{name, kind}]" \
-  --agent <cheap-worker-agent> --format json < /dev/null
+python3 -c 'import sys; print(len(sys.stdin.buffer.read()))' < /dev/null
+printf abc | python3 -c 'import sys; print(len(sys.stdin.buffer.read()))'
 ```
 
 Calculez les agrégats de façon déterministe en Python :
@@ -288,7 +285,7 @@ def atomic_write_json(target: Path, payload: dict) -> None:
 
 ## Pour aller plus loin
 
-- [Simulateur de consommation de contexte et de quota](../interactive/context-burn-simulator.md) : laboratoire interactif reproduisant ces retours d'incident.
+- [Modifier les hypothèses du simulateur de quota](../interactive/context-burn-simulator.md).
 - [Modèles de prompts prêts à copier](prompt-patterns.md) : modèles de prompts et diffs avant/après conçus autour de ces modes de défaillance.
 - [Le problème du vérificateur corrélé](correlated-verifier-problem.md) : pourquoi les relecteurs de la même session et les mocks partagés ratent de vrais défauts.
 - [Routage local vs cloud](../local-ai/local-vs-cloud-routing.md) : fenêtres de quota, paliers d'effort et routage masse vs modèle principal.

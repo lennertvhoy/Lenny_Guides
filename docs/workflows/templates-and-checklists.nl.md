@@ -8,11 +8,57 @@ lang: nl
 
 Een nieuwe agent opent je project. In welk bestand staat wat er moet veranderen? Met welk commando ga je na of de aanpassing werkt? Begin met `AGENTS.md` voor de projectafspraken of `SKILL.md` voor een taak die vaak terugkomt. Verderop vind je checklists voor incidentverslagen en publicaties.
 
-Voor de sjablonen volstaat een teksteditor. Het script dat je sessie samenvat, gebruikt Git en Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
+Voor je eerste project heb je een teksteditor, Bash en Python 3.11 of hoger nodig op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). De samenvatting gebruikt ook Git. Begin met de vier bestanden hieronder of [herstel in 30 minuten een importprogramma](#first-repair).
 
 Gebruik [ProjectState](projectstate.md) als je de voortgang van een softwareproject wilt toetsen met een commando. Met [StudyState](studystate.md) hou je antwoorden bij en plan je herhalingen. Wat kun je niet uit een tekstbestand afleiden? Lees het ontwerpvoorstel over [een onderbroken betaalde aanvraag](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`.
 
 ## Configuratie en commando's
+
+<a id="compact-files"></a>
+
+### Vier bestanden om mee te beginnen { #6-vier-compacte-starttemplates-van-5-regels }
+
+Zet deze vier bestanden in de hoofdmap. Ze beschrijven het doel, de huidige taak, de vorige controles en de volgende stap. Gebruik desgewenst een apart `AGENTS.md` voor vaste afspraken. Pas het voorbeeld over de export aan je eigen project aan.
+
+**`PROJECT.md`**
+
+```markdown
+# Project: [Naam]
+Goal: [Eén zin over wat dit doet]
+Non-goals: [Waar we vanaf blijven]
+Done means: [Exacte waarneembare uitvoer]
+Verify command: pytest -q
+```
+
+**`STATE.yaml`**
+
+```yaml
+task: "Fix ontbrekende kopregel bij CSV-export"
+scope: ["src/export.py", "tests/test_export.py"]
+status: in_progress
+verify: "pytest tests/test_export.py"
+next: "Draai blinde diff-review in een verse sessie"
+```
+
+**`LOG.md`** (alleen toevoegen; zoek met `rg` of lees de staart in plaats van het hele bestand te laden; vervang `[vierkante haken]` door je eigen waarden)
+
+```markdown
+## [YYYY-MM-DD]: Status in platte bestanden aangemaakt
+- Scope: kopregelfix in src/export.py.
+- Verify: pytest tests/test_export.py (exit 0).
+- Traps: laat bestaand scheidingsteken onaangeroerd.
+- Commit: [geverifieerde-korte-sha].
+```
+
+**`HANDOFF.md`** (zet de dringendste opdracht bovenaan)
+
+```markdown
+# Handoff ([YYYY-MM-DD])
+Exact next step: [één concrete actie + doelbestandspaden]
+Verified HEAD: [branch] @ [korte-sha] (tests: [commando + exitcode])
+Authorized external actions: none
+Dead guesses dropped: [weerlegde theorie 1]; [weerlegde theorie 2]
+```
 
 ### 1. Minimale `AGENTS.md`
 
@@ -45,7 +91,7 @@ Gebruik dit minimale projectcontract bij een lichte repository zonder volledige 
 
 ### 2. Minimaal `SKILL.md`-skelet
 
-Zet dit in `~/.agents/skills/<skill-naam>/SKILL.md` en houd `description` tussen aanhalingstekens en strikt onder **1024 tekens**, zodat strikte YAML-laders (waaronder GitHub Copilot CLI) de skill nooit geruisloos overslaan:
+Gebruik dit sjabloon voor een [geteste werkwijze](reusable-skills.md). Zet de beschrijving tussen aanhalingstekens en hou ze voor de voorbeeldcontrole korter dan 1.024 tekens.
 
 ```markdown
 ---
@@ -122,84 +168,57 @@ Draai dit vóór elke `git push` naar een publieke of gedeelde remote:
 - [ ] **Strikte build en tests na de laatste bewerking:** Draai de echte verificatiecommando's van de repo (`pytest`, `ruff check`, `mkdocs build --strict` of `agent_privacy_check.py` als je [StudyState](studystate.md), een studieworkflow in platte bestanden, gebruikt) **na** je laatste wijziging en bekijk de echte exitcode.
 - [ ] **Geen `force-push` naar gedeelde branches:** Gebruik normale voorwaartse commits tenzij je bewust een geïsoleerde eigen verzamelbranch herschrijft.
 
-### 6. Vier compacte starttemplates van 5 regels
+### Een samenvatting van maximaal 6.144 bytes { #7-zelfstandige-doe-het-zelf-hook-voor-een-samenvatting-van-6-kb-na-contextcompressie }
 
-Wil je geheugen in platte bestanden per sessie in een kleine repository zonder heel [ProjectState v6](projectstate.md) te installeren, zet dan deze vier compacte templates in de root van je repo (naast `AGENTS.md` hierboven). `HANDOFF.md` expliciet houden over externe toestemmingen en afgeschreven hypotheses voorkomt dat verse sessies op oude aannames doorwerken.
+Laat na een lange chat eerst de overdracht inlezen. Dit script reserveert één byte voor de laatste regelovergang en houdt UTF-8-tekens heel. Van de volgende bestanden kan een deel ontbreken. Lees de volledige instructies voor je begint.
 
-**`PROJECT.md`**
-
-```markdown
-# Project: [Naam]
-Goal: [Eén zin over wat dit doet]
-Non-goals: [Waar we vanaf blijven]
-Done means: [Exacte waarneembare uitvoer]
-Verify command: pytest -q
-```
-
-**`STATE.yaml`**
-
-```yaml
-task: "Fix ontbrekende kopregel bij CSV-export"
-scope: ["src/export.py", "tests/test_export.py"]
-status: in_progress
-verify: "pytest tests/test_export.py"
-next: "Draai blinde diff-review in een verse sessie"
-```
-
-**`LOG.md`** (alleen toevoegen; zoek met `rg` of lees de staart in plaats van het hele bestand te laden; vervang `[vierkante haken]` door je eigen waarden)
-
-```markdown
-## [YYYY-MM-DD]: Status in platte bestanden aangemaakt
-- Scope: kopregelfix in src/export.py.
-- Verify: pytest tests/test_export.py (exit 0).
-- Traps: laat bestaand scheidingsteken onaangeroerd.
-- Commit: [geverifieerde-korte-sha].
-```
-
-**`HANDOFF.md`** (schrijf rond beurt 100 of voor je een verse sessie opent; houd onder 6 KB)
-
-```markdown
-# Handoff ([YYYY-MM-DD])
-Verified HEAD: [branch] @ [korte-sha] (tests: [commando + exitcode])
-Authorized external actions: none
-Dead guesses dropped: [weerlegde theorie 1]; [weerlegde theorie 2]
-Exact next step: [één concrete actie + doelbestandspaden]
-```
-
-### 7. Zelfstandige doe-het-zelf-hook voor een samenvatting van `<=6 KB` na contextcompressie
-
-Lange chats verliezen regels die 50 beurten eerder zijn geschreven zodra de **CLI** (command-line interface) eerdere geschiedenis samenvat. Lezers die geen volledige `ProjectState_Template` (een beheerstructuur in platte bestanden) installeren, krijgen dezelfde bescherming met één klein alleen-lezen shellscript (`scripts/session_brief.sh`) gekoppeld aan de start- en compressiehooks van hun codingagent.
-
-Bewaar `scripts/session_brief.sh` (`chmod +x scripts/session_brief.sh`):
+Voer `mkdir -p scripts` uit en bewaar dit als `scripts/session_brief.sh`.
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
+python3 - <<'PY'
+from pathlib import Path
+import subprocess, sys
 
-# Emit a concise, verified <=6 KB project brief for session start or post-compaction
-MAX_BYTES=6144
-out=$(
-  {
-    echo "=== SESSION BRIEF (disk truth) ==="
-    echo "Branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'no-git') @ $(git rev-parse --short HEAD 2>/dev/null || echo 'none')"
-    echo "Dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
-    for f in PROJECT.md STATE.yaml AGENTS.md HANDOFF.md; do
-      if [[ -f "$f" ]]; then
-        echo ""
-        echo "--- $f ---"
-        head -n 30 "$f"
-      fi
-    done
-  } | head -c "$MAX_BYTES"
-)
-printf '%s\n' "$out"
+def git(*args):
+    p = subprocess.run(["git", "--no-optional-locks", *args], capture_output=True)
+    return p.stdout.decode("utf-8", "replace").strip() if p.returncode == 0 else None
+
+branch = git("rev-parse", "--abbrev-ref", "HEAD") or "no-git"
+head = git("rev-parse", "--short", "HEAD") or "none"
+status = git("status", "--porcelain")
+dirty = "unknown" if status is None else len(status.splitlines())
+out = f"Branch: {branch} @ {head}\nDirty entries: {dirty}\n".encode()[:512]
+for name in ("HANDOFF.md", "STATE.yaml", "AGENTS.md", "PROJECT.md", "LOG.md"):
+    path = Path(name)
+    if path.is_file() and not path.is_symlink():
+        with path.open("rb") as stream:
+            out += f"\n--- {name} ---\n".encode() + stream.read(6144)
+text = out[:6143].decode("utf-8", "ignore")
+sys.stdout.buffer.write(text.encode("utf-8") + b"\n")
+PY
 ```
 
-Controleer het bytebudget vanuit je terminal:
+Voer dit uit vanuit de hoofdmap. Een tijdelijke map bevat een beschrijving van 20.001 bytes en een korte dringende opdracht. Zet in een kopie van het script `PROJECT.md` eens vooraan. Wie alleen de lengte controleert, merkt niet dat de opdracht wegvalt.
 
 ```bash
-bytes=$(bash scripts/session_brief.sh | wc -c)
-test "$bytes" -le 6144 && echo "OK: brief is ${bytes} bytes (<= 6144)"
+(
+  set -euo pipefail
+  script="$PWD/scripts/session_brief.sh"
+  tmp=$(mktemp -d)
+  cd "$tmp"
+  python3 -c 'import sys; sys.stdout.buffer.write("é".encode("utf-8") * 10000 + bytes([10]))' > PROJECT.md
+  echo 'URGENT: rerun python3 check.py' > HANDOFF.md
+  bash "$script" > brief.txt
+  python3 - <<'PY'
+from pathlib import Path
+data = Path("brief.txt").read_bytes()
+if len(data) > 6144 or not data.endswith(b"\n") or "URGENT: rerun python3 check.py" not in data.decode("utf-8"):
+    raise SystemExit("Check size, encoding, newline and handoff")
+print("OK", len(data), "bytes")
+PY
+)
 ```
 
 Koppel het script in de hookconfig van je coding-CLI (voorbeeld voor Claude Code in `.claude/settings.json`; pas de eventnamen aan als jouw CLI `onSessionStart` / `onCompact` gebruikt):
@@ -249,15 +268,44 @@ Gebruik deze wekelijkse checklist naast de praktische startoefening van 30 minut
 - [ ] **Voor je pusht of verstuurt:** Bekijkt een verse sessie de ruwe diff, haalt publieke tekst de [controle voor lezers zonder voorkennis](#cold-reader-gate) en slaagde de secret-scan zonder werk- of privédatalek?
 - [ ] **Voor je afsluit:** Zijn geverifieerde feiten, expliciete toestemmingen voor externe acties en de exacte volgende stap bewaard in platte bestanden zodat de sessie van morgen proper start?
 
+<a id="first-repair"></a>
+
 ### Eerste AI-ondersteunde project van 30 minuten (oefening in 5 stappen)
 
-Gooi op dag één geen vijftig repository's omver. Kies één echte bugfix of klein hulpprogramma van 30 minuten in een Git-repository die je al beheert en doorloop deze vijf stappen op volgorde:
+Nog geen repository? Open in Bash een lege map. Je programma leest velden die door komma’s gescheiden zijn. Als het middelste veld leeg is, belandt de laatste waarde in de verkeerde kolom. Laat de agent alleen `importer.py` aanpassen. Laat `check.py` en `importer.before` ongemoeid.
+
+```bash
+cat > importer.py <<'PY'
+import csv
+
+def fields(row):
+    return [v for v in next(csv.reader([row])) if v]
+PY
+cp importer.py importer.before
+cat > check.py <<'PY'
+from importer import fields
+
+for row, expected in [('A,,C', ['A', '', 'C']), ('"A,B",C,', ['A,B', 'C', ''])]:
+    actual = fields(row)
+    if actual != expected:
+        raise SystemExit(f"{row}: expected {expected}, got {actual}")
+print("PASS 2")
+PY
+python3 check.py
+```
+
+Verwacht `A,,C: expected ['A', '', 'C'], got ['A', 'C']` en afsluitcode 1. Vraag de kleinst mogelijke herstelling. Bekijk `diff -u importer.before importer.py` (code 1 betekent dat er een verschil is). Voer `python3 check.py` opnieuw uit. Volg de vijf stappen met dit voorbeeld of een fout in je eigen repository.
+
+??? example "Vergelijk je oplossing en je overdracht"
+    Gebruik `return next(csv.reader([row]))`. Verwacht `PASS 2`. Zet in een oefenkopie het filter `if v` terug. Controleer of dezelfde fout terugkomt en herstel ze opnieuw. Noteer in `HANDOFF.md` wat je vaststelde. “Voer hier `python3 check.py` uit. Twee tests slagen. Het filter liet lege velden weg. Test nu een leeg eerste veld in `,A,C`. Geen externe acties.”
 
 1. **Scope en acceptatietest (~5 min):** Schrijf drie gewone zinnen over exacte invoer, verwachte uitvoer en één terminalcommando dat de fix bewijst en faalt voordat de fix er is. Benoem expliciet wat buiten scope valt.
-2. **Status in platte bestanden (~5 min):** Voeg de vier compacte rootbestanden toe (`PROJECT.md`, `AGENTS.md`, `STATE.yaml` en `LOG.md` uit sectie 6 hierboven) en vraag de codingagent die eerst te lezen in plaats van lange paragrafen in de chat te plakken.
+2. Pas in vijf minuten de [vier bestanden](#compact-files) (`PROJECT.md`, `STATE.yaml`, `LOG.md`, `HANDOFF.md`) aan de taak aan. Laat de agent die eerst lezen.
 3. **Diff-review (~5 min):** Zodra de agent klaar is, draai je `git diff` en lees je elke gewijzigde regel zelf. Wijs wijzigingen buiten de `STATE.yaml`-scope, ongevraagde `DRY_RUN`-schakelaars, losse `|| true`-terugvalpaden of verzwakte test-asserties af. Loopt de agent twee keer vast op dezelfde bug, sluit de chat dan en begin opnieuw met alleen de ruwe fout en bestandspaden.
 4. **Onafhankelijk bewijs (~10 min):** Draai de echte build of CLI end-to-end. Plant één kleine bewuste randfout in de gewijzigde logica, draai je testcommando om te bevestigen dat hij echt faalt, haal de fout weer weg en geef **alleen** de ruwe `git diff` (nul chatgeschiedenis) aan een verse modelsessie met de vraag hoe de wijziging stuk kan gaan.
 5. **Blijvend geheugen (~5 min):** Voeg een gedateerde vermelding van 5 regels toe aan `LOG.md` (commithash, exact verificatiecommando, te vermijden valkuil), werk `STATE.yaml` bij met de volgende concrete stap, schrap dode gokken en sluit de chat zodat je morgen proper start.
+
+Gebruik zonder Git de vergelijking met `importer.before` en noteer de bestandsnamen in plaats van een commit. [Maak van de omzetting een geteste skill](reusable-skills.md) of [tel de opgeslagen regels](projectstate.md#count-check).
 
 Voor kopieerklare prompts die bij elk van deze vijf stappen passen, zie [Governing AI Agents, Chapter 9](https://lennertvhoy.github.io/governing-ai-agents/#ch9) `[EN]`.
 

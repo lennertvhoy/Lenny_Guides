@@ -16,39 +16,31 @@ Met “het” bedoel je de zin hierboven. De app kan die zin meegeven wanneer ze
 
 We volgen dit voorbeeld van het chatvenster tot bij de chip en terug. Je hoeft geen wiskunde te kennen of te kunnen programmeren.
 
-**Bij de opname.** Je hoort één manier om een gesprek aan een model door te geven. Sommige diensten bewaren eerdere berichten of hergebruiken berekeningen. Een token, een stukje invoer voor het model, kan ook één teken zijn.
+**Bij de opname.** Je hoort twee manieren om de eerdere zin aan het model mee te geven. Sommige diensten bewaren eerdere berichten of hergebruiken berekeningen. Een token, een stukje invoer voor het model, kan ook één teken zijn.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"
   data-key="lg-turtles-to-silicon"
-  data-title="From Stateless Chat Loop Down to GPU Memory Bandwidth"
-  data-duration="358.7"
-  data-chapters='[{"title":"Stateless APIs and Goldfish With PhDs","start":0.0,"end":72.93},{"title":"Tokens, Embeddings, and Attention Without Magic","start":72.93,"end":196.59},{"title":"Why GPU Inference Hits Memory Bandwidth First","start":196.59,"end":277.1},{"title":"Down to Silicon and Back Up to Human Judgment","start":277.1,"end":358.7}]'>
-  <p class="lvh-audio-fallback">Audiogids [EN]: <a href="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3">Download MP3</a> (schakel JavaScript in voor hoofdstukbediening).</p>
+  data-title="Van een chatbericht naar een chip en terug"
+  data-duration="135.994"
+  data-chapters='[{"title":"Wat het model te zien krijgt","start":0.0,"end":40.576},{"title":"Een zin in stukjes","start":40.576,"end":72.822},{"title":"Wachten op gegevens","start":72.822,"end":106.796},{"title":"Terug naar maandag","start":106.796,"end":135.994}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3">Download de mp3 [EN]</a>. Schakel JavaScript in om een hoofdstuk te kiezen.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Volledig audiotranscript lezen (vertaald uit het Engels)</summary>
-  <h4>Stateless API's en goudvissen met een doctoraat</h4>
-  <p>Wanneer een chatassistent nog weet wat je tien minuten geleden typte, waar zit dat geheugen dan? Niet in het neurale netwerk.</p>
-  <p>Een LLM API-endpoint is stateless. Tussen je tweede en derde bericht zijn de modelgewichten alweer vergeten dat je bestond. Alle schijnbare continuïteit komt uit de omkadering errond: je browsertabblad of terminal-CLI bundelt de systeemprompt, tooldefinities, opgevraagde bestanden en het volledige gesprek tot nu toe, en stuurt dat alles in één vers HTTP-verzoek door. Omdat contextvensters eindig zijn, vallen oudere beurten uiteindelijk weg of vat een andere prompt ze samen.</p>
-  <p>Op zichzelf gedragen modelgewichten zich als goudvissen met een doctoraat: enorme statische kennis die tijdens de training werd bevroren, maar nul live geheugen tenzij platte bestanden, databanken of harnezen die toestand telkens weer in het volgende verzoek meenemen.</p>
-  <p>Kernles: een chat geeft een model geen blijvend geheugen. Continuïteit leeft in bestanden en omkadering buiten de gewichten, en daarom wint toestand in platte bestanden het van vertrouwen op chatgeschiedenis.</p>
-  <h4>Tokens, embeddings en attention zonder magie</h4>
-  <p>Wat gebeurt er met je prompt zodra die op de server aankomt? Tekst verandert in gehele getallen, coördinaten en gewogen contextroutering.</p>
-  <p>Eerst snijdt een tokenizer tekst in stukjes woord (subwords) uit een vaste woordenschat van ongeveer tweeëndertigduizend tot honderdachtentwintigduizend items en vervangt elk stukje door een geheel getal. Gewone Engelse woorden krijgen één ID; zeldzame woorden, inspringing en niet-Engelse woorden worden opgesplitst in fragmenten. Omdat het model nooit losse tekens ziet, loopt letters tellen in een woord makkelijk mis, en bespaart het strippen van rommelige HTML meteen tokens.</p>
-  <p>Daarna zoekt een embedding-tabel bij elk ID een dichte vector van zwevendekommagetallen op, zodat verwante tokens dicht bij elkaar liggen en richtingen in die ruimte patronen coderen zoals enkelvoud tegenover meervoud of code tegenover proza. Vervolgens draaien tientallen gestapelde transformer-lagen self-attention zodat woorden als bank of run betekenis krijgen uit hun omgeving. Elk token projecteert naar een Query die vraagt wat het nodig heeft, een Key die aankondigt wat het aanbiedt, en een Value die signaal doorgeeft. Queries matchen tegen eerdere Keys bepaalt hoe sterk een voornaamwoord op positie veertig betekenis ophaalt bij een zelfstandig naamwoord op positie vier. Een feed-forward laag verwerkt elke positie en telt het resultaat op bij een doorlopende residual stream.</p>
-  <p>Na tweeëndertig, vierenzestig of ruim tachtig lagen scoort de eindvector elk token in de woordenschat, kiest een sampler één volgend token, plakt dat achteraan en draait de volledige berekening opnieuw. Merk op wat ontbreekt: er is geen interne feitencontrole, geen simulator en geen alarm wanneer het model gokt.</p>
-  <p>Kernles: hallucinaties zijn geen liegende persoonlijkheden, maar waarschijnlijke vervolgtokens zonder vaste grond in de context.</p>
-  <h4>Waarom GPU-inferentie eerst tegen geheugenbandbreedte aanloopt</h4>
-  <p>Wanneer je lokaal een model draait op je eigen GPU, wat bepaalt dan je tokens per seconde? De meeste ontwikkelaars gokken op ruwe rekenkracht. In werkelijkheid wordt het uitsturen van één tekststroom meestal begrensd door geheugenbandbreedte.</p>
-  <p>Het inlezen van een prompt verwerkt alle invoertokens tegelijk via matrix-op-matrix-berekeningen die de rekenkernen goed bezighouden. Generatie van één token per keer werkt anders: voor elk afzonderlijk token moet de GPU tientallen gigabytes aan gewichten uit het VRAM langs zijn rekeneenheden streamen, per gewicht relatief weinig rekenwerk doen en één nieuw schijfje toevoegen aan de KV-cache met eerdere Keys en Values zodat die niet opnieuw berekend hoeven te worden.</p>
-  <p>Daarom versnelt het kwantiseren van een model van zestienbits zwevendekommagetallen naar vierbits gewichten lokale generatie zo sterk. Dat komt niet door exotische vierbits wiskunde, maar omdat je het VRAM-verkeer met de helft tot drie kwart terugbrengt. En daarom smelten inferentieruntimes bewerkingen samen in strakke GPU-kernels zodat threads aan het werk blijven in plaats van te wachten op geheugenlezingen.</p>
-  <p>Kernles: voor lokale generatiesnelheid tellen VRAM-bandbreedte en gewichtsgrootte veel zwaarder dan theoretische piekrekenkracht.</p>
-  <h4>Tot op het silicium en weer terug naar menselijk oordeel</h4>
-  <p>Pel je de GPU-kernel weg, dan kom je uit bij instructieplanning, hardware multiply-accumulate-eenheden, statische RAM-caches en miljoenen NAND-, NOR- en flip-flop-poorten die in silicium geëtst zijn.</p>
-  <p>Elke zwevendekomma-optelling in een attention head schakelt fysieke CMOS-transistoren om op gigahertzsnelheden, verplaatst elektrische lading, botst op weerstand en zet vermogen om in warmte. Dat zie je rechtstreeks terug in diagnostiek: wanneer uitgedroogde koelpasta een GPU thermisch laat afknijpen, of wanneer systeem-RAM op een traag terugvalprofiel draait, zakt je lokale inferentiesnelheid om puur fysische redenen.</p>
-  <p>Volg de terugweg omhoog: schakelende transistoren draaien matrixkernels, kernels werken residual-vectoren bij, vectoren kiezen één subword-token, een stateless API streamt stukjes antwoord, een programma past bestanden aan of draait tests en een mens kijkt de diff na. Als je de lagen eronder kent, verwacht je geen magie meer van prompts en worden VRAM, temperatuur en quota gewoon concrete engineeringvariabelen.</p>
-  <p>Kernles: abstracties laten je snel vooruitgaan, en weten wat eronder ligt laat je meteen zien wanneer een abstractie begint te lekken.</p>
+  <summary>Lees de Nederlandse vertaling van de Engelse opname</summary>
+  <h4>Wat het model te zien krijgt</h4>
+  <p>“De bibliotheek zal maandag de hele dag gesloten zijn.” Je typt “Maak het korter.” Hoe weet het model wat het moet inkorten?</p>
+  <p>De toepassing kan de vorige zin meesturen. Ze kan ook je nieuwe woorden doorgeven met een nummer dat naar het gesprek verwijst. Daarmee kan de dienst het bewaarde bericht opzoeken en als context meegeven. Soms kan hij eerdere berekeningen hergebruiken.</p>
+  <p>De gewichten zijn getallen die het model tijdens de training heeft geleerd. Ze kunnen tijdens het hele gesprek precies dezelfde blijven. Probeer “Maak het korter” eens in een lege chat zonder bewaarde context. De zin ontbreekt.</p>
+  <h4>Een zin in stukjes</h4>
+  <p>Een programma, de tokenizer, verdeelt tekst in stukjes die we tokens noemen. Een token kan een heel woord zijn, een deel ervan of één teken. De precieze verdeling hangt af van de tokenizer.</p>
+  <p>Elk token krijgt een nummer. Het model zoekt de bijbehorende lijst met waarden op. Via een berekening die we aandacht noemen, kunnen eerdere stukjes tekst laag na laag beïnvloeden hoe het model “het” interpreteert. Het model geeft mogelijke volgende tokens een score, kiest er één en gaat verder.</p>
+  <h4>Wachten op gegevens</h4>
+  <p>Waarom verschijnen de eerste woorden soms meteen en volgt de rest maar mondjesmaat? Een grafische processor kan veel invoertokens tegelijk verwerken. Bij het schrijven van één antwoord kiest het model doorgaans telkens één nieuw token.</p>
+  <p>Zelfs als de processor berekeningen voor eerdere tokens hergebruikt, moet hij soms bij elke stap veel gewichten inlezen. Hoe snel het geheugen die getallen aanlevert, kan bepalen hoe snel je nieuwe woorden ziet. Gewichten met minder bits opslaan kan helpen als de hardware en de software daar efficiënt mee omgaan.</p>
+  <h4>Terug naar maandag</h4>
+  <p>In de chip schakelen transistoren. Samen vormen ze de logische poorten die het rekenwerk uitvoeren. De gekozen tokens worden opnieuw tekst. “Bibliotheek maandag gesloten.”</p>
+  <p>Zegt de korte versie nog hetzelfde? De dag staat er nog in. Als lezers moeten weten dat de bibliotheek de hele dag dicht is, voeg dat dan weer toe. De formulering kun je vergelijken met het origineel. Of de bibliotheek echt dicht is, controleer je aan de hand van de openingsuren.</p>
 </details>
 
 ## De volledige stapel (heen en terug)
@@ -95,15 +87,15 @@ Zodra tekst een stapel vectoren is geworden, is alles daaronder pure rekenkunde.
 
 ## Laag 4: Transformer-attention: context routeren
 
-Een woord als `"bank"` of `"run"` krijgt een andere betekenis naargelang de omliggende tokens. **Self-attention** lost dat op over tientallen gestapelde lagen:
+Bij “Maak het korter” kan het model via **zelfaandacht** informatie over “het” combineren met de aankondiging van de bibliotheek. Dit is een vereenvoudigd voorbeeld. We hebben niet gemeten op welke woorden een bepaald model steunde.
 
-1. Elke tokenvector projecteert naar drie rollen: een **Query** (*waar ben ik naar op zoek?*), een **Key** (*wat bied ik aan?*) en een **Value** (*welk signaal geef ik door als er een match is?*).
-2. Door elke Query te vergelijken met eerdere Keys ontstaan attention-gewichten die bepalen hoe sterk `"het"` op positie 40 zijn betekenis ophaalt bij `"server"` op positie 4.
-3. Nadat attention context over posities heen mengt, bewerkt een feed-forward netwerk (een multi-layer perceptron, of **MLP**) elke positie afzonderlijk en telt het resultaat weer op bij een doorlopende **residual stream**.
+1. Voor elk token berekent het model uit de getallenreeks een **vraag**, een **sleutel** en een **waarde**.
+2. Bij “het” vergelijkt het model de vraag met de sleutels op die plek en op eerdere plaatsen, onder meer bij “bibliotheek”, “maandag” en “gesloten”. De scores bepalen hoe zwaar elke waarde meetelt.
+3. Een klein netwerk bewerkt het resultaat per positie. Het model telt de wijzigingen op bij de informatie die van laag naar laag gaat. Die heet de **residual stream**.
 
-Herhaal dat blok 32, 64 of meer dan 80 keer. In de laatste laag wordt de vector van het laatste token vermenigvuldigd met de woordenschatmatrix om elk mogelijk volgend token een score te geven. Een sampler kiest één token (strikt de hoogste score of met wat willekeur via temperature/top-p), plakt dat achteraan de reeks, **en draait de volledige doorrekening opnieuw** voor het volgende token.
+Na veel lagen geeft het model mogelijke volgende tokens een score en kiest er één. Het herhaalt die stap en hergebruikt waar mogelijk de bewaarde sleutels en waarden. Ook “Bibliotheek maandag open” klinkt vlot. Vergelijk de betekenis met de aankondiging.
 
-Merk op wat er *niet* in die lus zit: er is geen aparte waarheidscontrole, geen live simulator en geen intern alarm wanneer het model gokt. Het spuwt simpelweg het statistisch meest aannemelijke volgende token uit, of dat nu klopt of een verzonnen bron, API-flag of logtijdstip is.
+**Hier kun je stoppen.** Je vraagt in een nieuwe chat om de aankondiging te vertalen “in dezelfde toon als daarnet”. Geef de tekst, de doeltaal en een voorbeeld van die toon mee. Een gespreksnummer helpt alleen als de dienst daarmee de vorige tekst kan ophalen. Zo verandert de context zonder dat het model opnieuw leert.
 
 ## Laag 5: Matrixvermenigvuldiging en GPU-kernels
 

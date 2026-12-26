@@ -38,21 +38,30 @@ Cinq garde-fous techniques rendent `krita-mcp` prévisible :
 
 ### Squelette minimal `stdio` JSON-RPC 2.0 en bibliothèque standard
 
-Tout serveur MCP local sans dépendances peut démarrer avec ~25 lignes de bibliothèque standard Python lisant des messages JSON-RPC 2.0 délimités par des retours à la ligne sur `stdin` et écrivant les réponses sur `stdout` :
+Enregistrez cet exemple Python 3 sous `ping_server.py`. Il traite des requêtes JSON valides sur l’entrée standard et répond sur la sortie standard. Aucun logiciel de dessin n’est nécessaire.
 
 ```python
 #!/usr/bin/env python3
 import json, sys
 
-TOOLS = [{"name": "ping", "description": "Verify bridge health", "inputSchema": {"type": "object", "properties": {}}}]
+TOOLS = [{"name": "ping", "description": "Verify bridge health", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}}]
 
 def handle(req):
     method, req_id = req.get("method"), req.get("id")
+    if "id" not in req:
+        return None  # notification
     if method == "initialize":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "stdlib-mcp", "version": "0.1"}}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
     if method == "tools/call":
+        params = req.get("params")
+        if not isinstance(params, dict) or params.get("name") != "ping":
+            return {"jsonrpc": "2.0", "id": req_id,
+                    "error": {"code": -32602, "message": "Unknown tool"}}
+        if params.get("arguments", {}) != {}:
+            return {"jsonrpc": "2.0", "id": req_id,
+                    "error": {"code": -32602, "message": "ping takes no arguments"}}
         return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": "pong"}]}}
     return None if req_id is None else {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": "Method not found"}}
 
@@ -65,17 +74,28 @@ for line in sys.stdin:
         sys.stdout.flush()
 ```
 
+```bash
+python3 ping_server.py <<'JSON'
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ping","arguments":{}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"absent","arguments":{}}}
+JSON
+```
+
+Seule la requête 1 renvoie `pong`. La requête 2 conserve son numéro et signale des paramètres invalides par `-32602`. La méthode reste identique. Dans `krita_mcp.py`, `handle_call` recherche l’outil et exécute ses contrôles avant de contacter Krita. Un nom inconnu produit un résultat avec `isError`. L’extension vérifie aussi les opérations avec `rules.py`.
+
 ### Installer et vérifier `krita-mcp`
 
 Vérifiez le pont sur socket avec zéro dépendance Python tierce :
 
 ```bash
+# Close Krita before installing.
 git clone https://github.com/lennertvhoy/krita-mcp.git
 cd krita-mcp
 
 ./install.sh --dry-run
 ./install.sh
-krita-mcp --check
+# Restart Krita and enable agent_bridge before checking.
+./krita-mcp --check
 ```
 
 Enregistrement minimal côté client MCP (`mcpServers` JSON) :
@@ -96,14 +116,16 @@ Les hôtes MCP non interactifs (processus compagnons d'IDE, lanceurs graphiques 
 
 <!-- check-procedure -->
 - **Vérification:** Comparez votre environnement shell interactif à un lanceur non interactif propre (`env -i HOME="$HOME" PATH="/usr/bin:/bin" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" /path/to/krita-mcp/krita-mcp --check`).
-- **Attendu:** Le lanceur affiche `ok` en utilisant des chemins d'exécutables absolus et résout `$XDG_RUNTIME_DIR/krita-mcp.sock` sans dépendre d'alias shell, d'activation de virtualenv ni d'ajouts personnalisés au `PATH`.
+- **Attendu:** Les deux commandes réussissent et affichent la version de Krita, le socket et l’état.
 - **Si différent:** Remplacez les noms de commandes nus (`python3`, `uvx`, `node`) dans le JSON `mcpServers` par des chemins absolus, passez explicitement les variables `env` (`XDG_RUNTIME_DIR`, `KRITA_MCP_SOCKET`) dans l'enregistrement client et vérifiez les permissions `chmod 0600` sur le chemin du socket.
 
 ### Échange JSON-RPC 2.0 concret et garde d'annulation SHA-1
 
+Les messages suivants illustrent le conflit. Les champs et valeurs des réponses sont fictifs.
+
 ```json
 // 1. Client -> krita_mcp.py (stdio)
-{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"krita_draw_shapes","arguments":{"layer":"Ink","shapes":[{"type":"rect","x":120,"y":80,"w":240,"h":120,"stroke":"#d9a441"}]}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"krita_draw_shapes","arguments":{"layer":"Ink","shapes":[{"type":"rect","x":120,"y":80,"width":240,"height":120,"stroke":"#d9a441"}]}}}
 
 // 2. krita_mcp.py -> Client (returns region SHA-1 snapshot ID)
 {"jsonrpc":"2.0","id":14,"result":{"content":[{"type":"text","text":"{\"ok\":true,\"undo_id\":\"u-0014\",\"region_sha1\":\"9f2c8e1a4b7d...\",\"bytes_saved\":115200}"}]}}

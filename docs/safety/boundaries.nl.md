@@ -68,14 +68,19 @@ REPO_NAME="my-project"
 python3 -m pip install --dry-run "$PACKAGE_NAME"
 
 find "$HOME/Projects/$REPO_NAME" -name "*.log" -print
-# Controleer de uitvoer, draai daarna pas:
-find "$HOME/Projects/$REPO_NAME" -name "*.log" -delete
+# Only after approval and backup, restrict deletion to reviewed files:
+# find "$HOME/Projects/$REPO_NAME" -type f -name "*.log" -delete
 ```
 
-Vervang blinde `--force`-pushes op eigen branches door lease-controles zodat je niemands commits overschrijft:
+Mag je de geschiedenis van je eigen branch `topic` herschrijven? Leg dan vast welke laatste commit op de server je hebt nagekeken. Komt er daarna werk van iemand anders bij, dan beschermt de weigering dat werk. Bij een gewone `--force-with-lease` kan een automatische fetch ongemerkt het verwachte versienummer wijzigen.
 
 ```bash
-git push --force-with-lease
+git fetch origin || exit 1
+reviewed=$(git rev-parse --verify refs/remotes/origin/topic) || exit 1
+git log --oneline "HEAD..$reviewed"
+git diff --stat "$reviewed" HEAD
+# Only after review, backup and explicit approval:
+# git push --force-with-lease="refs/heads/topic:$reviewed" origin HEAD:refs/heads/topic
 ```
 
 ## Verborgen fouten opsporen (`|| true`, verzwakte assertions)
@@ -86,16 +91,25 @@ Draai een snelle controle met `rg` (`ripgrep`, een snelle zoektool voor code) en
 
 ```bash
 # 1. Spoor losse `|| true` of ingeslikte fouten op in scripts, Makefiles en CI-workflows
-rg -n '\|\|\s*true\b' scripts/ .github/ Makefile 2>/dev/null
+rg -n '\|\|\s*true\b' scripts/ .github/ Makefile
 
 # 2. Vang ongevraagde dry-run-, shadow-mode- of no-op-standaardwaarden
-rg -ni '(dry[_-]?run|shadow[_-]?mode|no[_-]?op)\s*[:=]\s*(1|true|yes)' scripts/ src/ 2>/dev/null
+rg -ni '(dry[_-]?run|shadow[_-]?mode|no[_-]?op)\s*[:=]\s*(1|true|yes)' scripts/ src/
 
 # 3. Controleer elke toegevoegde, geschrapte of overgeslagen assertion in je test-diff
 git diff -- tests/ | rg -n '^[+-].*(assert|expect|skip|xfail|pytest\.mark)'
+git diff --cached -- tests/ | rg -n '^[+-].*(assert|expect|skip|xfail|pytest\.mark)'
 ```
 
 Elke `|| true` in een script hoort een korte toelichting op één regel te krijgen die precies uitlegt welke onschuldige foutcode verwacht wordt (bijvoorbeeld `grep` die `1` teruggeeft wanneer niets overeenkomt). Elke ongevraagde `DRY_RUN=1` of verzwakte assertion weiger je en los je bij de oorzaak op.
+
+## Problemen oplossen
+
+| Wat zie je? | Wat is er aan de hand? | Wat doe je? |
+| --- | --- | --- |
+| Een lokale proef blijft op `DRY_RUN=1` staan | Een oud script simuleert nog elke stap. | Controleer de afgesproken opdracht. Herstel de lokale uitvoering en test ook een fout geval. |
+| De melding over `.env` blijft terugkomen | Een eerdere commit bevat de sleutel nog. | Trek de sleutel in en vervang hem meteen. Bekijk daarna de [uitleg over schone exports](secret-hygiene-and-exports.md). Bespreek eerst of je de geschiedenis mag herschrijven. |
+| Git weigert met `stale info` | De branch op de server wijkt af van de nagekeken versie. | Stop. Haal de wijzigingen op met `git fetch origin` en bekijk ze met `git log HEAD..origin/topic`. Verwerk ze samen met de andere auteur. Vervang de controle nooit door `--force`. |
 
 ## Valkuilen en eerlijke grenzen
 

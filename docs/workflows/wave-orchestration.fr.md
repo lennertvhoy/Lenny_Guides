@@ -99,7 +99,7 @@ flowchart LR
 
 ## Configuration et commandes
 
-Exécutez proprement un worker de masse non interactif avec `stdin` fermé afin qu'il rende la main en **2 à 3 secondes** au lieu de bloquer :
+Adaptez la commande, le profil et la liste des fichiers à votre outil. Fermer l’entrée standard évite une attente de texte supplémentaire. La durée varie.
 
 ```bash
 # Always close stdin (< /dev/null) when calling non-interactive worker CLIs
@@ -143,10 +143,9 @@ Suivez cette séquence chaque fois que deux agents de code doivent écrire du co
 2. **Créez deux worktrees frères depuis un commit propre :**
 
 ```bash
-# Run from your primary repository root
-git fetch origin
-git worktree add ../wt-stream-a -b feat/stream-a HEAD
-git worktree add ../wt-stream-b -b feat/stream-b HEAD
+base=$(git rev-parse --verify refs/heads/main) &&
+git worktree add ../wt-stream-a -b feat/stream-a "$base" &&
+git worktree add ../wt-stream-b -b feat/stream-b "$base"
 git worktree list
 ```
 
@@ -172,48 +171,41 @@ git -C ../wt-stream-b status -sb
 git -C ../wt-stream-b diff --stat
 ```
 
+<a id="combine-streams"></a>
+
 ### Le runbook de convergence en 5 étapes (fusionner 2+ flux parallèles sans risque)
 
-Ne fusionnez jamais à l'aveugle deux branches d'agents vertes directement dans `main`. Même une fusion Git sans conflit textuel peut casser le comportement à l'exécution (par exemple, le Flux A passe un délai de secondes en millisecondes tandis que le Flux B ajoute un appelant supposant des secondes). Exécutez ces cinq étapes depuis votre volet coordinateur :
+Faut-il séparer les tâches ? Si les deux touchent au même routeur, confiez ce fichier à une seule personne. Si A modifie un délai et B ajoute un appel, convenez de l’unité. Vérifiez que 30 secondes arrivent au minuteur sous la forme de 30 000 millisecondes. Les deux branches peuvent réussir leurs tests séparément et échouer ensemble.
+
+1. Une personne habilitée enregistre chaque changement testé. Suspendez les modifications et vérifiez les tests de chaque branche ainsi que la revue indépendante.
+2. Exécutez le bloc Bash ci-dessous depuis le répertoire de coordination. Il relève `main` avant toute intégration et refuse les modifications en attente dans les deux répertoires.
+3. Le [script de fusion commun](parallel-git-merges-and-quarantine.md#object-store-merge) vérifie cette base, refuse les chemins communs puis intègre les commits retenus dans l’ordre.
+4. Remplacez `pytest -q` par la commande complète d’intégration, y compris les contrôles requis. Un échec dans le répertoire temporaire arrête la mise à jour.
+5. Git compare `main` à la base initiale au moment de l’écriture. Si elle a changé, refaites la fusion et les tests. Seul le répertoire temporaire disparaît. Conservez les deux autres tant que leurs responsables en ont besoin.
 
 ```bash
-# Step 1: Freeze check (confirm both worktrees have clean committed state, zero stray edits)
-test -z "$(git -C ../wt-stream-a status --porcelain)" || { echo "Stream A dirty"; exit 1; }
-test -z "$(git -C ../wt-stream-b status --porcelain)" || { echo "Stream B dirty"; exit 1; }
-
-# Step 2: File overlap check (verify disjoint file ownership against base branch 'main')
-comm -12 \
-  <(git diff --name-only main...feat/stream-a | sort) \
-  <(git diff --name-only main...feat/stream-b | sort)
-# Expected: empty output. Any listed path requires manual review before merging.
-
-# Step 3: Dry-run merge in Git's object store (zero working-tree changes), then dependency-ordered integration merge
-git merge-tree --write-tree feat/stream-a feat/stream-b >/dev/null
-git worktree add --detach ../wt-integrate main
-git -C ../wt-integrate merge --no-ff feat/stream-a -m "Integrate stream A"
-git -C ../wt-integrate merge --no-ff feat/stream-b -m "Integrate stream B"
-
-# Step 4: Combined semantic-drift test (run the FULL cross-module test suite on the merged tree)
-# Replace pytest -q with your repo's full cross-module test command
-(cd ../wt-integrate && pytest -q)
-
-# Step 5: Land cleanly and remove temporary worktrees (only after Step 4 passes)
-INTEGRATED_SHA=$(git -C ../wt-integrate rev-parse HEAD)
-OLD_MAIN=$(git rev-parse refs/heads/main)
-printf 'update refs/heads/main %s %s\n' "$INTEGRATED_SHA" "$OLD_MAIN" | git update-ref --stdin
-git worktree remove ../wt-integrate ../wt-stream-a ../wt-stream-b
-git worktree prune
-git branch -d feat/stream-a feat/stream-b
+(
+  set -euo pipefail
+  base=$(git rev-parse --verify refs/heads/main)
+  for stream in a b; do
+    folder="../wt-stream-$stream"
+    branch=$(git -C "$folder" symbolic-ref HEAD)
+    [[ $branch == "refs/heads/feat/stream-$stream" ]]
+    dirty=$(git -C "$folder" status --porcelain)
+    [[ -z $dirty ]] || { echo "Uncommitted work in $folder" >&2; exit 1; }
+  done
+  a=$(git rev-parse --verify refs/heads/feat/stream-a)
+  b=$(git rev-parse --verify refs/heads/feat/stream-b)
+  EXPECTED_BASE="$base" bash ~/.local/bin/merge-branch-cas.sh "$a" main 'pytest -q' "$b"
+)
 ```
-
-Pour les fusions en arrière-plan sans surveillance lorsque votre arborescence principale contient des modifications non validées, voir [Fusions Git parallèles et quarantaine](parallel-git-merges-and-quarantine.md) pour le schéma pur `git merge-tree --write-tree` + `git commit-tree` + compare-and-swap.
 
 ## Dépanner les catastrophes multi-volets { #troubleshooting-multi-pane }
 
 | Catastrophe | Cause racine | Récupération et prévention |
 | :--- | :--- | :--- |
-| **Conflits textuels de fusion entre flux** | Les deux volets ont édité le même fichier partagé (souvent un routeur, un export central ou un fichier de config) faute de découpage initial. | Abandonnez la fusion (`git -C ../wt-integrate merge --abort`), clarifiez l'interface dans `docs/contract.md`, confiez la résolution du fichier partagé à un seul intégrateur désigné et appliquez le contrôle de chevauchement `comm -12` de l'étape 2 avant les prochaines fusions. |
-| **Dérive sémantique après une fusion textuelle propre** | Les flux A et B ont touché des fichiers disjoints et passé leurs tests unitaires locaux, mais divergent sur les unités, valeurs par défaut ou clés de schéma. | Ne sautez jamais l'étape 4 (tests complets inter-modules sur `../wt-integrate`). Ajoutez un test de contrat vérifiant formes de schémas et unités partagées, puis corrigez l'écart dans un volet avant d'atterrir. |
+| **Conflits textuels de fusion entre flux** | Les deux volets ont édité le même fichier partagé (souvent un routeur, un export central ou un fichier de config) faute de découpage initial. | Confiez le fichier commun à une seule personne, relisez `docs/contract.md` et reprenez à l’étape 1. |
+| **Dérive sémantique après une fusion textuelle propre** | Les flux A et B ont touché des fichiers disjoints et passé leurs tests unitaires locaux, mais divergent sur les unités, valeurs par défaut ou clés de schéma. | Ne sautez jamais l'étape 4 (tests complets inter-modules sur la version candidate). Ajoutez un test de contrat vérifiant formes de schémas et unités partagées, puis corrigez l'écart dans un volet avant d'atterrir. |
 | **Worktrees périmés, verrouillés ou `"already checked out"`** | Une session précédente a supprimé un dossier de worktree avec `rm -rf` au lieu de `git worktree remove`, ou tenté d'extraire une branche déjà ouverte dans un autre volet. | Lancez `git worktree list` pour inspecter les liaisons, `git worktree prune` pour purger les chemins supprimés, et créez un nom de branche distinct (`-b feat/stream-c`) par worktree. |
 | **Consommation hors de contrôle du quota sur plusieurs volets** | Trois ou quatre volets ont tous hérité d'un modèle principal et bouclé simultanément sur des tests en échec. | Vérifiez le quota en direct avant de déployer, gelez les nouveaux forks à `>= 90 %`, épinglez les workers mécaniques sur un modèle économique dans `models.yaml` et stoppez tout volet après deux tentatives de correction ratées. |
 | **Modifications dans le mauvais volet ou mauvais répertoire** | Le prompt d'un worker n'indiquait pas son répertoire de travail, ou un humain a tapé dans le volet coordinateur au lieu d'un volet worktree. | Vérifiez `pwd` et `git branch --show-current` en tête de chaque fiche, gardez un volet latéral en lecture seule surveillant `git status` et annulez les éditions égarées avant de fusionner. |
@@ -268,9 +260,9 @@ Les modèles de prompts isolés règlent une étape à la fois. Les vraies tâch
 
 - **Quand l'exécuter :** Les ordonnanceurs d'arrière-plan ou files d'agents affichent des sondes vertes alors que les vraies tâches approuvées attendent, échouent silencieusement ou brûlent le quota glissant de modèle.
 - **Séquence enchaînée :**
-  1. [Modèle #25 (Auditer un montage au vert contre les blocages)](../prompts/prompt-patterns.md#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) + [Métriques anti-blocage](queue-scheduling-and-anti-stall.md#anti-stall-metrics) -> consigne l'âge d'attente de la plus ancienne tâche approuvée et le nombre de réalisations sur 7 jours dans un rapport d'audit initial de la file.
+  1. [Modèle #25 (Auditer un montage au vert contre les blocages)](../prompts/prompt-patterns.md#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) + [Métriques anti-blocage](queue-scheduling-and-anti-stall.md#anti-stall-metrics) Relevez l’attente maximale, les résultats vérifiés du jour, l’âge des sondes et la durée des tâches.
   2. [Modèle #21 (Ajouter six limites strictes et retirer la fausse bureaucratie)](../prompts/prompt-patterns.md#21-add-six-hard-limits-strip-fake-red-tape) -> supprime les modes dry-run non demandés, plafonds journaliers arbitraires et verrous d'approbation inventés tout en inscrivant clairement les six vraies limites dans `AGENTS.md`.
-  3. [Routage par tranches de quota](queue-scheduling-and-anti-stall.md#quota-bands) -> répartit le backlog en attente entre les tranches 0 % à < 70 % (Saine), 70 % à < 90 % (Prudente) et >= 90 % (Pause) selon les fenêtres réelles de quota du fournisseur.
+  3. [Routage par tranches de quota](queue-scheduling-and-anti-stall.md#quota-bands) -> répartit le backlog en attente entre les tranches 0 % à < 70 % (Saine), 70 % à < 90 % (Tendue) et >= 90 % (Gel) selon les fenêtres réelles de quota du fournisseur.
   4. **Porte et clôture propre :** [Manœuvre #14 (Clôture en douceur au seuil de pause)](../prompts/field-prompting-techniques.md#14-graceful-hold-line-wrap-up) + [Modèles de reprise de file](queue-scheduling-and-anti-stall.md#copy-paste-prompt-templates) enregistre sur disque les commits unitaires terminés et les éléments restants dès que l'usage atteint 90 %, afin que la fenêtre suivante reprenne proprement sans refaire le travail terminé.
 - **Règle de passation et de réinitialisation :** Écrivez les métriques initiales de blocage sur disque avant de retirer les verrous, gardez `AGENTS.md` comme source unique des limites strictes, et sauvegardez un fichier de jalon avant d'arrêter ou d'ouvrir une session neuve de reprise au seuil de pause de 90 %.
 
@@ -313,7 +305,8 @@ We are splitting [feature goal] into two parallel streams: Stream A ([stream A s
 ### 3. Converger des flux d'agents parallèles proprement
 
 ```text
-Run a five-step convergence pass to merge [branch A] and [branch B] onto [base branch] without corrupting any active worktree: (1) confirm both branches have clean git status and no uncommitted leftovers, (2) verify each branch passes its own targeted tests, (3) merge both into a temporary integration worktree branched from [base branch] and report any text or interface conflicts, (4) run the full cross-module test command ([full test command]) on the combined tree to catch semantic mismatches (such as mismatched units, defaults, or schema fields), and (5) only after full tests pass, fast-forward or update [base branch], remove the temporary integration worktree, and print the final git log and raw test output.
+Vérifiez la propreté de [branche A] et [branche B] et leurs tests respectifs. Examinez les chemins communs. Intégrez les deux sur [branche de base], exécutez [commande de test complète] sur tous les modules, vérifiez unités et valeurs par défaut et affichez les résultats et le journal.
+Fixez la cible avant intégration. Utilisez le script commun et arrêtez-vous en cas d’échec ou de changement de base. Ne relisez jamais la valeur attendue après les tests. Gardez les répertoires des deux branches.
 ```
 
 ### 4. Binôme contradictoire Constructeur / Casseur

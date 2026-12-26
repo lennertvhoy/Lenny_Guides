@@ -39,21 +39,30 @@ Vijf technische grenzen houden `krita-mcp` voorspelbaar:
 
 ### Minimaal JSON-RPC 2.0 `stdio`-skelet uit de standaardbibliotheek
 
-Elke lokale MCP-server zonder externe pakketten kan starten met ~25 regels uit de Python-standaardbibliotheek die regelgescheiden JSON-RPC 2.0-berichten van `stdin` leest en antwoorden naar `stdout` schrijft:
+Bewaar dit Python 3-voorbeeld als `ping_server.py`. Het toont hoe je geldige JSON-verzoeken via de standaardinvoer verwerkt en via de standaarduitvoer beantwoordt. Je hebt geen tekenprogramma nodig.
 
 ```python
 #!/usr/bin/env python3
 import json, sys
 
-TOOLS = [{"name": "ping", "description": "Verify bridge health", "inputSchema": {"type": "object", "properties": {}}}]
+TOOLS = [{"name": "ping", "description": "Verify bridge health", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}}]
 
 def handle(req):
     method, req_id = req.get("method"), req.get("id")
+    if "id" not in req:
+        return None  # notification
     if method == "initialize":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "stdlib-mcp", "version": "0.1"}}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
     if method == "tools/call":
+        params = req.get("params")
+        if not isinstance(params, dict) or params.get("name") != "ping":
+            return {"jsonrpc": "2.0", "id": req_id,
+                    "error": {"code": -32602, "message": "Unknown tool"}}
+        if params.get("arguments", {}) != {}:
+            return {"jsonrpc": "2.0", "id": req_id,
+                    "error": {"code": -32602, "message": "ping takes no arguments"}}
         return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": "pong"}]}}
     return None if req_id is None else {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": "Method not found"}}
 
@@ -66,17 +75,28 @@ for line in sys.stdin:
         sys.stdout.flush()
 ```
 
+```bash
+python3 ping_server.py <<'JSON'
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ping","arguments":{}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"absent","arguments":{}}}
+JSON
+```
+
+Alleen verzoek 1 geeft `pong`. Verzoek 2 behoudt zijn nummer en geeft `-32602` wegens ongeldige parameters. De methode is dezelfde. In `krita_mcp.py` zoekt `handle_call` de functie op en voert de bijbehorende controles uit vóór het contact met Krita. Bij een onbekende naam bevat het resultaat `isError`. Ook de plug-in controleert bewerkingen met `rules.py`.
+
 ### `krita-mcp` installeren en controleren
 
 Controleer de socket-bridge zonder ook maar één extern Python-pakket:
 
 ```bash
+# Close Krita before installing.
 git clone https://github.com/lennertvhoy/krita-mcp.git
 cd krita-mcp
 
 ./install.sh --dry-run
 ./install.sh
-krita-mcp --check
+# Restart Krita and enable agent_bridge before checking.
+./krita-mcp --check
 ```
 
 Minimale registratie in een MCP-client (`mcpServers` JSON):
@@ -97,14 +117,16 @@ Niet-interactieve MCP-hosts (IDE-sidecars, grafische starters of systemd-service
 
 <!-- check-procedure -->
 - **Controle:** Vergelijk je interactieve shell-omgeving met een schone niet-interactieve start (`env -i HOME="$HOME" PATH="/usr/bin:/bin" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" /path/to/krita-mcp/krita-mcp --check`).
-- **Verwacht:** De starter drukt `ok` af met absolute paden naar binaire bestanden en vindt `$XDG_RUNTIME_DIR/krita-mcp.sock` zonder shell-aliassen, geactiveerde virtualenvs of extra `PATH`-mappen nodig te hebben.
+- **Verwacht:** Beide opdrachten slagen en tonen de versie van Krita, de socket en de status.
 - **Indien anders:** Vervang losse commandonamen (`python3`, `uvx`, `node`) in `mcpServers`-JSON door absolute paden, geef expliciete `env`-sleutels (`XDG_RUNTIME_DIR`, `KRITA_MCP_SOCKET`) mee in de clientregistratie en controleer of de eigenaar rechten `chmod 0600` op het socketpad heeft.
 
 ### Concreet JSON-RPC 2.0-berichtenverkeer & SHA-1-herstelbewaking
 
+De berichten hieronder illustreren het conflict. De velden en waarden van het antwoord zijn fictief.
+
 ```json
 // 1. Client -> krita_mcp.py (stdio)
-{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"krita_draw_shapes","arguments":{"layer":"Ink","shapes":[{"type":"rect","x":120,"y":80,"w":240,"h":120,"stroke":"#d9a441"}]}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"krita_draw_shapes","arguments":{"layer":"Ink","shapes":[{"type":"rect","x":120,"y":80,"width":240,"height":120,"stroke":"#d9a441"}]}}}
 
 // 2. krita_mcp.py -> Client (returns region SHA-1 snapshot ID)
 {"jsonrpc":"2.0","id":14,"result":{"content":[{"type":"text","text":"{\"ok\":true,\"undo_id\":\"u-0014\",\"region_sha1\":\"9f2c8e1a4b7d...\",\"bytes_saved\":115200}"}]}}

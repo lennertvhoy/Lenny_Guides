@@ -17,7 +17,7 @@ Elke taak naar een frontier-chatmodel sturen, of subagents standaard het topmode
 
 1. **Quotacrash door subagents:** Elf parallelle subagent-forks die een topmodel overerfden joegen een verschuivend 5-uursquotum in **70 minuten van 11% naar 89%**. In een tweede run verbrandden negen werkers in **20 minuten van 12% naar 98%** omdat de quotatelemetrie van de aanbieder ~15 minuten achterliep en de starter maar één keer controleerde.
 2. **Opgeblazen context door herhaald doorsturen:** Een audit van een langlopende coördinatorsessie van 623 beurten toonde **153,1M verse (niet-gecachete) invoertokens** (`408:1` invoer-uitvoer-verhouding; **~246k verse invoertokens per beurt** tijdens die marathonsessie, naast een weekgemiddelde van **102.817 per beurt**). Telkens een gesprek van 100k+ tokens opnieuw meesturen kostte ~1% weekquotum per **~600.000 verse invoertokens**, terwijl redeneertokens slechts **6% tot 25%** van het totaal uitmaakten.
-3. **Betrouwbaarheidsfouten op de verkeerde laag:** Goedkope bulkmodellen bestanden laten tellen of hun eigen afronding laten aftekenen loopt stilzwijgend mis. Een bulkwerker die 31 backuppatronen kreeg, gaf **31/31 exacte semantische indelingen terug in 9,0 s**, maar telde zijn eigen overzichtstabel fout op, en statische promptregels faalden verborgen checks in **3/3** reeksen op kleinere modellen.
+3. **Telfouten.** Laat een model labels kiezen en tel ze met code. Het [voorbeeld met 31 bestanden](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total) toont waarom. Kleinere modellen misten met vaste instructies ook in alle drie de proeven verborgen controles.
 
 ## Snelle routeringstabel (Delegeren + 4 rekenlagen)
 
@@ -59,7 +59,7 @@ flowchart TD
 
 ## Wanneer lokale GPU-inferentie cloud-API's verslaat
 
-- **Lokale spraak en audio met lage vertraging:** Een 2B neuraal TTS-model (`VoxCPM2`, met `kv_cache=1024`, wat de KV-cachebuffer inkort van 8192 naar 1024 tokens) op een AMD-GPU van 16 GB haalt **0,1–0,35 s** tot het eerste geluid, tegen nul API-kosten, nul cloudtelemetrie en volledige offline beschikbaarheid in het klaslokaal (zie [Lokale TTS op AMD ROCm & VRAM](rocm-local-tts-and-vram.md), over **ROCm**, AMD's open-source GPU-rekenplatform).
+- **Lokale spraak.** Met het model in het geheugen klonk na 0,1 tot 0,35 seconde de eerste audio. [Stel de volgorde in](rocm-local-tts-and-vram.md) voordat je privétekst gebruikt. Standaard staat er ook een onlinedienst in de lijst.
 - **Privacygevoelig en offline schetswerk:** Actuele gekwantiseerde lokale modellen draaien via Ollama of `llama.cpp` (zoals Qwen2.5-Coder- of Llama 3.x-modellen, afgestemd op je VRAM) plus lokale OCR houdt gevoelige bestanden weg van externe API's en laat kladwerk doorlopen zodra cloudquota op een 90%-stopgrens stuiten.
 - **Zoeken en schermcontroles zonder tokens:** Lokale SQLite **FTS5** (de ingebouwde full-text-zoekmachine van SQLite) doorzoekt duizenden documentatieblokken in **~60 ms**, en perceptuele of MD5-beeldhashes slaan overbodige vision-aanroepen over zolang een scherm niet veranderd is.
 
@@ -74,12 +74,16 @@ flowchart TD
 Wanneer je architectuuradvies op topniveau nodig hebt zonder de meerkost van meerbeurtige tool-lussen en MCP-schema's te betalen, splits je de beoordeling op in drie stappen (**Voorverteren -> Isoleren -> Controleren**):
 
 1. **Lokaal voorverteren:** Gebruik een deterministisch script of een goedkope werker om structuur, gemeten cijfers, randvoorwaarden en open keuzes samen te vatten in één opgeschoonde samenvatting (nul geheimen, PII, interne paden of privé-reponamen).
-2. **Isoleren in een lege map:** Roep je **CLI** (command-line interface, bijvoorbeeld `codex exec`) op maximale redeneerkracht aan als één tijdelijke alleen-lezen aanroep vanuit een verse `mktemp -d`-map met gebruikersconfiguraties en repocontroles uitgeschakeld (`codex exec --ignore-user-config --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR"`).
+2. **Beperk de toegang.** Gebruik een sessie zonder hulpmiddelen of koppelingen. Leesrechten volstaan om bestanden te bekijken. Deel alleen de nagekeken tekst.
 3. **Lokaal tegen echte code verifiëren:** Geef het ontvangen advies terug aan je lokale codingagent om elke aanname, elk symbool en elke randvoorwaarde in de echte repository na te kijken voordat er iets aangepast wordt.
 
 In gemeten runs kostten **3 volledige architectuuradviezen samen ~1% van een 5-uursvenster en ~1% van een weekvenster (~8,5k tot 9k tokens per aanroep)** zonder enige repo- of MCP-blootstelling, vergeleken met **15% tot 30%** van een verschuivend venster wanneer een model op maximale redeneerkracht live tool-lussen in een repository draait. Zie [Praktijktechnieken voor prompts (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) voor de kant-en-klare aanpak.
 
 ### Controle op het voorverteren: wanneer een consultant om repotoegang vraagt { #zero-tool }
+
+**Eerste vraag.** “Kunnen we rijen samenvoegen op bestandsnaam?” Je ziet een risico, maar je weet nog niet wat een rij uniek maakt.
+
+**Betere vraag.** “Elke rij bevat `project`, `path` en `category`. Een pad komt per project één keer voor. A en B hebben allebei een `README.md`. Bij een volgende import kan de categorie wijzigen. Welke sleutel bewaart beide rijen?” Kies `(project, path)`. Test lokaal of een tweede import voor A alleen A wijzigt en er twee rijen overblijven. Haal de structuur lokaal op en deel alleen verzonnen voorbeelden.
 
 <!-- check-procedure -->
 - **Controle:** Kijk de opgeschoonde samenvatting na die je aan de toolloze consultant meegaf. Bevat ze de exacte interfacecontracten, bestandsindeling, gemeten cijfers en harde randvoorwaarden om de vraag te beantwoorden?
@@ -113,35 +117,45 @@ verifier:
   effort: high
 ```
 
-Veilig aanroeppatroon zonder interactie voor een bulkwerker (gesloten `stdin`, slanke prompt met enkel paden en namen, deterministische telling achteraf):
+Test de tweede vraag lokaal met Python 3. Gebruik daarna alleen `path` als sleutel. De controle moet dan mislukken.
 
-```bash
-# Always close stdin (< /dev/null) so non-interactive subprocesses never block on EOF
-<agent-cli> run "Classify the 31 filenames in ./tmp/patterns.txt into categories; output JSON only." \
-  --profile <cheap-worker-profile> --format json < /dev/null > ./tmp/labels.json
-
-# Compute all totals deterministically in code instead of trusting model arithmetic
-python3 -c '
-import json, collections
-rows = json.load(open("./tmp/labels.json"))
-print(collections.Counter(r["category"] for r in rows))
-'
+```python
+from collections import Counter
+rows = {}
+for project, path, category in [
+    ("A", "README.md", "draft"),
+    ("B", "README.md", "draft"),
+    ("A", "README.md", "ready"),
+]:
+    key = (project, path)
+    rows[key] = category
+assert rows == {("A", "README.md"): "ready", ("B", "README.md"): "draft"}
+print(Counter(rows.values()))
 ```
 
-Toolloos, geïsoleerd adviespatroon op maximale redeneerkracht:
+Gebruik voor een grotere reeks één JSON-object per bestand. Bewaar de lijst als `labels.json`. Vergelijk de bestandsnamen met de invoer en zoek ontbrekende of dubbele namen voor je telt. Probeer bijvoorbeeld `[{"file":"a.md","category":"draft"},{"file":"b.md","category":"ready"}]`.
 
 ```bash
-EMPTY_DIR=$(mktemp -d)
-trap 'rm -rf "$EMPTY_DIR"' EXIT
+python3 - <<'PYTHON'
+import json
+from collections import Counter
+with open("labels.json", encoding="utf-8") as f:
+    labels = json.load(f)
+if sorted(row["file"] for row in labels) != ["a.md", "b.md"]:
+    raise SystemExit("Check input coverage")
+print(Counter(row["category"] for row in labels))
+PYTHON
+```
 
-codex exec \
-  --ignore-user-config \
-  --ephemeral \
-  --skip-git-repo-check \
-  -s read-only \
-  -C "$EMPTY_DIR" \
-  -c model_reasoning_effort=max \
-  "$(cat ./tmp/sanitized-architecture-brief.md)" < /dev/null > ./tmp/consult-advice.md
+Dit aparte Bash-voorbeeld sluit de standaardinvoer en kiest een tijdelijke werkmap. Hulpmiddelen blijven mogelijk. Gebruik hier alleen een fictieve vraag.
+
+```bash
+(
+EMPTY_DIR=$(mktemp -d) || exit 1
+trap 'rmdir "$EMPTY_DIR"' EXIT
+codex exec --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR" \
+  "A and B each have README.md. Is path alone unique across projects?" < /dev/null
+)
 ```
 
 ## Faalwijzen en eerlijke grenzen

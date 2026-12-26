@@ -16,7 +16,7 @@ Sending every task to a frontier chat model, or letting sub-agents inherit the p
 
 1. **Sub-agent quota meltdowns:** Eleven parallel sub-agent forks inheriting a flagship model pushed a rolling 5-hour quota window from **11% to 89% in 70 minutes**. In a second run, nine workers burned **12% to 98% in 20 minutes** because upstream quota telemetry lagged ~15 minutes and the launcher only checked once.
 2. **Context-resending bloat:** Auditing a long-lived 623-turn coordinator session revealed **153.1M fresh (uncached) input tokens** (`408:1` input-to-output ratio; **~246k fresh input tokens per turn** on that marathon session, alongside a **102,817/turn** weekly coordinator average). Re-sending a 100k+ token transcript every turn burned ~1% of a weekly quota per **~600,000 fresh input tokens**, while reasoning tokens accounted for only **6% to 25%** of total burn.
-3. **Wrong-lane reliability bugs:** Asking cheap bulk models to count files or self-certify completion fails quietly. A bulk worker given 31 backup patterns returned **31/31 exact semantic classifications in 9.0 s** yet miscounted its own summary dictionary, and static prompt contracts failed hidden checks in **3/3** chains on smaller models.
+3. **Counting errors.** Let a model assign labels, then count them in code. The [31-file example](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total) shows why. Smaller models also missed hidden checks in all three trials with static instructions.
 
 ## Quick Routing Table (Delegation + 4 Compute Lanes)
 
@@ -58,7 +58,7 @@ flowchart TD
 
 ## When local GPU inference beats cloud APIs
 
-- **Low-latency local speech and audio:** Streaming a 2B neural TTS model (`VoxCPM2`, with `kv_cache=1024`, shortening the attention key-value cache buffer from 8192 to 1024 tokens) on a 16 GB AMD GPU reaches **0.1–0.35 s** time-to-first-audio with zero API cost, zero cloud telemetry, and full offline support for classroom sessions (see [ROCm Local TTS & VRAM](rocm-local-tts-and-vram.md), covering **ROCm**, AMD's open-source GPU compute stack).
+- **Local speech.** The loaded model produced first audio in 0.1–0.35 seconds. [Set the fallback order](rocm-local-tts-and-vram.md) before using private text. The default includes an online service.
 - **Privacy-sensitive and offline drafting:** Running current quantized local models through Ollama or `llama.cpp` (such as Qwen2.5-Coder or Llama 3.x families, sized to your VRAM) plus local OCR keeps sensitive files off third-party APIs and keeps drafts moving when cloud quotas hit a 90% hold.
 - **Zero-token search and frame gating:** Local SQLite **FTS5** (SQLite's built-in full-text search engine) searches thousands of documentation chunks in **~60 ms**, and perceptual or MD5 image hashing skips redundant vision calls when a screen has not changed.
 
@@ -73,12 +73,16 @@ flowchart TD
 When you need top-tier architectural judgment without paying the multi-turn tool-loop and MCP schema tax, split the review into three steps (**Pre-Digest -> Isolate -> Verify**):
 
 1. **Pre-digest locally:** Use a deterministic script or cheap worker to compress structure, measured metrics, constraints, and open trade-offs into one sanitized brief (zero secrets, PII, internal paths, or private repo names).
-2. **Isolate in an empty directory:** Invoke your max-reasoning **CLI** (command-line interface, for example `codex exec`) as a single read-only, ephemeral call inside a fresh `mktemp -d` folder with user configs and repo checks disabled (`codex exec --ignore-user-config --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR"`).
+2. **Limit access.** Use a session with tools and connectors disabled. A read-only directory still allows reads. Share only the reviewed text.
 3. **Verify against real code locally:** Hand the resulting advice back to your local coding agent to check every assumption, symbol, and constraint against the actual repository before editing anything.
 
 In measured runs, **3 full architectural consultations cost ~1% of a 5-hour window and ~1% of a weekly window combined (~8.5k to 9k tokens per call)** with zero repo or MCP exposure, compared to burning **15% to 30%** of a rolling window when a max-reasoning model runs live tool loops inside a repository. See [Field Prompting Techniques (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) for the copy-paste move.
 
 ### Pre-Digest Check: When a Consultant Asks for Repo Access { #zero-tool }
+
+**First brief.** “Can we merge rows by filename?” You can identify a risk, but the question leaves out what makes a row unique.
+
+**Revised brief.** “Each row has `project`, `path` and `category`. Within one project a path occurs once. Both A and B have `README.md`. A later import updates the category. Which key preserves both rows?” Use `(project, path)`. Check locally that a second import for A changes only A and leaves two rows. Extract the schema locally and send invented examples only.
 
 <!-- check-procedure -->
 - **Check:** Inspect the sanitized brief you handed the zero-tool consultant. Does it include the exact interface contracts, file layout, measured numbers, and hard constraints needed to answer the question?
@@ -112,35 +116,45 @@ verifier:
   effort: high
 ```
 
-Safe headless invocation pattern for a bulk worker (closed `stdin`, lean prompt with paths/names only, deterministic counting afterward):
+Try the revised brief locally with Python 3. Change the key to `path` alone and the check must fail.
 
-```bash
-# Always close stdin (< /dev/null) so non-interactive subprocesses never block on EOF
-<agent-cli> run "Classify the 31 filenames in ./tmp/patterns.txt into categories; output JSON only." \
-  --profile <cheap-worker-profile> --format json < /dev/null > ./tmp/labels.json
-
-# Compute all totals deterministically in code instead of trusting model arithmetic
-python3 -c '
-import json, collections
-rows = json.load(open("./tmp/labels.json"))
-print(collections.Counter(r["category"] for r in rows))
-'
+```python
+from collections import Counter
+rows = {}
+for project, path, category in [
+    ("A", "README.md", "draft"),
+    ("B", "README.md", "draft"),
+    ("A", "README.md", "ready"),
+]:
+    key = (project, path)
+    rows[key] = category
+assert rows == {("A", "README.md"): "ready", ("B", "README.md"): "draft"}
+print(Counter(rows.values()))
 ```
 
-Zero-tool, isolated max-reasoning consultation pattern:
+For a larger batch, use one JSON object per file in an array. Save it as `labels.json` and check for missing or duplicate filenames against your input list before counting. For example, try `[{"file":"a.md","category":"draft"},{"file":"b.md","category":"ready"}]`.
 
 ```bash
-EMPTY_DIR=$(mktemp -d)
-trap 'rm -rf "$EMPTY_DIR"' EXIT
+python3 - <<'PYTHON'
+import json
+from collections import Counter
+with open("labels.json", encoding="utf-8") as f:
+    labels = json.load(f)
+if sorted(row["file"] for row in labels) != ["a.md", "b.md"]:
+    raise SystemExit("Check input coverage")
+print(Counter(row["category"] for row in labels))
+PYTHON
+```
 
-codex exec \
-  --ignore-user-config \
-  --ephemeral \
-  --skip-git-repo-check \
-  -s read-only \
-  -C "$EMPTY_DIR" \
-  -c model_reasoning_effort=max \
-  "$(cat ./tmp/sanitized-architecture-brief.md)" < /dev/null > ./tmp/consult-advice.md
+For a separate command-line example, this Bash wrapper closes standard input and selects a temporary working directory. It does not disable tools. Use only a synthetic question here.
+
+```bash
+(
+EMPTY_DIR=$(mktemp -d) || exit 1
+trap 'rmdir "$EMPTY_DIR"' EXIT
+codex exec --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR" \
+  "A and B each have README.md. Is path alone unique across projects?" < /dev/null
+)
 ```
 
 ## Failure modes and honest limits

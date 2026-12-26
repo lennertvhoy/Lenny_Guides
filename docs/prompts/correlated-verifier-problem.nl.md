@@ -13,31 +13,29 @@ Zodra een testsuite de aannames van de auteur overneemt, een releasescan in de v
 !!! info "Lees en experimenteer in je browser"
     Je kunt de onderzoeksresultaten vergelijken en [het testlabo uitproberen](../interactive/mutation-testing-lab.md) zonder iets te installeren. Alleen voor de optionele commando’s heb je Git, Bash, `diff` en Python 3 nodig op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
+**Twee aparte controles bij de Engelse opname `[EN]`.** Vergelijk de commitnummers om een ontbrekende commit te vinden. Een hulpbestand dat Git niet volgt, ontbreekt in beide lijsten. Ook als die lijsten overeenkomen, kan de import mislukken. Voer de tests uit in een nieuwe kloon.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/correlated-verifier.mp3"
   data-key="lg-correlated-verifier"
-  data-title="Waarom groene tests toch fouten uitleveren"
-  data-duration="277.9"
-  data-chapters='[{"title":"De lokale map testen in plaats van wat je uitlevert","start":0.0,"end":97.58},{"title":"Gedeelde mocks en blinde vlekken in vlotlopende paden","start":97.58,"end":190.86},{"title":"Verhaalverankering en verificatie zonder voorgeschiedenis","start":190.86,"end":277.9}]'>
-  <p class="lvh-audio-fallback">Audiobegeleiding (Engelstalige audio): <a href="/Lenny_Guides/assets/audio/correlated-verifier.mp3">Download MP3</a> (schakel JavaScript in voor hoofdstukbediening).</p>
+  data-title="Wat twee geslaagde controles kunnen missen"
+  data-duration="127.124"
+  data-chapters='[{"title":"Twee manieren waarop een bestand kan ontbreken","start":0.0,"end":63.808},{"title":"Lees het bestand met een ander programma","start":63.808,"end":101.31},{"title":"Geef de beoordelaar een vraag mee","start":101.31,"end":127.124}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/correlated-verifier.mp3">Download de mp3 [EN]</a>. Schakel JavaScript in om een hoofdstuk te kiezen.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Volledig audiotranscript lezen (vertaald)</summary>
-  <h4>De lokale map testen in plaats van wat je uitlevert</h4>
-  <p>Als je unittests slagen en je secret-scanner nul meldingen geeft, is je publieke release dan veilig om te publiceren? Niet als beide controles naar je lokale werkmap keken in plaats van naar wat gebruikers echt binnenhalen.</p>
-  <p>Twee groene controles verdubbelen je zekerheid niet als ze dezelfde blinde vlek delen. Tijdens een echte voorbereiding op een publieke release slaagden alle unittests en gaf een scan op geheimen in de werkmap nul meldingen. Een onafhankelijke audit keek buiten de werkmap en vond meteen drie gaten. Ten eerste bevatten oudere commits in de Git-geschiedenis nog privé-e-mailadressen en interne auteursgegevens. Ten tweede stonden lokale commits voor op de externe branch, zodat een verse clone de gecontroleerde bestanden niet eens bevatte. Ten derde lag er een niet-getrackt kladbestand in de map, onzichtbaar voor Git diff maar stilzwijgend geïmporteerd door lokale tests.</p>
-  <p>De vangrail is eenvoudig: maak een tab-gescheiden manifest van elk getrackt bestandspad met zijn SHA-256-hash, clone de externe branch naar een lege tijdelijke map, herbereken het manifest daar, vergelijk beide bestanden en inspecteer de auteurs over de volledige commitgeschiedenis. Houd één commit achter en plaats een niet-getrackt hulpbestand, en lokale tests blijven groen terwijl de controle op een verse clone meteen faalt.</p>
-  <p>Kernles: keur een release nooit goed vanuit je werkmap. Controleer de commitgeschiedenis en bestandshashes in een verse clone van de remote.</p>
-  <h4>Gedeelde mocks en blinde vlekken in vlotlopende paden</h4>
-  <p>Waarom missen unittests die vlak naast nieuwe code geschreven zijn duidelijke formaatfouten zodra echte afnemers de uitvoer lezen? Omdat de code en de tests dezelfde kortere weg namen.</p>
-  <p>Neem een CSV-exporter waarvan het contract UTF-8, kommascheiding, regeleindes met carriage-return en line-feed, behouden voorloopnullen zoals nul nul zeven en behouden spaties vereist. Wanneer één auteur of agent zowel de exporter als mock-tests in één zitting schrijft, testen ze allebei nette strings zoals een en alpha, of checken ze alleen dat een gemockte schrijffunctie twee keer is aangeroepen. Plant één fout: sla aanhalingstekens over wanneer het enige speciale teken een komma is. Gemockte tests blijven honderd procent groen, terwijl een echte RFC-4180-parser dat veld opsplitst in drie kolommen in plaats van twee en elke volgende kolom opschuift.</p>
-  <p>Doorbreek die koppeling door kritische testgevallen op te slaan in een onafhankelijk opgesteld tab-gescheiden bestand zodat het testformaat geen CSV-aanhalingstekenfouten kan delen. Draai de echte exporter zonder mocks, lees ruwe bytes in met een onafhankelijke strikte parser en controleer dat zowel een geldige referentie-exporter met minimale aanhalingstekens als een met altijd aanhalingstekens exact dezelfde suite haalt.</p>
-  <p>Kernles: test echte uitvoer door een onafhankelijke parser tegen lastige invoer, en zorg dat je tests geldige alternatieve implementaties toelaten.</p>
-  <h4>Verhaalverankering en verificatie zonder voorgeschiedenis</h4>
-  <p>Waarom kan een zorgvuldige reviewer elke regel inspecteren die een auteur heeft aangewezen en toch een regressie goedkeuren? Omdat het lezen van de samenvatting van de bouwer je blik vastzet op zijn verhaal.</p>
-  <p>In nachtelijke audits van honderdtweeënveertig claims over twaalf sessies haalden bouwers in dezelfde sessie oude uitvoer aan om een gestopt achtergrondproces als nog draaiend te melden. Op dezelfde manier zal een reviewer die bij een refactor de uitleg van de auteur leest de aangewezen regels nakijken, groene tests zien en goedkeuring geven, zelfs als een ongenoemde strip-aanroep belangrijke spaties wegknipt.</p>
-  <p>Dwing informatie-isolatie af met twee gewone bestanden. De bouwer schrijft een kort claimbestand met enkel weerlegbare beweringen, artefactpaden en uit te voeren commando's, zonder verhalend proza. Een verse verifier zonder gespreksgeschiedenis krijgt alleen dat claimbestand plus de ruwe diff en bronbestanden, draait zelf commando's, test minstens één randgeval en schrijft een tegenrapport met bevestigde, foute of niet-bewezen oordelen plus niet-gecontroleerde gaten.</p>
-  <p>Kernles: sla dit over voor een tikfout in privénotities, maar vóór publieke releases, formaatgrenzen of na twee mislukte debugpogingen strip je het verhaal van de bouwer weg en controleer je ruwe artefacten blind.</p>
+  <summary>Lees de Nederlandse vertaling van de Engelse opname</summary>
+  <h4>Twee manieren waarop een bestand kan ontbreken</h4>
+  <p>Op je eigen computer slagen alle tests. Ook een scan van dezelfde map meldt geen problemen. Wat gebeurt er als iemand de versie installeert die je kunt downloaden?</p>
+  <p>Doe twee aparte proeven in een oefenproject. Wijzig eerst een bestand dat Git bijhoudt en bewaar die wijziging in een lokale commit, een vastgelegde versie. Laat die commit weg uit de gedeelde tak. Haal een nieuwe kopie van die tak op. Vergelijk de codes van de commits en de digitale vingerafdrukken van alle bestanden die Git bijhoudt. De codes verschillen en het gewijzigde bestand heeft een andere vingerafdruk.</p>
+  <p>Begin nu met dezelfde commit op beide plaatsen. Een test laadt een hulpbestand dat alleen op jouw computer staat. Git heeft het nooit bijgehouden. Het ontbreekt dus op beide lijsten en alle vingerafdrukken kunnen overeenkomen.</p>
+  <p>Installeer de opgegeven afhankelijkheden in een schone omgeving en voer de tests opnieuw uit in de nieuwe kopie. Het laden mislukt. Die test brengt het ontbrekende bestand aan het licht. Wil je ook weten wat er in vroegere commits zat, kijk dan de geschiedenis apart na.</p>
+  <h4>Lees het bestand met een ander programma</h4>
+  <p>Stel dat een programma gegevens uitvoert met komma’s tussen de waarden. Een test vervangt het onderdeel dat het bestand schrijft door een imitatie en telt twee aanroepen. Het programma vergeet de aanhalingstekens rond een naam met een komma. Toch telt de test nog altijd twee aanroepen.</p>
+  <p>Lees het echte bestand met een ander programma. Is die naam in twee velden gesplitst? Probeer ook een code zoals 007. Staan beide nullen er nog? Probeer twee correcte programma’s. Het ene zet elk veld tussen aanhalingstekens, het andere alleen waar nodig. Een goede test aanvaardt beide en merkt de gesplitste naam op.</p>
+  <h4>Geef de beoordelaar een vraag mee</h4>
+  <p>Stel dat door een wijziging de spatie op het einde van een veld verdwijnt. Vertel de beoordelaar precies welke invoer nodig is en wat het bestand moet bewaren. Laat die persoon de export uitvoeren en het resultaat bekijken vóór je jouw verklaring geeft.</p>
+  <p>Vraag welke gevallen de beoordelaar heeft nagekeken en waar nog twijfel over bestaat. Twee mensen die dezelfde geruststellende samenvatting lezen, kunnen net dezelfde spatie over het hoofd zien.</p>
 </details>
 
 Ik voerde **316 proeven** uit in [StatePort](https://lennertvhoy.github.io/StatePort-Site/) `[EN]`, een lokale app waarmee een agent aan bestanden werkt. Een deel van de tests hield ik buiten de werkmap van de agent. Bij **36 van de 138 geldige proeven met cloudmodellen** slaagden alle zichtbare tests, maar mislukte een verborgen controle.
@@ -53,7 +51,7 @@ Bij de studieopdrachten gebeurde dat in 31 van de 34 proeven, bij de programmeer
 
 | Correlatieval | Wat onzichtbaar blijft | Vangrail in platte bestanden | Hertest met foutinjectie |
 |---|---|---|---|
-| [1. Lokale werkmap verward met uitgeleverd artefact](#delivery) | Niet-gepushte commits, commitmetadata, niet-getrackte kladbestanden | `release-manifest.tsv` (**TSV**, tab-gescheiden waarden, met paden + **SHA-256**, Secure Hash Algorithm 256-bit, hashes) tegenover een verse clone van de remote | Houd één commit achter en plaats een niet-getrackte module |
+| [1. Lokale werkmap verward met uitgeleverd artefact](#delivery) | Niet-gepushte commits, commitmetadata, niet-getrackte kladbestanden | `release-manifest.tsv` (**TSV**, tab-gescheiden waarden, met paden + **SHA-256**, Secure Hash Algorithm 256-bit, hashes) tegenover een verse clone van de remote | Vergelijk commits en test daarna de imports in een nieuwe kloon |
 | [2. Mocks spiegelen aannames uit de code](#mocks) | Echte serialisatie- en aanhalingstekenfouten gedeeld tussen code en mock | `consumer-cases.tsv` (onafhankelijk opgestelde invoer + verwachte uitvoer) | Injecteer een komma-aanhalingstekenfout in de echte CSV-exporter |
 | [3. Reviewer in dezelfde sessie neemt verhaal van bouwer over](#anchoring) | Ongenoemde regressies buiten het kader van de auteur | `claim.md` + ruw artefact voor een verifier zonder geschiedenis die `challenge.md` schrijft | Plant een verzwegen regressie naast een losse fix |
 
@@ -130,7 +128,7 @@ PYTHON
 )
 ```
 
-**Twee fouten uitproberen** (<span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span>). Hou een lokale commit met een gewijzigd bestand achter. De commits en de lijsten verschillen, ook als de tests slagen. Probeer daarna een apart geval met identieke commits. Een test die Git bijhoudt importeert `helper_local.py`, een lokaal bestand dat Git niet bijhoudt. Het ontbreekt op beide lijsten. Lokaal slagen de tests, maar in de kopie meldt `pytest` een `ModuleNotFoundError`.
+**Twee fouten uitproberen** (<span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span>). Hou een lokale commit met een gewijzigd bestand achter. De commits en de lijsten verschillen, ook als de tests slagen. Probeer daarna een apart geval met identieke commits. Een test die Git bijhoudt importeert `helper_local.py`, een lokaal bestand dat Git niet bijhoudt. Het ontbreekt op beide lijsten. Lokaal slagen de tests, maar in de kopie meldt `pytest` een `ModuleNotFoundError`. Start Python in de kloon zelf. Met `python -m pytest pad/naar/kloon` vanuit de oorspronkelijke map kan Python het lokale hulpbestand nog altijd vinden.
 
 *Wat dit nog steeds niet kan bewijzen:* Caches van een **CDN** (Content Delivery Network) of package-registry verderop, of verschillen in OS-bibliotheken op de machines van eindgebruikers.
 
@@ -148,6 +146,8 @@ Injecteer één fout in aanhalingstekens (sla aanhalingstekens over bij velden w
 
 - Mock-tests die checken op `"write() twee keer aangeroepen"` of normale rijen blijven **100% groen**.
 - Een echte RFC-4180-parser die `id="1", value="a,b"` leest, ziet **drie kolommen** (`["1", "a", "b"]`) in plaats van twee en schuift elk later veld naar rechts op.
+
+**Lees de velden.** Zowel `1,"a,b"` als `"1","a,b"` levert de twee teksten `1` en `a,b` op. De foutieve rij `1,a,b` levert drie velden op. Wie elke byte met de eerste schrijfwijze vergelijkt, keurt de tweede ten onrechte af.
 
 ### Vangrail in platte bestanden: onafhankelijke `consumer-cases.tsv` + strikte parser
 
@@ -176,9 +176,11 @@ whitespace_keep	8	 x 	8	 x
 
 *Wat dit nog steeds niet kan bewijzen:* Niet-gemodelleerde eigenaardigheden in externe spreadsheet-apps (zoals formule-injectie of herformatteren van datums in Excel) of geheugengrenzen bij streaming-exports van meerdere gigabytes.
 
+**Probeer een JSON-export.** Je verwacht een lijst met twee records, eerst A en dan B. Mag `{"id":"A","n":1}` de sleutels omwisselen? Ja. Lees de lijst in en vergelijk de records en hun waarden in volgorde. De volgorde van de sleutels binnen elk object mag verschillen. Ontbreekt B, dan moet de test mislukken.
+
 ### Test eerst de testrunner zelf { #test-runner-check }
 
-Een groen rapport met `0 failed` is waardeloos als de runner je testbestanden nooit heeft gevonden of uitgevoerd. Een klassieke stille mismatch ontstaat wanneer een repo overstapt naar `pytest`-functies (`def test_quoting(): assert ...`) terwijl een script voor Continuous Integration (CI) of een agent nog steeds `python3 -m unittest discover` draait. Omdat `unittest` alleen methodes binnen `unittest.TestCase`-subklassen uitvoert, sluit het af met exitcode `0` en `Ran 0 tests` en meldt het een geslaagde run.
+Een automatische controle kan oude tests uitvoeren en nieuwe overslaan. Zo kan `python3 -m unittest discover` bestaande methodes van `unittest.TestCase` uitvoeren en een losse pytest-functie zoals `def test_quoting(): ...` missen. Het aantal uitgevoerde tests zegt op zich niets over die nieuwe functie.
 
 Plant voordat je een nieuwe of aangepaste suite vertrouwt één bewust falende assertie (`assert False, "runner-check"`), draai exact het testcommando uit je buildscript, bevestig dat het luid faalt met een exitcode ongelijk aan nul en draai die ene regel daarna weer terug.
 

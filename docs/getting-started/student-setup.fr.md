@@ -76,6 +76,8 @@ Lancez `xcode-select --install` et terminez l’installation. Installez [Homebre
 
 Sous Windows, exécutez ces commandes **dans Ubuntu**. Laissez le client Windows déconnecté. Deux clients actifs peuvent perturber la connexion. Voir [Tailscale dans WSL 2](https://tailscale.com/docs/install/windows/wsl2) `[EN]`.
 
+Le téléphone se connecte au serveur SSH d’Ubuntu. L’adresse de Windows ne redirige pas automatiquement la connexion vers Ubuntu. Suivez la [configuration réseau du cours](../guides/tailscale.md#course-wsl) et laissez cette session Ubuntu ouverte.
+
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo systemctl enable --now tailscaled
@@ -136,10 +138,10 @@ pkg update && pkg upgrade -y
 pkg install -y openssh git nano
 ```
 
-Remplacez `alex` et `100.x.y.z` par le nom et l’adresse de l’étape 2. Si l’hôte exige une clé, [configurez votre clé SSH](../guides/termux.md) au préalable.
+Suivez le [guide de la clé du téléphone](../guides/termux.md) jusqu’au contrôle de la clé publique. Remplacez `alex` et `100.x.y.z` par les résultats de l’étape 2. Vérifiez l’empreinte du serveur avant de confirmer.
 
 ```bash
-ssh alex@100.x.y.z
+ssh -i ~/.ssh/study_phone -o IdentitiesOnly=yes alex@100.x.y.z
 ```
 
 Après la connexion, vérifiez le nom avec `whoami`. **Tapez `exit` pour revenir dans Termux** avant de modifier les réglages du téléphone.
@@ -157,6 +159,8 @@ nano ~/.ssh/config
 Host studybox
   HostName 100.x.y.z
   User alex
+  IdentityFile ~/.ssh/study_phone
+  IdentitiesOnly yes
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -174,6 +178,8 @@ ssh studybox
 ```
 
 Une fois connecté, lancez cette commande sur l’hôte.
+
+Vérifiez `whoami`, `hostname` et `tmux ls`. Vous devez retrouver votre compte, la machine de l’étape 2 et la session `work`. Si elle manque, vérifiez l’hôte et le compte avant de créer une autre session.
 
 ```bash
 tmux attach -t work
@@ -213,6 +219,8 @@ my-course/
 Règle pratique : chaque nouvelle session d'agent lit d'abord `PROJECT.md`, `STATE.yaml` (ou `state/SKILL_MAP.yaml` et `reviews/REVIEW_STATE.yaml` dans `StudyState`), et `AGENTS.md`, puis met à jour l'état et `evidence/` avant d'affirmer que le travail est terminé.
 
 ## 9. Premier exercice complet de TP (pour un cours ou en auto-contrôle)
+
+Vous cherchez un exercice ? [Corrigez un programme d’importation en 30 minutes](../workflows/templates-and-checklists.md#premier-projet-assiste-par-ia-en-30-minutes-exercice-en-5-etapes) dans un dossier vide avec Bash et Python 3.11 ou une version ultérieure. Lancez `python3 check.py` avant et après la correction. Réintroduisez le défaut pour vérifier que le test échoue, puis corrigez-le à nouveau. Conservez la sortie et indiquez comment relancer le test. Revenez ensuite à la liste ci-dessous.
 
 Que vous rendiez ce travail pour un cours ou vérifiiez votre configuration en autonomie, prouvez que vous savez démarrer, vérifier et clôturer proprement une tâche assistée par agent :
 

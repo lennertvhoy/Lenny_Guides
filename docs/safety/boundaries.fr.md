@@ -71,14 +71,19 @@ REPO_NAME="my-project"
 python3 -m pip install --dry-run "$PACKAGE_NAME"
 
 find "$HOME/Projects/$REPO_NAME" -name "*.log" -print
-# Inspect output, then run:
-find "$HOME/Projects/$REPO_NAME" -name "*.log" -delete
+# Only after approval and backup, restrict deletion to reviewed files:
+# find "$HOME/Projects/$REPO_NAME" -type f -name "*.log" -delete
 ```
 
-Remplacez les `git push --force` bruts sur les branches dont vous êtes propriétaire par `--force-with-lease`, qui refuse de pousser si la branche distante a bougé depuis votre dernier `fetch` afin de ne jamais écraser aveuglément les commits de quelqu'un d'autre :
+Pour une réécriture explicitement autorisée de votre branche `topic`, retenez la référence exacte du dernier commit distant examiné. Si une autre personne publie ensuite, le refus protège son travail. Une récupération automatique peut modifier la référence implicite de `--force-with-lease`.
 
 ```bash
-git push --force-with-lease
+git fetch origin || exit 1
+reviewed=$(git rev-parse --verify refs/remotes/origin/topic) || exit 1
+git log --oneline "HEAD..$reviewed"
+git diff --stat "$reviewed" HEAD
+# Only after review, backup and explicit approval:
+# git push --force-with-lease="refs/heads/topic:$reviewed" origin HEAD:refs/heads/topic
 ```
 
 ## Repérer la dissimulation silencieuse d'erreurs (`|| true`, assertions affaiblies)
@@ -89,13 +94,14 @@ Passez un balayage rapide avec `rg` (`ripgrep`, un outil rapide de recherche ré
 
 ```bash
 # 1. Audit bare `|| true` or swallowed errors in scripts, Makefiles, and CI workflows
-rg -n '\|\|\s*true\b' scripts/ .github/ Makefile 2>/dev/null
+rg -n '\|\|\s*true\b' scripts/ .github/ Makefile
 
 # 2. Catch unrequested dry-run, shadow-mode, or no-op defaults
-rg -ni '(dry[_-]?run|shadow[_-]?mode|no[_-]?op)\s*[:=]\s*(1|true|yes)' scripts/ src/ 2>/dev/null
+rg -ni '(dry[_-]?run|shadow[_-]?mode|no[_-]?op)\s*[:=]\s*(1|true|yes)' scripts/ src/
 
 # 3. Inspect every added, removed, or skipped assertion in the current test diff
 git diff -- tests/ | rg -n '^[+-].*(assert|expect|skip|xfail|pytest\.mark)'
+git diff --cached -- tests/ | rg -n '^[+-].*(assert|expect|skip|xfail|pytest\.mark)'
 ```
 
 Chaque `|| true` dans un script doit comporter un commentaire d'une ligne expliquant la condition non nulle bénigne exacte attendue (par exemple `grep` renvoyant `1` lorsqu'aucune ligne ne correspond). Tout `DRY_RUN=1` par défaut non demandé ou toute assertion affaiblie doit être rejeté et corrigé à la source.
@@ -106,7 +112,7 @@ Chaque `|| true` dans un script doit comporter un commentaire d'une ligne expliq
 | :--- | :--- | :--- |
 | Une automatisation refuse encore d'agir sans `"your go first"` ou reste sur `DRY_RUN=1` | Un script enveloppe ou un ancien fichier d'instructions contient encore une barrière non demandée | Lancez le balayage `rg` ci-dessus, supprimez la barrière non demandée et relancez le vrai workflow de bout en bout. |
 | Retirer `.env` de l'index Git déclenche encore des alertes de secrets au push | `.env` a été commité dans un commit Git antérieur | Renouvelez immédiatement l'identifiant exposé, puis purgez l'historique ou exportez via un commit racine orphelin ([Hygiène des secrets et exports](secret-hygiene-and-exports.md)). |
-| `git push --force-with-lease` échoue avec `stale info` | La branche distante a avancé depuis votre dernier `git fetch` | Exécutez `git fetch`, inspectez `git log HEAD..origin/<branch>` pour confirmer que vous n'écrasez pas le travail de quelqu'un d'autre, puis rebasez ou fusionnez proprement. |
+| `git push --force-with-lease` échoue avec `stale info` | La branche distante a avancé depuis votre dernier `git fetch` | Exécutez `git fetch`, inspectez `git log HEAD..origin/topic` pour confirmer que vous n'écrasez pas le travail de quelqu'un d'autre, puis rebasez ou fusionnez proprement. Ne relancez jamais avec `--force` seul. |
 
 ## Modes d'échec et limites réelles
 

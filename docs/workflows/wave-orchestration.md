@@ -40,7 +40,7 @@ Treat multi-agent execution as a four-stage pipeline with strict write isolation
 
 ```mermaid
 flowchart LR
-    q{"Quota check<br/>(< 60% / < 90% hold)"} -->|OK| scout["1. Scout<br/>(read-only, shared checkout)"]
+    q{"Quota check<br/>(< 60% / >= 90% hold)"} -->|OK| scout["1. Scout<br/>(read-only, shared checkout)"]
     q -->|">= 90% window"| hold["HOLD new forks;<br/>wrap up & fall back to scripts"]
     scout -->|"compact file brief"| build["2. Build<br/>(disjoint git worktrees,<br/>1 writer per checkout)"]
     build --> polish["3. Polish<br/>(targeted lint/hygiene,<br/>cheap bulk lane)"]
@@ -99,7 +99,7 @@ flowchart LR
 
 ## Config and commands
 
-Run a non-interactive cheap bulk worker cleanly with closed stdin so it returns in **2 to 3 seconds** instead of hanging:
+This is a command template. Replace both placeholders and the file list with values for your tool. Closing standard input avoids a wait for more text. Runtime depends on the worker.
 
 ```bash
 # Always close stdin (< /dev/null) when calling non-interactive worker CLIs
@@ -143,10 +143,9 @@ Follow this sequence whenever two coding agents need to write code and run tests
 2. **Create two sibling worktrees from a clean commit:**
 
 ```bash
-# Run from your primary repository root
-git fetch origin
-git worktree add ../wt-stream-a -b feat/stream-a HEAD
-git worktree add ../wt-stream-b -b feat/stream-b HEAD
+base=$(git rev-parse --verify refs/heads/main) &&
+git worktree add ../wt-stream-a -b feat/stream-a "$base" &&
+git worktree add ../wt-stream-b -b feat/stream-b "$base"
 git worktree list
 ```
 
@@ -172,48 +171,41 @@ git -C ../wt-stream-b status -sb
 git -C ../wt-stream-b diff --stat
 ```
 
+<a id="combine-streams"></a>
+
 ### The 5-Step Convergence Runbook (Merging 2+ Parallel Streams Safely)
 
-Never blindly merge two green agent branches straight into `main`. Even a zero-conflict Git merge can break runtime behavior (for example, Stream A changing a timeout from seconds to milliseconds while Stream B adds a new caller assuming seconds). Run these five steps from your coordinator pane:
+Should you split the work? If both changes need the same router, give it one writer. If A changes a timeout and B adds a caller, agree on units and test that 30 seconds reaches the timer as 30,000 milliseconds. Each branch can pass alone while the combination fails.
+
+1. Freeze both branches after an authorised maintainer has recorded each tested change. Verify the branch tests and the independent review.
+2. Run the Bash block below from the coordinator checkout. It pins `main` before any integration and requires clean worker directories.
+3. The [shared merge script](parallel-git-merges-and-quarantine.md#object-store-merge) checks that base, stops on overlapping paths and builds from the pinned commits in order.
+4. Replace `pytest -q` with the full integration command, including any required review check. A nonzero exit in the detached worktree stops the update.
+5. Git compares `main` with the original base as it writes. If someone got there first, rebuild and retest. Only the temporary test directory is removed. Keep both worker directories until their owners finish.
 
 ```bash
-# Step 1: Freeze check (confirm both worktrees have clean committed state, zero stray edits)
-test -z "$(git -C ../wt-stream-a status --porcelain)" || { echo "Stream A dirty"; exit 1; }
-test -z "$(git -C ../wt-stream-b status --porcelain)" || { echo "Stream B dirty"; exit 1; }
-
-# Step 2: File overlap check (verify disjoint file ownership against base branch 'main')
-comm -12 \
-  <(git diff --name-only main...feat/stream-a | sort) \
-  <(git diff --name-only main...feat/stream-b | sort)
-# Expected: empty output. Any listed path requires manual review before merging.
-
-# Step 3: Dry-run merge in Git's object store (zero working-tree changes), then dependency-ordered integration merge
-git merge-tree --write-tree feat/stream-a feat/stream-b >/dev/null
-git worktree add --detach ../wt-integrate main
-git -C ../wt-integrate merge --no-ff feat/stream-a -m "Integrate stream A"
-git -C ../wt-integrate merge --no-ff feat/stream-b -m "Integrate stream B"
-
-# Step 4: Combined semantic-drift test (run the FULL cross-module test suite on the merged tree)
-# Replace pytest -q with your repo's full cross-module test command
-(cd ../wt-integrate && pytest -q)
-
-# Step 5: Land cleanly and remove temporary worktrees (only after Step 4 passes)
-INTEGRATED_SHA=$(git -C ../wt-integrate rev-parse HEAD)
-OLD_MAIN=$(git rev-parse refs/heads/main)
-printf 'update refs/heads/main %s %s\n' "$INTEGRATED_SHA" "$OLD_MAIN" | git update-ref --stdin
-git worktree remove ../wt-integrate ../wt-stream-a ../wt-stream-b
-git worktree prune
-git branch -d feat/stream-a feat/stream-b
+(
+  set -euo pipefail
+  base=$(git rev-parse --verify refs/heads/main)
+  for stream in a b; do
+    folder="../wt-stream-$stream"
+    branch=$(git -C "$folder" symbolic-ref HEAD)
+    [[ $branch == "refs/heads/feat/stream-$stream" ]]
+    dirty=$(git -C "$folder" status --porcelain)
+    [[ -z $dirty ]] || { echo "Uncommitted work in $folder" >&2; exit 1; }
+  done
+  a=$(git rev-parse --verify refs/heads/feat/stream-a)
+  b=$(git rev-parse --verify refs/heads/feat/stream-b)
+  EXPECTED_BASE="$base" bash ~/.local/bin/merge-branch-cas.sh "$a" main 'pytest -q' "$b"
+)
 ```
-
-For unattended background merges when your primary working tree has dirty uncommitted edits, see [Parallel Git Merges & Quarantine](parallel-git-merges-and-quarantine.md) for the pure `git merge-tree --write-tree` + `git commit-tree` + compare-and-swap pattern.
 
 ## Troubleshooting Multi-Pane Disasters { #troubleshooting-multi-pane }
 
 | Disaster | Root Cause | Recovery & Prevention |
 | :--- | :--- | :--- |
-| **Text merge conflicts across streams** | Both panes edited the same shared file (often a router, barrel export, or config file) because ownership was not split up front. | Abort the merge (`git -C ../wt-integrate merge --abort`), resolve the interface in `docs/contract.md`, let one designated integrator resolve the shared file, and add the Step 2 `comm -12` overlap check before future merges. |
-| **Semantic drift after a clean text merge** | Stream A and Stream B touched disjoint files and passed local unit tests, yet disagree on units, defaults, or schema keys. | Never skip Step 4 (full cross-module tests on `../wt-integrate`). Add a contract test that asserts shared schema shapes and units, then fix the mismatch in one pane before landing. |
+| **Text merge conflicts across streams** | Both panes edited the same shared file (often a router, barrel export, or config file) because ownership was not split up front. | Assign one writer to the shared file, review `docs/contract.md` and repeat from step 1. |
+| **Semantic drift after a clean text merge** | Stream A and Stream B touched disjoint files and passed local unit tests, yet disagree on units, defaults, or schema keys. | Never skip Step 4 (full cross-module tests on the candidate). Add a contract test that asserts shared schema shapes and units, then fix the mismatch in one pane before landing. |
 | **Stale, locked, or `"already checked out"` worktrees** | A previous session deleted a worktree directory with `rm -rf` instead of `git worktree remove`, or tried to check out a branch already active in another pane. | Run `git worktree list` to inspect bindings, `git worktree prune` to drop deleted paths, and create a distinct branch name (`-b feat/stream-c`) per worktree. |
 | **Runaway quota burn across panes** | Three or four panes all inherited a flagship model and looped on failing tests simultaneously. | Check live quota before fanning out, hold new forks at `>= 90%`, pin mechanical workers to a cheap model in `models.yaml`, and stop any pane after two failed fix attempts. |
 | **Wrong-pane or wrong-directory edits** | A worker prompt did not state its working directory, or a human typed into the coordinator pane instead of a worktree pane. | Check `pwd` and `git branch --show-current` at the top of every brief, run a read-only sidecar watching `git status`, and revert stray edits before merging. |
@@ -268,9 +260,9 @@ Single prompt templates fix one step at a time. Real engineering tasks span scop
 
 - **When to run it:** Background schedulers or agent queues report green health checks while real approved tasks sit waiting, fail silently, or burn rolling model quota.
 - **Chained sequence:**
-  1. [Pattern #25 (Audit a Green Setup for Stalls)](../prompts/prompt-patterns.md#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) + [Anti-Stall Metrics](queue-scheduling-and-anti-stall.md#anti-stall-metrics) -> records oldest approved wait age and 7-day completed count into a baseline queue audit report.
+  1. [Pattern #25 (Audit a Green Setup for Stalls)](../prompts/prompt-patterns.md#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) + [Anti-Stall Metrics](queue-scheduling-and-anti-stall.md#anti-stall-metrics) Record the oldest wait, verified completions today, probe ages and running times.
   2. [Pattern #21 (Add Six Hard Limits & Strip Fake Red Tape)](../prompts/prompt-patterns.md#21-add-six-hard-limits-strip-fake-red-tape) -> deletes unrequested dry-run defaults, arbitrary daily task caps, and invented approval gates while writing the six real boundaries clearly into `AGENTS.md`.
-  3. [Quota-Band Routing](queue-scheduling-and-anti-stall.md#quota-bands) -> sorts pending backlog work across the 0% to < 70% (Healthy), 70% to < 90% (Careful), and >= 90% (Hold) bands using real provider quota windows.
+  3. [Quota-Band Routing](queue-scheduling-and-anti-stall.md#quota-bands) -> sorts pending backlog work across the 0% to < 70% (Healthy), 70% to < 90% (Tight), and >= 90% (Hold) bands using real provider quota windows.
   4. **Gate & clean close:** [Move #14 (Graceful Hold-Line Wrap-Up)](../prompts/field-prompting-techniques.md#14-graceful-hold-line-wrap-up) + [Queue Resume Templates](queue-scheduling-and-anti-stall.md#copy-paste-prompt-templates) checkpoints completed unit commits and remaining work items to disk whenever usage hits 90%, so the next window resumes cleanly without repeating finished work.
 - **Handoff and reset rule:** Write the baseline stall metrics to disk before removing gates, keep `AGENTS.md` as the single source of hard boundaries, and save a checkpoint file before stopping or opening a fresh resume session at the 90% hold line.
 
@@ -313,7 +305,8 @@ We are splitting [feature goal] into two parallel streams: Stream A ([stream A s
 ### 3. Converge Parallel Agent Streams Safely
 
 ```text
-Run a five-step convergence pass to merge [branch A] and [branch B] onto [base branch] without corrupting any active worktree: (1) confirm both branches have clean git status and no uncommitted leftovers, (2) verify each branch passes its own targeted tests, (3) merge both into a temporary integration worktree branched from [base branch] and report any text or interface conflicts, (4) run the full cross-module test command ([full test command]) on the combined tree to catch semantic mismatches (such as mismatched units, defaults, or schema fields), and (5) only after full tests pass, fast-forward or update [base branch], remove the temporary integration worktree, and print the final git log and raw test output.
+Verify clean branches [branch A] and [branch B] and their targeted tests. Review shared paths. Build the combined candidate on [base branch], run [full test command] across modules, check units and defaults, and show the test output and resulting log.
+Pin the original target before integration. Use the shared merge script. Stop on any failure or changed base. Never reread the expected value after tests. Keep worker directories.
 ```
 
 ### 4. Builder / Breaker Adversarial Pair

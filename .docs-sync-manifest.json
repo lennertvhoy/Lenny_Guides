@@ -2,510 +2,510 @@
   "audio": {
     "scripts/audio/agent-failure-modes.txt": {
       "mp3": "docs/assets/audio/agent-failure-modes.mp3",
-      "mp3_sha256": "43236261dacf815c80de6d74c217588a3e9fcbfdddecb55c1bc240330066011f",
-      "script_sha256": "868d80c6a020fa819894cc9e044b4481c1ecb20ed570ad7cc37453f6415a0629",
-      "voice": "en-US-AndrewMultilingualNeural"
+      "mp3_sha256": "d8fea9d54dcc277942cf94f2f04ff9709c396cfaab0240ea44ac7e9502145b36",
+      "script_sha256": "d7fcbb4a357b9afce817bea8ebd66d3e663d6d4f0c2d51cbd5a7762c6c5a1200",
+      "voice": "en-US-BrianMultilingualNeural"
     },
     "scripts/audio/classroom-ai-toolkit.txt": {
       "mp3": "docs/assets/audio/classroom-ai-toolkit.mp3",
-      "mp3_sha256": "e8021d71a94a7e85e8c3e37253fbccb0f9324b16cc05123415de39e1615db2d0",
-      "script_sha256": "631cc12e4aa87bfe7236f384e62194247ffcaaa9b78abe7fa1bcc5e507917006",
-      "voice": "en-US-AndrewMultilingualNeural"
+      "mp3_sha256": "e7cb057ccbcc2ff03512001c9429403a1dc6487b56f04a03d5acd8d6f92dfc9d",
+      "script_sha256": "de0b830ecd11f56afb53f354eda342cdd4b8f14a75b29e5d286a7ab7660ab9bf",
+      "voice": "en-US-BrianMultilingualNeural"
     },
     "scripts/audio/conscious-delegation.txt": {
       "mp3": "docs/assets/audio/conscious-delegation.mp3",
-      "mp3_sha256": "e6b3dc3dea106a63c9f3d79a45b172ef05f71b952418adb966265790e612b034",
-      "script_sha256": "eaf7b8ddc437467a51dfd0feba5a687c2570f01bf87a7f6a3ccf43884d4edbf8",
-      "voice": "en-US-AndrewMultilingualNeural"
+      "mp3_sha256": "93818312e80e89112901dfdafff272d905a6cff107405e9ba6cc7d69492efbab",
+      "script_sha256": "fd8cf444a8598fb286f1238cb68bc7fe9ae9bde04cbc55b65044f202234f8c9a",
+      "voice": "en-US-BrianMultilingualNeural"
     },
     "scripts/audio/correlated-verifier.txt": {
       "mp3": "docs/assets/audio/correlated-verifier.mp3",
-      "mp3_sha256": "b3ae12910c184601eb4a7aab601ac505d8f60dd0df997e85fc2deb00055085b4",
-      "script_sha256": "2ab1fd4bbcd74801a1e4d554d4cbe99bd24fd89abf99612394dfc2a097559827",
-      "voice": "en-US-AndrewMultilingualNeural"
+      "mp3_sha256": "922d0eb827f9d43fc26f2ee92f96e9c07bbb51088e756d553759a9295eb547d5",
+      "script_sha256": "874eb8369ece64db80af86005c7ef8d1440609d57ff707639ad86bd30f88b17b",
+      "voice": "en-US-BrianMultilingualNeural"
     },
     "scripts/audio/field-prompting.txt": {
       "mp3": "docs/assets/audio/field-prompting.mp3",
-      "mp3_sha256": "8693dfd2966ff18497689b59adfb80fa0e5408c58b885d349542254f11f03165",
-      "script_sha256": "d69e27fc6c94f4b3652ce42f34f092a785f1cef4258ea6b9ae3005585ed1374d",
-      "voice": "en-US-AndrewMultilingualNeural"
+      "mp3_sha256": "86b92014289c75024e9de42466bd64e83455fd91055915f932f38ed02b25fb5f",
+      "script_sha256": "f5c96b16786ec4fc85c544f6b3381ee40e0e170cde68feb680baeeb5b859bc11",
+      "voice": "en-US-BrianMultilingualNeural"
     },
     "scripts/audio/guides-overview.txt": {
       "mp3": "docs/assets/audio/guides-overview.mp3",
-      "mp3_sha256": "aad0b117cbd94f7766178c712e54c88d9241da5979d1509d1b4e763f3969826b",
-      "script_sha256": "e72964e7c213ae55fe8ba92b878f3cc61a8919f1db87c45df9fd5e700a4da0b0",
-      "voice": "en-US-AndrewMultilingualNeural"
+      "mp3_sha256": "d52528140bce0311dad3bfe9b7d1979a5479194edb9d0ad4c555afd152dcef55",
+      "script_sha256": "d88f0f6b738242bf801461570537847bae079a423ba0b69cdb3366dd95d95264",
+      "voice": "en-US-BrianMultilingualNeural"
     },
     "scripts/audio/labs-overview.txt": {
       "mp3": "docs/assets/audio/labs-overview.mp3",
-      "mp3_sha256": "737c35e502963ffedccfb9868bd4e8ab149f5a25766bd8340639cba68c292026",
-      "script_sha256": "61eb87c23d4873658dcba0eef22f2d32bc65ff2bc81d2eb71422608f3027714b",
-      "voice": "en-US-AndrewMultilingualNeural"
+      "mp3_sha256": "b519ce503d1c8ae2c74ff43a6fe67ceaccb9f926804058097a31e95c280971ab",
+      "script_sha256": "0c06a4f66c2021ae0d7b75d1da281d69830b2cf4b87e2a4bfb8c61d77db14122",
+      "voice": "en-US-BrianMultilingualNeural"
     },
     "scripts/audio/turtles-to-silicon.txt": {
       "mp3": "docs/assets/audio/turtles-to-silicon.mp3",
-      "mp3_sha256": "113c39f7662ed90bf92fc29a882fbf9352ffd7463a63254b1c5c6476c233a0ab",
-      "script_sha256": "9b216e7f49bc9e8bc0977cb82458117ea7d57beab96b3031da1b7ceb523e1a64",
-      "voice": "en-US-AndrewMultilingualNeural"
+      "mp3_sha256": "4fca51f5479ec98d1a6b27988152ed73b4e7247e044a263086ceb937c027681a",
+      "script_sha256": "459fda614998ab998176595144af9dada757efafb6bbe8c0eca62d653b98f22f",
+      "voice": "en-US-BrianMultilingualNeural"
     }
   },
   "canonical_locale": "en",
   "files": {
     "docs/diagnostics/diagnostics.yml": {
-      "sha256": "2f1e7085c6f7bf5b4a9927684c2781a6607df52f1b3728ac3d536a8fe7f2f2aa"
+      "sha256": "499a96eb0ed8be00c8f25cc91bd9d4a89d8d2154123339b3db1f184d06680499"
     },
     "docs/essays/conscious-delegation.md": {
-      "sha256": "c12ce6d7ab6de7629896d63ece66f9be284dde2d9f5df5bf76af3e9c17d250de",
+      "sha256": "609bb3a38c6c2f29d8e27c989cbf1f73726f82efe970a6d442f83a23693253bc",
       "translations": {
         "fr": {
           "path": "docs/essays/conscious-delegation.fr.md",
-          "sha256": "da7fee018756c1c84b5ae6eebf2fe97a755ee3ca1f7717f26e55946c991000a5"
+          "sha256": "8e06596a33b062723cce3900198ced0facb2567aa99e70a2246674a0ebebd502"
         },
         "nl": {
           "path": "docs/essays/conscious-delegation.nl.md",
-          "sha256": "7f18b9c7831cf4737aa3ad7ba9260acb5023bf82a8eda9aa6109c6ef6462329a"
+          "sha256": "752dbe2d4d9ce31125cab5e140cb9b237ca2e25b035a0b811442beac39112963"
         }
       }
     },
     "docs/essays/turtles-to-silicon.md": {
-      "sha256": "846baa85946f728dba120cd5f8837c2ea56a554eca5f419a044acdeb8d653edf",
+      "sha256": "2d0688cc040b2f09c49c61be3adf1575eb2a20032cd9b68913677e33b3b5db65",
       "translations": {
         "fr": {
           "path": "docs/essays/turtles-to-silicon.fr.md",
-          "sha256": "45c5f6f68265ddc88ebeec8d86be116f5323bc30c0490ddd0b6f7789d9923de7"
+          "sha256": "bc1ba4d3051627cb71ae5c46a44391660b0b477b0ee6a5df0ddc0b4374d6827d"
         },
         "nl": {
           "path": "docs/essays/turtles-to-silicon.nl.md",
-          "sha256": "207e593b1763d2076287db3df80c22494b23604970f0a9621de6b92920b0774c"
+          "sha256": "a80c4219987a664eda324c56a3513b13f85fd49ebd1527a7ea3e128ab72bbfaa"
         }
       }
     },
     "docs/getting-started/student-setup.md": {
-      "sha256": "8597d70409a306df8b99a7e128fbd9ed8884c87f27de89d4b07d09acbad83c9a",
+      "sha256": "1c32e9b8fa47464f90cd4085e9e252e5a5baebc7deadcbbd15fa4db065046ddf",
       "translations": {
         "fr": {
           "path": "docs/getting-started/student-setup.fr.md",
-          "sha256": "1591be12a3328e7ae87fc372fa609a47089de7f7b882b10125be3914e472ae95"
+          "sha256": "b4cf74c29d57a4516794261ac79490866a729cea1b2149582370783be1d1bc20"
         },
         "nl": {
           "path": "docs/getting-started/student-setup.nl.md",
-          "sha256": "1864dc542ed35d00e0bcd2aee746cbdc3ad4cb62c24013acbde91e764f19b92e"
+          "sha256": "7399b7b6776832fc41e41e76b9806b0ce1c99e77d142f9171a5a6376d8705629"
         }
       }
     },
     "docs/guides/tailscale.md": {
-      "sha256": "35f4bef5f53aad7b13397512d95d543c5d8cf0112621a6a06dc013a364d7ba68",
+      "sha256": "14b963a6499302effd3ff96f26c66aae5f11a798006cf36a8d727f8c6875dd99",
       "translations": {
         "fr": {
           "path": "docs/guides/tailscale.fr.md",
-          "sha256": "120b6552b2074839ad8684cd9d6e80a702533ed70671b5573810b30717813806"
+          "sha256": "a0c8083225eb98e5fcfc82d677476cdd08f12c0d76988ef79397570fa57dd77d"
         },
         "nl": {
           "path": "docs/guides/tailscale.nl.md",
-          "sha256": "cee16c74399760332973b5d3d5d76b4dabd657b5c86a870433929999643d2edd"
+          "sha256": "aca658c0205ef5a451cb7fa97eaefc6a69e8c36408068244de9227dc88c29dc8"
         }
       }
     },
     "docs/guides/termux.md": {
-      "sha256": "ca7cf53216ba9ee260585dfa37274a0800c3e12b3d7c680179b0b7e807fafb74",
+      "sha256": "3e6548d2f7fc61efa1ca076293b505796911a979c6f7dcbde16802f5fcd9744f",
       "translations": {
         "fr": {
           "path": "docs/guides/termux.fr.md",
-          "sha256": "c4439c14a431ba85510efa47608c406108feba9caec31f015ad9f14bc82ed9ea"
+          "sha256": "64f7d3cc8437031d99d350382314092480baf2a2d0bf445f544f23a3d7ba4785"
         },
         "nl": {
           "path": "docs/guides/termux.nl.md",
-          "sha256": "b2fdf6738d28634cec42dc592e43082d286bac91276f8df2fc30dff1ff58941e"
+          "sha256": "9f2b08fd3926231a99145a3fcee83146f981662f6611b2cc15c5ffa3f46db76c"
         }
       }
     },
     "docs/index.md": {
-      "sha256": "5f13261b507c7851df73cd6fb4c0319cf6825d1a0964d577d76fc8a76394e69f",
+      "sha256": "f40eb10e31af952a0ba90f29c94e3e251cde3d0b3196151be9b7be42f21753de",
       "translations": {
         "fr": {
           "path": "docs/index.fr.md",
-          "sha256": "8e85396fa42f4afc5cb87ac600a64e47c2b470fb6f2ff9ecb197fbfb4de4d7f8"
+          "sha256": "a3c5e56d468b4c0eccc5cf264458260ad2f2e27bb08d109d773240d542321b41"
         },
         "nl": {
           "path": "docs/index.nl.md",
-          "sha256": "de70e81c385bf0d00c84047fb89cd9a606e809c739f04a9a53de767fdbbd67a6"
+          "sha256": "238c0c7763820f22ba42f19c0b5a398ec993c676b678cf805d00feccf15f7e4f"
         }
       }
     },
     "docs/interactive/context-burn-simulator.md": {
-      "sha256": "7eedfd451d4a7fa99c3c07f4d3c540cc711712e5d8a6ccb929d2d86906c73bcf",
+      "sha256": "4f11fc07172f69aac7a4453d3a45c66901f8ba214aff08cab43f89d292ab10b2",
       "translations": {
         "fr": {
           "path": "docs/interactive/context-burn-simulator.fr.md",
-          "sha256": "cf7994f2059504d24a8c6520abe2a3652868101134f9de0eaf22a4e0391d09ea"
+          "sha256": "393b2a88f1a7c428153adaedd88f6d14459f6f782ac4471bdef4084adc145ff2"
         },
         "nl": {
           "path": "docs/interactive/context-burn-simulator.nl.md",
-          "sha256": "3e63773da21b71f7ad5ba0cd5a315e3f85588916b03faa50e05c1f48e986c256"
+          "sha256": "a34d62171f9eb9d9a9d69dcbda3f14e8ae8811b61637ea5a7dd5e6474d5bde22"
         }
       }
     },
     "docs/interactive/fsrs-readiness-visualizer.md": {
-      "sha256": "7ff418bc610333c78dbdfcc953fbdf67fe0d3298f961c087c3b26bc092d66791",
+      "sha256": "154d97e34ff9ae264ff0dbae893903fea685bc55ff06a4e4ca6ae31a1e250309",
       "translations": {
         "fr": {
           "path": "docs/interactive/fsrs-readiness-visualizer.fr.md",
-          "sha256": "9d2289ce41acd754e9754f15ea84fae4210b749eaee9c5a3cd22b96df1f9fbf4"
+          "sha256": "0cbb32e5eeefdae07b57eaeea9541762fbb68c68d907db9569bd08bcac5c6c70"
         },
         "nl": {
           "path": "docs/interactive/fsrs-readiness-visualizer.nl.md",
-          "sha256": "e1f4cbded8608e308b9f5a103c25961cbea499fad66d93b55fe8838faaa2a152"
+          "sha256": "dcdc2f1bb528b4457d66ef9afaab5a2f5877ee24fb48ce4b2ff4156bb059dec9"
         }
       }
     },
     "docs/interactive/index.md": {
-      "sha256": "60847187d0e85fccc21dd27efeb206a8384ebfbbe8202fc043ea448a8758fe38",
+      "sha256": "a51a257f0e94fef83dd49eab55f813ceda312be0ca26a0fb4ac09b5b2afa9a1c",
       "translations": {
         "fr": {
           "path": "docs/interactive/index.fr.md",
-          "sha256": "4cbed4ee2e2e356df9d96c9dd784aae26debb505dd62dbb9b692277557152c39"
+          "sha256": "154182bfc95bac9a30c00163648b4ce727952a8ef3dc3e593bde561f8258be62"
         },
         "nl": {
           "path": "docs/interactive/index.nl.md",
-          "sha256": "8982735aab7abe00a5428f22438bf7f0847893201bd4ef20c00b4fdaf5866eea"
+          "sha256": "9dcbf033e1352eb37be3969e5a2d3e8db5e90c78b7b68967c221add571914eaf"
         }
       }
     },
     "docs/interactive/mutation-testing-lab.md": {
-      "sha256": "66c6854192b71425b5f1112a16caf30eb93f49a1884b5034475283636bfb531c",
+      "sha256": "94dc5e1965f89ea61c78bf0b935ec37c338118d9c2d4543b3efd9bae5f5fbfc3",
       "translations": {
         "fr": {
           "path": "docs/interactive/mutation-testing-lab.fr.md",
-          "sha256": "9399c2feee80c36c3dd445e174d6c7c092a3f78b8350d4a0f193042f348873a9"
+          "sha256": "092da49bc1bab2f0bcaa9b763f3458f0a7dceb602e306eab95ba40b5af66c94e"
         },
         "nl": {
           "path": "docs/interactive/mutation-testing-lab.nl.md",
-          "sha256": "5cab8ed9724b9e70c9a76bae881b099a51ae4d555b16a4c028a4d0c3c596ded6"
+          "sha256": "5268a4a45dfd4c4da5d9e16fb93ce3218dddf468301ec047ce70c4ba64663e3b"
         }
       }
     },
     "docs/linux/backups-and-disk-survival.md": {
-      "sha256": "08082cc7b27c8008483da26789cdd494722e12cc1a08b278ac9a3fffb86a4120",
+      "sha256": "38ab1cf2f42932dc098350249448d9d3f1cf46bd2e7d1f72389501809b3ee59f",
       "translations": {
         "fr": {
           "path": "docs/linux/backups-and-disk-survival.fr.md",
-          "sha256": "7b677b0f11e96bf5be2b12fb88f1fcb01f50956815597d86ddfb0e37625e1f33"
+          "sha256": "17fbafe6817b9c16044bd9e7f842565ffc45d43da9ab2bfe082dbd3dc31e53f0"
         },
         "nl": {
           "path": "docs/linux/backups-and-disk-survival.nl.md",
-          "sha256": "de26cd96ea7cf58d171aa5428608d5eca04825d09cbdef3af62750c3a82e207f"
+          "sha256": "6dc520ff3b06954c98a3bdf948c11b98391b8ce6049c65f1ca69b1389307077c"
         }
       }
     },
     "docs/linux/gaming-coexistence-and-x3d.md": {
-      "sha256": "22fb09947b91027cba0788c8d8685c8fc78a171a2f5fce73921fcbbb4d9e4603",
+      "sha256": "83d7403e64f7c743be3879c49626d4e8b611060bc760304e4b1cd8ec6be6436b",
       "translations": {
         "fr": {
           "path": "docs/linux/gaming-coexistence-and-x3d.fr.md",
-          "sha256": "48df7db6f279b37e53df99386cb655d7f0048e89b2772df5215c22dae66c2f38"
+          "sha256": "3659725ab88d294191255bacd26a68a3ed7c388cd5844e25272121a9bf1c5b31"
         },
         "nl": {
           "path": "docs/linux/gaming-coexistence-and-x3d.nl.md",
-          "sha256": "74fe5afa7fa67e1d56c02a10a75e18cc6d9732b0448ee394ddc9add8c4cf59b9"
+          "sha256": "64b751fe5536a7bb7753f928d72bce92e7ec4f917bf6cab46f9e9e173f0b579e"
         }
       }
     },
     "docs/linux/mullvad-and-tailscale.md": {
-      "sha256": "37b5199f9cf448c5ef7237cad91c579148ef601f48c83eeb49bcbec2a48d17f3",
+      "sha256": "98a1615dfa120848eb811baea99a48eeca5fcd285b6570857927d343e4af258e",
       "translations": {
         "fr": {
           "path": "docs/linux/mullvad-and-tailscale.fr.md",
-          "sha256": "44f031938adbe793832c50aa1d75b4f52ee9d9a3dec175647064aa01f82961a4"
+          "sha256": "4664d848144d5a8b0929a0a71be7f873ffe70ce6261df387a2089a4c16e41d36"
         },
         "nl": {
           "path": "docs/linux/mullvad-and-tailscale.nl.md",
-          "sha256": "fc591eab2b5e11849d96bb49650c71577d035ea865cfda7aa6a4b99c6b57e15b"
+          "sha256": "05f517bc850a3a0a78899623481925031b0b38fdd043c171e97e3aba5dae196b"
         }
       }
     },
     "docs/local-ai/building-zero-dep-mcp-servers.md": {
-      "sha256": "d0fb61fd7600561035761eca572c53722543c39c353997f3c4459cd514ce8cde",
+      "sha256": "81a13055fd5b027c8befbd5e9ef8bc41f56bebf1a905f7869797530783127107",
       "translations": {
         "fr": {
           "path": "docs/local-ai/building-zero-dep-mcp-servers.fr.md",
-          "sha256": "a9cbdf0e7b34096d028805e3611a7d8031b25b6293b6bfd510e692faf164866c"
+          "sha256": "3fcd17a398b01ae0e62007f644544839bcc56ea08166ddba3ca1882ab58045d1"
         },
         "nl": {
           "path": "docs/local-ai/building-zero-dep-mcp-servers.nl.md",
-          "sha256": "ca3648dd3999edb60586ecbae8482934d1693e8f6e6c0be9ccaaa9c4e8917b9e"
+          "sha256": "d3b5dd5eb03606218a86d6c7c52815e7d396dc67dd7b68c1466b183cb134f53d"
         }
       }
     },
     "docs/local-ai/local-vs-cloud-routing.md": {
-      "sha256": "dcd9bc7ba8bf97344058e1dbffbbaece1c09b95b4ed910b442308a522f648835",
+      "sha256": "4728f9a35cc02a92208d7205fc9619eb95e672e94c9f7d1f09d380bfd46cf66e",
       "translations": {
         "fr": {
           "path": "docs/local-ai/local-vs-cloud-routing.fr.md",
-          "sha256": "d42c9e62079e65e8d1d1a5c931d19a2b9f9995e8959487feb10e3987bd584474"
+          "sha256": "a13cdaf98b6d79db25a7fdf15ea4371d5ea80955e01926c066f8b44578cc808f"
         },
         "nl": {
           "path": "docs/local-ai/local-vs-cloud-routing.nl.md",
-          "sha256": "02395bd4c3e150438f0c2583d4b091400ce11459e9bb6a3410a2521734180df7"
+          "sha256": "2832f7960c85d5696346f4cbcc3be4d4aa9abbc0b97bb7983288d12fd133884d"
         }
       }
     },
     "docs/local-ai/rocm-local-tts-and-vram.md": {
-      "sha256": "84fb93500ab4f099219df0bf708a1b8ac436b98dcb7547a9fdc900c473c99a9a",
+      "sha256": "13e59048e33a75c3111e5fc50d6d6699ecaa0167974f914e558f934bb8a5ced2",
       "translations": {
         "fr": {
           "path": "docs/local-ai/rocm-local-tts-and-vram.fr.md",
-          "sha256": "a2a94f0470bb1a43cec44a83e468b8e4788b17b6c73b356e2b2706410fb3e385"
+          "sha256": "d1d6e2242b613aba641eaab8a3c1e53702a4f499f71d40784ba247d87579d0fa"
         },
         "nl": {
           "path": "docs/local-ai/rocm-local-tts-and-vram.nl.md",
-          "sha256": "c2a1e27b340fad1297581819a084e108853f65a46bd64aab2d3e6e01660746a7"
+          "sha256": "17d3effd5e032eb7d75555d7745090bc41dbc60eac65e32265edee450aff6916"
         }
       }
     },
     "docs/local-ai/shared-sqlite-memory-mcp.md": {
-      "sha256": "f904b8193cad9aacbd9e8b4e3cf99eefa8d41f181970f0952b4a1ea5f20ced3a",
+      "sha256": "07d72e3669aa421587e7e51a5d4478e494dcbf18af69ae8f94f6a7e21637352d",
       "translations": {
         "fr": {
           "path": "docs/local-ai/shared-sqlite-memory-mcp.fr.md",
-          "sha256": "afc788d604ed61ecc6796390e0bc331a1dcd0d4274ddd526dc8de76c0befe294"
+          "sha256": "636ed9ab03038f68d23b9cc0a48658c45d56329e5300cc115040a4ad9de91f10"
         },
         "nl": {
           "path": "docs/local-ai/shared-sqlite-memory-mcp.nl.md",
-          "sha256": "d5e842fdd8c77ca38469db913704dc9075b158a0382db44191941e7ee9548bb3"
+          "sha256": "84cb9dbd4bf4840fa1affadeb13746ca7f3a32daabfcedafcf0ed0514c4be01f"
         }
       }
     },
     "docs/prompts/agent-failure-modes.md": {
-      "sha256": "6a8d52b43ddfaa9ea78d665381a5865849de54a4c8a511f03331c1e58db9ceb0",
+      "sha256": "11784ec0414f391e84078db62df48d95f16e8aa3f472bfd458b205a3ac7c8499",
       "translations": {
         "fr": {
           "path": "docs/prompts/agent-failure-modes.fr.md",
-          "sha256": "167d47841f2792699aee2fb17b411e1d0f0a743f538f022e223ae6ba2cff1f88"
+          "sha256": "272d9f914f842171858ce77e2afa59e11c82a98553bd7231c5977c05ee44b6c1"
         },
         "nl": {
           "path": "docs/prompts/agent-failure-modes.nl.md",
-          "sha256": "029bf8e3e9f6f1debdad0e85da51afcd10b3ac4564d307d779c368b4a17ecf30"
+          "sha256": "c4bc8f53176ce9231249607fa50225cc15a9165bad9f497434a9831dd327d74d"
         }
       }
     },
     "docs/prompts/correlated-verifier-problem.md": {
-      "sha256": "e77c79acff121a190e89edae788a9a214665eedab918bb5fa1b7b8d747efe44e",
+      "sha256": "abc0b73a823f75ee778150b3a8a0835f724c76288ab6f90891843f153c77c170",
       "translations": {
         "fr": {
           "path": "docs/prompts/correlated-verifier-problem.fr.md",
-          "sha256": "763d8dd5bf55687a8765969ab342e78010e2acb4d467a4c1af4ea7c14bd54bc1"
+          "sha256": "8982b4ec92b59186a149691076856905f9184e4a8193b66916bb996e49df15bc"
         },
         "nl": {
           "path": "docs/prompts/correlated-verifier-problem.nl.md",
-          "sha256": "82319f27fe54c84bd18e6f5078f23219ba6c11fc07021ecbe6ce6fe1b5b2ff1c"
+          "sha256": "1fab4ebdf6d89d7f4ad0479c0f0dd0c81f9b3212b9cf5dd545016581526c7681"
         }
       }
     },
     "docs/prompts/field-prompting-techniques.md": {
-      "sha256": "1af4690feb34333cadd4423951602442c67594de8be387b589620ad3b8e1c117",
+      "sha256": "1f0e7aecfd2cc1ddf873c2dee94d4459805f3a88802ce545b776131946a11027",
       "translations": {
         "fr": {
           "path": "docs/prompts/field-prompting-techniques.fr.md",
-          "sha256": "a744cc5b6948e8c9b1b211fcdccdcd24a5502fddb28c106c7dcac6ef43aa4eda"
+          "sha256": "65e02d2df1cc7f2544bbeac3e2135d4c1f82f3630553a7993bf219473391eb8b"
         },
         "nl": {
           "path": "docs/prompts/field-prompting-techniques.nl.md",
-          "sha256": "6045078cd05c8f33d888438b33fb52de03a3e95300560cc76871208d5563e32d"
+          "sha256": "b651fe766cb7ee46af3b31f577d79b52df3ee6e3be5a384fbe39fdfe52bcbf93"
         }
       }
     },
     "docs/prompts/prompt-patterns.md": {
-      "sha256": "138accf1499a0632677a5fae59d355d1e5e34eaee3f591dba9b332560b28279f",
+      "sha256": "31039ae8493d9cfd63e6bb4b935ed93f7904c164780c56969e1b7ef6e4c6b5f9",
       "translations": {
         "fr": {
           "path": "docs/prompts/prompt-patterns.fr.md",
-          "sha256": "2a86edcf57da252ced22b6ce2b022a4ce6d12456fb3d24785b79033df5e13468"
+          "sha256": "18a6408901d4c2600aa1ca26f6341e414b68f2159198d4c93832cf2e7c2a7e2f"
         },
         "nl": {
           "path": "docs/prompts/prompt-patterns.nl.md",
-          "sha256": "884dbe771cd787d8d73114795fa0bd9bdc24c3c4a0943fc2ccdf36d155cc792c"
+          "sha256": "06c4a134696e94ade3d8713c4f48b7154789e2205c6b895c3f71627840828ee9"
         }
       }
     },
     "docs/safety/boundaries.md": {
-      "sha256": "3c5339ddce39fb3e4a14d552a64ae5570412faa373b3fd0e04112c63319d10ef",
+      "sha256": "ab82f066a717dc2fa57baaa4c08433ae6e3d1e09be45fb7e49e4199c7ebb78f6",
       "translations": {
         "fr": {
           "path": "docs/safety/boundaries.fr.md",
-          "sha256": "e29fdfed6d2e3ad274daabf80b75be3628654133e558fb96d568329ca999dc89"
+          "sha256": "74482c79c923fb0801ad713db7a87fac84806fe85bd2f0b7dcf5e6627e9d25d4"
         },
         "nl": {
           "path": "docs/safety/boundaries.nl.md",
-          "sha256": "9452db1760db77cc202c07bc2e8b8446197cb37353c67c29c7bf9a35fb5ef6e4"
+          "sha256": "7478facebc95b49e02f7d785200d420a61c5eaaf745eae26f65f3280ade69f30"
         }
       }
     },
     "docs/safety/data-isolation-and-crash-safe-outbox.md": {
-      "sha256": "b3b7288bcf3b2f12dfa349a32973387ea835462cd30a711b746e5da60965b261",
+      "sha256": "2c050402f526e8f4d4f0fb8c71a452f67dfc690f22cf32cc76eff11283be2eaa",
       "translations": {
         "fr": {
           "path": "docs/safety/data-isolation-and-crash-safe-outbox.fr.md",
-          "sha256": "f6ae0294ef1a0cbefbd94e9f560d0e27f078f8f81ec9e89edbac08a1ad851529"
+          "sha256": "3d242752ef4c2c92f311e7ae266a7b36571e5595574d66cedd987e5de4e85093"
         },
         "nl": {
           "path": "docs/safety/data-isolation-and-crash-safe-outbox.nl.md",
-          "sha256": "db6c10b9b9dbfcce36f973923e4e600cc166eef64732e019a08d90518b51704b"
+          "sha256": "cd58268d6b66f0de8121a4797dec81fe88b0408a8dc250142ddd3c0e6db454c9"
         }
       }
     },
     "docs/safety/headless-agent-desktop.md": {
-      "sha256": "bfd24cdf03c99deb6f4e92098bfb25b64efa441a48b065ef7e8ff011f09b8ad5",
+      "sha256": "184a7386f7180fec55e86bbb532b5d7183f10132c4a035a7c4969cf0d14898aa",
       "translations": {
         "fr": {
           "path": "docs/safety/headless-agent-desktop.fr.md",
-          "sha256": "44cb6c62c8a43339f602635d0e1ac827cf811bccd016f8d2d0da7a9a63caaff5"
+          "sha256": "293f6a43ff85a39c11c027a4b1a0d0a1c72e67c0d8f4e4d2400bf2a6ba78cfa3"
         },
         "nl": {
           "path": "docs/safety/headless-agent-desktop.nl.md",
-          "sha256": "563fa1009f2d3f43126ce7be7ade7bcf31dea321a31877dd350e79bb74f20768"
+          "sha256": "33a4c905e5e8db8f3038960bedb3824a37eed4dbd6e798a744b79d0931b48716"
         }
       }
     },
     "docs/safety/secret-hygiene-and-exports.md": {
-      "sha256": "8931e26ed929cf5c9979d322435cbc0d534da3f6a78e8ae374f6b991e41bbeea",
+      "sha256": "258b2fc8035830fc89f4ffa44cbefa0150be8b77abf2c1ac7533a048f557b7c1",
       "translations": {
         "fr": {
           "path": "docs/safety/secret-hygiene-and-exports.fr.md",
-          "sha256": "ef01a96e254e7598d696b5ec83107ad4cb549f4932849cbdccab507fb791f530"
+          "sha256": "1e0dfd55e2d66a35f0ee46eaca6ad9d2e5465f8b29b757a6f3d415bccbb79f12"
         },
         "nl": {
           "path": "docs/safety/secret-hygiene-and-exports.nl.md",
-          "sha256": "91661b30cdb72852c4698b81687be9d4a054650d5a854a8e3ecfe10012c4f634"
+          "sha256": "1b5a3868a471b7f2a89318ed107e63619dceb680d4cd21a26b65144ce562ac46"
         }
       }
     },
     "docs/teaching/classroom-ai-toolkit.md": {
-      "sha256": "67a8a6d4d3c04453dd965305d8f5eda76df5cbfbf4c86705ca174abbc8f78630",
+      "sha256": "bf8b3632ad01da8af79aaae8aca6ac80505d8c4cacdf20f6393e4b11c4e58c4e",
       "translations": {
         "fr": {
           "path": "docs/teaching/classroom-ai-toolkit.fr.md",
-          "sha256": "3d28668181438209a199693bf8e1c985673044a489b53e37e30100b386dbcb6d"
+          "sha256": "625d2feeee88605677dc961f14fa8f609c7e5ffd8ad8f86d002ec8519ca8e355"
         },
         "nl": {
           "path": "docs/teaching/classroom-ai-toolkit.nl.md",
-          "sha256": "a28e339e5797d129fead11d24ff9b3fb02cae1978255d702245f680a8e365852"
+          "sha256": "53bca7ecf1f06bc14801c6b1fc4ef338d052a111c02d5d8167f92d1ada15bcb9"
         }
       }
     },
     "docs/teaching/hands-on-labs-and-checklists.md": {
-      "sha256": "28fec52e2ead3d889c8867200aabb46070e94354ad0be4bb032f925d808cbee8",
+      "sha256": "3c3515b987ea2202359d3ea4b18f45d85130acd6c58ecaab37cd1bef1ae6ba27",
       "translations": {
         "fr": {
           "path": "docs/teaching/hands-on-labs-and-checklists.fr.md",
-          "sha256": "024fdb8c6a00d902618d69ca841524e77f05f6580ff0779772060b97ab5c78fc"
+          "sha256": "080fceb18ef3230441a6dc550ae83f7fdd6d771f357f62da30d5c7a0cbf9a0a3"
         },
         "nl": {
           "path": "docs/teaching/hands-on-labs-and-checklists.nl.md",
-          "sha256": "d3b80044894ef3c2d51faf469930245ce2c3408f07caa837096758e9f6c4c13d"
+          "sha256": "285a009b3f8dd5bab8ee3a4a3199712d1fcd1b3ab6ab8c68c48f003c135fe469"
         }
       }
     },
     "docs/workflows/parallel-git-merges-and-quarantine.md": {
-      "sha256": "f4337fd20bcc4b36df15a05ff6e537b14c64d8dea89da669a55e4932304d6133",
+      "sha256": "9423ca4ac4ace2890175e7e507ac9db58da524da4bb349e9ae62bbe3c10d78ca",
       "translations": {
         "fr": {
           "path": "docs/workflows/parallel-git-merges-and-quarantine.fr.md",
-          "sha256": "0b84271aa308919a7b508349e8462b15c3766127e3eec5e57fe1a79121763f8b"
+          "sha256": "da0464d8ea1ebba1bf0ce412c60f3f81203e9f132da7751f6184d57ae01b4dcc"
         },
         "nl": {
           "path": "docs/workflows/parallel-git-merges-and-quarantine.nl.md",
-          "sha256": "675ffd5456e954a56b92bbc341657de12ce4918a5ca24a7ba8f750de7a756c82"
+          "sha256": "342dc63097d850b3d1aeb0f6c8478c3f55de76380056f866166479eac3b7681d"
         }
       }
     },
     "docs/workflows/projectstate.md": {
-      "sha256": "f1e6e3e61045e942cba3aeab82791693a3b02eaec40461546f59df55f02a5a90",
+      "sha256": "cda8e5edb934d33c5d662c65b9cc8e0b150300681d240fcaf10840d2b657d36a",
       "translations": {
         "fr": {
           "path": "docs/workflows/projectstate.fr.md",
-          "sha256": "a1df7b14e6b14cc58c6d5fee93ec2620c9dce8d8b13dca2d48103167d19d0271"
+          "sha256": "55d0a09730fe76195b9192a6336fb6662aebdb95bb660f68579854bc76147bb5"
         },
         "nl": {
           "path": "docs/workflows/projectstate.nl.md",
-          "sha256": "59276d098a97784f297841298a8ff9017ba663fd86e63d2a525179580cc5f8d1"
+          "sha256": "c059e3df9b63d66ba6d8d970be1d550a0d580ca9f294bf8698fdf60ada84b4a6"
         }
       }
     },
     "docs/workflows/queue-scheduling-and-anti-stall.md": {
-      "sha256": "753039d6d22b18a6b4ffef612f92240d10b5805faba6c07aedb505e79467162e",
+      "sha256": "c08c2621cf1b03c28e7b960b74332f13c45ab167b06203414deaf6ca58f59466",
       "translations": {
         "fr": {
           "path": "docs/workflows/queue-scheduling-and-anti-stall.fr.md",
-          "sha256": "c15e6644f1b75ab12a6ca1ae0f7397ffa746e6dae2b36eea4907aa9853db2553"
+          "sha256": "aa782e315dde1cabc34cca5e8b6f8e32b3c9e43dd5d4414ca86b55eadb857010"
         },
         "nl": {
           "path": "docs/workflows/queue-scheduling-and-anti-stall.nl.md",
-          "sha256": "b3d84969fd5a6968c0a6a684cce4710a857d2cdf3518d3cf02f0e965b7adafd0"
+          "sha256": "69a3294871d5b70ae004943b45cb0f0cddffa5820e2be6deec37c7899c931950"
         }
       }
     },
     "docs/workflows/reusable-skills.md": {
-      "sha256": "7ee4181faca9db6e346efef6a2145564ec9f981c16a290fddc442362344b6302",
+      "sha256": "26fe726f1067de81c2ed31e004e9c125ea9a01ccbc0ba2e87daeb7a1dc0b9c6c",
       "translations": {
         "fr": {
           "path": "docs/workflows/reusable-skills.fr.md",
-          "sha256": "4ae9f67c0427d0c259f22f4fada6061c1fb3a8130641a0089300865a9f921c08"
+          "sha256": "53f912b4943a5d10ab475d787b7bdeb36ef69bcadaea94a773e6fd56ebe2c599"
         },
         "nl": {
           "path": "docs/workflows/reusable-skills.nl.md",
-          "sha256": "8d905eb887423e69e86786dd9178175630136c2ef4f4d6defe5c94a0de380459"
+          "sha256": "aaa9f796b9e70eab511766b4afe113f6796ed9519637bd4fed1dc2f81f9771e9"
         }
       }
     },
     "docs/workflows/studystate.md": {
-      "sha256": "9f99a9a03c3cfa8e8fa6692fe18fc03f2146befd45bcddc7b20d40c304d59d03",
+      "sha256": "6eb885c87994faa1f806f96230aaca18240226aff77ba101d7a491556d8f660a",
       "translations": {
         "fr": {
           "path": "docs/workflows/studystate.fr.md",
-          "sha256": "b78c2d1fb601b009aee6a9463a22b23ca37fa91fd01340667e8e60465727fbf6"
+          "sha256": "e99a4cd12753db88b1fa09389770f4f69c53ef844d1b20bcc3e481efd5fa7333"
         },
         "nl": {
           "path": "docs/workflows/studystate.nl.md",
-          "sha256": "77003cb0bc1e97caa5d13e653068b3e1a0234c75e03fd1b7aadacdbe63decafd"
+          "sha256": "67cf29a9c985a18573e40a93f8dd7aa39e5f3d05c5c0ec119cb4d0b36178a55f"
         }
       }
     },
     "docs/workflows/templates-and-checklists.md": {
-      "sha256": "5074abb36271ba6514c3c9b6aa5147198ee45f6f92f9cec921a7b22a7864b55c",
+      "sha256": "8f39908d09cadeba2506c06f7ba3803e0ec66f8f0a69c8b1644d43abd7f19b36",
       "translations": {
         "fr": {
           "path": "docs/workflows/templates-and-checklists.fr.md",
-          "sha256": "005841659676beebdee234df57436558200dd6f40bc747fb544d39259ec89af4"
+          "sha256": "887fcb348ea81afd24091edebecd2b763f3abe4c6d1fa5b41a0ca9a09fd53cd3"
         },
         "nl": {
           "path": "docs/workflows/templates-and-checklists.nl.md",
-          "sha256": "f55921c9eec4b8b6512c8d587ab26bd767a178a556890f2db4769f4365ed035b"
+          "sha256": "e1bbcd0efba7032518f56b5d517d57e00fb715a6bfae4f1873f576706eff94c7"
         }
       }
     },
     "docs/workflows/wave-orchestration.md": {
-      "sha256": "79b35d52ebab2d8ffc97fb72c68ff17bd44056e9c24a8df41744cb01073da63a",
+      "sha256": "082a8d47702e5e47f987fd2bea58cd7b4002657a300c40e15943bcab3d8c84f3",
       "translations": {
         "fr": {
           "path": "docs/workflows/wave-orchestration.fr.md",
-          "sha256": "131a9343bbf065227c79087ef0b884fe51734d47077927ae9191c842522d0903"
+          "sha256": "1665d4bdf040f6b121bb5bf657519d03debd7070a59b647e09207663bb0a4767"
         },
         "nl": {
           "path": "docs/workflows/wave-orchestration.nl.md",
-          "sha256": "f2ba578b594870c6414b80bddc2d1bfa055c68db92d2aac16dd783dc0a1c369a"
+          "sha256": "00c82f2e4909e6d099218c674831c4f4cdc19a0579765e01def42cbc1b950f8e"
         }
       }
     },
     "docs/workflows/weighted-dimension-grading.md": {
-      "sha256": "e4ff5b236e4fed0c960e13b00189fcca80e8517999c9e422beb1e640906ca063",
+      "sha256": "1a2b2487ceae5c0838e1212296738dcd527dfa69a47719a6edfb950c79b95af8",
       "translations": {
         "fr": {
           "path": "docs/workflows/weighted-dimension-grading.fr.md",
-          "sha256": "23d758ad2e8db74dcf13c7c9732aac10614ddedceeca60ecf2122584c8b1ce22"
+          "sha256": "d500b5edbdb7905aa32c50e891e1de839cdc100b721aae754324845a522e5668"
         },
         "nl": {
           "path": "docs/workflows/weighted-dimension-grading.nl.md",
-          "sha256": "c779b1274f5b5c648a52b841cdce31401a0e433c6e8968d27237857abc5edfe4"
+          "sha256": "b0884922d5321068ba27c3e35c2270e07d3068e00fe7a9dd0779f6196a756bb5"
         }
       }
     }
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-26T08:57:09Z",
+  "updated_at": "2026-12-26T10:14:32Z",
   "version": 1
 }

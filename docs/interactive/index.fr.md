@@ -1,6 +1,6 @@
 ---
 title: Laboratoires interactifs
-description: Quatre simulateurs et bancs d'essai natifs dans le navigateur pour les tests par mutation, la courbe d'oubli en répétition espacée, la consommation de tokens et les courbes de souris en 3D.
+description: Quatre expériences dans votre navigateur sur une ligne manquante, les révisions, le coût des discussions et les réglages de la souris.
 lang: fr
 hide: [toc]
 translation_key: labs-and-demos
@@ -8,65 +8,66 @@ translation_key: labs-and-demos
 
 # Laboratoires interactifs
 
-Quatre expériences à réaliser dans un navigateur avec JavaScript, sans compte ni installation. Le quatrième labo est en anglais.
+**Tous vos tests passent. Repéreraient-ils une ligne manquante ?** Commencez par le premier labo. Deux lignes ont le même numéro et l’une disparaît à l’export.
+
+Un navigateur avec JavaScript suffit, sans compte ni installation. Certains résultats sont en anglais. La quatrième expérience nécessite un ordinateur avec une souris.
 
 <div class="lab-directory">
   <a class="lab-entry" href="mutation-testing-lab/">
     <span class="lab-kicker">Labo 01 · Tests par mutation</span>
-    <span class="lab-title">Vos tests attraperaient-ils ceci ?</span>
-    <span class="lab-desc">Vos tests repèrent-ils une ligne manquante sans rejeter un fichier valide ? Essayez dix contrôles sur deux versions correctes et huit versions défectueuses.</span>
+    <span class="lab-title">Vos tests repèrent-ils la ligne manquante ?</span>
+    <span class="lab-desc">Choisissez le test de base qui détecte 0 erreur sur 8, puis ajoutez le contrôle 7. Repérez-vous la ligne manquante tout en acceptant les deux fichiers valides ?</span>
   </a>
   <a class="lab-entry" href="fsrs-readiness-visualizer/">
     <span class="lab-kicker">Labo 02 · Répétition espacée</span>
-    <span class="lab-title">Visualiseur de préparation FSRS-5</span>
-    <span class="lab-desc">Modifiez la date de l’examen et comparez deux programmes de révision avec le modèle de mémoire Free Spaced Repetition Scheduler (FSRS-5).</span>
+    <span class="lab-title">Quand réviser ?</span>
+    <span class="lab-desc">Essayez cinq révisions selon deux calendriers. Déplacez la date de l’examen et comparez les probabilités estimées de retrouver la réponse. Vérifiez la date de la dernière révision dans chaque cas.</span>
   </a>
   <a class="lab-entry" href="context-burn-simulator/">
-    <span class="lab-kicker">Labo 03 · Tokens et quotas</span>
-    <span class="lab-title">Simulateur de consommation de contexte et de quotas</span>
-    <span class="lab-desc">Comparez le coût d’un renvoi de tout l’historique avec celui d’une nouvelle discussion qui commence par un résumé.</span>
+    <span class="lab-kicker">Labo 03 · Coût des échanges</span>
+    <span class="lab-title">Combien coûte une longue discussion ?</span>
+    <span class="lab-desc">Un jeton est un fragment de texte traité par le modèle. Faites varier le nombre d’échanges et comparez les coûts estimés en entrée avec l’historique complet et avec un bref résumé.</span>
   </a>
   <a class="lab-entry" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
-    <span class="lab-kicker">Labo 04 · Réglage de la souris [EN]</span>
-    <span class="lab-title">Banc de courbes de visée 3D ↗</span>
-    <span class="lab-desc">Comparez deux réglages de sensibilité sur un stand de tir en 3D. Utilisez une souris et un navigateur compatible WebGL. Appuyez sur Échap pour libérer le pointeur.</span>
+    <span class="lab-kicker">Labo 04 · Protocole expérimental [EN]</span>
+    <span class="lab-title">Suivez une cible mobile ↗</span>
+    <span class="lab-desc">Comparez une sensibilité fixe et une sensibilité variable sur la même trajectoire. Utilisez une souris et un navigateur sur ordinateur capable de capturer le pointeur (Pointer Lock). Appuyez sur Échap pour le libérer.</span>
   </a>
 </div>
 
 ## Guides compagnons
 
-- **Vérification et modes de défaillance :** [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md) · [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) · [Diagnostiquer un problème](../diagnostics/index.md)
-- **Étude et routage de calcul :** [StudyState](../workflows/studystate.md) · [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md) · [Boîte à outils IA pour la classe](../teaching/classroom-ai-toolkit.md)
-- **Manuel autonome :** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
+- **Vérification et modes de défaillance** · [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md) · [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) · [Diagnostiquer un problème](../diagnostics/index.md)
+- **Étude et routage de calcul** · [StudyState, un outil de planification des révisions](../workflows/studystate.md) · [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md) · [Boîte à outils IA pour la classe](../teaching/classroom-ai-toolkit.md)
+- **Manuel autonome** · [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
 
 ## Guide audio { #listen }
 
-**Précision sur l’audio.** Le laboratoire compare des calendriers à nombre de révisions égal. Il ne mesure pas les heures d’étude. La courbe estime la probabilité de retrouver une réponse un jour donné. Le niveau de préparation dépend d’une évaluation distincte du travail réalisé.
+Dans cette visite audio en anglais, deux fichiers se présentent différemment. Lequel accepteriez-vous ?
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/labs-overview.mp3"
   data-key="lg-labs-overview"
-  data-title="What each of the 4 interactive browser labs proves"
-  data-duration="176.89"
-  data-chapters='[{"title":"Mutation Testing and False Green Suites","start":0.0,"end":46.35},{"title":"Cramming Against Spaced Repetition","start":46.35,"end":95.48},{"title":"Quadratic Token Burn and Quota Traps","start":95.48,"end":138.8},{"title":"Measuring Input Curves Instead of Guessing","start":138.8,"end":176.89}]'>
-  <p class="lvh-audio-fallback">Compagnon audio (en anglais) : <a href="/Lenny_Guides/assets/audio/labs-overview.mp3">Télécharger le MP3</a> (activez JavaScript pour les contrôles par chapitre).</p>
+  data-title="Quatre expériences à faire dans votre navigateur"
+  data-duration="147.586"
+  data-chapters='[{"title":"La ligne manquante","start":0.0,"end":56.248},{"title":"Cinq révisions selon deux calendriers","start":56.248,"end":91.278},{"title":"Le coût d’une réponse courte","start":91.278,"end":119.012},{"title":"Comment comparer deux réglages de souris","start":119.012,"end":147.586}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/labs-overview.mp3">Télécharger le MP3 en anglais</a>. Activez JavaScript pour choisir un chapitre.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Lire la transcription complète de l'audio</summary>
-  <h4>Tests par mutation et suites faussement vertes</h4>
-  <p>Une suite de tests peut-elle afficher cent pour cent vert tout en livrant du code cassé ? Le premier laboratoire du navigateur, Vos tests attraperaient-ils ceci, prouve avec quelle facilité cela arrive.</p>
-  <p>Vous confrontez dix assertions sélectionnables à huit bogues limites pré-injectés dans un exportateur CSV, comme oublier les guillemets autour d'un champ contenant une virgule, rogner des espaces significatifs ou supprimer les zéros en tête de zéro zéro sept. Les tests du cas nominal restent entièrement verts. À l'inverse, un test fragile qui compare exactement les octets bruts rejette un autre exportateur valide qui entoure chaque champ de guillemets.</p>
-  <p>À retenir : testez le comportement attendu par le consommateur via un analyseur indépendant, jamais avec des cas nominaux seuls ni avec des octets de formatage exacts.</p>
-  <h4>Le bachotage face à la répétition espacée</h4>
-  <p>Pourquoi le bachotage semble-t-il productif la veille d'un examen tout en s'effondrant deux semaines plus tard ? Le deuxième laboratoire, le Visualiseur de préparation FSRS-5, place la dégradation de la mémoire sur une vraie chronologie.</p>
-  <p>À l'aide du modèle Free Spaced Repetition Scheduler à dix-neuf paramètres, vous opposez un bachotage de dernière minute à de courtes révisions espacées et faites défiler jusqu'à trois cent soixante-cinq jours à l'avance. Le rappel chute vite après le bachotage alors que les révisions espacées aplatissent la courbe, et des filtres de préparation prudents retiennent les sujets tant que la stabilité mémorielle ne reste pas réellement élevée.</p>
-  <p>À retenir : le moment de la révision compte plus que le total d'heures étudiées, et être prêt signifie le rappel prévu le jour de l'examen.</p>
-  <h4>Consommation quadratique de tokens et pièges de quota</h4>
-  <p>Pourquoi une longue conversation peut-elle coûter plus cher qu'une douzaine de sessions ciblées ? Le troisième laboratoire, le Simulateur de consommation de contexte et de quotas, rend le calcul indiscutable.</p>
-  <p>Chaque tour renvoie tout l'historique de conversation, de sorte que les tokens d'entrée croissent de façon quadratique même pour des réponses de deux phrases. Vous pouvez aussi tester des sous-agents parallèles qui héritent d'un modèle phare, ou un retard de télémétrie de quinze minutes pendant que la jauge paraît encore verte, puis voir ce qu'économise une réinitialisation tous les cent vingt tours.</p>
-  <p>À retenir : la longueur de session et les niveaux de modèles hérités vident les budgets bien plus vite que l'effort de raisonnement.</p>
-  <h4>Mesurer les courbes d'entrée au lieu de deviner</h4>
-  <p>Comment savoir si une courbe d'accélération souris personnalisée améliore la visée au lieu de simplement donner une sensation plus fluide ? Le quatrième laboratoire, le Banc de courbes de visée 3D, remplace l'intuition par des essais A/B avec graine reproductible.</p>
-  <p>Conçu avec le démon d'accélération brute pour Wayland, il exécute un stand de tir WebGL 3D local avec verrouillage du pointeur pour comparer les courbes sur des trajectoires identiques et exporter des scores réels.</p>
-  <p>À retenir : testez tout réglage de workflow ou de matériel face à une référence contrôlée avant de l'adopter.</p>
+  <summary>Lire la traduction française de l’enregistrement en anglais</summary>
+  <h4>La ligne manquante</h4>
+  <p>Tous les tests passent, mais une ligne de données a disparu. Comment l’expliquer ? Dans le premier labo, deux lignes portent le numéro 7. L’une contient la lettre a, l’autre la lettre b. Le programme d’export ne garde qu’une ligne par numéro. Avec une seule ligne en entrée, le test ne peut jamais repérer cette erreur.</p>
+  <p>Commencez par le test de base qui ne détecte aucune erreur. Ajoutez le contrôle numéro 7. Il relit le fichier et vérifie que les deux valeurs figurent toujours dans l’ordre initial.</p>
+  <p>Comparez maintenant deux fichiers de valeurs séparées par des virgules. Un programme met tous les champs entre guillemets. L’autre ne le fait que si nécessaire, par exemple pour un nom contenant une virgule. Quel fichier est correct ?</p>
+  <p><em>Pause de 2 secondes.</em></p>
+  <p>Les deux peuvent l’être. Relisez les lignes avec un autre programme et comparez les valeurs obtenues. Si les deux écritures sont permises, exiger des fichiers identiques au moindre octet près ferait rejeter un fichier valide.</p>
+  <h4>Cinq révisions selon deux calendriers</h4>
+  <p>Dans le labo sur la mémoire, essayez cinq révisions avec les mêmes évaluations pour les deux calendriers. L’un rapproche les révisions, l’autre les espace. Déplacez la date de l’examen et comparez les probabilités estimées de retrouver la réponse ce jour-là.</p>
+  <p>Vérifiez quand chaque calendrier a présenté la question pour la dernière fois. Une révision plus récente peut influencer la comparaison. Le labo compte les révisions sans mesurer les heures d’étude. Le planificateur évalue séparément votre préparation à partir de travaux corrigés. Aucun des deux scores ne vous donne votre note d’examen.</p>
+  <h4>Le coût d’une réponse courte</h4>
+  <p>Le simulateur de discussion compte les jetons, les fragments de texte que traite le modèle. Imaginez que chaque demande contienne tous les messages précédents. Même une réponse d’un mot peut alors nécessiter un long texte en entrée.</p>
+  <p>Modifiez le nombre d’échanges. Comparez cette estimation avec celle d’une nouvelle discussion qui commence par un résumé. Vérifiez ce que le service transmet, réutilise et facture avant de prendre l’écart pour une économie possible.</p>
+  <h4>Comment comparer deux réglages de souris</h4>
+  <p>Pour la dernière expérience, utilisez une souris et un navigateur sur ordinateur capable de capturer le pointeur. Appuyez sur Échap pour le libérer.</p>
+  <p>Suivez une cible mobile avec une sensibilité fixe, puis avec une sensibilité qui augmente quand vous accélérez le mouvement. Gardez la même valeur de départ, le nombre qui permet de reproduire la trajectoire. Alternez les réglages sur plusieurs essais et comparez le temps moyen passé sur la cible. Choisiriez-vous encore le réglage qui vous semblait le plus agréable au premier essai ?</p>
 </details>

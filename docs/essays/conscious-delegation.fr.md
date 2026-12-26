@@ -13,34 +13,31 @@ J’ai demandé une règle de routage qui autorise deux ordinateurs à accéder 
 
 Avant de déléguer, je me pose une question. **Puis-je décrire un cas qui doit échouer et montrer comment le tester ?**
 
-**Précision sur l’audio.** La règle ci-dessous couvre la moitié du sous-réseau du campus. Le masque erroné peut modifier le routage, mais un éventuel délai d’attente dépend de la configuration du réseau.
+**Essayez avec des factures.** Seules les factures réglées doivent figurer dans le rapport. A et B sont payées, C reste à payer. Comparez les références obtenues à A et B. Un rapport qui contient A et C a le bon nombre de lignes et reste faux.
+
+**Essayez une autre adresse.** Supposons que seuls `10.50.0.5` et `10.50.0.6` soient autorisés. La règle accepte aussi `10.50.0.7`. Elle couvre la moitié du sous-réseau `/23` du campus. Cela ne suffit pas pour prédire si le paquet arrivera ou si le délai expirera.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/conscious-delegation.mp3"
   data-key="lg-conscious-delegation"
-  data-title="What to Delegate and What Must Stay Yours"
-  data-duration="291.24"
-  data-chapters='[{"title":"Why Looks Right Is Not Verification","start":0.0,"end":101.32},{"title":"The Map Test and Four Delegation Gates","start":101.32,"end":192.78},{"title":"Cognitive Debt, Fake Red Tape, and Moving Up One Rung","start":192.78,"end":291.24}]'>
-  <p class="lvh-audio-fallback">Compagnon audio (en anglais) : <a href="/Lenny_Guides/assets/audio/conscious-delegation.mp3">Télécharger le MP3</a> (activez JavaScript pour les contrôles par chapitre).</p>
+  data-title="Quelle part du travail pouvez-vous vérifier vous-même ?"
+  data-duration="115.364"
+  data-chapters='[{"title":"Un troisième ordinateur","start":0.0,"end":44.056},{"title":"Suivez le trajet","start":44.056,"end":72.942},{"title":"Décidez quoi déléguer","start":72.942,"end":115.364}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/conscious-delegation.mp3">Télécharger le MP3 en anglais</a>. Activez JavaScript pour choisir un chapitre.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Lire la transcription complète de l'audio</summary>
-  <h4>Pourquoi « avoir l'air juste » n'est pas une vérification</h4>
-  <p>Pourquoi une sortie d'IA fluide est-elle plus dangereuse en ingénierie qu'une réponse manifestement cassée ? Parce qu'un fichier propre et bien commenté passe une lecture rapide et casse la production en silence.</p>
-  <p>Prenons un exemple réseau. On demande à un modèle de configurer un routeur Cisco avec le VLAN 50 pour les RH sur 10.50.0.0, un pool DHCP et une ACL restreignant l'accès au VLAN 10 d'administration sauf pour deux IP approuvées. Le modèle renvoie une syntaxe soignée avec sous-interfaces, relais DHCP, ACL explicite et exemption NAT. À la lecture rapide, tout semble sorti d'un manuel.</p>
-  <p>En suivant la configuration ligne par ligne, quatre bogues apparaissent. D'abord, il utilise GigabitEthernet 0/1 par défaut courant, alors que le vrai trunk est sur 0/2. Ensuite, il suppose un /24 par défaut, alors que le campus utilise des sous-réseaux /23, ce qui provoque des délais ARP intermittents pour la moitié des clients. Troisièmement, il lit la restriction d'accès à l'envers et autorise tout le sous-réseau RH vers l'administration au lieu des deux hôtes approuvés. Quatrièmement, il configure la NAT sur une interface à deux emplacements inexistante au lieu de la notation matérielle à trois emplacements. Un seul de ces quatre bogues déclenche même un avertissement du routeur.</p>
-  <p>À retenir : lire vérifie si la syntaxe paraît familière ; vérifier consiste à confronter le matériel réel, les paquets, les cas limites et l'intention à votre environnement.</p>
-  <h4>Le test de la carte et quatre filtres de délégation</h4>
-  <p>Avant qu'un agent ne touche un fichier, comment décider s'il faut déléguer, faire ensemble ou faire soi-même ? Commencez par le test de la carte en cinq questions.</p>
-  <p>Une carte est votre propre modèle mental de ce à quoi ressemble une bonne sortie et de ce qui la casse. Posez cinq questions : Pouvez-vous décrire un bon résultat en deux phrases ? Pouvez-vous citer trois pannes courantes de cette tâche ? Avez-vous réalisé une tâche semblable à la main au moins cinq fois ? Savez-vous repérer une erreur de l'IA sans demander à un autre modèle ? Engageriez-vous votre réputation sur votre capacité à la vérifier ? Si une seule réponse est non, ne déléguez pas encore l'exécution. Gardez l'IA comme tuteur pendant que vous construisez votre maîtrise manuelle, car déléguer sans carte revient à jouer au hasard.</p>
-  <p>Appliquez quatre filtres avant toute délégation. Premièrement, ne sous-traitez jamais les validations médicales, juridiques, critiques pour la sécurité, la notation finale ni les engagements sortants irréversibles. Deuxièmement, ne déléguez jamais sans réussir le test de la carte en cinq questions. Troisièmement, protégez les compétences clés en mode co-réalisation où vous dirigez et vérifiez chaque morceau. Quatrièmement, ne déléguez un travail borné et vérifiable que lorsque vérifier va plus vite que faire, et vérifiez à l'aveugle depuis les artefacts plutôt qu'en croyant le récit du travailleur.</p>
-  <p>À retenir : si vous ne pouvez pas vérifier la sortie sans consulter un autre modèle, vous n'êtes pas prêt à la déléguer.</p>
-  <h4>Dette cognitive, bureaucratie factice et montée d'un échelon</h4>
-  <p>Comment la délégation déraille-t-elle même avec de solides compétences au départ ? Par une dette cognitive silencieuse de votre côté, et une bureaucratie factice du côté de l'agent.</p>
-  <p>La dette cognitive est l'écart entre ce que vous livrez avec l'IA et ce que vous comprenez réellement. Vérifiez cinq signaux chaque mois : livrer du code impossible à expliquer ligne par ligne, corriger des bogues en régénérant au lieu de chercher la cause racine, voir votre temps de relecture tomber près de zéro, ressentir un malaise à travailler sans IA ou ne plus savoir enseigner le sujet sur feuille blanche. Si deux signaux ou plus s'appliquent, mettez la délégation en pause et remboursez la dette en expliquant sur feuille blanche, en soumettant la sortie à des entrées invalides ou en reconstruisant une tâche à la main.</p>
-  <p>En parallèle, se méfier des agents ne justifie jamais une bureaucratie factice. Les agents laissés libres d'inventer leurs propres garde-fous ajoutent des modes simulation par défaut, des plafonds quotidiens arbitraires et des arrêts « demandez d'abord » qui bloquent le travail local. Supprimez cette friction non demandée, gardez fermes les vraies limites comme les secrets, les bureaux actifs et les actions externes irréversibles, et régulez selon les mesures de quota réelles plutôt que des suppositions.</p>
-  <p>Lorsque le code répétitif devient bon marché, la valeur humaine monte d'un échelon : découper des tranches propres, concevoir des contrôles impossibles à tromper, repérer les dérives subtiles et décider ce qui mérite d'être construit.</p>
-  <p>À retenir : remboursez la dette cognitive tôt, refusez la bureaucratie factice et placez votre effort là où le jugement humain tranche.</p>
+  <summary>Lire la traduction française de l’enregistrement en anglais</summary>
+  <h4>Un troisième ordinateur</h4>
+  <p>Seuls deux ordinateurs du service du personnel doivent pouvoir joindre le réseau d’administration. Un assistant rédige une règle pour le routeur. Avant de la lire, choisissez un troisième ordinateur dont le routeur doit bloquer le trafic.</p>
+  <p>Supposons que le poste à l’adresse 10.50.0.42 n’ait aucune autorisation. La règle proposée ignore le dernier nombre de l’adresse source. Elle laisserait donc passer le trafic de ce poste vers le réseau d’administration. Une adresse qui commence par 10.50.1 sort du périmètre de cette règle.</p>
+  <p>La règle couvre 256 adresses sources, soit la moitié du sous-réseau du campus. On sait ainsi ce que permet cette ligne. La réussite de la connexion dépend aussi des autres règles et du routage.</p>
+  <h4>Suivez le trajet</h4>
+  <p>Il y a une deuxième erreur. Le campus utilise un masque réseau en /23. La proposition indique /24. Avec ce masque plus restrictif, un poste risque d’envoyer le trafic destiné à l’autre moitié vers un routeur au lieu de contacter directement le poste voisin. Un éventuel dépassement du délai d’attente dépend du réseau.</p>
+  <p>Vérifiez aussi les interfaces du matériel. Une commande parfaitement valide appliquée au mauvais port peut rester sans effet sur le trafic visé.</p>
+  <h4>Décidez quoi déléguer</h4>
+  <p>Essayez d’expliquer les deux erreurs sans regarder la proposition. Pouvez-vous décrire un paquet qui doit passer, un autre qui doit être bloqué et un troisième juste en dehors du périmètre de la règle ? Pouvez-vous retrouver chaque décision par vous-même ?</p>
+  <p>Si vous n’y arrivez pas, demandez à l’assistant de vous expliquer le masque. Étudiez ensemble les exemples. Dès que vous savez prévoir les résultats, faites-lui proposer une modification et vérifiez-la avec vos propres exemples. Gardez la décision finale sur les droits d’accès.</p>
+  <p>Le mois prochain, reprenez l’explication sur une feuille blanche. Si vous savez encore produire une configuration sans pouvoir l’expliquer, exercez-vous à retracer le parcours d’un paquet à la main avant de déléguer davantage.</p>
 </details>
 
 ---
@@ -54,11 +51,11 @@ Prenons un exemple concret tiré des réseaux. *(Si vous ne travaillez pas sur d
 Le suivi ligne par ligne a révélé **quatre bogues distincts** :
 
 1. **Mauvais port trunk (`GigabitEthernet0/1.50`) :** Le modèle a choisi `Gi0/1` parce que c'est le défaut le plus courant dans les manuels. Le vrai trunk se trouvait sur `Gi0/2`. La sous-interface existait en logiciel et nulle part sur le câble.
-2. **Masque de sous-réseau non vérifié (`10.50.0.1 255.255.255.0`) :** Le campus utilisait des sous-réseaux en `/23`. La consigne ne le précisait pas et l’agent a choisi `/24`. Un poste à l’adresse `10.50.0.5` tenterait de joindre `10.50.1.5` via un routeur alors que les deux adresses appartiennent au même sous-réseau du campus.
+2. **Masque de sous-réseau non vérifié (`10.50.0.1 255.255.255.0`) :** Le campus utilise `/23`. La consigne ne le précisait pas. Si le poste `10.50.0.5` utilise lui aussi le masque `/24` supposé, il passe normalement par la passerelle pour joindre `10.50.1.5`. Avec `/23`, il tente une remise directe. Vérifiez donc aussi le masque du poste.
 3. **Intention de sécurité inversée (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`) :** Le masque générique `0.0.0.255` ignore le dernier nombre de l’adresse source. La règle autorise les adresses de `10.50.0.0` à `10.50.0.255`, y compris celles de postes qui devraient être bloqués.
-4. **Interface WAN inexistante (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`) :** Le matériel utilisait un nommage à trois emplacements (`GigabitEthernet0/0/0`). Les paquets NAT allaient disparaître sans bruit.
+4. **Interface WAN inexistante (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`) :** Le matériel utilisait un nommage à trois emplacements (`GigabitEthernet0/0/0`). Vérifiez d’abord si le routeur accepte la commande.
 
-Une seule des quatre erreurs (le nom d'interface) aurait même déclenché un avertissement du routeur. Les trois autres auraient passé une relecture distraite et échoué lentement en production. Lire consiste à balayer une syntaxe familière ; vérifier consiste à confronter hypothèses, paquets, cas limites et intention réelle à votre environnement.
+Un routeur peut signaler une interface absente. Il ignore quels postes vous aviez en tête. Parcourez les règles dans l’ordre avec une adresse autorisée puis une adresse interdite.
 
 ---
 

@@ -6,10 +6,16 @@ lang: nl
 
 # Kopieerklare promptpatronen
 
-Herbruikbare prompttemplates en concrete **diffs voor en na** voor repo-first codingagents, opgebouwd om jaknikkerij, uitwaaierende scope en ongecontroleerde "klaar"-meldingen tegen te gaan in **CLI**- (command-line interface) en chatworkflows.
+Zeg welke bestanden de programmeerassistent mag aanpassen, wat moet blijven en welke test de fout kan aantonen. Gebruik dit voorbeeld in een Pythonproject met pytest en de vermelde bestanden. Pas anders eerst de paden en het commando aan.
 
-!!! tip "Op zoek naar snelle bijstuurbewegingen tijdens een sessie?"
-    Gebruik deze pagina bij het opstarten van een **slice** (een kleine, afgeronde deeloplevering), subagent of audit met een formeel **Turn-0**-contract (de startprompt die een sessie afbakent). Voor 16 korte stuurbewegingen van 10 tot 35 woorden halverwege een sessie uit 129 echte sessies plus een vervolgonderzoek op 966 prompts over vier CLI's, zie **[Bijsturen vanuit de praktijk](field-prompting-techniques.md)**.
+```text
+Herstel de datumverwerking alleen in src/dates.py en tests/test_dates.py.
+Aanvaard 2024-02-29 en weiger 2025-02-29. Behoud de publieke interface.
+Voer voor en na de ingreep python -m pytest -q tests/test_dates.py uit.
+Toon de falende test, het eindresultaat en de gewijzigde bestanden.
+```
+
+**Werk per twee.** Kan je collega beide bestanden, de uitgesloten wijziging en het testcommando noemen? Al bezig in een chat? [Stuur één beslissing tegelijk bij](field-prompting-techniques.md).
 
 ## Probleem
 
@@ -64,7 +70,7 @@ Voor de gemeten faalcijfers achter deze patronen, zie [Zeven echte faalwijzen va
 ## Bibliotheek met kopieerklare patronen
 
 !!! info "Zo gebruik je deze templates"
-    Vervang voor je een prompt verstuurt de plaatsaanduiders tussen `[vierkante haken]` door je eigen repopaden, commando's of foutlogs. Elke template staat op zichzelf en werkt in elke CLI- of chat-codingagent zonder eigen wrappers. Voor de opgeschoonde index van 38 templates over alle tien hoofdstukken, zie de [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
+    Vul tussen de haken de paden, invoer en commando’s in die je mag delen. Ga na of de agent de juiste hulpmiddelen en rechten heeft. Zie ook de [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
 
 | Situatie | Patroon | Belangrijkste vangrail |
 |---|---|---|
@@ -486,7 +492,7 @@ Deel B (Inkomende triage zonder tools, draai in een aparte sessie ZONDER shell-,
 **Wanneer gebruiken:** Statuslampjes staan op groen terwijl echt werk blijft liggen, of voor je achtergrondruns start zodat taken passen binnen je resterende abonnementsquotum.
 
 ```text
-Deel 1 (Stilstandsaudit): Negeer groene healthchecks en meet de echte doorvoer van [wachtrij, cron of workflowpad]. Tel hoeveel goedgekeurde taken de voorbije 7 dagen echt gestart, afgerond en [verwachte afgeronde uitvoer] opgeleverd zijn tegenover hoeveel er bleven wachten, overgeslagen werden of vastzaten in dry-run of wachten op goedkeuring. Rapporteer de leeftijd van de oudste goedgekeurde taak die nog onaangeroerd wacht en citeer bestand:regel voor elke ongevraagde rem die uitvoering blokkeert.
+Meld voor [wachtrij] de langste wachttijd na goedkeuring en het aantal geverifieerde resultaten sinds 00:00 UTC. Vergelijk apart over zeven dagen hoeveel taken gestart, afgewerkt, overgeslagen en geblokkeerd zijn. Wijs aan welke instelling elke blokkering veroorzaakt.
 
 Deel 2 (Sorteren per quotaband): Lees [backlogbestand of issuelijst] en sorteer openstaande taken op basis van ons huidige rollende verbruik ([huidig quota-%]): (1) 0% tot < 70% Gezond (primair model + onafhankelijke diff-review; pauzeer speculatieve multi-pane fan-outs vanaf 60%): falende releases, echte bugs, deadlines; (2) 70% tot < 90% Krap (eerst gewone scripts, dan goedkopere modellen): snelle diagnoses, kleine fixes, lint- of linkcontroles terwijl grote refactors pauzeren; (3) >= 90% Stop (enkel scripts zonder tokens): back-ups, schijfruimtechecks, 30+ dagen oude rommel in quarantaine zetten; (4) Overslaan of Uitstellen: cosmetisch gesleutel aan werkende code, taken die diepe focus verstoren of alles wat onze zes harde limieten raakt. Lever een beknopte tabel met categorie, geschatte bespaarde menstijd en onderbouwing.
 ```
@@ -605,42 +611,47 @@ Diagnoseer [symptoom en reproductiestappen] eerst in strikte ALLEEN-LEZEN modus.
 
 ## Gekoppelde promptrecepten (patronen van begin tot eind combineren) { #chained-prompt-recipes }
 
-Gebruik losse patronen voor enkele beurten, of koppel ze over sessies heen met overdrachten in platte bestanden. Voor exacte schijfartefacten, grenzen van verse sessies en resetregels per keten, zie [End-to-end gekoppelde promptworkflows](../workflows/wave-orchestration.md#chained-prompt-workflows).
+| Werkwijze | Wat heb je nodig? |
+|---|---|
+| [Start een project](../workflows/wave-orchestration.md#keten-1-nieuwe-feature-of-nieuw-project-van-nul) | Afbakening en aanvaardingstests |
+| [Verdeel het werk over bestanden](../workflows/wave-orchestration.md#keten-2-parallelle-multi-agentsprint-zonder-botsingen) | Gedeelde interfaces en taakverdeling per bestand |
+| [Onderzoek een crash](../workflows/wave-orchestration.md#keten-3-herstel-van-een-vastgelopen-bug-of-stille-crash) | Commando en letterlijke foutmelding |
+| [Controleer publieke pagina’s](../workflows/wave-orchestration.md#keten-4-controlepoort-voor-publieke-documentatie-en-ui-release) | Weergave en taalversies |
+| [Zoek een geblokkeerde taak](../workflows/wave-orchestration.md#keten-5-een-vastgelopen-automatiseringswachtrij-lostrekken) | Wachttijd en gecontroleerde resultaten |
+| [Controleer een externe actie](../workflows/wave-orchestration.md#keten-6-gevoelige-data-en-crashbestendige-externe-acties) | Status bij de ontvanger voor je opnieuw probeert |
+| [Plan het maandelijkse onderhoud](../workflows/wave-orchestration.md#keten-7-maandelijkse-zelfversterkende-onderhoudslus) | Hersteltest en voorgestelde wijzigingen |
 
-| Keten | Doel | Stap-voor-stap patronenreeks | Verse sessie / poort |
-| :--- | :--- | :--- | :--- |
-| **1. Nieuwe feature of project** | Afbakenen, bouwen, verifiëren en proper sluiten | [#8 Projectstart](#8-20-question-0-10-anchored-project-kickoff) -> [#11 4 platte bestanden](#11-retrofit-the-four-plain-files) -> [#4 Spec vóór code](#4-spec-before-code-contract) -> [#18 Mutatiecheck](#18-test-runner-mutation-check) -> [#19 Blinde diff-review](#19-blind-raw-diff-code-review) -> [#16 Beurt-100-reset](#16-clean-turn-100-reset-permission-safe-handoff) | Verse sessie zonder historie voor `#19`; reset chat na `LOG.md`-afsluiting |
-| **2. Parallelle multi-agentsprint** | 2+ gelijktijdige panes draaien zonder botsingen | [#29 Deterministische probe](#29-zero-token-deterministic-probe-first) -> [#12 Uitvoeringsvorm](#12-choose-the-right-execution-shape) -> [#13 Twee-worktree-split](#13-contract-first-split-into-two-worktrees) -> [#23 Object-store merge](#23-object-store-merge-14-day-quarantine) + [#14 Samenvoegen](#14-converge-parallel-agent-streams-safely) -> [#3 Artefactverifier](#3-artifact-only-independent-verifier) | Vergrendel `docs/contract.md` voor je schrijvers start; verse verifier voor `#3` |
-| **3. Vastgelopen bug of crashherstel** | Lus van 2 mislukte pogingen breken en oorzaak bewijzen | [Beweging #6 Frisse ogen](field-prompting-techniques.md#6-fresh-eyes-escalation) -> [Beweging #15 Ruwe waarnemingen](field-prompting-techniques.md#15-unbiased-raw-observations-dump) -> [#34 Grondoorzaakdiagnose](#34-deep-root-cause-diagnosis-before-patching) -> [#17 Blijvende regel](#17-turn-a-mistake-into-a-permanent-rule) | Stop na mislukking #2; geef enkel ruwe waarnemingen door aan een verse sessie voor `#34` |
-| **4. Controlepoort publieke docs en UI** | Jargonvrije, geverifieerde multi-oppervlakte-updates | [#20 Lezersaudit zonder voorkennis](#20-four-point-cold-reader-public-text-audit) -> [#33 Consistentie-audit](#33-multi-repo-cross-surface-parity-audit) -> [#30 Visuele audit](#30-multi-viewport-theme-visual-audit) -> [Uitgaande scrub](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> [#31 Vertaling- en audiosync](#31-canonical-source-i18n-audio-sync) | Eerst verse alleen-lezen audit op gerenderde pagina's; sync vertalingen pas nadat EN slaagt |
-| **5. Vastgelopen wachtrij lostrekken** | Doorvoer herstellen zonder echte limieten te slopen | [#25 Stilstandsaudit](#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) -> [#21 Zes limieten & remmen weg](#21-add-six-hard-limits-strip-fake-red-tape) -> [Quotabanden](../workflows/queue-scheduling-and-anti-stall.md#quota-bands) -> [Beweging #14 Afronding op stopgrens](field-prompting-techniques.md#14-graceful-hold-line-wrap-up) | Meet eerst echte wachttijd; schrijf controlepunt naar schijf bij 90% rollend quotum |
-| **6. Gevoelige data en externe acties** | Veilig raadplegen en dubbele uitgaande acties voorkomen | [Beweging #13 Adviseur zonder tools](field-prompting-techniques.md#13-zero-tool-consultant) -> [Domeinisolatie](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) -> [Werkgeversgrens](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> [#24 Postvak-herstel](#24-crash-safe-outbox-recovery-zero-tool-inbound-triage) | Briefing zonder tools in lege map voor Beweging #13; alleen-lezen TTL-check voor elke herkansing |
-| **7. Maandelijkse onderhoudslus** | Skills laten aangroeien, ruis snoeien en back-ups testen | [#32 Sessiegeschiedenis delven](#32-mine-session-history-prompts-skills) -> [Beweging #16 7/10 snoei](field-prompting-techniques.md#16-salvage-or-cut-editorial-prune) -> [#23 14-dagenquarantaine](#23-object-store-merge-14-day-quarantine) -> [Back-uphersteltest](../linux/backups-and-disk-survival.md#restore-drill) | Omkeerbare 14-daagse vangdraad-stubs in plaats van hard wissen; kanarieherstel in lege container |
+**Na twee mislukte pogingen** stop je met wijzigen. [Noteer wat je zag](field-prompting-techniques.md#15-unbiased-raw-observations-dump) en geef een nieuwe lezer de [opdracht voor de diagnose](#34-deep-root-cause-diagnosis-before-patching). Vermeld het commando, de paden, het verwachte resultaat en de deelbare foutmelding. Laat de eerdere diagnose en voorgestelde oplossing weg.
 
 ## Aanpassen tussen agent-CLI's
 
-Sluit standaard-invoer (`< /dev/null`) op elke headless CLI-runner zodat subprocessen nooit blijven hangen op **EOF** (end of file; zie [Open-stdin subproces-hangs](agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)):
+Kies één commando voor een programma dat al ingesteld is. Zet een deelbare opdracht in `brief.txt`. Online diensten vereisen een account en kunnen kosten aanrekenen. Voor Ollama moet het vermelde model lokaal geïnstalleerd zijn. [Sluit de ongebruikte standaardinvoer](agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) als de opdracht al als argument meegaat. Ollama leest het bestand rechtstreeks.
 
 ```bash
-# OpenCode (cheap bulk profile with stripped MCP tools)
-WORKER_PROFILE="flash-bulk"
-opencode run "$(cat brief.txt)" --agent "$WORKER_PROFILE" --format json < /dev/null > worker-raw.json
+# OpenCode
+opencode run "$(cat brief.txt)" --format json < /dev/null > worker-raw.json
+```
 
-# Claude Code (non-interactive print mode with explicit model)
+```bash
+# Claude Code
 claude -p "$(cat brief.txt)" --model sonnet --output-format json < /dev/null > worker-raw.json
+```
 
-# OpenAI Codex CLI (non-interactive exec mode)
+```bash
+# OpenAI Codex
 codex exec "$(cat brief.txt)" < /dev/null > worker-raw.txt
+```
 
-# Local Ollama (offline zero-quota draft or classification)
+```bash
+# Ollama
 LOCAL_MODEL="qwen2.5-coder:7b"
 ollama run "$LOCAL_MODEL" < brief.txt > worker-raw.txt
 ```
 
-Snelle controle om niet-gesloten niet-interactieve runs in shellscripts te vangen:
+Zoek met ripgrep (`rg`) waar de programma’s starten. Lees ook de volgende regels. Sluit de standaardinvoer met `< /dev/null` als er geen invoer nodig is. Behoud invoer uit een bestand of via een pijp.
 
 ```bash
-rg -n '(opencode run|claude -p|codex exec)' scripts/ | grep -v '/dev/null' || echo "All non-interactive runs close stdin"
+rg -n '(opencode run|claude -p|codex exec)' scripts/
 ```
 
 ## Faalwijzen en eerlijke grenzen

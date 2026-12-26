@@ -1,16 +1,16 @@
 ---
 title: Parallelle Git-merges, veilige quarantaine en crashlogs
-description: Voeg parallelle agentbranches samen in de Git-objectstore met compare-and-swap, zet 30 dagen onaangeroerde scripts in quarantaine met herstellende vangdraden en leg OOM- en crashlogs vast.
+description: Test samengevoegde wijzigingen in Git, herstel een script uit quarantaine en onderzoek problemen met Linux.
 lang: nl
 ---
 
 # Parallelle Git-merges, veilige quarantaine en crashlogs
 
-Houd je actieve Git-werkmap proper terwijl meerdere AI-agents tegelijk code afleveren, ruim oude scripts en containerimages op zonder vergeten taken stuk te maken en log stille OS-stops zodat achtergrondcrashes een duidelijk spoor achterlaten.
+Voeg je branches samen? Begin met [de controle op wijzigingen](#object-store-merge). Gebruikt een geplande taak misschien nog een oud script? Lees hoe je [het script herstelt](#quarantine-cleanup). Verdween een proces vannacht? Bekijk de [logboeken van Linux](#system-event-logs).
 
 !!! info "Bereik en vereisten"
     - **Git-merge- en quarantainescripts:** Git 2.38+ (vereist voor `git merge-tree --write-tree`), Bash 4+ en Python 3.11+ met SQLite. Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux).
-    - **Opmerking voor macOS Bash:** macOS levert Bash 3.2 mee en mist `mapfile`. Installeer Bash 4+ via Homebrew (`brew install bash`) en zorg dat `/opt/homebrew/bin` (of `/usr/local/bin` op Intel Macs) vóór `/bin` in je `PATH` staat zodat `#!/usr/bin/env bash` die gebruikt.
+    - Installeer op macOS een recente Bash (`brew install bash`) en GNU find (`brew install findutils`, vervang `find` door `gfind`).
     - **Containerquarantaine:** Optioneel Docker of Podman CLI (Command-Line Interface).
     - **Systeemcrash- en OOM-logs (Out-Of-Memory):** Linux met `systemd` (`journalctl`, `coredumpctl`, optioneel `systemd-oomd`) en optioneel Wayland/X11-desktop-logging.
 
@@ -24,7 +24,7 @@ Zodra achtergronddaemons statusregels toevoegen aan getrackte Markdown- of JSON-
 
 ### Waarom live merges parallel werk breken
 
-`git checkout main && git merge worker-branch` draaien in je hoofdcheckout loopt stuk zodra twee agents kort na elkaar klaar zijn of wanneer jij ongecommitte wijzigingen open hebt staan in je editor. Erger nog: een zuiver tekstuele 3-way Git-merge kan afsluiten met exitcode `0` terwijl ze een **semantisch conflict** binnensmokkelt: Worker A verandert `retry_delay(value)` van seconden naar milliseconden terwijl Worker B een nieuwe aanroep `retry_delay(30)` toevoegt met seconden in gedachten. Git voegt beide bestanden proper samen, en productie valt stilzwijgend om.
+`git checkout main && git merge worker-branch` draaien in je hoofdcheckout kan problemen geven als twee agents kort na elkaar klaar zijn of wanneer jij ongecommitte wijzigingen open hebt staan in je editor. Erger nog: een zuiver tekstuele 3-way Git-merge kan afsluiten met exitcode `0` terwijl ze een **semantisch conflict** binnensmokkelt: Worker A verandert `retry_delay(value)` van seconden naar milliseconden terwijl Worker B een nieuwe aanroep `retry_delay(30)` toevoegt met seconden in gedachten. Git voegt beide bestanden proper samen, en productie valt stilzwijgend om.
 
 ### Wat in de praktijk werkt
 
@@ -37,69 +37,79 @@ flowchart LR
     C --> D["Losse tijdelijke worktree<br/>(draai echte unit-/integratietests)"]
     D -->|"Tests slagen"| E["git update-ref --stdin<br/>(CAS: verwachte OLD_SHA)"]
     D -->|"Tests falen"| F["Breek af & verwijder tijdelijke worktree<br/>(main onaangeroerd)"]
-    E -->|"OLD_SHA verschoven"| G["CAS-conflict: probeer opnieuw op nieuwe HEAD"]
+    E -->|"OLD_SHA verschoven"| G["Opnieuw samenvoegen en testen vanaf de nieuwe main"]
 ```
 
-Maak eerst `~/.local/bin` aan (`mkdir -p ~/.local/bin`), bewaar dit script als `~/.local/bin/merge-branch-cas.sh` en maak het uitvoerbaar (`chmod +x ~/.local/bin/merge-branch-cas.sh`):
+Maak met `mkdir -p ~/.local/bin` de map aan en bewaar dit als `~/.local/bin/merge-branch-cas.sh`. Gebruik Bash in een vertrouwde repository waarin je Git-auteur ingesteld is. Geef een lokale branch of volledige commitcode op, gevolgd door de doelbranch, een vertrouwd testcommando en eventuele extra branches in volgorde. Het [voorbeeld met twee branches](wave-orchestration.md#combine-streams) gebruikt hetzelfde script. Een aparte werkmap beschermt je niet tegen schadelijke tests.
 
 ```bash
 #!/usr/bin/env bash
-# Usage: ~/.local/bin/merge-branch-cas.sh <worker-branch> [target-branch] [test-command]
+# merge-branch-cas.sh worker [target [test-command [extra-workers...]]]
 set -euo pipefail
-
-WORKER_BRANCH="${1:?Usage: merge-branch-cas.sh <worker-branch> [target-branch] [test-command]}"
-TARGET_BRANCH="${2:-main}"
+first="${1:?missing worker}"
+target="${2:-main}"
 TEST_CMD="${3:-pytest -q}"
-TARGET_REF="refs/heads/${TARGET_BRANCH}"
+ref="refs/heads/$target"
+git check-ref-format "$ref"
+OLD_SHA=$(git rev-parse --verify "$ref^{commit}")
+[[ ${EXPECTED_BASE:-$OLD_SHA} == "$OLD_SHA" ]] || { echo "Base moved" >&2; exit 1; }
+inputs=()
+for rev in "$first" "${@:4}"; do
+  sha=$(git rev-parse --verify --end-of-options "$rev^{commit}")
+  inputs+=("$sha")
+done
 
-OLD_SHA="$(git rev-parse --verify "${TARGET_REF}")"
-WORKER_SHA="$(git rev-parse --verify "${WORKER_BRANCH}")"
-
-if git merge-base --is-ancestor "${WORKER_SHA}" "${OLD_SHA}"; then
-  echo "SKIP: ${WORKER_BRANCH} (${WORKER_SHA:0:8}) is already merged into ${TARGET_BRANCH} (${OLD_SHA:0:8})"
-  exit 0
-fi
-
-echo "==> Computing object-store merge: ${WORKER_BRANCH} (${WORKER_SHA:0:8}) -> ${TARGET_BRANCH} (${OLD_SHA:0:8})"
-# Requires Git 2.38+: exits non-zero on textual merge conflicts without touching the working tree
-TREE_SHA="$(git merge-tree --write-tree --no-messages "${OLD_SHA}" "${WORKER_SHA}")"
-
-CANDIDATE_SHA="$(
-  git commit-tree "${TREE_SHA}" \
-    -p "${OLD_SHA}" \
-    -p "${WORKER_SHA}" \
-    -m "Merge ${WORKER_BRANCH} into ${TARGET_BRANCH} (verified object-store CAS)"
-)"
-
-TMP_WT="$(mktemp -d "${TMPDIR:-/tmp}/git-verify-XXXXXX")"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/git-verify-XXXXXX")
 cleanup() {
-  git worktree remove --force "${TMP_WT}" >/dev/null 2>&1 || rm -rf "${TMP_WT}"
-  git worktree prune >/dev/null 2>&1 || true
+  if [[ -d "$tmp/test" ]]; then
+    git worktree remove --force "$tmp/test" || return 1
+  fi
+  rm -f "$tmp/paths" "$tmp/shared"
+  rmdir "$tmp"
 }
 trap cleanup EXIT
+for sha in "${inputs[@]}"; do
+  git diff --no-renames --name-only "$OLD_SHA...$sha" >> "$tmp/paths"
+done
+LC_ALL=C sort "$tmp/paths" | LC_ALL=C uniq -d > "$tmp/shared"
+if [[ -s "$tmp/shared" ]]; then
+  echo "Review overlapping paths before merging" >&2
+  cat "$tmp/shared" >&2
+  exit 1
+fi
 
-echo "==> Checking out candidate ${CANDIDATE_SHA:0:8} into detached worktree ${TMP_WT}"
-git worktree add --detach --quiet "${TMP_WT}" "${CANDIDATE_SHA}"
-
-echo "==> Running semantic verification: ${TEST_CMD}"
-(
-  cd "${TMP_WT}"
-  bash -lc "${TEST_CMD}"
-)
-
-echo "==> Advancing ${TARGET_REF} atomically (CAS expected ${OLD_SHA:0:8})"
-printf 'update %s %s %s\n' "${TARGET_REF}" "${CANDIDATE_SHA}" "${OLD_SHA}" | git update-ref --stdin
-
-echo "OK: ${TARGET_BRANCH} updated to ${CANDIDATE_SHA:0:8}"
+candidate=$OLD_SHA
+for sha in "${inputs[@]}"; do
+  if git merge-base --is-ancestor "$sha" "$candidate"; then
+    continue
+  fi
+  tree=$(git merge-tree --write-tree --no-messages "$candidate" "$sha")
+  candidate=$(git commit-tree "$tree" -p "$candidate" -p "$sha" \
+    -m "Merge $sha into $target")
+done
+if [[ $candidate == "$OLD_SHA" ]]; then
+  echo "Already integrated"
+  exit 0
+fi
+git worktree add --quiet --detach "$tmp/test" "$candidate"
+echo "Testing $candidate against base $OLD_SHA"
+(cd "$tmp/test" && OLD_SHA="$OLD_SHA" bash -euo pipefail -c "$TEST_CMD")
+git merge-base --is-ancestor "$OLD_SHA" "$candidate"
+printf 'update %s %s %s\n' "$ref" "$candidate" "$OLD_SHA" | git update-ref --stdin
+echo "Updated $ref to $candidate"
 ```
 
-!!! tip "Synchroniseer je uitgecheckte branch na een CAS-update"
-    `git update-ref` verplaatst `refs/heads/main` zonder je werkmap of index aan te passen. Staat je interactieve checkout op dat moment op `main`, dan lijkt `git status` gestagede omkeringen van de gemergede commits te tonen totdat je synchroniseert. De properste aanpak is interactief werk op featurebranches te houden en updates binnen te halen met `git merge --ff-only main` (`--ff-only` betekent alleen fast-forward, zonder een mergecommit aan te maken). Blijf je toch op een schone `main` staan, synchroniseer je werkmap dan met `git reset --keep HEAD`.
+Werk bij voorkeur op een andere branch. `update-ref` verplaatst enkel de verwijzing. Als je op `main` werkt, blijven je bestanden en index ongemoeid. Daardoor kan het lijken alsof je de wijzigingen wilt terugdraaien. Bekijk eerst `git diff` en `git diff --cached`. Bewaar je eigen werk voor je synchroniseert.
 
 <!-- check-procedure -->
-- **Controle:** Maak een tijdelijke testrepo (`git init -b main`), commit een basisbestand, maak een branch met een unittest en draai `~/.local/bin/merge-branch-cas.sh <branch> main "python3 -m unittest"`; test daarna CAS-veiligheid door met de hand een verouderde `OLD_SHA` door te geven aan `printf 'update refs/heads/main %s %s\n' "$NEW" "$STALE" | git update-ref --stdin`.
-- **Verwacht:** De geldige run schuift `refs/heads/main` op terwijl een niet-getrackt bestand in de hoofdwerkmap ongemoeid blijft, en het commando met de verouderde SHA faalt met `fatal: update_ref failed` zonder `main` te wijzigen.
-- **Indien anders:** Controleer of `git --version` `2.38` of nieuwer is (`git merge-tree --write-tree` bestond daarvoor niet), en zorg dat het testcommando in de losse worktree draait in plaats van het bovenliggende repopad hard te coderen.
+- **Controle:** Maak in een oefenrepository twee branches vanaf `main` met elk een andere commit, `worker` en `other`. Bewerk lokaal een bestand en voeg een nieuw bestand toe zonder het te registreren. Gebruik eerst `false` als test en voer daarna het onderstaande commando uit.
+- **Verwacht:** Beide pogingen mislukken. Eerst blijft `main` ongewijzigd. De tweede test verplaatst `main` tussendoor naar `other`. Daar moet `main` blijven. Beide lokale bestanden blijven intact.
+- **Indien anders:** Zoek naar “expected” in de foutmelding. `git rev-parse main other` moet twee identieke regels tonen. Begin opnieuw vanaf de nieuwe commit en herhaal de tests. Vervang `OLD_SHA` nooit door een later uitgelezen waarde.
+
+```bash
+bash ~/.local/bin/merge-branch-cas.sh worker main \
+  'git merge-base --is-ancestor "$OLD_SHA" refs/heads/other && git update-ref refs/heads/main refs/heads/other "$OLD_SHA"'
+```
 
 ## Veilige 14-dagenquarantaine (voor scripts 30 dagen onaangeroerd) en afhankelijkheidskaarten op afroep { #quarantine-cleanup }
 
@@ -175,60 +185,57 @@ if __name__ == "__main__":
 
 ### 2. Quarantaine voor 30 dagen onaangeroerde scripts met een herstellende vangdraad voor 14 dagen
 
-In plaats van ongebruikte scripts te wissen waarvan zowel `mtime` (laatste wijzigingstijd) als `atime` (laatste toegangstijd) ouder zijn dan 30 dagen, verplaats je elke kandidaat naar een gedateerde quarantainemap en laat je 14 dagen lang een uitvoerbare **vangdraad-stub** achter op de oorspronkelijke plek. Roept een onbekende taak het script binnen die 14 dagen aan, dan logt de stub het `PPID` van de aanroeper (Parent Process ID, het `PID` van het aanroepende proces), zet het originele bestand atomair terug en voert het naadloos uit met alle oorspronkelijke argumenten. Houd `Q_ROOT` op hetzelfde bestandssysteem als `BIN_DIR` zodat `mv` een atomaire hernoeming uitvoert in plaats van een kopie over bestandssystemen heen.
-
-Bewaar dit als `~/.local/bin/quarantine-scripts.sh` en draai `chmod +x ~/.local/bin/quarantine-scripts.sh`:
+Gebruik een privémap op een bestandssysteem dat harde koppelingen ondersteunt. Controleer geplande taken en maak een aparte reservekopie. De lijst kan dynamische aanroepen missen. Kijk vóór de scan wanneer het bestand voor het laatst gelezen en gewijzigd werd, want lezen kan het tijdstip van de laatste toegang veranderen. Geef `quarantine-scripts.sh` telkens één goedgekeurd uitvoerbaar bestand. Pauzeer taken die het aanpassen of starten. Een harde koppeling bewaart het origineel. Het tijdelijke script neemt in één keer de plaats ervan in.
 
 ```bash
 #!/usr/bin/env bash
-# Usage: ~/.local/bin/quarantine-scripts.sh <bin-dir> [days-untouched]
+# bash quarantine-scripts.sh /absolute/path/to/approved-script
 set -euo pipefail
-
-BIN_DIR="${1:-$HOME/.local/bin}"
-DAYS="${2:-30}"
-Q_ROOT="${HOME}/.local/state/script-quarantine"
-STAMP="$(date -u +%Y-%m-%d)"
-Q_DIR="${Q_ROOT}/${STAMP}"
-LOG_FILE="${Q_ROOT}/tripwire.log"
-
-[[ -d "${BIN_DIR}" ]] || exit 0
-mkdir -p "${Q_DIR}"
-
-# Find regular owner-executable files untouched (mtime & atime) for > DAYS, skipping existing stubs
-while IFS= read -r -d '' script; do
-  if grep -q 'QUARANTINE_TRIPWIRE_STUB' "${script}" 2>/dev/null; then
-    continue
-  fi
-  base="$(basename "${script}")"
-  archived="${Q_DIR}/${base}"
-  mv "${script}" "${archived}"
-
-  cat > "${script}" <<EOF
-#!/usr/bin/env bash
-# QUARANTINE_TRIPWIRE_STUB (quarantined ${STAMP}; safe to purge after 14 days)
+umask 077
+script=${1:?supply one reviewed script}
+[[ $script == /* && -f $script && -O $script && -x $script && ! -L $script ]]
+[[ -n $(find "$script" -type f -perm -100 -mtime +30 -atime +30 -print) ]] ||
+  { echo "Too recent or unsuitable" >&2; exit 1; }
+marker=QUARANTINE_TRIPWIRE_STUB
+if grep -q "$marker" "$script"; then exit 1; else [[ $? == 1 ]]; fi
+dir=$(mktemp -d "${script%/*}/.quarantine-$(date -u +%F)-XXXXXX")
+ln "$script" "$dir/original"
+{
+  printf '#!/usr/bin/env bash\n# %s\n' "$marker"
+  printf 'dir=%q\nscript=%q\n' "$dir" "$script"
+  cat <<'STUB'
 set -euo pipefail
-printf '%s RESTORED %s caller_ppid=%s args=%s\n' "\$(date -u +%FT%TZ)" "${base}" "\$PPID" "\$*" >> "${LOG_FILE}"
-if [[ -e "${archived}" ]]; then
-  mv -f "${archived}" "${script}"
-fi
-chmod +x "${script}"
-exec "${script}" "\$@"
-EOF
-  chmod +x "${script}"
-  echo "Quarantined ${base} -> ${archived} (14-day auto-restoring stub installed)"
-done < <(find "${BIN_DIR}" -maxdepth 1 -type f -perm -100 -mtime +"${DAYS}" -atime +"${DAYS}" -print0)
+log() {
+  (umask 077; printf '%s %s ppid=%s\n' "$(date -u +%FT%TZ)" "$1" "$PPID" >> "$dir/tripwire.log")
+}
+fail() {
+  echo "Recovery failed. Check $dir/original and the backup." >&2
+  log FAILED
+  exit 1
+}
+src=$dir/original
+[[ -f $src && -x $src && ! -L $src && ! $src -ef $script ]] || fail
+if grep -q QUARANTINE_TRIPWIRE_STUB "$src"; then fail; else [[ $? == 1 ]] || fail; fi
+mv -f "$src" "$script" || fail
+log RESTORED || echo "Could not write recovery log" >&2
+exec "$script" "$@"
+STUB
+} > "$dir/stub"
+chmod 700 "$dir/stub"
+mv -f "$dir/stub" "$script"
+printf 'Archive: %s/original\n' "$dir"
 ```
 
-Controleer na 14 dagen `${Q_ROOT}/tripwire.log`. Elke stub die nooit geactiveerd werd, mag weg samen met de gearchiveerde kopie:
+Probeer dit in een oefenmap met een script dat 32 dagen geleden voor het laatst gelezen en gewijzigd werd. Leg `original` even opzij. Start het tijdelijke script met een verzonnen argument. Verwacht een foutcode en één regel met `FAILED`, het tijdstip en het nummer van het bovenliggende proces. Het argument blijft uit het logboek. Zet `original` terug en herhaal de test. Het programma moet de argumenten ongewijzigd ontvangen. Bij gelijktijdige oproepen moet één taak mogelijk opnieuw proberen. Bekijk na 14 dagen elk logboek en de lijst hieronder. Een maandelijkse taak kan het script nog nodig hebben.
 
 ```bash
-# Preview stubs older than 14 days before deleting
-find "$HOME/.local/bin" -maxdepth 1 -type f -mtime +14 -exec grep -l 'QUARANTINE_TRIPWIRE_STUB' {} +
+find "$HOME/.local/bin" -maxdepth 1 -type f -mtime +14 \
+  -exec grep -l '^# QUARANTINE_TRIPWIRE_STUB$' {} +
 ```
 
 ### 3. 14-dagenquarantaine voor containerimages (nooit `prune -a`)
 
-`docker system prune -a` of `podman system prune -a` veegt elk image weg dat niet aan een draaiende container hangt, inclusief buildcaches voor **CI** (Continuous Integration) en offline rollback-images. Houd in plaats daarvan bij welke images ongebruikt zijn en wis enkel images die 14 volle dagen ongebruikt blijven. Bewaar dit als `~/.local/bin/quarantine-images.sh` en draai `chmod +x ~/.local/bin/quarantine-images.sh`:
+Ook zonder container kan een image nodig zijn voor herstel. Bewaar dit voorbeeld als `quarantine-images.sh`. Het toont kandidaten na 14 dagen opvolging. Voer het geregeld uit en controleer ook gestopte containers, gewijzigde tags en offline builds. Momentopnames bewijzen niet dat een image nooit gebruikt is.
 
 ```bash
 #!/usr/bin/env bash
@@ -236,23 +243,26 @@ find "$HOME/.local/bin" -maxdepth 1 -type f -mtime +14 -exec grep -l 'QUARANTINE
 set -euo pipefail
 
 CLI="${CONTAINER_CLI:-docker}"
-STATE_DIR="${HOME}/.local/state/image-quarantine"
+STATE_DIR="${HOME}/.local/state/image-quarantine/${CLI##*/}"
 LEDGER="${STATE_DIR}/unused-since.tsv"
 GRACE_SEC=$((14 * 86400))
 NOW="$(date +%s)"
 mkdir -p "${STATE_DIR}"
 touch "${LEDGER}"
 
-# Resolve every image referenced by any container (running or stopped) to its full image ID
-mapfile -t IN_USE_IDS < <(
-  "${CLI}" ps -a --format '{{.Image}}' | sort -u | while IFS= read -r img; do
-    [[ -z "${img}" ]] && continue
-    "${CLI}" image inspect --format '{{.Id}}' "${img}" 2>/dev/null || echo "${img}"
-  done | sort -u
-)
+# Keep the old ledger if an inventory command fails.
+containers=$("$CLI" ps -aq --no-trunc)
+images=$("$CLI" images --no-trunc --format '{{.Repository}}:{{.Tag}}\t{{.ID}}' | sort -u)
+IN_USE_IDS=()
+while IFS= read -r container; do
+  [[ -n $container ]] || continue
+  img=$("$CLI" container inspect --format '{{.Image}}' "$container")
+  [[ -n $img ]]
+  IN_USE_IDS+=("${img#sha256:}")
+done <<< "$containers"
 in_use() {
-  local target_id="$1"
-  for img_id in "${IN_USE_IDS[@]}"; do
+  local target_id="${1#sha256:}"
+  for img_id in "${IN_USE_IDS[@]:-}"; do
     [[ "${img_id}" == "${target_id}" ]] && return 0
   done
   return 1
@@ -270,14 +280,14 @@ while IFS=$'\t' read -r ref id; do
     printf '%s\t%s\t%s\n' "${id}" "${NOW}" "${ref}" >> "${TMP}"
     echo "QUARANTINE_START: ${ref} (${id})"
   elif (( NOW - first_seen >= GRACE_SEC )); then
-    echo "EXPIRED (>14d unused): ${ref} (${id}) -> run '${CLI} rmi ${id}' to delete"
+    echo "REVIEW (>=14d since first observation): ${ref} (${id})"
     printf '%s\t%s\t%s\n' "${id}" "${first_seen}" "${ref}" >> "${TMP}"
   else
     days_left=$(( (GRACE_SEC - (NOW - first_seen)) / 86400 ))
     printf '%s\t%s\t%s\n' "${id}" "${first_seen}" "${ref}" >> "${TMP}"
     echo "KEEP (${days_left}d left): ${ref}"
   fi
-done < <("${CLI}" images --no-trunc --format '{{.Repository}}:{{.Tag}}\t{{.ID}}' | sort -u)
+done <<< "$images"
 
 mv "${TMP}" "${LEDGER}"
 ```
@@ -331,11 +341,11 @@ log_window_event() {
 | Symptoom | Waarschijnlijke oorzaak | Oplossing |
 | :--- | :--- | :--- |
 | `git merge-tree: unknown option --write-tree` | Git-versie is ouder dan `2.38` | Upgrade Git (`git --version`) voordat je object-store merges gebruikt. |
-| `fatal: update_ref failed for ref 'refs/heads/main': is at <NEW> but expected <OLD>` | Een andere worker schoof `main` op tijdens het draaien van de tests | Draai `~/.local/bin/merge-branch-cas.sh` opnieuw; CAS ving de race veilig op. |
+| `fatal: update_ref failed for ref 'refs/heads/main': is at <NEW> but expected <OLD>` | Een andere worker schoof `main` op tijdens het draaien van de tests | Herhaal de samenvoeging en de tests met `bash ~/.local/bin/merge-branch-cas.sh worker main "pytest -q"`. |
 | Tests falen in de losse worktree door ontbrekende `.venv` of `node_modules` | Niet-getrackte lokale afhankelijkheidsmappen worden niet meegekopieerd naar een nieuwe Git-worktree | Verwijs `TEST_CMD` naar je gedeelde virtualenv-binary (bijvoorbeeld `"$PWD/.venv/bin/pytest -q"` opgelost voor `cd`) of draai `npm ci --offline` / `uv sync --frozen` in de verificatiestap. |
 | `git status` toont gestagede omkeringen op uitgecheckte `main` na een CAS-merge | `git update-ref` verschoof `refs/heads/main` zonder de actieve index of werkmap bij te werken | Werk interactief op featurebranches (`git merge --ff-only main`), of synchroniseer een schone `main`-checkout met `git reset --keep HEAD`. |
 | Tekstuele merge slaagde, maar productietests faalden | Semantisch conflict (bv. seconden vs. milliseconden over twee branches) | Houd integratietests in de poort met de losse worktree zodat foute merges nooit op `main` landen. |
-| Quarantainescript slaat bestanden over op `relatime`-mounts | Linux `relatime` (relatieve toegangstijd, de standaard mount-optie) werkt `atime` enkel bij om de 24u of wanneer ouder dan `mtime` | Dat is veilig voor een drempel van 30 dagen; controleer dat `find ... -mtime +30 -atime +30` enkel echt ongebruikte scripts pakt. |
+| Oude toegangsdatum | Het bestandssysteem werkt die soms laat of nooit bij | Controleer eerst geplande taken. |
 | `coredumpctl list` blijft leeg na een crash | `systemd-coredump` is niet geïnstalleerd of `ulimit -c` staat op `0` | Installeer `systemd-coredump` en bekijk `/etc/systemd/coredump.conf`. |
 
 Voor het beheersmodel achter conflictvrije parallelle agentbranches en omkeerbare geautomatiseerde opruiming, zie hoofdstuk 6 (*Parallel Merges & Hygiene*) van [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch6) `[EN]`.
@@ -361,9 +371,8 @@ hoofdwerkmap te wijzigen.
 Scan mijn scriptsmap op <PAD> en maak een statische JSON-afhankelijkheidskaart
 die verwijzingen controleert in crontab, ~/.config/systemd/user en ~/Projects.
 Lijst elk uitvoerbaar bestand op dat > 30 dagen onaangeroerd is met nul verwijzingen.
-Wis niets: verplaats goedgekeurde kandidaten naar een gedateerde quarantainemap en
-installeer 14 dagen lang zichzelf herstellende vangdraad-stubs die aanroeper-PID
-en argumenten loggen bij gebruik.
+Bewaar een reservekopie. Zet alleen goedgekeurde scripts in quarantaine en beoordeel ze na 14 dagen.
+Noteer alleen tijdstip, resultaat en nummer van het bovenliggende proces. Stop bij een ontbrekend origineel.
 ```
 
 ### 3. Voeg blijvende OOM- en crashgebeurtenislogging toe

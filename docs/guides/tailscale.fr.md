@@ -60,7 +60,10 @@ Ouvrez Tailscale depuis Applications, connectez-vous et passez à l'étape 3.
 
 **WSL (Windows Subsystem for Linux) :**
 
-Dans la plupart des cas, installez l'**application Tailscale pour Windows** sur votre hôte Windows afin que la machine rejoigne directement le tailnet. Si vous utilisez WSL2 avec `systemd` activé dans `/etc/wsl.conf` et voulez Tailscale à l'intérieur de l'invité Linux, utilisez la commande d'installation Linux ci-dessus.
+
+<span id="course-wsl"></span>
+
+**Configuration du cours.** Dans le [guide étudiant](../getting-started/student-setup.md), le téléphone se connecte à Ubuntu sous WSL 2. Déconnectez le client Windows. Suivez l’installation Linux ci-dessus dans Ubuntu avec `systemd`, puis lancez `sudo systemctl enable --now tailscaled` avant l’étape 2. Utilisez l’adresse, le compte et le serveur SSH d’Ubuntu. Laissez Ubuntu ouvert. Pour accéder à Windows même, [Tailscale recommande uniquement l’application Windows](https://tailscale.com/docs/install/windows/wsl2) [EN].
 
 ### 2. Démarrer Tailscale et se connecter (Linux / WSL2 avec systemd)
 
@@ -102,10 +105,10 @@ Des réponses des deux côtés confirment que le tailnet fonctionne.
 
 ## Votre premier workflow réel
 
-Ouvrez Termux sur `student-phone` et connectez-vous en SSH à `studybox` (en remplaçant `<your-username>` et `100.x.y.z` par votre vrai nom d'utilisateur et votre IP Tailscale) :
+Après la [configuration de Termux](termux.md), connectez-vous depuis le téléphone. Exécutez les autres commandes après la connexion.
 
 ```bash
-ssh <your-username>@100.x.y.z
+ssh studybox
 whoami
 hostname
 tailscale status
@@ -119,7 +122,22 @@ Ne liez jamais une interface web d'agent locale ou un tableau de bord de dévelo
 
 ### 1. Exécuter le service strictement sur loopback (Linux / systemd)
 
-Exemple d'unité utilisateur systemd (`~/.config/systemd/user/local-ui.service`). Les vérifications `--hostname`, `--port` et `HTTP/1.1 401 Unauthorized` ci-dessous s'appliquent aux interfaces web locales prenant en charge la liaison sur loopback et l'authentification HTTP Basic :
+Testez une page d’état en lecture seule avec [rclone serve http](https://rclone.org/commands/rclone_serve_http/) [EN] sous Linux avec Bash, systemd, `ss` et `curl`. Le serveur lit `RCLONE_USER` et `RCLONE_PASS` pour l’authentification HTTP Basic. Chaque autre application a ses propres réglages. Utilisez un répertoire neuf et un mot de passe unique généré par un gestionnaire. Pour ce format, limitez-vous aux lettres et chiffres. Gardez le fichier privé hors du répertoire partagé.
+
+```bash
+(
+set -euC
+umask 077
+mkdir -p ~/.config/systemd/user ~/.config/agent-serve
+mkdir ~/.config/agent-serve/dashboard
+printf 'Ready\n' > ~/.config/agent-serve/dashboard/index.html
+read -rsp 'Dashboard password: ' pass
+[[ $pass =~ ^[A-Za-z0-9]+$ ]] || exit 1
+printf 'RCLONE_USER=reader\nRCLONE_PASS=%s\n' "$pass" > ~/.config/agent-serve/env
+)
+```
+
+Enregistrez cette unité sous `~/.config/systemd/user/local-ui.service`.
 
 ```ini
 [Unit]
@@ -130,8 +148,7 @@ After=network.target
 Type=simple
 UMask=0077
 EnvironmentFile=%h/.config/agent-serve/env
-ExecStartPre=/bin/sh -c 'mkdir -p "%h/.local/share/agent-ui" && chmod 700 "%h/.local/share/agent-ui"'
-ExecStart=/usr/bin/env <your-server-cmd> --hostname 127.0.0.1 --port 4096
+ExecStart=/usr/bin/rclone serve http %h/.config/agent-serve/dashboard --addr 127.0.0.1:4096
 Restart=on-failure
 RestartSec=5
 
@@ -139,37 +156,37 @@ RestartSec=5
 WantedBy=default.target
 ```
 
-Créez `~/.config/agent-serve/env` avec des entrées standard `KEY=VALUE` (ne le committez jamais) et restreignez les permissions à `chmod 600` :
-
-```bash
-mkdir -p ~/.config/agent-serve
-cat <<'EOF' > ~/.config/agent-serve/env
-SERVER_PASSWORD=replace-with-a-strong-password
-EOF
-chmod 600 ~/.config/agent-serve/env
-```
-
-Activez ensuite le service et vérifiez qu'il écoute uniquement sur loopback et rejette les requêtes non authentifiées :
+Vérifiez le chemin avec `command -v rclone` et adaptez-le au besoin. Attendez que le service écoute. Continuez uniquement si la seule adresse est `127.0.0.1:4096`, si la requête anonyme reçoit **401** et si le bon mot de passe donne **200**. Arrêtez-vous en cas d’accès libre, de redirection, de refus ou de délai dépassé.
 
 ```bash
 systemctl --user daemon-reload
 systemctl --user enable --now local-ui.service
-
-ss -ltn | grep 4096
-# Expected: LISTEN ... 127.0.0.1:4096
-
-curl -i http://127.0.0.1:4096/
-# Expected: HTTP/1.1 401 Unauthorized (for servers with HTTP Basic Auth enabled)
+systemctl --user restart local-ui.service
 ```
 
 ### 2. Relayer uniquement vers votre tailnet (jamais Funnel)
 
 ```bash
+(
+set -euo pipefail
+systemctl --user is-active --quiet local-ui.service
+listeners=$(ss -H -ltn 'sport = :4096' | awk '{print $4}')
+[[ $listeners == 127.0.0.1:4096 ]] || exit 1
+probe() {
+  curl -q --noproxy '*' -sS --max-time 5 -o /dev/null -w '%{http_code}' "$@" http://127.0.0.1:4096/
+}
+anon=$(probe)
+echo "Anonymous: $anon"
+[[ $anon == 401 ]] || exit 1
+auth=$(probe --user reader)
+echo "Authenticated: $auth"
+[[ $auth == 200 ]] || exit 1
 tailscale serve --bg 4096
 tailscale serve status
+)
 ```
 
-Si la génération du certificat HTTPS est encore en attente sur un nouveau nœud, vous pouvez relayer temporairement en HTTP à l'intérieur du tunnel WireGuard (`tailscale serve --bg --http=80 4096`). N'activez **pas** `tailscale funnel` (la fonctionnalité de Tailscale qui expose sur l'Internet public) à moins de vouloir délibérément rendre le service accessible hors de votre tailnet.
+Attendez HTTPS avant de vous connecter. Ouvrez l’adresse indiquée dans une fenêtre privée du téléphone. Vous devez voir une demande de mot de passe, puis `Ready`. Laissez Funnel désactivé. Vérifiez les droits d’accès et arrêtez ce partage dédié avec `tailscale serve --https=443 off`.
 
 ## Problèmes courants et solutions
 
@@ -177,8 +194,8 @@ Si la génération du certificat HTTPS est encore en attente sur un nouveau nœu
 |---|---|---|
 | `tailscale up` reste bloqué ou affiche `NeedsLogin` | Un portail captif, un VPN ou un pare-feu bloque les serveurs de connexion. | Terminez l'authentification dans un navigateur, ou lancez `sudo tailscale up --operator=$USER` et ouvrez le lien affiché sur un autre appareil. |
 | Les appareils n'apparaissent pas dans `tailscale status` de l'autre | Connectés avec des comptes Tailscale ou des tailnets différents. | Déconnectez-vous sur le téléphone et reconnectez-vous avec exactement le même compte. |
-| `ssh` échoue avec `Connection refused` ou `Connection timed out` | Le démon SSH est arrêté, le pare-feu local bloque le port 22 ou le mode verrouillage de Mullvad VPN rejette les réponses. | Exécutez `sudo systemctl status sshd` (`ssh` sous Debian/Ubuntu) et vérifiez les ACL. Si vous utilisez Mullvad VPN, appliquez la règle de la table 52 (la table de routage par politique Linux de Tailscale, numérotée 52) dans [Mullvad VPN et Tailscale](../linux/mullvad-and-tailscale.md). |
-| `tailscale status` indique connecté, mais `ping` échoue | Le pare-feu bloque la traversée UDP directe (`41641`). | Autorisez l'UDP sortant ; Tailscale bascule automatiquement sur un relais DERP (le serveur relais chiffré de secours de Tailscale) lorsque les chemins directs sont bloqués. |
+| `ssh` échoue avec `Connection refused` ou `Connection timed out` | Le démon SSH est arrêté, le pare-feu local bloque le port 22 ou le mode verrouillage de Mullvad VPN rejette les réponses. | Vérifiez le service SSH, les droits et [les routes](../linux/mullvad-and-tailscale.md#route-check). |
+| `ping` | Une réponse bloquée peut masquer une connexion fonctionnelle. | Testez SSH séparément et vérifiez les règles d’accès. |
 | Le nom MagicDNS ne se résout pas | MagicDNS est désactivé ou le cache DNS n'est pas encore rafraîchi. | Utilisez directement l'IP `100.x.y.z`, ou activez MagicDNS dans la console d'administration. |
 | Tailscale se déconnecte quand l'écran du téléphone se verrouille | L'optimisation de batterie d'Android met en pause les VPN en arrière-plan. | Désactivez l'optimisation de batterie pour Tailscale dans les paramètres d'application Android. |
 | Tailscale SSH bloque la connexion par clé SSH classique | Tailscale SSH prend la main sur l'authentification sur l'interface `tailscale0`. | Utilisez `tailscale ssh user@host`, ou désactivez Tailscale SSH si vous voulez l'authentification standard par clé `sshd`. |

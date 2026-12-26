@@ -25,11 +25,12 @@ flowchart TD
     hooks["Host-hooks<br/>(owner-log + 6k opstartsamenvatting)"] -. injecteert regels & openstaande opdrachten .-> agent["Codingagent"]
     slice --> agent
     agent --> impl["Implemented"]
-    impl --> verify["Onafhankelijke run<br/>(projectstate_verify.py --receipt --run)"]
+    impl --> verify["Resultaat vastleggen<br/>(projectstate_verify.py --run)"]
     verify -- "2 fouten op dezelfde grens" --> simplify["Two-strike vereenvoudiging:<br/>1 extra schakel weg & opnieuw draaien"]
     simplify --> impl
     verify -- "kernflow geslaagd" --> gate["projectstate_gate.py<br/>(exit 0)"]
-    gate --> decide["Menselijke beslissing<br/>(projectstate_decide.py accept/reject/waive)"]
+    gate --> receipt["Vastgelegde versie controleren<br/>(--receipt --run)"]
+    receipt --> decide["Menselijke beslissing<br/>(projectstate_decide.py accept/reject/waive)"]
 ```
 
 ### De kern van vier bestanden
@@ -45,22 +46,25 @@ Elk bestand heeft één duidelijke taak, en `README.md` blijft gewoon productdoc
 
 #### Voorbeeld van `STATE.yaml` (actieve slice)
 
+Fragment uit een aangemaakt bestand vóór de controle. Behoud de andere velden van het sjabloon.
+
 ```yaml
-schema_version: 6
-active_slice:
-  id: S04-utf8-parser
-  title: Handle malformed UTF-8 lines without aborting batch ingest
-  status: validated          # implemented | validated | accepted
+current_slice:
+  id: s04-utf8-parser
+  objective: "Keep valid UTF-8 lines even when a batch contains invalid bytes."
+  status: implemented
+  acceptance:
+    - "Save all 48 valid lines in order and isolate the two malformed lines."
   primary_journey:
-    command: "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary"
-    expected: "exit 0, 2 malformed lines quarantined, 48 valid records emitted"
-  acceptance_criteria:
-    - "Quarantines invalid UTF-8 bytes into warnings without crashing"
-    - "Emits exact valid/quarantined counts computed in Python"
-  blockers: []
-  next_action: "Await human review via projectstate_decide.py"
-owner_decision:
-  status: pending
+    description: "Compare both outputs with a known 50-line input."
+    command: "python3 check_counts.py"
+    environment: "Python 3.11 on Linux"
+    status: not_run
+    evidence: "evidence/s04-utf8-parser/summary.md"
+validation:
+  primary_journey: not_run
+  automated_tests: not_run
+  human_acceptance: pending
 ```
 
 ### Rangorde van waarheid
@@ -69,7 +73,7 @@ Status volgt drie vaste treden waarbij een lagere stap nooit een hogere overschr
 
 1. `implemented`: de code of configuratie bestaat.
 2. `validated`: de vastgelegde kernflow heeft echt gedraaid en is geslaagd in de doelomgeving.
-3. `accepted`: een expliciete menselijke beslissing (`accept`, `reject` of `waive`) staat vastgelegd in `evidence/<slice-id>/summary.md` en `STATE.yaml`.
+3. Alleen na uitdrukkelijke aanvaarding door de eigenaar wordt de status `accepted`. Afwijzen (`rejected`) en een uitzondering toestaan (`waived`) zijn afzonderlijke beslissingen.
 
 Unittests, linters of een propere Git-status kunnen wel blokkades melden als ze falen, maar ze kunnen een niet-uitgevoerde of gefaalde kernflow **nooit** op groen zetten.
 
@@ -77,26 +81,74 @@ Unittests, linters of een propere Git-status kunnen wel blokkades melden als ze 
 
 Een agent die `passed` in `STATE.yaml` zet, doet enkel een bewering. Met `projectstate_verify.py --receipt --run` draait het script het vastgelegde commando in een tijdelijke clone van `HEAD` (zonder je werkmap aan te raken) en schrijft het een JSON-bewijsbestand (`receipt`) gekoppeld aan de commit-SHA **buiten** de repository (standaard onder `~/.local/state/projectstate/journeys/<repo>/<slice>.json`).
 
+### Tel de opgeslagen regels { #count-check }
+
+Voer dit Bash-blok uit in een lege oefenmap. Het maakt een importprogramma en een controle voor de tekstcodering UTF-8. De controle vergelijkt beide opgeslagen bestanden byte voor byte met de verwachte regels. Het programma kan zonder foutmelding stoppen terwijl er een regel ontbreekt of dubbel staat.
+
+```bash
+cat > ingest.py <<'PY'
+from pathlib import Path
+import sys
+
+with open("valid.txt", "wb") as good, open("quarantine.bin", "wb") as bad:
+    for row in Path(sys.argv[1]).read_bytes().splitlines(keepends=True):
+        try:
+            row.decode("utf-8")
+        except UnicodeDecodeError:
+            bad.write(row)
+        else:
+            good.write(row)
+PY
+
+cat > check_counts.py <<'PY'
+from pathlib import Path
+import subprocess, sys, tempfile
+
+parser = Path(__file__).with_name("ingest.py").resolve()
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    rows = [f"row-{i}\n".encode() for i in range(48)]
+    broken = [b"\xff\n", b"\xfe\n"]
+    sample = root / "mixed_utf8.log"
+    sample.write_bytes(b"".join(rows[:24] + broken + rows[24:]))
+    subprocess.run([sys.executable, parser, sample], cwd=root, check=True)
+    good = (root / "valid.txt").read_bytes().splitlines(keepends=True)
+    bad = (root / "quarantine.bin").read_bytes().splitlines(keepends=True)
+    print(f"valid={len(good)} quarantined={len(bad)}")
+    if (len(good), len(bad)) != (48, 2) or good != rows or bad != broken:
+        raise SystemExit("Unexpected counts, contents or order")
+PY
+python3 check_counts.py
+```
+
 #### Voorbeeld van een extern JSON-bewijsbestand
+
+Voorbeeld uit `s04-utf8-parser.json` met de bijbehorende regel uit `s04-utf8-parser.log`. Het eerste bestand bevat de afsluitcode, het tweede de uitvoer.
 
 ```json
 {
-  "schema": "projectstate.journey_receipt.v1",
-  "repo_name": "log-ingest-demo",
-  "slice_id": "S04-utf8-parser",
-  "head_sha": "7c91e4a2b8f3019d55a0e2c44f8129ab0c7e13d2",
-  "command": "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary",
+  "format": "projectstate-journey-receipt/1",
+  "repository": "log-ingest-demo",
+  "slice": "s04-utf8-parser",
+  "head": "7c91e4a2b8f3019d55a0e2c44f8129ab0c7e13d2",
+  "ran_in": "clone-of-head",
+  "command": "python3 check_counts.py",
   "exit_code": 0,
-  "duration_sec": 0.42,
-  "status": "run passed",
-  "recorded_at_utc": "2026-12-08T14:22:09Z"
+  "result": "passed"
 }
 ```
 
-Rapporten vergelijken dat externe bestand met de repo en geven elke slice een eerlijk label:
+```text
+valid=48 quarantined=2
+```
+
+Zet in de oefenkopie `if row == b"row-0\n": continue` vlak voor `try:`, even ver ingesprongen. Voer `python3 check_counts.py` uit. De import geeft nog steeds code 0, maar de controle toont `valid=47 quarantined=2` en stopt met code 1. Laat de taak op `implemented` staan. Haal de fout weg, herhaal de test en controleer of repository, taak, commando en commit overeenkomen met het bewijs. Probeer [een tweede importfout](templates-and-checklists.md#first-repair).
+
+
+Vergelijk het bewijs met de huidige versie. Gebruik deze labels bij de overdracht.
 
 - `run passed` / `run FAILED`: door het script waargenomen run die overeenkomt met het vastgelegde commando en de commit.
-- `receipt stale`: het commando werd aangepast nadat het bewijsbestand werd geschreven.
+- `receipt stale` betekent dat het commando of de geteste versie niet meer overeenkomt.
 - `receipt invalid`: de metadata klopt niet met de repository of de slice.
 - `record only`: er is geen extern bewijsbestand; enkel de tekst in de repo dient als claim.
 
@@ -106,20 +158,7 @@ Door de host-hooks van ProjectState te installeren (Claude Code via `.claude/set
 
 1. **Woordelijk promptlog:** Elke opdracht van de eigenaar komt in een door Git genegeerd lokaal logboek (`.projectstate/owner-log.md`) met automatische filtering van geheimen.
 2. **Compacte samenvatting bij start en na contextcompressie (`<= 6.000` tekens):** Vers opgebouwd uit bestanden en Git, met vaste beperkingen, de actieve slice, de status van het externe bewijs, openstaande beslissingen en de laatste drie verzoeken.
-3. **Stop-hook-check:** Vraagt bij afsluiten om blijvende regels met datum onder `## Durable constraints` vast te leggen, en draait `projectstate_gate.py` zodat zelfverklaarde `validated`-claims meteen falen:
-
-```text
-# Voor externe verificatie (agent zette status=validated na enkel pytest):
-$ python3 scripts/projectstate_gate.py
-[FAIL] slice S04-utf8-parser claims status=validated, but evidence/S04-utf8-parser/summary.md
-       records unit tests only and external receipt status is `record only`.
-[EXIT 1]
-
-# Na `projectstate_verify.py --receipt --run` en het loggen van de echte uitvoer:
-$ python3 scripts/projectstate_gate.py
-[OK] core files valid | active slice S04-utf8-parser | receipt=run passed (HEAD 7c91e4a)
-[EXIT 0]
-```
+3. Bij het afsluiten krijg je een herinnering om blijvende afspraken te bewaren. De controle van de repository meldt `OUTCOME NOT VALIDATED` (code 1) bij onvolledig bewijs en `RECORDED OUTCOME VALIDATED` (code 0) bij een geldig geslaagd resultaat. Ongeldige gegevens geven code 2. Het externe bewijs controleer je apart.
 
 ### Two-strike vereenvoudiging en runtime-onafhankelijkheid
 
@@ -152,9 +191,15 @@ Vul de velden in `PROJECT.md` en `STATE.yaml` in, vermeld het commando dat een g
 python3 scripts/projectstate_hooks.py install --root "$project" --host all
 ```
 
+Leg de uitvoering eerst vast in het project. Controleer de bestanden en het bewijs en neem ze op in een commit. Voer daarna het tweede blok uit vanuit de sjabloonmap om die versie onafhankelijk te controleren. Met `--receipt` blijft `STATE.yaml` ongewijzigd.
+
+```bash
+(cd "$project" && python3 scripts/projectstate_verify.py --run &&
+  python3 scripts/projectstate_gate.py)
+```
+
 ```bash
 python3 scripts/projectstate_verify.py --root "$project" --receipt --run
-(cd "$project" && python3 scripts/projectstate_gate.py)
 ```
 
 Bevestig alleen als het resultaat overeenkomt met wat je verwachtte.

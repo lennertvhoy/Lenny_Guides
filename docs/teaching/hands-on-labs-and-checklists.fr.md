@@ -5,7 +5,9 @@ description: Concevoir des TP informatiques hors ligne d'abord, des filets de s�
 
 # Travaux pratiques et listes de vérification pédagogiques
 
-Concevez des travaux pratiques techniques fonctionnant d'abord hors ligne, des filets de sécurité par retour arrière sur VM, des boucles d'étude avec **FSRS-5** (Free Spaced Repetition Scheduler, un algorithme open source de répétition espacée) et des évaluations en classe qui vérifient de véritables modèles mentaux plutôt que des commandes copiées-collées ou des sorties d'IA.
+Vous préparez un cours pratique d’informatique ? Commencez par [une répétition hors ligne](#preflight). Utilisez une copie de l’environnement des élèves ou une machine virtuelle (VM) réinitialisable. Indiquez sur la fiche tous les logiciels et fichiers nécessaires.
+
+FSRS-5 (Free Spaced Repetition Scheduler) planifie les révisions ultérieures.
 
 ## Problème
 
@@ -32,20 +34,9 @@ Commencez par l'intuition avant d'introduire la notation ou les tables de raccou
 
 Conservez les objectifs du programme, les journaux de preuves et les files de révision dans de simples fichiers Markdown et YAML suivis par Git avec [StudyState](../workflows/studystate.md). StudyState associe la répétition espacée FSRS-5 à un filtre de préparation prudent afin qu'une seule bonne réponse ne promeuve un sujet qu'à `practiced`, jamais `confirmed`, et que les révisions échues passent toujours avant la nouvelle matière (explorez le duel de planification en direct dans le [Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)).
 
-### 4. Rendre les évaluations impossibles à simuler
+### 4. Modifier une contrainte { #4-rendre-les-evaluations-impossibles-a-simuler }
 
-Concevez des devoirs où l'IA peut aider pendant l'étude, tandis que la note finale dépend du jugement, de l'adaptation et d'une défense en direct qu'un modèle ne peut pas simuler. Pour l'ensemble complet et prêt à l'emploi de 7 exercices, 4 formats de contrôle oral, 1 grille à 6 critères et 3 modèles de politique d'usage de l'IA, consultez la **[Boîte à outils IA pour la classe](classroom-ai-toolkit.md)**.
-
-| Format | Durée | Comment il empêche le copier-coller aveugle | Règle IA |
-|---|---|---|---|
-| **Échange de variable** | 20–30 min | L'apprenant adapte une solution fonctionnelle lorsqu'une contrainte change (nombre d'hôtes, masque de sous-réseau, mode de panne) sans régénérer depuis zéro. | Autorisée pour la base ; **interdite** pendant l'échange |
-| **Critiquer et corriger** | 20–30 min | L'apprenant audite une configuration ou réponse générée par IA contenant des bogues factuels, logiques et structurels implantés et explique chaque cause racine. | Autorisée pour comparer après le premier passage |
-| **Expliquer de trois façons** | 15–25 min | L'apprenant explique un mécanisme à un jeune de 12 ans (sans jargon), à un pair expert (cas limites) et à un sceptique (objections). | Tuteur pour la recherche ; **interdite** pour rédiger |
-| **Enseigner au dernier rang** | 25–35 min | Des binômes inversent les rôles ; celui qui joue l'incompréhension sonde les cas limites pendant que l'autre explique sans notes. | Préparation uniquement ; **interdite** pendant l'explication |
-| **Exercice des Trois Pourquoi** | 3–5 min | L'enseignant demande *« Pourquoi ? »* jusqu'à trois fois sur un choix remis jusqu'à toucher les premiers principes. | Oral ; **interdite** |
-| **Protocole feuille blanche** | 45–75 min | Exécution périodique à livre fermé sur les mécanismes clés pour détecter tôt la **dette cognitive** (l'écart entre ce que l'IA vous aide à rendre et ce que vous savez réellement expliquer ou déboguer vous-même). | **Interdite** |
-
-Pour treize **exercices de 5 minutes en classe sur le pilotage d'IA** prêts à lancer, voir [Techniques de prompting sur le terrain](../prompts/field-prompting-techniques.md).
+Utilisez le [sélecteur d’exercices](classroom-ai-toolkit.md#selecteur-rapide) selon le temps et les aides autorisées. En cours de réseaux, modifiez le nombre de postes et faites justifier quel sous-réseau convient encore. En cinq minutes sur papier, essayez de [repérer les erreurs similaires](../prompts/field-prompting-techniques.md#4-error-class-escalation).
 
 ## Listes de vérification et modèles
 
@@ -57,6 +48,8 @@ Exécutez cette vérification avant de donner une séance pratique et rejouez la
 - **Vérification:** Démarrez l'instantané propre de la VM étudiante (ou un dossier temporaire vide) avec le Wi-Fi coupé et exécutez exactement les commandes de la fiche de TP de l'étape 1 jusqu'à la fin.
 - **Attendu:** Chaque commande, convertisseur local, jeu de test et restauration d'instantané se termine dans le créneau prévu du cours sans télécharger de paquets non mis en cache ni lire de fichiers de configuration personnels.
 - **Si différent:** Intégrez le binaire ou le jeu de test manquant dans l'instantané de base ou le paquet local du TP, reprenez l'instantané et relancez la répétition à blanc avant le début du cours.
+
+**Testez la reprise.** Dans une copie jetable, retirez un paquet requis du lot hors ligne. Désactivez toutes les interfaces réseau. Notez la première commande en échec et le nom du paquet manquant. Rétablissez la même version, réinitialisez la VM et reprenez depuis la première étape jusqu’à la restauration finale. Relancer la seule commande en échec laisse la suite sans vérification.
 
 ```text
 [ ] Base VM snapshot created and rollback tested (< 30 s restore)
@@ -99,7 +92,7 @@ Avant de marquer un module de TP comme terminé dans un dépôt `StudyState` :
 ## Pour aller plus loin
 
 - [Boîte à outils IA pour la classe](classroom-ai-toolkit.md) : bibliothèque complète d'exercices, contrôles oraux, grille à 6 critères et 3 modèles de politique.
-- [Techniques de prompting sur le terrain](../prompts/field-prompting-techniques.md) : treize exercices de 5 minutes en classe et gestes de pilotage d'agent en direct.
+- [Transmettre un échec sans suggérer de cause](../prompts/field-prompting-techniques.md#15-unbiased-raw-observations-dump)
 - [StudyState](../workflows/studystate.md) et [Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)
 - [Configuration étudiant](../getting-started/student-setup.md) : mise en place des outils hôtes, Tailscale (VPN maillé WireGuard privé), `tmux` et Termux.
 - [Délégation consciente](../essays/conscious-delegation.md) : le test de la carte, l'exemple de vérification Cisco VLAN 50 et les contrôles de dette cognitive.

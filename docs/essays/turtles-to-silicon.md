@@ -15,39 +15,31 @@ You type **“Make it shorter.”** The reply might be **“Library closed Monda
 
 Follow that example from the chat window to a chip and back. No coding or maths background needed.
 
-**A note on the recording.** It describes one way to send a conversation to a model. Some services keep earlier messages or reuse previous calculations. A token, one piece of the model’s input, can be a single character.
+**A note on the recording.** Listen for two ways to supply the earlier sentence. Some services keep earlier messages or reuse previous calculations. A token, one piece of the model’s input, can be a single character.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"
   data-key="lg-turtles-to-silicon"
-  data-title="From Stateless Chat Loop Down to GPU Memory Bandwidth"
-  data-duration="358.7"
-  data-chapters='[{"title":"Stateless APIs and Goldfish With PhDs","start":0.0,"end":72.93},{"title":"Tokens, Embeddings, and Attention Without Magic","start":72.93,"end":196.59},{"title":"Why GPU Inference Hits Memory Bandwidth First","start":196.59,"end":277.1},{"title":"Down to Silicon and Back Up to Human Judgment","start":277.1,"end":358.7}]'>
-  <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
+  data-title="From a chat message to a chip and back"
+  data-duration="135.994"
+  data-chapters='[{"title":"What the model sees","start":0.0,"end":40.576},{"title":"Pieces of a sentence","start":40.576,"end":72.822},{"title":"Waiting for data","start":72.822,"end":106.796},{"title":"Back to Monday","start":106.796,"end":135.994}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3">Download MP3</a>. Enable JavaScript for chapter controls.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Read full audio transcript</summary>
-  <h4>Stateless APIs and Goldfish With PhDs</h4>
-  <p>When a chat assistant remembers what you typed ten minutes ago, where is that memory stored? Not inside the neural network.</p>
-  <p>An LLM API endpoint is stateless. Between your second and third message, the model weights forget you existed. All apparent continuity comes from the scaffolding around it: your browser tab or terminal CLI bundles the system prompt, tool definitions, retrieved files, and the conversation transcript so far, then sends all of it in one fresh HTTP request. Because context windows are finite, older turns eventually get dropped or summarized by another prompt.</p>
-  <p>On their own, model weights behave like goldfish with PhDs: vast static knowledge frozen at training time, zero live memory unless plain files, databases, or harnesses inject state back into the next request.</p>
-  <p>Takeaway: chats do not give models lasting memory. Continuity lives in files and harnesses outside the weights, which is why plain-file state beats relying on chat history.</p>
-  <h4>Tokens, Embeddings, and Attention Without Magic</h4>
-  <p>What happens to your prompt the moment it reaches the server? It turns from text into integer IDs, coordinates, and weighted context routing.</p>
-  <p>First, a tokenizer slices text into subword chunks from a fixed vocabulary of roughly thirty-two thousand to one hundred twenty-eight thousand entries and swaps each chunk for an integer ID. Common English words get one ID; rare words, indentation, and non-English words split into fragments. Because the model never sees individual characters, counting letters inside a word fails easily, and stripping noisy HTML saves tokens immediately.</p>
-  <p>Next, an embedding lookup table maps each ID to a dense vector of floating-point numbers, placing related tokens near each other so geometric directions encode patterns like singular versus plural or code versus prose. Then dozens of stacked transformer layers run self-attention so words like bank or run resolve in context. Each token projects into a Query asking what it needs, a Key announcing what it offers, and a Value passing signal forward. Matching queries against earlier keys weights how strongly a pronoun at position forty pulls meaning from a noun at position four. A feed-forward layer transforms each position and adds it onto a running residual stream.</p>
-  <p>After thirty-two, sixty-four, or eighty-plus layers, the final vector scores every token in the vocabulary, a sampler picks one next token, appends it, and runs the entire forward pass again. Notice what is absent: there is no internal fact-checker, no simulator, and no alarm when the model guesses.</p>
-  <p>Takeaway: hallucinations are not lying personalities; they are plausible next-token continuations made without ground truth in context.</p>
-  <h4>Why GPU Inference Hits Memory Bandwidth First</h4>
-  <p>When you run a model locally on your own GPU, what sets your tokens per second? Most developers guess raw floating-point compute. In reality, single-stream generation is usually memory-bandwidth bound.</p>
-  <p>Prompt ingestion processes all input tokens together using matrix-by-matrix math that keeps compute cores busy. One-token-at-a-time generation is different: for every single token emitted, the GPU must stream tens of gigabytes of weights out of VRAM through its compute units, perform relatively little math per weight, and append one new slice to the KV cache holding earlier keys and values so they do not have to be recomputed.</p>
-  <p>That is why quantizing a model from sixteen-bit floats down to four-bit weights speeds up local generation sharply. It is not exotic four-bit math; it is cutting VRAM traffic by half to three-quarters. And it is why inference runtimes fuse operations into tight GPU kernels so threads stay fed instead of stalling on memory reads.</p>
-  <p>Takeaway: for local generation speed, VRAM bandwidth and weight size matter far more than peak theoretical compute.</p>
-  <h4>Down to Silicon and Back Up to Human Judgment</h4>
-  <p>Strip away the GPU kernel and you hit instruction scheduling, multiply-accumulate units, static RAM caches, and millions of NAND, NOR, and flip-flop gates etched onto silicon.</p>
-  <p>Every floating-point addition inside an attention head flips physical CMOS transistors at gigahertz speeds, moving electric charge, meeting resistance, and turning power into heat. That shows up directly in diagnostics: when dried thermal paste makes a GPU throttle, or system RAM runs at a slow fallback clock, local inference drops for purely physical reasons.</p>
-  <p>Follow the round trip back up: flipped transistors execute matrix kernels, kernels update residual vectors, vectors sample one subword token, a stateless API streams chunks, a harness edits files or runs tests, and a human inspects the diff. Knowing the layers below stops you from expecting magic from prompts and turns VRAM, thermals, and quotas into concrete engineering variables.</p>
-  <p>Takeaway: abstractions let you move fast, and knowing what lies underneath lets you spot the moment an abstraction starts leaking.</p>
+  <summary>Read the full transcript</summary>
+  <h4>What the model sees</h4>
+  <p>“The library will be closed for the entire day on Monday.” Now you type, “Make it shorter.” How does the model know what to shorten?</p>
+  <p>The app might send the earlier sentence with your request. Or it might send your new words and a conversation identifier. The service can use that identifier to find the stored message and supply it as context. It may even reuse earlier calculations.</p>
+  <p>The weights are numbers the model learned during training. They can stay exactly the same throughout this exchange. Try “Make it shorter” in an empty chat with no saved context. The sentence is missing.</p>
+  <h4>Pieces of a sentence</h4>
+  <p>A tokenizer divides text into pieces called tokens. A token can be a whole word, part of a word or a single character. The exact split depends on the tokenizer.</p>
+  <p>Each token gets a number. The model looks up a list of values for that number. Layer by layer, a calculation called attention lets information from earlier pieces influence how the model interprets “it.” The model scores possible next tokens, chooses one and continues.</p>
+  <h4>Waiting for data</h4>
+  <p>Why might the first few words appear quickly and the rest trickle out? A graphics processor can work on many input tokens together. Generating one reply usually means choosing one new token at a time.</p>
+  <p>Even when the processor reuses calculations for earlier tokens, it may need to read a large set of weights for each step. The speed at which memory can supply those numbers can limit how fast you see new words. Storing weights in fewer bits can help if the hardware and software handle that format efficiently.</p>
+  <h4>Back to Monday</h4>
+  <p>Inside the chip, transistors switch to form the logic gates that perform the arithmetic. The chosen tokens turn back into text. “Library closed Monday.”</p>
+  <p>Did the shorter version keep the meaning? It kept the day. If readers need to know the closure lasts all day, put that detail back. You can check the wording against the original. To check whether the library really closes, consult its opening hours.</p>
 </details>
 
 ## The Complete Stack (Round-Trip)
@@ -94,15 +86,15 @@ Once text becomes a stack of vectors, everything underneath is arithmetic.
 
 ## Layer 4: Transformer Attention: Routing Context
 
-A word like `"bank"` or `"run"` changes meaning depending on surrounding tokens. **Self-attention** resolves that across dozens of stacked layers:
+In “Make it shorter”, the model can use **self-attention** to combine information from “it” and the library notice. Here is a simplified example. We have not measured which words a particular model used.
 
-1. Each token vector projects into three roles: a **Query** (*what am I looking for?*), a **Key** (*what do I offer?*), and a **Value** (*what signal do I pass forward if matched?*).
-2. Comparing every Query against prior Keys produces attention weights, deciding how strongly `"it"` at position 40 should pull context from `"server"` at position 4.
-3. After attention mixes context across positions, a feed-forward network (a multi-layer perceptron, or **MLP**) transforms each position independently and adds the result back onto a running **residual stream**.
+1. For each token, the model computes a **query**, a **key** and a **value** from its list of numbers.
+2. At “it”, the query is compared with keys at that position and earlier positions, including “library”, “closed” and “Monday”. The scores determine how much of each value to mix in.
+3. A small network transforms the result at each position. The model adds the updates to the information carried forward between layers, called the **residual stream**.
 
-Repeat that block 32, 64, or 80+ times. At the final layer, the last token's vector is multiplied against the vocabulary matrix to score every possible next token. A sampler picks one token (greedily or with temperature/top-p randomness), appends it to the sequence, **and runs the entire forward pass again** for the next token.
+After many layers, the model scores possible next tokens and picks one. It repeats this process, reusing cached keys and values when available. “Library open Monday” would also sound natural. Check the meaning against the notice.
 
-Notice what is *not* in that loop: there is no separate truth-checker, no live simulator, and no internal alarm when the model guesses. It emits the statistically plausible next token whether it is right or fabricating a citation, API flag, or log timestamp.
+**You can stop here.** A new chat asks you to translate the notice and “keep the earlier tone”. Supply the notice, the target language and a sample of that tone. A conversation identifier helps only if the service can retrieve the earlier text. That changes the context without retraining the model.
 
 ## Layer 5: Matrix Multiplication and GPU Kernels
 

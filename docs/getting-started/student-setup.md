@@ -76,6 +76,8 @@ Run `xcode-select --install` and finish the installer. Install [Homebrew](https:
 
 On Windows, run these commands **inside Ubuntu**. Leave the Windows Tailscale client disconnected. Running both clients can break connections. See [Tailscale’s WSL 2 guide](https://tailscale.com/docs/install/windows/wsl2).
 
+The phone connects to Ubuntu’s SSH server. The Windows address reaches Windows and does not automatically forward the login to Ubuntu. Follow the [course network setup](../guides/tailscale.md#course-wsl) and keep this Ubuntu session running.
+
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo systemctl enable --now tailscaled
@@ -136,10 +138,10 @@ pkg update && pkg upgrade -y
 pkg install -y openssh git nano
 ```
 
-Replace `alex` and `100.x.y.z` below with the username and address from step 2. If the host requires a key, [set up your SSH key](../guides/termux.md) first.
+Use the [phone key instructions](../guides/termux.md) through the public key check. Replace `alex` and `100.x.y.z` with the results from step 2. Compare the host fingerprint before accepting it.
 
 ```bash
-ssh alex@100.x.y.z
+ssh -i ~/.ssh/study_phone -o IdentitiesOnly=yes alex@100.x.y.z
 ```
 
 After login, run `whoami` to confirm the user. **Type `exit` to return to Termux** before editing the phone’s settings.
@@ -157,6 +159,8 @@ nano ~/.ssh/config
 Host studybox
   HostName 100.x.y.z
   User alex
+  IdentityFile ~/.ssh/study_phone
+  IdentitiesOnly yes
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -174,6 +178,8 @@ ssh studybox
 ```
 
 After login, run this on the host.
+
+Check `whoami`, `hostname` and `tmux ls`. Expect your account, the host from step 2 and a session named `work`. If it is missing, verify the host and account before starting a new session.
 
 ```bash
 tmux attach -t work
@@ -213,6 +219,8 @@ my-course/
 Rule of thumb: every new agent session reads `PROJECT.md`, `STATE.yaml` (or `state/SKILL_MAP.yaml` and `reviews/REVIEW_STATE.yaml` in `StudyState`), and `AGENTS.md` first, and updates state plus `evidence/` before claiming work is done.
 
 ## 9. First complete lab assignment (for coursework or solo self-check)
+
+Need a practice task? Try the [30-minute importer repair](../workflows/templates-and-checklists.md#30-minute-first-ai-assisted-project-5-step-exercise) in an empty folder with Bash and Python 3.11 or later. Run `python3 check.py` before and after the fix. Bring back the bug to see the test fail, then fix it again. Keep the output and leave a note explaining how to rerun the test. Return here for the checklist.
 
 Whether you are submitting this for a course or checking your own setup solo, prove you can start, verify, and close an agent-assisted task cleanly:
 

@@ -1,70 +1,83 @@
 ---
-title: Simulateur de consommation de contexte et de pièges de quota
-description: Simulateur interactif comparant la consommation de tokens d'un chat de codage sans limite aux points de reprise sur fichiers simples tous les 120 tours, aux coûts API en dollars et aux quotas de sous-agents en parallèle.
+title: Combien coûte une longue conversation ?
+description: Comparez le coût d’un historique complet avec celui d’un résumé et voyez quand plusieurs tâches épuisent le même quota.
 ---
 
-# Laboratoire interactif : Simulateur de consommation de contexte et de pièges de quota
+# Combien coûte une longue conversation ?
 
 Combien coûte une question de plus dans un long échange ? Un jeton est un fragment de texte traité par le modèle. Si chaque tour ajoute le même nombre de jetons et renvoie tout l’historique, le volume total de texte envoyé croît approximativement comme le carré du nombre de tours.
 
-Choisissez un scénario, modifiez le nombre de tours et comparez le coût estimé avec celui d’une nouvelle conversation qui commence par un bref résumé. Le calcul du quota repose sur un seul abonnement. La mise en cache, la réduction de l’historique et les tarifs du fournisseur peuvent modifier le résultat.
+Gardez le même modèle et les mêmes consignes de départ. Sur 623 tours, comparez deux options. Recommencez tous les **120 tours** ou plus tôt si vous atteignez **6 millions de jetons d’entrée**. Seul le texte que le modèle ne peut pas réutiliser depuis le cache compte ici. Quelles décisions le résumé doit-il conserver ?
 
 Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
-
-Pour les autopsies d'incidents et les règles de routage derrière ces chiffres, consultez [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) et [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md).
 
 
 <div class="cb-wrap" id="cb-app" role="region" aria-label="Simulateur de consommation de contexte et de pièges de quota">
 
   <div class="cb-presets-head">
-    <span class="cb-section-eyebrow">Scénarios préréglés (incidents mesurés et contrefactuels)</span>
+    <span class="cb-section-eyebrow">Choisissez un scénario</span>
     <span class="cb-preset-status" id="cb-preset-status" aria-live="polite">Préréglage : Long chat sans limite (623 tours)</span>
   </div>
   <p class="cb-ctrl-hint" style="margin: 0 0 0.65rem 0;">
-    <strong>Essayez d'abord :</strong> Cliquez sur <strong>Redémarrage et modèle moins cher</strong> ou passez la cadence de point de reprise à <strong>120 tours / garde 6M</strong> pour voir s'effondrer la consommation quadratique de tokens.
+    Testez le résumé. « Garder le numéro du client » oublie les zéros en tête. La nouvelle conversation saura-t-elle que 007 doit rester 007 ?
   </p>
+
+    <div class="cb-ctrl cb-ctrl--wide">
+      <div class="cb-ctrl-top">
+        <span class="cb-ctrl-label">Quand recommencer la conversation ?</span>
+        <span class="cb-ctrl-hint">Chaque reprise conserve un résumé de 1 500 jetons. La dernière option applique la première limite atteinte.</span>
+      </div>
+      <div class="cb-seg-group" role="group" aria-label="Cadence des points de reprise">
+        <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Désactivé (sans limite)</button>
+        <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 tours</button>
+        <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6M tokens en entrée</button>
+        <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">120 tours ou 6 millions de jetons</button>
+      </div>
+    </div>
 
   <div class="cb-presets" role="group" aria-label="Scénarios préréglés">
     <button type="button" class="cb-preset-btn" data-preset="monolith" aria-pressed="true">
-      <span class="cb-preset-title">Long chat sans limite (623 tours)</span>
-      <span class="cb-preset-sub">153,1 millions de jetons en entrée · 408 par jeton en sortie</span>
+      <span class="cb-preset-title">Conversation de 623 tours</span>
+      <span class="cb-preset-sub">153,1 millions de jetons sans reprise</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11 agents en parallèle</span>
-      <span class="cb-preset-sub">11 agents sur le même modèle · de 11 % à 89 % du quota de 5 h en 70 min</span>
+      <span class="cb-preset-title">11 agents sur le même modèle</span>
+      <span class="cb-preset-sub">11 % → 89 % en 70 minutes</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
-      <span class="cb-preset-title">Jauge de quota en retard (15 min)</span>
-      <span class="cb-preset-sub">9 agents en parallèle · dépassement aveugle du seuil d'arrêt à 90%</span>
+      <span class="cb-preset-title">Compteur avec 15 minutes de retard</span>
+      <span class="cb-preset-sub">9 agents · encore une tâche ?</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
-      <span class="cb-preset-title">Brief synthétisé vs boucle d'outils en direct</span>
-      <span class="cb-preset-sub">Appels consultant sans outil vs relecture de boucle sur dépôt</span>
+      <span class="cb-preset-title">Résumé ou accès aux fichiers ?</span>
+      <span class="cb-preset-sub">Le conseiller verra-t-il ce qui manque ?</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="split" aria-pressed="false">
-      <span class="cb-preset-title">Redémarrage et modèle moins cher</span>
-      <span class="cb-preset-sub">Point de reprise 120t / 6M · 75% délesté en masse</span>
+      <span class="cb-preset-title">Reprise avec un modèle moins cher</span>
+      <span class="cb-preset-sub">Consigne courte · aucun outil · 75 % à tarif réduit</span>
     </button>
   </div>
 
+  <p class="cb-ctrl-hint">Le volume se mesure en jetons et le coût en unités pondérées. Un jeton hors cache vaut 1 unité sur le modèle principal ou 0,12 sur le modèle économique. Le prix indicatif est de 3 dollars par million d’unités. Chaque scénario charge ses propres réglages.</p>
+
   <div class="cb-kpis" aria-live="polite">
     <div class="cb-kpi" id="cb-kpi-tokens" data-tone="danger">
-      <span class="cb-kpi-label">Total des tokens en entrée</span>
+      <span class="cb-kpi-label">Jetons d’entrée hors cache</span>
       <span class="cb-kpi-val" id="cb-kpi-tokens-val">153.1M</span>
-      <span class="cb-kpi-sub" id="cb-kpi-tokens-sub">Comparaison avec le scénario de redémarrage</span>
+      <span class="cb-kpi-sub" id="cb-kpi-tokens-sub">153 071 100 unités pondérées</span>
     </div>
     <div class="cb-kpi" id="cb-kpi-io" data-tone="danger">
-      <span class="cb-kpi-label">Ratio Entrée : Sortie</span>
+      <span class="cb-kpi-label">Entrée par jeton de sortie</span>
       <span class="cb-kpi-val" id="cb-kpi-io-val">408 : 1</span>
       <span class="cb-kpi-sub" id="cb-kpi-io-sub">moy. par tour · contexte pic</span>
     </div>
     <div class="cb-kpi" id="cb-kpi-quota" data-tone="danger">
-      <span class="cb-kpi-label">Conso quota &amp; est. API</span>
+      <span class="cb-kpi-label">Quota et coût estimés</span>
       <span class="cb-kpi-val" id="cb-kpi-quota-val">2.55&times; plafond hebdo</span>
-      <span class="cb-kpi-sub" id="cb-kpi-quota-sub">255,1% hebdo · ~$3/1M API</span>
+      <span class="cb-kpi-sub" id="cb-kpi-quota-sub">255,1 % par semaine · 3 $ par million d’unités</span>
     </div>
     <div class="cb-kpi" id="cb-kpi-mult" data-tone="danger">
-      <span class="cb-kpi-label">Économie vs référence</span>
+      <span class="cb-kpi-label">Économie pondérée</span>
       <span class="cb-kpi-val" id="cb-kpi-mult-val">—</span>
       <span class="cb-kpi-sub" id="cb-kpi-mult-sub">référence monolithe sans limite</span>
     </div>
@@ -79,8 +92,8 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
     <div class="cb-chart-bar">
       <div class="cb-tabs" role="tablist" aria-label="Mode du graphique de simulation">
         <button type="button" class="cb-tab-btn" role="tab" data-view="cumulative" aria-selected="true">Cumul et % hebdomadaire</button>
-        <button type="button" class="cb-tab-btn" role="tab" data-view="fiveh" aria-selected="false">Fenêtre 5h et retard de télémétrie</button>
-        <button type="button" class="cb-tab-btn" role="tab" data-view="head2head" aria-selected="false">Face-à-face : Consultant sans outil</button>
+        <button type="button" class="cb-tab-btn" role="tab" data-view="fiveh" aria-selected="false">Quota sur 5 h et retard du compteur</button>
+        <button type="button" class="cb-tab-btn" role="tab" data-view="head2head" aria-selected="false">Résumé ou accès direct</button>
       </div>
       <div class="cb-legend" id="cb-legend"></div>
     </div>
@@ -91,51 +104,54 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
     </div>
 
     <div class="cb-h2h-bar" id="cb-fiveh-bar" hidden>
+      <p class="cb-ctrl-hint">Vérifiez l’heure de la mesure simulée. Lanceriez-vous une autre tâche ? Réglez le retard sur zéro. La demande change-t-elle ?</p>
       <div class="cb-h2h-ctrls">
         <label class="cb-h2h-ctrl">
-          <span class="cb-h2h-ctrl-top"><span>Retard du compteur de télémétrie (synchronisé avec Avancé)</span><span id="cb-val-lag-inline">0 min</span></span>
+          <span class="cb-h2h-ctrl-top"><span>Retard du compteur</span><span id="cb-val-lag-inline">0 min</span></span>
           <input class="cb-range" id="cb-in-lag-inline" type="range" min="0" max="20" step="1" value="0">
         </label>
       </div>
+      <div id="cb-comparison" aria-live="polite"></div>
     </div>
 
     <div class="cb-h2h-bar" id="cb-h2h-bar" hidden>
+      <p class="cb-ctrl-hint">Demandez si on peut importer les numéros de client comme des nombres. Donnez à A un fichier contenant 007 et 7. Dites seulement à B que les numéros sont composés de chiffres. Notez si B demande des exemples. Si vous les envoyez, ajoutez un appel ci-dessous. Chronométrez la préparation et vérifiez que les numéros restent distincts.</p>
       <div class="cb-h2h-top">
-        <span class="cb-h2h-title">Face-à-face : Courbe A (boucle d'outils en direct sur dépôt) vs Courbe B (brief synthétisé + consultant sans outil + vérification locale)</span>
+        <span class="cb-h2h-title">Comparez les coûts pondérés</span>
         <button type="button" class="cb-pin-btn" id="cb-pin-a" aria-pressed="false" title="Figer la courbe A actuelle pour ajuster les paramètres et comparer">Épingler la courbe A</button>
       </div>
       <div class="cb-h2h-metrics" aria-live="polite">
         <div class="cb-h2h-stat">
-          <span class="cb-h2h-k">Courbe A · Boucle live</span>
+          <span class="cb-h2h-k">A · Accès direct</span>
           <span class="cb-h2h-v" id="cb-h2h-a">—</span>
         </div>
         <div class="cb-h2h-stat">
-          <span class="cb-h2h-k">Courbe B · Sans outil</span>
+          <span class="cb-h2h-k">B · Résumé</span>
           <span class="cb-h2h-v" id="cb-h2h-b">—</span>
         </div>
         <div class="cb-h2h-stat">
-          <span class="cb-h2h-k">Gain tokens / Facteur</span>
+          <span class="cb-h2h-k">Économie pondérée</span>
           <span class="cb-h2h-v" id="cb-h2h-save">—</span>
         </div>
         <div class="cb-h2h-stat" title="Premier tour où le cumul en boucle live dépasse le brief initial + les appels consultant">
-          <span class="cb-h2h-k">Tour de croisement (seuil)</span>
+          <span class="cb-h2h-k">Premier tour où A coûte plus cher</span>
           <span class="cb-h2h-v" id="cb-h2h-cross">—</span>
         </div>
       </div>
       <div class="cb-h2h-ctrls">
         <label class="cb-h2h-ctrl">
-          <span class="cb-h2h-ctrl-top"><span>Appels consultant sans outil</span><span id="cb-val-consult-calls">2 calls</span></span>
+          <span class="cb-h2h-ctrl-top"><span>Appels au conseiller</span><span id="cb-val-consult-calls">2 calls</span></span>
           <input class="cb-range" id="cb-in-consult-calls" type="range" min="1" max="6" step="1" value="2">
         </label>
         <label class="cb-h2h-ctrl">
-          <span class="cb-h2h-ctrl-top"><span>Brief assaini + réponse / appel</span><span id="cb-val-consult-brief">10.0k tok</span></span>
+          <span class="cb-h2h-ctrl-top"><span>Jetons du résumé par appel</span><span id="cb-val-consult-brief">10.0k tok</span></span>
           <input class="cb-range" id="cb-in-consult-brief" type="range" min="4000" max="20000" step="1000" value="10000">
         </label>
       </div>
     </div>
 
     <div class="cb-chart-foot" id="cb-chart-foot">
-      Calibré à ~600k tokens d'entrée non mis en cache = 1% de la fenêtre hebdomadaire.
+      Utilisez les flèches du clavier pour explorer le graphique.
     </div>
   </div>
 
@@ -150,7 +166,7 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
         <span class="cb-ctrl-val" id="cb-val-turns">623 turns</span>
       </div>
       <input class="cb-range" id="cb-in-turns" type="range" min="10" max="650" step="1" value="623">
-      <span class="cb-ctrl-hint">Nombre total de tours par session ou fork actif. La consommation quadratique évolue en N&sup2;.</span>
+      <span class="cb-ctrl-hint">Tours par conversation. Chaque question renvoie l’historique depuis la dernière reprise.</span>
     </div>
 
     <div class="cb-ctrl">
@@ -159,7 +175,7 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
         <span class="cb-ctrl-val" id="cb-val-mcp">3 (+13.5k)</span>
       </div>
       <input class="cb-range" id="cb-in-mcp" type="range" min="0" max="8" step="1" value="3">
-      <span class="cb-ctrl-hint">Modélise ~4,5k tokens de schémas par serveur actif (~20%+ de surcharge sur des prompts sobres).</span>
+      <span class="cb-ctrl-hint">Chaque connexion ajoute 4 500 jetons par tour pour décrire les outils.</span>
     </div>
 
     <div class="cb-ctrl">
@@ -173,25 +189,14 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
 
     <div class="cb-ctrl">
       <div class="cb-ctrl-top">
-        <label class="cb-ctrl-label" for="cb-in-offload">Part confiée au modèle moins cher</label>
+        <label class="cb-ctrl-label" for="cb-in-offload">Part confiée au modèle économique</label>
         <span class="cb-ctrl-val" id="cb-val-offload">0% bulk</span>
       </div>
       <input class="cb-range" id="cb-in-offload" type="range" min="0" max="85" step="5" value="0">
-      <span class="cb-ctrl-hint">Part des tours mécaniques ou en masse routés vers une voie économique (~0,12&times; le poids du quota phare).</span>
+      <span class="cb-ctrl-hint">Modifiez uniquement la part et observez le nombre de jetons hors cache.</span>
     </div>
 
-    <div class="cb-ctrl cb-ctrl--wide">
-      <div class="cb-ctrl-top">
-        <span class="cb-ctrl-label">Cadence des points de reprise (réinitialisation mécanique vers <code>STATE.yaml</code> + <code>HANDOFF.md</code>)</span>
-        <span class="cb-ctrl-hint">Transfère une note de relais d'environ 1,5k tokens (~6 000 caractères)</span>
-      </div>
-      <div class="cb-seg-group" role="group" aria-label="Cadence des points de reprise">
-        <button type="button" class="cb-seg-btn" data-cp="off" aria-pressed="true">Désactivé (sans limite)</button>
-        <button type="button" class="cb-seg-btn" data-cp="turns120" aria-pressed="false">120 tours</button>
-        <button type="button" class="cb-seg-btn" data-cp="tokens6m" aria-pressed="false">6M tokens en entrée</button>
-        <button type="button" class="cb-seg-btn" data-cp="both" aria-pressed="false">Garde 120 tours / 6M</button>
-      </div>
-    </div>
+
   </div>
 
   <details style="margin: 0.85rem 0 1rem 0;">
@@ -218,10 +223,10 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
       <div class="cb-ctrl">
         <div class="cb-ctrl-top">
           <label class="cb-ctrl-label" for="cb-in-thinking">Surcoût de raisonnement / réflexion</label>
-          <span class="cb-ctrl-val" id="cb-val-thinking">20% (max)</span>
+          <span class="cb-ctrl-val" id="cb-val-thinking">20%</span>
         </div>
         <input class="cb-range" id="cb-in-thinking" type="range" min="6" max="25" step="1" value="20">
-        <span class="cb-ctrl-hint">6% bas · 12% élevé · 20% max. Observez combien ce levier pèse peu face à la relecture du contexte.</span>
+        <span class="cb-ctrl-hint">Comparez 12 % à la valeur de référence de 20 %. Seul le quota estimé change.</span>
       </div>
 
       <div class="cb-ctrl">
@@ -230,7 +235,7 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
           <span class="cb-ctrl-val" id="cb-val-lag">0 min</span>
         </div>
         <input class="cb-range" id="cb-in-lag" type="range" min="0" max="20" step="1" value="0">
-        <span class="cb-ctrl-hint">Délai avant que la jauge 5h du fournisseur ne reflète la charge parallèle active (15 min = aveugle).</span>
+        <span class="cb-ctrl-hint">Seul l’affichage est retardé.</span>
       </div>
 
       <div class="cb-ctrl">
@@ -239,17 +244,17 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
           <span class="cb-ctrl-val" id="cb-val-cache">0% cached</span>
         </div>
         <input class="cb-range" id="cb-in-cache" type="range" min="0" max="90" step="5" value="0">
-        <span class="cb-ctrl-hint">0% reproduit la référence mesurée sans cache ; montez le curseur pour tester l'effet du cache.</span>
+        <span class="cb-ctrl-hint">La réutilisation est gratuite dans cet exemple. Votre fournisseur peut la facturer.</span>
       </div>
     </div>
   </details>
 
   <div class="cb-config-box">
     <div class="cb-config-head">
-      <span class="cb-config-title">Politique de garde mécanique prête à copier</span>
+      <span class="cb-config-title">Vos réglages</span>
       <button type="button" class="cb-copy-btn" id="cb-copy-btn">Copier la config de garde</button>
     </div>
-    <p class="cb-ctrl-hint" style="margin: 0 0 0.5rem 0;">Schéma de politique de référence pour vos propres scripts enveloppants ou hooks d'agent (pas un fichier de configuration CLI natif).</p>
+    <p class="cb-ctrl-hint" style="margin: 0 0 0.5rem 0;">Vous devez programmer ces règles dans votre script. Les précautions facultatives figurent en commentaire. L’économie correspond à vos réglages avant toute pause.</p>
     <pre class="cb-config-pre" id="cb-config-pre"></pre>
   </div>
 
@@ -269,21 +274,21 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
 
 </div>
 
-Le scénario avec modèle moins cher commence avec 12 000 jetons. Sans redémarrage ni modèle moins cher, la même tâche coûte **143,1 millions** de jetons équivalents. Le scénario à **153,1 millions** démarre avec une consigne plus longue et trois serveurs d’outils. Les économies sont calculées avant arrondi.
+Avec les consignes initiales, une reprise tous les 120 tours demande **43,37 millions** de jetons hors cache. Ajouter la limite de 6 millions ramène ce chiffre à **38,21 millions**. Ne raccourcissez l’intervalle que si la conversation suivante distingue encore 007 de 7. Le scénario économique prédéfini commence avec 12 000 jetons sans serveur d’outils. Par rapport aux **143,1 millions** pour la même tâche, l’économie pondérée atteint **92,4 %**.
 
 <noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Tableau de calibration statique (JavaScript désactivé)</p>
-<p>Le simulateur SVG interactif nécessite JavaScript, mais les cinq préréglages et leurs résultats calibrés exacts sont résumés ci-dessous.</p>
+<p>Estimations arrondies pour les cinq scénarios.</p>
 </div>
 
-| Scénario | Forme de charge | Entrée fraîche consommée | Ratio E/S | Impact quota | Leçon structurelle |
-|---|---|---:|---:|---:|---|
-| **Long chat sans limite (623 tours)** | 623 tours, 14,5k de base + 3 MCP (+13,5k), croissance 0,70k/tour, sans point de reprise | `153.1M` | `408 : 1` | `2.55x plafond hebdo (255.1%)` | La relecture quadratique de l'historique domine ; passer le raisonnement de `max` à `high` n'économise que ~8% |
-| **11 agents en parallèle** | 11 agents sur le même modèle, 46 tours chacun, 2 serveurs MCP, rafale de 70 min | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` transforme l'essaimage en multiplicateur 11&times; ; une voie séparée garde la même rafale sous 35% |
-| **Jauge de quota en retard (15 min)** | 9 agents en parallèle, 50 tours/fork, 3 serveurs MCP, jauge retardée de 15 min (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Franchit l'arrêt strict à 90% à la 19e min pendant que la jauge retardée de 15 min affiche encore 25,4% |
-| **Brief synthétisé vs boucle d'outils en direct** | 160 tours, 2 appels consultant isolés sans outil (10k chacun) + exécution locale économique vs boucle live | `0.4M` vs `13.4M` | `140 : 1` (A) | `0.7%` vs `22.3%` hebdo | Isoler le jugement dans des appels sur brief évite la relecture MCP/historique (~30&times; plus sobre après le croisement initial) |
-| **Redémarrage et modèle moins cher** | 623 tours, base sobre 12k, 0 MCP inactif, garde `120t / 6M` + 75% délesté en voie économique | `10.8M` éq. | `29 : 1` | `18.0%` hebdo | **92,4 % d’économie** par rapport aux 143,1 millions pour la même tâche (13,2 fois le coût) |
+| Scénario | Jetons hors cache | Unités pondérées | Entrée par jeton de sortie | Quota estimé |
+|---|---:|---:|---:|---|
+| Conversation de 623 tours | 153,07 M | 153,07 M | 408 | 255,1 % par semaine |
+| 11 agents, 46 tours chacun | 18,72 M | 18,72 M | 61 | 11 % → 89,0 % en 70 minutes |
+| 9 agents, 50 tours chacun | 20,59 M | 20,59 M | 76 | 12 % → 97,8 % en 20 minutes |
+| Fichiers / résumé, 160 tours | 13,38 / 3,47 M | 13,38 / 0,43 M | 139 pour A | 22,3 % / 0,7 % par semaine |
+| Reprise et 75 % sur le modèle économique | 31,83 M | 10,82 M | 85 | 18,0 % par semaine |
 </noscript>
 
 
@@ -291,34 +296,30 @@ Le scénario avec modèle moins cher commence avec 12 000 jetons. Sans redémarr
 
 ## Équations du modèle et notes de calibration
 
-Le simulateur applique un unique jeu d'équations déterministes sur les trois vues, sans facteur caché spécifique par préréglage :
-
-1. **Contexte actif par tour** au tour `k` (de `1` à `N`) :
+Les consignes initiales comprennent la description des outils. Ajoutez 4 500 jetons par serveur d’outils connecté. Comptez les tours à partir de un dans chaque conversation.
 
 ```text
-B_eff = B_base + 4,500 * N_mcp
-C_k   = B_eff + (k_session - 1) * growth_per_turn
+B_eff = B_base + 4500 * N_mcp
+C_k   = B_eff + handoff + (k_session - 1) * growth_per_turn
 ```
 
-Chaque fois qu'un point de reprise mécanique se déclenche (`turns_since_reset >= 120` ou `session_fresh_input >= 6,000,000`), l'historique est réinitialisé à `B_eff + 1,500` tokens (représentant un brief `STATE.yaml` + `HANDOFF.md` d'environ 6 000 caractères).
+La première conversation commence sans résumé. Dès qu’un tour atteint une limite activée, le suivant reprend les consignes initiales et un résumé de 1 500 jetons. Sa rédaction est exclue du calcul. Vous pouvez conserver les décisions dans `STATE.yaml` et la prochaine étape dans `HANDOFF.md`.
 
-2. **Entrée fraîche équivalente modèle phare** avec taux de succès du cache de prompt `c`, forks parallèles `M` et fraction délestée en voie économique `u` (voie économique pondérée à `0,12x` le quota phare) :
+Multipliez le texte de chaque tour par la fraction hors cache et par le nombre d’agents. Appliquez ensuite le tarif réduit. Ici, `c` désigne la part en cache, `M` le nombre d’agents et `u` la part confiée au modèle économique.
 
 ```text
-F_k = C_k * (1 - c) * M * ((1 - u) + 0.12 * u)
+fresh = C_k * (1 - c) * M
+weighted = fresh * ((1 - u) + 0.12 * u)
 ```
 
-3. **Conversion en quota et en coût API :**
-   - **Fenêtre hebdomadaire forfaitaire :** `600 000` tokens d'entrée frais non mis en cache ≈ `1%` du quota hebdomadaire, modulés par l'effort de raisonnement `1 + (r - 20) / 100` (passer de `max` 20% à `high` 12% économise donc ~8%, conformément à l'analyse d'incident).
-   - **Fenêtre glissante de 5 heures :** `240 000` tokens d'entrée frais non mis en cache ≈ `1%` de la fenêtre de 5 heures, avec un **seuil d'arrêt strict à 90%** en pointillés où les nouveaux forks s'arrêtent et les travailleurs en cours concluent proprement.
-   - **Référence API au token :** La carte d'indicateur convertit aussi directement le total des tokens d'entrée frais équivalents en un montant API illustratif à **3,00 $ par million de tokens en entrée** (tarif typique d'entrée pour une API phare intermédiaire) afin que les utilisateurs d'API lisent aussitôt la dépense en numéraire.
-   - **Retard de télémétrie :** La jauge affichée à la minute `t` lit la consommation cumulée réelle à `max(0, t - L)` minutes plus tôt, rendant visible la fenêtre de dépassement aveugle.
+**Quota.** Sur un abonnement observé, 600 000 unités représentent environ 1 % du quota hebdomadaire et 240 000 environ 1 % du quota sur cinq heures. Multipliez ces pourcentages par `1 + (r - 20) / 100` pour le réglage de raisonnement `r`. Passer de 20 à 12 réduit la consommation estimée de 8 %. Le tarif d’entrée reste fixe et exclut les réponses. Le rapport suppose 602 jetons de sortie par tour et par agent.
 
-!!! note "Périmètre honnête de calibration"
-    Les ratios `600k = 1% hebdo` et `240k = 1% 5h` reflètent des abonnements de codage forfaitaires observés avec entrée fraîche non mise en cache. Les API facturées au token et des taux élevés de succès du cache de prompt modifient la pente financière ; utilisez le curseur **Taux de succès du cache de prompt** sous Paramètres avancés pour tester directement les charges mises en cache.
+**Retard.** Aucun quota ne se libère pendant la simulation. À la minute `t`, le compteur indique la demande à `max(0, t - retard)`. Avec neuf agents, la demande dépasse 90 % à la minute 19. Le compteur affiche encore les 25,4 % de la minute 4. La comparaison économique vérifie que le prochain tour de tous les agents tient dans le budget. En cas de pause, le reste du travail attend.
+
+**Résumé.** Le conseiller lit uniquement le résumé. Le travail local commence avec 10 000 jetons au maximum et ajoute 55 % de la croissance habituelle, dans la limite de 22 000 jetons supplémentaires. La conversation reprend tous les 60 tours. Vérifiez que trois agents locaux au maximum suffisent pour la même tâche.
 
 ## Pour aller plus loin
 
-- [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) : les mesures brutes derrière la conversation à 153,1 millions de jetons, l'emballement à 11 forks et les 20% de surcharge de schémas MCP.
-- [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md) : routage de calcul à quatre voies et règles de mise en pause à 90% de fenêtre glissante.
-- [ProjectState](../workflows/projectstate.md) : `STATE.yaml` en fichiers simples et relais par hooks côté hôte qui survivent aux réinitialisations de session.
+- [Comment les relectures et les tâches en parallèle épuisent un quota](../prompts/agent-failure-modes.md)
+- [Choisir entre les modèles locaux et le cloud](../local-ai/local-vs-cloud-routing.md)
+- [ProjectState, une méthode pour conserver les décisions dans des fichiers texte](../workflows/projectstate.md)

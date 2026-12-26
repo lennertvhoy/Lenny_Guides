@@ -52,15 +52,18 @@ flowchart LR
 
 Schrijf een expliciete allowlist van toppaden die je wil publiceren (zodat niet-getrackte kladmappen en privénotities nooit meegekopieerd worden), en pas daarna bijpassende veiligheidsuitsluitingen toe in lijn met Regel #3 en Auditcontrole #3 hieronder (merk op dat `--include='.env.example'` vóór `--exclude='.env.*'` staat):
 
+Open een nieuwe Bash-sessie. Kijk alle vermelde mappen na, ook de verborgen bestanden. Voor deze nieuwe uitgave is één adres goedgekeurd. Behoud bij bestaande projecten de naamsvermeldingen en vergelijk elk veld met de volledige lijst van goedgekeurde adressen.
+
 ```bash
+set -euo pipefail
 REPO_NAME="my-project"
 SRC="$HOME/Projects/$REPO_NAME"
-STAGE="/tmp/public-stage/$REPO_NAME"
-rm -rf "$STAGE"
-mkdir -p "$STAGE"
+EXPORT=$(mktemp -d)
+STAGE="$EXPORT/$REPO_NAME"
+mkdir "$STAGE"
 
 # Explicit allowlist of reviewed public paths (edit to match your repo)
-cat <<'EOF' > /tmp/export-allowlist.txt
+cat <<'EOF' > "$EXPORT/export-allowlist.txt"
 README.md
 LICENSE
 .env.example
@@ -70,8 +73,8 @@ tests/
 EOF
 
 # Copy only allowlisted paths while also excluding secrets, keys, DBs, and agent state
-rsync -av \
-  --files-from=/tmp/export-allowlist.txt \
+rsync -arv \
+  --files-from="$EXPORT/export-allowlist.txt" \
   --include='.env.example' \
   --exclude='.git/' \
   --exclude='.env' \
@@ -91,12 +94,13 @@ rsync -av \
   --exclude='evidence/' \
   "$SRC/" "$STAGE/"
 
+links=$(find "$STAGE" -type l -print)
+if [[ -n "$links" ]]; then echo "Review symbolic links first"; exit 1; fi
 cd "$STAGE"
 git init -b main
 git config user.name "<Your Public Name>"
 git config user.email "<id>+<username>@users.noreply.github.com"
-git add -A
-git commit -m "Initial public release"
+printf "Review files in %s\n" "$STAGE"
 ```
 
 ### 2. Strip EXIF/tEXt-chunks uit afbeeldingen en OCR-scan screenshots
@@ -112,11 +116,26 @@ find "$STAGE" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) 
 # find "$STAGE" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -exec mogrify -strip {} +
 
 # OCR scan all staged screenshots recursively for stray hostnames, tokens, or emails
-shopt -s globstar nullglob
+shopt -s globstar nullglob dotglob nocaseglob
 for img in "$STAGE"/**/*.{png,jpg,jpeg}; do
   [ -f "$img" ] || continue
-  tesseract "$img" stdout 2>/dev/null | grep -iE '(@|sk-|ghp_|token|password|192\.168\.)' && echo "CHECK OCR: $img"
+  text=$(tesseract "$img" stdout) || exit 1
+  if grep -qiE '(@|sk-|ghp_|token|password|192\.168\.)' <<< "$text"; then
+    echo "CHECK OCR: $img"
+    exit 1
+  fi
+  unset text
 done
+```
+
+Bekijk de beelden zelf, controleer de resterende metadata met `exiftool` en kijk de bestandslijst na. Maak pas dan de eerste lokale commit. Bewaar het controlescript buiten de exportmap.
+
+```bash
+git -C "$STAGE" add -A
+git -C "$STAGE" diff --cached --stat
+# Review the staged content before continuing.
+git -C "$STAGE" commit -m "Initial public release"
+cd "$EXPORT"
 ```
 
 ### 3. Kopieerklaar pre-push auditscript
@@ -128,29 +147,35 @@ Bewaar dit als `pre-push-audit.sh`, draai het tegen je verzamelde repository en 
 set -euo pipefail
 
 REPO="${1:-.}"
-NOREPLY_EMAIL="${2:-users.noreply.github.com}"
+NOREPLY_EMAIL="${2:?Supply the approved GitHub noreply address}"
+[[ $NOREPLY_EMAIL =~ ^[0-9]+\+[a-zA-Z0-9-]+@users\.noreply\.github\.com$ ]] || exit 2
+changes=$(git -C "$REPO" status --porcelain --untracked-files=all)
+if [[ -n "$changes" ]]; then echo "FAIL [UNREVIEWED_CHANGES]"; exit 1; fi
 FAIL=0
 
 echo "==> [1/5] Scanning git history and working tree with gitleaks"
-gitleaks git --source "$REPO" --redact --verbose || FAIL=1
-gitleaks dir "$REPO" --redact --verbose || FAIL=1
+gitleaks git "$REPO" --log-opts=--all --redact || FAIL=1
+gitleaks dir "$REPO" --redact || FAIL=1
 
 echo "==> [2/5] Checking git identity, branches, and tags"
-BAD_AUTHORS=$(git -C "$REPO" log --all --format='%H %ae %ce' | grep -v "$NOREPLY_EMAIL" || true)
-if [[ -n "$BAD_AUTHORS" ]]; then
-  echo "FAIL [GIT_IDENTITY]: Found non-noreply commit email(s):"
-  echo "$BAD_AUTHORS"
-  FAIL=1
-fi
+check_identities() {
+  awk -F '\t' -v approved="$NOREPLY_EMAIL" '
+    NF != 3 { print "FAIL [IDENTITY_FORMAT]", NR; failed=1; next }
+    $2 != approved { print "FAIL [AUTHOR]", NR; failed=1 }
+    $3 != approved { print "FAIL [COMMITTER]", NR; failed=1 }
+    END { if (!NR || failed) exit 1 }
+  '
+}
+git -C "$REPO" log --no-show-signature --all --format='%H%x09%ae%x09%ce' | check_identities || FAIL=1
 git -C "$REPO" branch -a
 git -C "$REPO" tag -l
 
 echo "==> [3/5] Checking forbidden filenames"
 BAD_FILES=$(find "$REPO" -path "$REPO/.git" -prune -o \
-  \( -name '.env' -o \( -name '.env.*' ! -name '.env.example' ! -name '.env.template' ! -name '.env.sample' \) \
+  \( -type l -o -name '.env' -o \( -name '.env.*' ! -name '.env.example' \) \
      -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \
      -o -name '*.kdbx' -o -name 'id_rsa*' -o -name 'id_ed25519*' \
-     -o -name '*.sqlite' -o -name '*.sqlite3' -o -name '*.har' -o -name '*.pcap*' \) -print)
+     -o -name '*.sqlite*' -o -name '*.db' -o -name '*.har' -o -name '*.pcap*' \) -print)
 if [[ -n "$BAD_FILES" ]]; then
   echo "FAIL [FORBIDDEN_FILES]:"
   echo "$BAD_FILES"
@@ -171,7 +196,7 @@ RULES = [
     ("DSN_CRED", re.compile(r"(?i)\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|amqp)://[^:\s/@]+:[^@\s/]+@")),
     ("HOME_PATH", re.compile(r"(/home/[a-z0-9._-]+(?:/|\b)|C:\\Users\\[^\s\"'\\]+(?<!\\YourUser))")),
     ("PRIVATE_NET", re.compile(r"(?:\.ts\.net\b|\.local\b|\b192\.168\.\d{1,3}\.\d{1,3}\b|\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b)")),
-    ("REAL_EMAIL", re.compile(r"[A-Za-z0-9._%+-]+@(?!example\.(?:com|org|net)|users\.noreply\.github\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
+    ("REAL_EMAIL", re.compile(r"[A-Za-z0-9._%+-]+@(?!(?:example\.(?:com|org|net)|users\.noreply\.github\.com)(?![A-Za-z0-9.-]))[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
 ]
 
 hits = 0
@@ -181,6 +206,8 @@ for path in sorted(root.rglob("*")):
     try:
         lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
     except OSError:
+        print(f"FAIL [UNREADABLE] {path.relative_to(root)}")
+        hits += 1
         continue
     for lineno, line in enumerate(lines, 1):
         for rule_id, pat in RULES:
@@ -198,12 +225,26 @@ fi
 echo "AUDIT PASSED: Ready for review"
 ```
 
-Draai het op de verzamelde export:
+Test de functie hierboven in een aparte Bash-sessie met fictieve Git-gegevens. De eerste regel moet slagen. Regel 2 en 3 moeten elk op een ander veld mislukken. Controleer namen, vermeldingen onderaan commitberichten en tags apart. Deze functie leest alleen de twee e-mailvelden.
+
+```bash
+# Load only the function from the reviewed script in this directory.
+source <(sed -n '/^check_identities() {$/,/^}$/p' pre-push-audit.sh)
+declare -F check_identities >/dev/null || exit 1
+NOREPLY_EMAIL=123456+username@users.noreply.github.com
+good=$NOREPLY_EMAIL
+bad=demo@private.invalid
+printf '%s\t%s\t%s\n' a "$good" "$good" | check_identities || exit 1
+if printf '%s\t%s\t%s\n' a "$good" "$good" b "$bad" "$good" c "$good" "$bad" | check_identities; then
+  exit 1
+fi
+```
+
+Vul in de oorspronkelijke shell je goedgekeurde adres in en voer de volledige controle uit.
 
 ```bash
 chmod +x pre-push-audit.sh
-REPO_NAME="my-project"
-./pre-push-audit.sh "/tmp/public-stage/$REPO_NAME" "123456+username@users.noreply.github.com"
+./pre-push-audit.sh "$STAGE" "123456+username@users.noreply.github.com"
 ```
 
 ## Containerdigests vastpinnen en te grote bestanden bewaken

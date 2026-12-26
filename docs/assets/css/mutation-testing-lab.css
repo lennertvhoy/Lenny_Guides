@@ -671,3 +671,35 @@
 .mt-svg-scroll:focus-visible {
   outline: 2px solid var(--mt-accent);
 }
+
+.mt-wrap .mt-lesson {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  margin: 0.55rem 0;
+}
+
+.mt-file-label:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+#mt-quote-field {
+  display: block;
+  width: 100%;
+  margin: 0.35rem 0;
+  padding: 0.42rem;
+  background: var(--mt-bg);
+  color: var(--mt-fg);
+  border: 1px solid var(--mt-muted);
+  border-radius: 3px;
+  font: inherit;
+}
+
+#mt-example { margin-bottom: 0.4rem; }
+#mt-app .li-btn { white-space: normal; }
+
+@media (max-width: 24rem) {
+  #mt-app .mt-assert-item { grid-template-columns: auto minmax(0, 1fr); }
+  #mt-app .mt-assert-badge { grid-column: 2; justify-self: start; }
+  #mt-app .mt-assert-badge:empty { display: none; }
+}

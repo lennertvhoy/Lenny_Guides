@@ -7,38 +7,59 @@ description: Exercices de classe prêts à l'emploi, contrôles oraux, grille d'
 
 Un élève rend une solution parfaite. Changez un nombre et demandez ce qui risque de coincer. Sa réponse vous indique ce qu’il a compris et par où commencer le prochain cours. Choisissez un des sept exercices, essayez une question orale ou adaptez la grille d’évaluation. Du papier et un stylo suffisent pour commencer.
 
+## Sélecteur rapide
+
+| Objectif | Exercice / Format | Durée | Permission IA |
+|----------|-------------------|-------|---------------|
+| Tester la compréhension réelle | [Expliquer de trois façons](#1-expliquer-de-trois-facons) | 15–25 min | Étude uniquement |
+| Tester la compréhension structurelle | [Échange de variable](#2-echange-de-variable) | 20–30 min | Base uniquement |
+| Construire des réflexes de vérification | [Critiquer et corriger](#3-critiquer-et-corriger) | 20–30 min | Après premier passage |
+| Exposer vite les lacunes cachées | [Enseigner au dernier rang](#4-enseigner-au-dernier-rang) | 35 min | Préparation uniquement |
+| Développer la profondeur de débogage | [Autopsie d'une panne](#5-autopsie-dune-panne) | 25–35 min | Après autopsie initiale |
+| Protéger la maîtrise manuelle | [Protocole feuille blanche](#6-protocole-feuille-blanche) | 45–75 min | Aucune |
+| Développer la conscience du prompt | [Archéologie du prompt](#7-archeologie-du-prompt) | 25–35 min | Requise |
+| Contrôle rapide de compréhension | [Exercice des Trois Pourquoi](#1-lexercice-des-trois-pourquoi-3-a-5-minutes) | 3–5 min | Aucune |
+| Tester le transfert sous pression | [Adaptation à froid](#2-ladaptation-a-froid-5-a-10-minutes) | 5–10 min | Aucune |
+| Tester la rigueur d'argumentation | [Avocat du diable](#3-lavocat-du-diable-5-a-10-minutes) | 5–10 min | Aucune |
+| Vérifier un code ou une procédure | [Visite guidée](#4-la-visite-guidee-5-a-15-minutes) | 5–15 min | Aucune |
+
+**Trois minutes avant le cours ?** Essayez le [dialogue sur la table de hachage](#1-lexercice-des-trois-pourquoi-3-a-5-minutes), puis comparez votre note à la [grille](#grille-devaluation-a-six-criteres).
+
+**À propos de l’enregistrement en anglais.** Une IA peut adapter son explication après une remarque. Évaluez ce que l’élève fait seul quand vous modifiez la question.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3"
   data-key="lg-classroom-ai-toolkit"
-  data-title="Practical Classroom Drills, Oral Checks and AI Policies"
-  data-duration="314.39"
-  data-chapters='[{"title":"Insight-Proof Assignments Without Banning AI","start":0.0,"end":117.66},{"title":"Short Oral Checks and the Six-Criterion Rubric","start":117.66,"end":224.78},{"title":"Choosing an AI Policy and Running Week One","start":224.78,"end":314.39}]'>
-  <p class="lvh-audio-fallback">Compagnon audio (en anglais) : <a href="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3">Télécharger le MP3</a> (activez JavaScript pour les contrôles par chapitre).</p>
+  data-title="Une première semaine de pratique avec l’IA"
+  data-duration="136.908"
+  data-chapters='[{"title":"Fixez les règles ensemble","start":0.0,"end":43.84},{"title":"Changez la question","start":43.84,"end":100.318},{"title":"Entraînez la classe avant de noter","start":100.318,"end":136.908}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3">Télécharger le MP3 en anglais</a>. Activez JavaScript pour choisir un chapitre.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Lire la transcription complète de l'audio</summary>
-  <h4>Des devoirs à l'épreuve de la copie sans interdire l'IA</h4>
-  <p>Peut-on autoriser l'IA dans un cours technique sans finir par noter qui écrit le meilleur prompt ? Oui, en déplaçant le travail évalué d'un rendu statique vers la preuve de compréhension sous contraintes changeantes.</p>
-  <p>C'est le principe des devoirs impossibles à simuler. L'IA excelle dans la reproduction et la synthèse propre, si bien que les devoirs statiques récompensent la délégation aveugle. L'IA ne peut pas adapter une explication en direct face à un camarade perdu ni transférer une idée sous une contrainte inversée sans repartir de zéro. Sept exercices de classe ciblent directement ces compétences humaines.</p>
-  <p>Dans Expliquer de trois façons, les étudiants expliquent un concept à un jeune de douze ans sans jargon, à un pair expert avec de vraies limites et à un sceptique avec trois objections ; le copiage en surface produit trois brouillons quasi identiques. Dans Échange de variable, les étudiants résolvent un problème de base avec leurs ressources habituelles, puis adaptent leur propre solution à livre fermé quand une contrainte bascule, comme multiplier la charge par cent. Dans Critiquer et corriger, ils auditent un artefact généré par IA contenant quatre défauts implantés, factuel, logique, structurel et biais caché, en nommant ce qui tient et ce que l'IA a manqué.</p>
-  <p>Les quatre autres exercices sont Enseigner au dernier rang pour l'enseignement entre pairs en direct sans notes, Autopsie d'une panne pour remonter d'un artefact cassé à la cause racine avant de révéler si un humain ou une IA l'a écrit, le Protocole feuille blanche annoncé quarante-huit heures à l'avance pour protéger la maîtrise manuelle de base, et Archéologie du prompt comparant des prompts minimal, structuré et contradictoire sur une même tâche pour montrer comment le cadrage déplace les hallucinations.</p>
-  <p>À retenir : laissez l'IA aider les étudiants à réviser et ébaucher, puis notez l'adaptation, la critique et l'explication en direct qu'un modèle ne peut pas simuler.</p>
-  <h4>Contrôles oraux courts et grille à six critères</h4>
-  <p>Comment repérer la délégation excessive en cinq minutes sans transformer le cours en interrogatoire ? Associez de courts contrôles oraux à une grille transparente à six critères.</p>
-  <p>Quatre formats oraux tiennent dans un créneau normal de TP. L'exercice des Trois Pourquoi prend trois à cinq minutes : choisissez une décision dans le travail rendu et demandez pourquoi jusqu'à trois fois. Dire j'ai choisi une table de hachage parce que c'est rapide reste en surface ; expliquer dix mille recherches exactes d'identifiant par seconde sans requêtes d'intervalle montre une vraie compréhension des compromis.</p>
-  <p>L'Adaptation à froid transfère un principe expliqué vers un nouveau domaine sur-le-champ, comme appliquer une logique de tarification par abonnement à une clinique associative. L'Avocat du diable soulève une objection factuelle, une logique et une pratique pour voir si l'étudiant concède honnêtement les limites réelles. Et la Visite guidée parcourt un code ou une configuration de routeur étape par étape avec des questions imprévues « et si », où dire je ne suis pas sûr, voici comment je vérifierais compte comme une réponse solide.</p>
-  <p>Notez les travaux autorisant l'IA selon six critères notés de un à quatre : Compréhension, Défense et Évaluation critique à vingt pour cent chacun, Transfert et Métacognition à quinze pour cent chacun, et Contribution originale à dix pour cent. Planifiez cela via un Portfolio de processus sur le semestre, ou un Examen en deux temps partageant la note cinquante-cinquante entre un projet maison avec IA et une soutenance orale à livre fermé.</p>
-  <p>À retenir : cinq minutes de questions de suivi structurées révèlent plus d'apprentissage réel qu'un mémoire de dix pages fait à la maison.</p>
-  <h4>Choisir une politique IA et mener la première semaine</h4>
-  <p>Que mettre dans votre plan de cours dès le premier jour pour que les attentes restent sans ambiguïté ? Choisissez l'un des trois modèles de politique au lieu d'interdictions floues.</p>
-  <p>Le modèle Minimal haute confiance repose sur une règle : utilisez l'IA pour étudier, ébaucher ou déboguer, à condition de pouvoir expliquer, défendre à l'oral et adapter tout ce que vous rendez, appuyé par des contrôles oraux réguliers. Le modèle Modéré par feu tricolore classe les tâches en vert où l'IA est encouragée, jaune où elle est permise avec une mention de deux lignes, et rouge sans aucune IA pour les oraux, l'enseignement entre pairs et les séances feuille blanche. Le modèle Complet institutionnel place chaque type de devoir dans un tableau formel d'autorisations avec case de déclaration et règles d'escalade pour commission disciplinaire.</p>
-  <p>En première semaine, présentez la politique le premier jour en demandant quels cas limites manquent, montrez vous-même Expliquer de trois façons le deuxième jour, animez Critiquer et corriger le troisième, lancez un tour d'enseignement entre pairs de vingt-cinq minutes le quatrième, puis organisez un oral d'entraînement sans enjeu la deuxième semaine pour qu'il ressemble à une discussion technique plutôt qu'à un piège.</p>
-  <p>À retenir : posez dès le premier jour des limites vertes, jaunes et rouges claires, montrez l'exemple vous-même et vérifiez chaque semaine qu'une compréhension profonde avec des prompts maladroits réussit tandis qu'un prompt habile sans compréhension échoue.</p>
+  <summary>Lire la traduction française de l’enregistrement en anglais</summary>
+  <h4>Fixez les règles ensemble</h4>
+  <p>Un élève remet une réponse soignée. Pourrait-il l’adapter si une exigence changeait ? Un outil d’intelligence artificielle peut lui aussi proposer une autre explication. Vous pouvez évaluer le raisonnement que l’élève vous présente.</p>
+  <p>Dès le premier jour, dites à la classe quand ces outils sont autorisés. Encouragez par exemple les exercices avec un assistant. Pour un rapport de laboratoire, demandez deux lignes sur ce que l’outil a fait et ce que l’élève a réalisé seul. Pour une courte vérification orale, demandez aux élèves de répondre sans aide.</p>
+  <p>Invitez la classe à poser des questions. Si un outil a proposé les cas de test et que l’élève a écrit le code, que faut-il déclarer ? Donnez vous-même un exemple en deux lignes.</p>
+  <h4>Changez la question</h4>
+  <p>Le deuxième jour, expliquez une même idée à un débutant, à un camarade de classe et à une personne sceptique. Essayez ce dialogue.</p>
+  <p>« Pourquoi as-tu choisi une table de hachage ? »</p>
+  <p>« Parce que c’est rapide. »</p>
+  <p>« Rapide pour quoi ? »</p>
+  <p>« On cherche un utilisateur à la fois avec son numéro d’identification exact. Une table de hachage retrouve généralement cette fiche rapidement. »</p>
+  <p>« Maintenant, il me faut tous les numéros de 100 à 200, dans l’ordre. Garderais-tu la table ? »</p>
+  <p>Laissez à l’élève le temps de réfléchir.</p>
+  <p><em>Pause de 3 secondes.</em></p>
+  <p>« Pour une demande occasionnelle, je pourrais filtrer puis trier les fiches concernées. Pour des recherches fréquentes par intervalle, j’envisagerais un index ordonné. La lecture des intervalles serait plus simple, mais il faudrait aussi tenir cet index à jour. »</p>
+  <p>Écoutez si l’élève précise ce qui change, à quelle fréquence et à quel coût. Une autre solution peut mériter autant de points pour le même raisonnement.</p>
+  <h4>Entraînez la classe avant de noter</h4>
+  <p>Le troisième jour, donnez une solution détaillée avec quelques erreurs volontaires. Demandez ce qui fonctionne encore et comment démontrer une erreur. Le quatrième jour, prévoyez 25 minutes en binômes pour que chacun explique un sujet à l’autre et essaie une question de relance.</p>
+  <p>En deuxième semaine, organisez un court entretien d’entraînement sans grand enjeu. Communiquez les critères à l’avance. Si un élève bloque, demandez-lui comment vérifier son idée. Utilisez sa réponse pour choisir le prochain exercice. Une hésitation, à elle seule, renseigne peu sur l’auteur du travail.</p>
 </details>
 
-## Le principe des devoirs impossibles à simuler
+## Comment reconnaître les acquis ? { #le-principe-des-devoirs-impossibles-a-simuler }
 
-Une classe n'a pas besoin d'interdire l'IA pour protéger l'apprentissage réel. Elle a besoin de travaux où l'IA peut aider à ébaucher ou chercher, tandis que la partie notée exige une compréhension, une adaptation et une explication en direct qu'un modèle ne peut pas simuler à la place de l'étudiant.
+Si l’IA est autorisée pour les recherches ou le brouillon, annoncez les décisions que les élèves devront justifier seuls.
 
 | # | Pilier | Ce que cela signifie |
 |---|--------|----------------------|
@@ -48,7 +69,7 @@ Une classe n'a pas besoin d'interdire l'IA pour protéger l'apprentissage réel.
 | 4 | Enseignement entre pairs | Expliquer un concept à un camarade perdu révèle des lacunes que les examens écrits manquent. |
 | 5 | Réflexion métacognitive | Les étudiants nomment ce qui a changé dans leur modèle mental et où ils ont bloqué. |
 
-Un modèle de langage peut rédiger ou reformuler une explication sur demande, et gère bien la reproduction et la synthèse propre. En revanche, il ne peut ni lire la confusion silencieuse dans une salle de classe, ni prouver que l'étudiant possède lui-même un modèle mental transférable lors d'un Échange de variable à livre fermé ou d'un échange entre pairs sans notes. Les exercices ci-dessous ciblent directement ces compétences humaines.
+En binôme, demandez à la personne qui écoute de formuler une objection précise. Qu’a changé son partenaire en réponse ?
 
 ---
 
@@ -56,7 +77,7 @@ Un modèle de langage peut rédiger ou reformuler une explication sur demande, e
 
 ### 1. Expliquer de trois façons
 
-- **Objectif :** Distinguer l'imitation de surface de la compréhension réelle. Une connaissance superficielle produit trois explications presque identiques ; une compréhension profonde en produit trois réellement différentes.
+- **Objectif** Adapter une idée à trois publics en respectant les faits.
 - **Durée :** 15 à 25 minutes en classe, ou à la maison avec un court contrôle oral.
 - **Règle IA :** Autorisée pour l'étude initiale ; interdite lors de la rédaction ou de l'enregistrement des trois explications.
 
@@ -69,7 +90,7 @@ Un modèle de langage peut rédiger ou reformuler une explication sur demande, e
    - **À un sceptique :** Répondre à trois objections réalistes, reconnaître les limites et expliquer pourquoi l'idée tient malgré tout.
 3. Remise par écrit (300 à 500 mots chacune) ou sous forme de courts enregistrements vocaux (2 à 3 minutes chacun).
 
-**Points de vigilance :** Structures de phrases identiques entre les trois versions (signe d'un copier-coller d'IA) ou jargon non expliqué dans la version débutant.
+**Contrôle** Demandez quel exemple dérouterait un débutant et pourquoi. Des formulations semblables ne permettent pas d’identifier l’auteur.
 
 ---
 
@@ -79,14 +100,12 @@ Un modèle de langage peut rédiger ou reformuler une explication sur demande, e
 - **Durée :** 20 à 30 minutes.
 - **Règle IA :** Autorisée pour la tâche de base ; à livre fermé pendant l'échange (15 à 20 minutes).
 
-**Déroulement :**
+**Fiche A · Avec documents.** Pour un événement fictif, 120 personnes se répartissent à parts égales entre deux sorties. Chaque sortie laisse passer 10 personnes par minute. Supposez un débit constant et un temps de marche nul. Tout le monde peut-il sortir en huit minutes ? Justifiez le calcul et l’organisation des files.
 
-1. Les étudiants résolvent un problème de base avec les ressources habituelles du cours.
-2. Distribuez l'Échange de variable : le même problème avec **une variable modifiée** (la charge est multipliée par 100, une contrainte s'inverse, une dépendance est ajoutée ou le domaine change).
-3. Les étudiants adaptent leur propre solution sans régénérer depuis zéro.
-4. Les étudiants documentent ce qui a changé, ce qui est resté identique et quels effets en cascade sont apparus.
+**Fiche B · À distribuer séparément, sans documents.** La fréquentation double et passe à 240 personnes. Rien d’autre ne change. Adaptez votre plan. Quelle décision reste valable et pourquoi ?
 
-**Points de vigilance :** Étudiants qui jettent toute leur solution au lieu de l'adapter, ou qui ne mettent à jour que le chiffre évident en manquant les conséquences en aval.
+??? note "Ce qui manque dans la réponse"
+    « Je passe de 60 à 120 personnes par sortie. Huit minutes suffisent toujours. » La répartition reste pertinente puisque les débits sont égaux. Mais la durée passe de 120 ÷ 20 = 6 à 240 ÷ 20 = 12 minutes. Seules 160 personnes passent en huit minutes. Deux groupes distincts de 120 respecteraient chacun le délai. Ce calcul simplifié ne permet pas de juger de la sécurité d’une salle.
 
 ---
 
@@ -94,29 +113,25 @@ Un modèle de langage peut rédiger ou reformuler une explication sur demande, e
 
 - **Objectif :** Entraîner les étudiants à auditer une sortie d'IA au lieu d'accepter des erreurs fluides.
 - **Durée :** 20 à 30 minutes.
-- **Règle IA :** Les étudiants peuvent demander à l'IA de relire le texte après leur premier passage, mais leur rendu doit repérer des défauts que le modèle a manqués.
+- **IA** Facultative après la première lecture. Vérifiez chaque suggestion à la lumière de la source.
 
-**Déroulement :**
+**Fiche source.** Un club compte 100 membres. Sur 20 personnes qui ont répondu volontairement au sondage, 12 ont choisi le samedi. Aucune autre donnée n’est disponible. Le rapport doit séparer résultats et recommandations.
 
-1. Remettez aux étudiants un artefact généré par IA (code, configuration de routeur, essai ou analyse) contenant quatre défauts implantés :
-   - Une erreur factuelle
-   - Une erreur logique
-   - Une erreur structurelle
-   - Un biais subtil ou une hypothèse non formulée
-2. Les étudiants remplissent une fiche critique :
-   - Qu'est-ce qui est exact et utile ? (Reconnaître les bonnes parties compte autant que chasser les bogues.)
-   - Citer chaque défaut, le classer, expliquer pourquoi il est faux et proposer un correctif.
-   - Évaluer la fiabilité (de 1 à 5) avec justification.
-   - Indiquer ce qu'ils feraient différemment en partant de zéro.
+> **Résultats** Les 100 membres ont répondu. 12 ÷ 20 = 60 % ont choisi le samedi. Les volontaires représentent le club. Une majorité signifie que tout le monde est d’accord. Réservez le samedi.
 
-**Points de vigilance :** Étudiants qui ne relèvent que des coquilles, ou qui rejettent tout le texte en bloc au lieu de séparer les raisonnements solides des bogues subtils.
+Conservez ce qui est défendable. Citez et classez quatre erreurs, justifiez chaque correction, notez votre confiance de 1 à 5 et rédigez votre conclusion.
+
+??? note "Corrigé"
+    Gardez **60 % des répondants**. Corrigez le nombre de réponses à 20 (fait). Une majorité permet des désaccords (logique). Les non-répondants peuvent avoir d’autres préférences (hypothèse). Séparez la réservation des résultats (structure).
+
+    Acceptez une option provisoire pour le samedi sous réserve de confirmation ou une consultation des 80 autres membres. Quelle information ferait changer l’avis ?
 
 ---
 
 ### 4. Enseigner au dernier rang
 
 - **Objectif :** Utiliser l'enseignement entre pairs pour révéler les lacunes cachées en temps réel.
-- **Durée :** 25 à 35 minutes en classe.
+- **Durée** 35 minutes. Pour la version courte, utilisez les [fiches de 25 minutes](#cartes-de-guidage-pour-lenseignement-entre-pairs-format-25-minutes).
 - **Règle IA :** Autorisée pendant les 10 minutes de préparation ; aucune note, diapositive ni IA pendant l'échange en direct.
 
 **Déroulement :**
@@ -163,45 +178,38 @@ Un modèle de langage peut rédiger ou reformuler une explication sur demande, e
 2. Ne testez que le raisonnement fondamental : expliquer des concepts, résoudre des problèmes canoniques, dériver depuis les premiers principes et arbitrer des compromis. Évitez le par-cœur de détail et la mise en forme mécanique.
 3. Après avoir ramassé le travail manuel, laissez les étudiants comparer leur copie avec une solution d'IA et rédiger une réflexion de 200 mots sur les différences.
 
-**Points de vigilance :** Grands écarts entre les devoirs assistés par IA et les performances manuelles, qui révèlent une **dette cognitive** accumulée (l'écart entre ce qu'un étudiant livre avec l'IA et ce qu'il comprend seul) assez tôt pour la corriger.
+**Examinez l’écart.** Faites reprendre seul un passage manqué. Un écart avec le travail assisté peut indiquer une compétence à travailler. Une seule note faible admet plusieurs explications.
 
 ---
 
 ### 7. Archéologie du prompt
 
-- **Objectif :** Montrer aux étudiants que la sortie d'une IA dépend de la manière dont on formule la question, et ne vient pas d'un oracle.
-- **Durée :** 25 à 35 minutes.
-- **Règle IA :** Obligatoire ; l'exercice porte sur l'usage critique de l'IA.
+Prévoyez 25 à 35 minutes avec un outil d’IA autorisé. Gardez le même modèle, les mêmes réglages et la même source. Ouvrez une discussion vierge à chaque essai. « Brouillon du 4 mai. Atelier reporté du 8 au 12 mai. »
 
-**Déroulement :**
+1. **Répétez d’abord.** Demandez deux fois « Quand a lieu l’atelier ? » sans rien changer. Notez les deux réponses même si elles divergent.
+2. **Modifiez la formulation.** Essayez deux fois « Indique la nouvelle date de l’atelier à un visiteur en une phrase. » Puis deux fois « Un visiteur pense venir le 8 mai. Vérifie cette date dans l’avis. »
+3. **Comparez.** Comptez les dates correctes (12 mai) sur deux par formulation. Relevez les inventions et comparez ton, structure et omissions. Les réponses varient-elles autant à question identique qu’entre les formulations ?
 
-1. Donnez à la classe une même tâche partagée.
-2. Les étudiants lancent trois prompts :
-   - **Minimal :** Énoncé nu de la tâche sans contexte.
-   - **Structuré :** Tâche, public cible, format et contraintes strictes.
-   - **Contradictoire :** La même tâche cadrée sous un angle inhabituel ou avec une contre-contrainte stricte.
-3. Les étudiants comparent la structure, la profondeur, le ton, les points de vue omis et les hallucinations apparues dans une exécution mais pas dans une autre, puis écrivent un quatrième prompt amélioré en expliquant pourquoi il fonctionne.
-
-**Points de vigilance :** Considérer la réponse la plus longue comme la meilleure, ou manquer les affirmations inventées qui varient d'un prompt à l'autre.
+Si la même question donne le 8 puis le 12 mai, une réponse supplémentaire indiquant le 12 ne prouve aucun effet de formulation. Rédigez une quatrième question, prédisez le gain attendu et testez toutes les versions autant de fois dans un ordre mélangé.
 
 ---
 
 ## Quatre formats de contrôle oral
 
-L'IA ne peut pas s'asseoir en face de vous, réfléchir sous légère pression et répondre à une relance imprévue. Utilisez ces courts échanges oraux de façon spontanée après des rendus écrits ou de code.
+Choisissez une décision dans le travail rendu et modifiez une contrainte. Laissez le temps de réfléchir.
 
 ### 1. L'exercice des Trois Pourquoi (3 à 5 minutes)
 
-Parcourez ensemble le travail remis. Choisissez une décision clé et demandez « Pourquoi ? » jusqu'à trois fois.
+« Pourquoi une table de hachage ? » Elle permet de retrouver une entrée à partir d’une clé, par exemple un numéro d’utilisateur. Demandez pourquoi elle convient à 10 000 recherches exactes par seconde, puis demandez tous les numéros de 200 à 300 dans l’ordre. Évaluez le meilleur raisonnement démontré.
 
-| Réponse de l'étudiant | Niveau |
-|-----------------------|--------|
-| « J'ai choisi une table de hachage. » | Affirmation seule |
-| « Parce que les recherches doivent être en O(1). » | Compétent : cite une propriété |
-| « Parce qu'on traite 10 000 recherches/s et qu'un parcours linéaire bloquerait. » | Solide : relie à la contrainte |
-| « Parce qu'on ne cherche que des ID utilisateurs exacts et jamais des requêtes par plage, là où la table de hachage échoue. » | Maîtrise : comprend les compromis |
+| Défense | Réponse |
+|---|---|
+| 1 · Choix | « J’ai choisi une table de hachage. C’est rapide. » |
+| 2 · Propriété | « La recherche d’une clé prend en moyenne un temps à peu près constant. » |
+| 3 · Adéquation | « Nous cherchons un numéro à la fois. Je vérifierais si on atteint 10 000 recherches par seconde. » |
+| 4 · Compromis | « Pour des plages fréquentes, j’ajouterais un index ordonné. Je commencerais à 200 et m’arrêterais après 300. Les écritures coûteraient plus cher. » |
 
-**Seuil de réussite :** Atteint les compromis au niveau des principes au deuxième ou troisième « pourquoi ». Rester bloqué à « parce que c'est plus rapide » trahit un copiage superficiel.
+[Comparez les notes à l’aide des six critères](#grille-devaluation-a-six-criteres).
 
 ### 2. L'adaptation à froid (5 à 10 minutes)
 
@@ -229,16 +237,18 @@ Idéal pour du code, des configurations réseau, des procédures de TP et des pr
 
 Utilisez cette grille sur tout devoir où l'assistance IA est permise. Notez chaque critère de 1 à 4 (`1 = Surface`, `2 = En développement`, `3 = Compétent`, `4 = Maîtrise`).
 
-| # | Critère | Poids | Ce qu'il faut observer |
-|---|---------|-------|-----------------------|
-| 1 | **Compréhension** | 20% | Explique avec ses propres mots, gère les cas limites, relie aux principes fondamentaux. |
-| 2 | **Défense** | 20% | Répond clairement aux questions « pourquoi » et affine son raisonnement sous la contradiction. |
-| 3 | **Évaluation critique** | 20% | Repère erreurs et angles morts (y compris ceux manqués par l'IA) et trie le solide du faible. |
-| 4 | **Transfert** | 15% | Applique proprement le principe à une nouvelle contrainte ou un nouveau contexte. |
-| 5 | **Métacognition** | 15% | Formule ce qui a changé dans sa compréhension et les points qu'il a dû vérifier. |
-| 6 | **Contribution originale** | 10% | Apporte un jugement réel, un contexte local ou des tests que l'IA n'a pas fournis. |
+| Critère et poids | Indices pour chaque niveau |
+|---|---|
+| **Compréhension** 20% | **1** Répète un terme · **2** le définit · **3** explique le mécanisme · **4** prévoit un cas limite |
+| **Défense** 20% | **1** Affirme · **2** cite une propriété · **3** la relie au besoin · **4** évalue une autre solution |
+| **Évaluation critique** 20% | **1** Accepte tout · **2** émet un doute · **3** corrige avec une preuve · **4** conserve aussi ce qui tient |
+| **Transfert** 15% | **1** Copie · **2** ajuste un nombre · **3** adapte une étape dépendante · **4** vérifie ce qui reste valable |
+| **Métacognition** 15% | **1** Donne un résultat · **2** exprime un doute · **3** explique une révision · **4** teste la nouvelle hypothèse |
+| **Contribution originale** 10% | **1** Répète une idée · **2** ajoute un détail · **3** conçoit un test pertinent · **4** révise sa décision après le test |
 
-**Repère de notation :** Un score de 3+ en Compréhension et en Défense témoigne d'un apprentissage réel. Un score de 4 en Évaluation critique signifie que l'étudiant a dépassé le modèle qui l'a aidé. Des scores de 1 à 2 en Compréhension et Transfert signalent une dette cognitive (voir [Délégation consciente](../essays/conscious-delegation.md#cognitive-debt-check)).
+**Notez séparément.** « Une table de hachage trie automatiquement les clés » mérite **1 en défense**, même avec assurance. Chaque correcteur cite la phrase et précise quelle justification de l’ordre manque avant de comparer les notes. « Euh… je garde la table pour un numéro précis et j’ajoute un index ordonné pour les plages. Les mises à jour coûteront plus cher » mérite **4**. Le niveau 3 justifie le choix initial. Le niveau 4 tient aussi compte du nouveau besoin et du coût.
+
+**Le lendemain, sans notes.** Une librairie retrouve un livre par son code. Elle veut maintenant afficher tous les titres de D à F dans l’ordre alphabétique. Que garder ? Quel index ajouter ? Vérifiez que l’élève distingue recherche par code et classement par titre. En cas de difficulté, [choisissez une étape à retravailler en autonomie](../essays/conscious-delegation.md#cognitive-debt-check).
 
 ---
 
@@ -320,7 +330,7 @@ Copiez et adaptez le niveau qui convient à votre établissement et à la charge
 Deux structures de notation fonctionnent bien avec ces exercices :
 
 1. **Portfolio de processus :** Répartissez la note sur tout le semestre au lieu d'un seul examen final (par exemple : 10% ébauches initiales assistées par IA, 25% analyse personnelle, 15% Critiquer et corriger, 15% bilans d'enseignement entre pairs, 20% deux ou trois séances feuille blanche, 15% réflexion finale).
-2. **Examen en deux temps :** La phase 1 est un projet à la maison avec IA permise (50%) ; la phase 2 est une soutenance orale en classe à livre fermé (50%) selon les formats ci-dessus. Une phase 1 brillante couplée à une phase 2 fragile rend la délégation excessive impossible à manquer.
+2. **Examen en deux temps.** Le projet à domicile avec IA et la défense orale sans documents comptent chacun pour 50 %. En cas d’écart important, reprenez une décision avec l’élève.
 
 **Lancement en première semaine :** Le jour 1, partagez votre politique IA et demandez aux étudiants quels cas limites manquent. Le jour 2, montrez vous-même *Expliquer de trois façons* avant de leur demander d'essayer. Le jour 3, animez *Critiquer et corriger* avec des bogues implantés. Le jour 4, lancez une manche de 25 minutes d'enseignement entre pairs. En semaine 2, faites un contrôle oral blanc sans enjeu pour montrer qu'il ressemble à une discussion technique plutôt qu'à un interrogatoire.
 
@@ -331,23 +341,6 @@ Deux structures de notation fonctionnent bien avec ces exercices :
 - [ ] Un étudiant qui écrit des prompts habiles sans comprendre échouerait-il ?
 - [ ] Les contrôles oraux ressemblent-ils à des discussions sur des idées plutôt qu'à des pièges ?
 
----
-
-## Sélecteur rapide
-
-| Objectif | Exercice / Format | Durée | Permission IA |
-|----------|-------------------|-------|---------------|
-| Tester la compréhension réelle | Expliquer de trois façons | 15–25 min | Étude uniquement |
-| Tester la compréhension structurelle | Échange de variable | 20–30 min | Base uniquement |
-| Construire des réflexes de vérification | Critiquer et corriger | 20–30 min | Après premier passage |
-| Exposer vite les lacunes cachées | Enseigner au dernier rang | 25–35 min | Préparation uniquement |
-| Développer la profondeur de débogage | Autopsie d'une panne | 25–35 min | Après autopsie initiale |
-| Protéger la maîtrise manuelle | Protocole feuille blanche | 45–75 min | Aucune |
-| Développer la conscience du prompt | Archéologie du prompt | 25–35 min | Requise |
-| Contrôle rapide de compréhension | Exercice des Trois Pourquoi | 3–5 min | Aucune |
-| Tester le transfert sous pression | Adaptation à froid | 5–10 min | Aucune |
-| Tester la rigueur d'argumentation | Avocat du diable | 5–10 min | Aucune |
-| Vérifier un code ou une procédure | Visite guidée | 5–15 min | Aucune |
 
 ## Pour aller plus loin
 

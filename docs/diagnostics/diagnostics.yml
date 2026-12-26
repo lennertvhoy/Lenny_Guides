@@ -32,9 +32,9 @@ symptoms:
     symptom_en: Tiny edit consumes huge context
     symptom_nl: Kleine aanpassing vreet enorm veel context
     symptom_fr: Une modification mineure consomme un contexte énorme
-    check_en: Compare resent (uncached) input tokens against newly generated output tokens
-    check_nl: Vergelijk de opnieuw verzonden invoertokens met de nieuw gegenereerde uitvoertokens
-    check_fr: Comparez les jetons d'entrée renvoyés (hors cache) aux nouveaux jetons de sortie générés
+    check_en: Compare uncached input tokens with new output tokens. A large gap warrants checking repeated context. New files can also add input.
+    check_nl: Vergelijk invoertokens buiten de cache met nieuwe uitvoertokens. Is het verschil groot? Controleer of de chat telkens oude berichten of grote nieuwe bestanden meestuurt.
+    check_fr: Comparez les tokens en entrée hors cache et en sortie. Un grand écart peut venir de messages répétés ou de nouveaux fichiers volumineux.
     destination_en: Seven Real AI Agent Failure Modes
     destination_nl: Zeven echte foutpatronen bij AI-agents
     destination_fr: Sept pannes réelles d'agents IA
@@ -71,9 +71,9 @@ symptoms:
     symptom_en: Dashboard is green while approved tasks sit stuck
     symptom_nl: Dashboard staat op groen terwijl goedgekeurde taken blijven staan
     symptom_fr: Le tableau de bord est au vert alors que des tâches approuvées restent bloquées
-    check_en: Measure oldest approved wait age and 7-day completed job count instead of daemon liveness
-    check_nl: Meet hoe lang de oudste goedgekeurde taak wacht en hoeveel taken de voorbije 7 dagen echt zijn afgerond
-    check_fr: Mesurez le temps d'attente de la plus ancienne tâche approuvée et le nombre de tâches réellement terminées sur 7 jours, plutôt que la simple activité du démon
+    check_en: Check the oldest approved wait and verified completions since 00:00 UTC. Zero after a scheduled run means no verified finish today. A positive count can still hide a stuck job.
+    check_nl: Hoelang wacht de oudste goedgekeurde taak? Tel de gecontroleerde taken die sinds 00:00 UTC klaar zijn. Nul na de geplande beurt betekent dat er vandaag nog geen resultaat bevestigd is. Ook als er taken klaar zijn, kan de oudste nog vastzitten.
+    check_fr: Relevez l’attente la plus longue après approbation et les tâches terminées et vérifiées depuis 00:00 UTC. Zéro après le passage prévu indique qu’aucun résultat n’a été validé aujourd’hui. Un total positif peut masquer une tâche bloquée.
     destination_en: Queue Scheduling & Anti-Stall Health
     destination_nl: Wachtrijbeheer & vastlopers opsporen
     destination_fr: Files d'attente & détection des blocages
@@ -111,9 +111,9 @@ symptoms:
     symptom_en: Green locally, broken remotely
     symptom_nl: Lokaal groen, maar stuk op de remote
     symptom_fr: Vert en local, cassé sur le dépôt distant
-    check_en: Compare the remote commit SHA and file list against a fresh clean clone
-    check_nl: Vergelijk de remote commit-SHA en bestandenlijst met een verse clone
-    check_fr: Comparez le SHA du commit distant et la liste des fichiers avec un clone tout neuf
+    check_en: Compare local and cloned commit IDs. Even if they match, run tests in the fresh clone to catch missing local dependencies.
+    check_nl: Vergelijk de lokale commit met die in een nieuwe kloon. Test ook bij gelijke versies in de kloon of alle benodigde bestanden er zijn.
+    check_fr: Comparez les identifiants des commits local et cloné. Même en cas d’égalité, lancez les tests dans le nouveau clone pour repérer les dépendances manquantes.
     destination_en: The Correlated Verifier Problem
     destination_nl: Het probleem van gekoppelde controles
     destination_fr: Le problème des vérificateurs corrélés
@@ -171,9 +171,9 @@ symptoms:
     symptom_en: Test runner exits green while silently skipping new tests
     symptom_nl: Testrunner eindigt groen maar slaat nieuwe tests stilletjes over
     symptom_fr: L'exécuteur de tests sort au vert tout en ignorant silencieusement les nouveaux tests
-    check_en: Plant one deliberately failing assertion in the new test file and confirm your exact test command actually fails
-    check_nl: Zet één assertion die bewust faalt in het nieuwe testbestand en kijk na of je exacte testcommando echt faalt
-    check_fr: Ajoutez une assertion volontairement fausse dans le nouveau fichier de test et vérifiez que votre commande de test exacte échoue réellement
+    check_en: Plant a failing assertion in the new test. Run the usual command. That specific failure proves execution. Still green? Check discovery, filters and skips. Undo the change.
+    check_nl: Laat de nieuwe test bewust falen. Voer het gewone commando uit. Zie je die fout? Dan liep de test. Alles groen? Kijk of de test gevonden, geselecteerd en uitgevoerd is. Maak de wijziging ongedaan.
+    check_fr: Provoquez un échec dans le nouveau test et relancez la commande habituelle. Cet échec précis confirme son exécution. Toujours vert ? Vérifiez la détection, les filtres et les tests ignorés. Annulez la modification.
     destination_en: The Correlated Verifier Problem
     destination_nl: Het probleem van gekoppelde controles
     destination_fr: Le problème des vérificateurs corrélés

@@ -12,7 +12,7 @@ You guessed the answer today. Should your tutor stop asking tomorrow? StudyState
 To work with your own notes, use a coding agent, Git and Python 3.10+ with PyYAML. The commands use Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). The browser demo needs no installation.
 
 !!! tip "Explore the FSRS-5 math and readiness gate live"
-    Compare cramming against spaced repetition on exam day, see why one lucky guess stays capped at `practiced`, and scrub up to 365 days forward in the **[FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)** (ported 1:1 from `StudyState_Template/scripts/review_state.py`).
+    Compare cramming against spaced repetition on exam day, see why one lucky guess stays capped at `practiced`, and scrub up to 365 days forward in the **[FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)**.
 
 ## Problem
 
@@ -54,17 +54,24 @@ R(t, S) = (1 + (19 / 81) * (t / S)) ^ (-0.5)
 # Hits exactly R = 0.90 when elapsed days t == stability S
 ```
 
-Every graded learner answer maps `(grade, confidence)` deterministically to an FSRS rating and a conservative readiness transition:
+`R` estimates recall after `t` days given stability `S` in days. The scheduler sets the next review. Track readiness separately with graded work. The browser lab adds its own exam rules.
 
 | Learner result | FSRS rating | Readiness & status effect |
 | :--- | :--- | :--- |
-| `wrong + low` / `wrong + med` / `partial` | `1` (`Again` / lapse) | Increments `lapses`, shrinks stability `S`, sets `weak` (wrong `<= 30`, partial `35–50`) |
+| `wrong` / `partial` | `1` (`Again`) | Wrong with low confidence is due today. Other lapses are due tomorrow. An incorrect activity caps readiness at 30, a partial one at 50. |
 | `correct + low` | `2` (`Hard`) | Mild stability gain; first correct stays `practiced` (capped `50–55`) |
-| `correct + medium` | `3` (`Good`) | Standard stability gain; `confirmed` (`>= 70`) requires `>= 2` distinct graded evidence items |
+| `correct + medium` | `3` (`Good`) | A second graded task in another setting helps test transfer. Two answers alone cannot guarantee mastery. |
 | `correct + high` | `4` (`Easy`) | Strongest stability gain, still blocked from jumping to `confirmed` on a single answer |
-| `skip due review` | None | Explicitly logs `override_logged: true`; never silently clears the queue or raises readiness |
+| `skip due review` | None | Record the skip. It adds no graded answer and leaves the review open. |
 
 #### Sample `REVIEW_STATE.yaml` Diff After a Day-18 Lapse
+
+On 19 March, 18 days after your last attempt, you give a wrong answer with medium confidence. Your readiness was 78 and the next review was set for 2 April. Predict the new date and status. What would change with low confidence?
+
+<details markdown="1">
+<summary>Compare with the original worked example</summary>
+
+Review tomorrow, 20 March. Low confidence would mean today. The original teaching example below combines a skill record and a review. Its stability and difficulty values are illustrative.
 
 ```diff
  skill_id: vlsm-cidr-allocation
@@ -83,7 +90,27 @@ Every graded learner answer maps `(grade, confidence)` deterministically to an F
 +next_due: "2026-03-20"
 ```
 
-*(Replay this exact lapse-and-recovery curve interactively in the [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md).)*
+For a reproducible calculation, run this from `StudyState_Template` after setup. The scheduler writes `stability`, `difficulty` and `due_at`. Starting from the values above it returns `2.6646` days, `6.486` and 20 March. The skill score of 30 is separate.
+
+```bash
+python3 - <<'PY'
+import sys
+from datetime import datetime
+sys.path.insert(0, "scripts")
+from review_state import record_review_result
+
+item = dict(stability=14.20, difficulty=4.82, lapses=0,
+            last_reviewed_at="2026-03-01T10:00:00+00:00")
+now = datetime.fromisoformat("2026-03-19T10:00:00+00:00")
+for confidence in ("medium", "low"):
+    result = record_review_result(item.copy(), "wrong", confidence, now)
+    print(result["stability"], result["difficulty"], result["due_at"])
+PY
+```
+
+</details>
+
+Now try the [review lab](../interactive/fsrs-readiness-visualizer.md). You guess correctly once, then skip the due review. Does mastery improve? No. The first result reaches `practiced` at most and the skipped review supplies no new evidence. Complete the due question, then solve a different problem on another day and explain your method. The lab also checks spacing, stability and predicted recall on exam day.
 
 ### Auditable activity selection and context-pack startup
 

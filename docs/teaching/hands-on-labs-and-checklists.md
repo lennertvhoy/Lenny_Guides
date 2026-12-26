@@ -5,7 +5,9 @@ description: Design offline-first IT classroom labs, VM snapshot safety nets, sp
 
 # Hands-On Labs & Teaching Checklists
 
-Design offline-first technical labs, VM rollback safety nets, **FSRS-5** (Free Spaced Repetition Scheduler, an open-source spaced-repetition algorithm) study loops, and classroom assessments that test real mental models rather than copy-pasted commands or AI output.
+For teachers preparing a practical IT lesson, start with the [offline rehearsal](#preflight). Use a copy of the student environment or a virtual machine (VM) you can reset. The worksheet should list every tool and file students need.
+
+FSRS-5 (Free Spaced Repetition Scheduler) schedules later practice.
 
 ## Problem
 
@@ -32,20 +34,9 @@ Start with intuition before introducing notation or shortcut tables: trace what 
 
 Keep syllabus targets, evidence logs, and review queues in plain Git-tracked Markdown and YAML using [StudyState](../workflows/studystate.md). StudyState pairs FSRS-5 spaced repetition with a conservative readiness gate so one correct answer promotes a topic only to `practiced`, never `confirmed`, and due reviews always run before new material (explore the schedule duel live in the [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)).
 
-### 4. Make assessments insight-proof
+### 4. Check a change of constraint { #4-make-assessments-insight-proof }
 
-Design assignments where AI can assist during study, while final credit depends on judgment, adaptation, and live defense that a model cannot fake. For the full ready-to-use set of 7 exercises, 4 oral-check formats, 6-criterion grading rubric, and 3 AI-use policy templates, see the **[Classroom AI Toolkit](classroom-ai-toolkit.md)**.
-
-| Format | Time | How it prevents blind copy-paste | AI rule |
-|---|---|---|---|
-| **Variable Swap** | 20–30 min | Learner adapts a working solution when one constraint changes (host count, subnet mask, failure mode) without regenerating from scratch. | Allowed for base; **off** during swap |
-| **Critique & Correct** | 20–30 min | Learner audits an AI-generated config or answer with planted factual, logical, and structural bugs and explains each root cause. | Allowed for comparison after first pass |
-| **Explain It Three Ways** | 15–25 min | Learner explains one mechanism to a 12-year-old (no jargon), an expert peer (edge cases), and a skeptic (objections). | Tutor for research; **off** for writing |
-| **Teach the Back Row** | 25–35 min | Pairs swap roles; the learner playing confused probes edge cases while the explainer answers without notes. | Prep only; **off** during teaching |
-| **Three-Why Drill** | 3–5 min | Instructor asks *"Why?"* up to three times on a submitted choice until reasoning hits first principles. | Oral; **off** |
-| **Blank Paper Protocol** | 45–75 min | Periodic closed-book execution on core mechanics to detect **cognitive debt** (the gap between what AI helps you hand in and what you can actually explain or debug yourself) early. | **Off** |
-
-For thirteen ready-to-run **5-minute AI-steering classroom drills**, see [Field Prompting Techniques](../prompts/field-prompting-techniques.md).
+Use the [exercise selector](classroom-ai-toolkit.md#quick-reference-selector) to match time and permitted help. In a networking lab, ask the learner to change the host count and show which subnet still fits. For five minutes of practice on paper, try [finding related mistakes](../prompts/field-prompting-techniques.md#4-error-class-escalation).
 
 ## Checklists and Templates
 
@@ -57,6 +48,8 @@ Run this check before teaching a hands-on session and replay the full demo once 
 - **Check:** Boot the clean student VM snapshot (or empty temp workspace) with Wi-Fi disabled and execute the exact worksheet commands from step 1 to finish.
 - **Expected:** Every command, local converter, fixture, and rollback completes within the planned classroom window without fetching uncached packages or reading personal dotfiles.
 - **If different:** Vendor the missing binary or fixture into the base snapshot or local lab bundle, re-snapshot, and rerun the clean replay before class starts.
+
+**Test recovery.** In a disposable copy, leave one required package out of the offline bundle. Disconnect all network adapters. Record the first command that fails and the missing package name. Restore that exact version, reset the VM and repeat from step one through rollback. A successful retry of just the failed command leaves later steps untested.
 
 ```text
 [ ] Base VM snapshot created and rollback tested (< 30 s restore)
@@ -99,7 +92,7 @@ Before marking a lab module complete in a `StudyState` repo:
 ## Further reading
 
 - [Classroom AI Toolkit](classroom-ai-toolkit.md): full exercise library, oral checks, 6-criterion rubric, and 3 policy templates.
-- [Field Prompting Techniques](../prompts/field-prompting-techniques.md): thirteen 5-minute classroom drills and live agent-steering moves.
+- [How to hand over a failure without suggesting a cause](../prompts/field-prompting-techniques.md#15-unbiased-raw-observations-dump)
 - [StudyState](../workflows/studystate.md) and [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)
 - [Student Setup](../getting-started/student-setup.md): onboarding host tools, Tailscale (private WireGuard mesh VPN), `tmux`, and Termux.
 - [Conscious Delegation](../essays/conscious-delegation.md): the Map Test, Cisco VLAN 50 verification walkthrough, and cognitive-debt checks.

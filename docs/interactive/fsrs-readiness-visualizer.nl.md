@@ -1,40 +1,40 @@
 ---
 title: Gespreid herhalen met FSRS-5 en StudyState
-description: Vergelijk twee studieschema’s met het geheugenmodel FSRS-5 en ontdek waarom de studieplanner StudyState na één juist antwoord nog een controle vraagt.
+description: Onderzoek een juiste gok en vergelijk drie studieschema’s met dezelfde opdrachten en beoordelingen.
 lang: nl
 ---
 
 # Interactief labo: wanneer herhaal je de leerstof?
 
-Je mag de leerstof vijf keer herhalen. Spreid je die beurten of wacht je tot vlak voor het examen? Verschuif de examendatum en vergelijk de twee curves. **FSRS-5** (Free Spaced Repetition Scheduler) schat de kans dat je op een bepaalde dag het antwoord nog weet. Je examencijfer kan het model niet voorspellen. Kies één tijdlijn om te zien hoe de studieplanner [StudyState](../workflows/studystate.md) omgaat met een juiste gok.
+Je kiest het juiste antwoord op een meerkeuzevraag. Kan je dezelfde redenering ook toepassen op een nieuw probleem? Vergelijk een eenvoudige vuistregel met een voorzichtige regel uit dit labo, gebaseerd op de studieplanner [StudyState](../workflows/studystate.md) en probeer daarna drie studieschema’s uit. **FSRS-5** (Free Spaced Repetition Scheduler) schat de kans dat je op een bepaalde dag één antwoord nog weet. Het model voorspelt je examencijfer niet.
 
 Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
 
-Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijkingen, 1-op-1 overgezet uit [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) `[EN]` in gewone JavaScript.
+De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) [EN]. De scores op 100 illustreren twee vuistregels. Alleen het percentage geeft een kans weer.
 
 
 <div class="fs-lab" id="fs-app">
   <p class="fs-panel-sub" style="margin: 0 0 0.65rem 0; line-height: 1.5;">
-    <strong>Kernbegrippen:</strong> <code>R(t)</code> = voorspelde kans op herinneren op dag <code>t</code> &middot; <code>S</code> = stabiliteit, dagen tot herinnering zakt van 100% naar 90% &middot; <code>Gate</code> = de strenge drempelcontrole van StudyState tegen schijnbeheersing.
+    <code>R(t)</code> is de kans dat je het antwoord na <code>t</code> dagen nog weet. De stabiliteit <code>S</code> geeft aan na hoeveel dagen die kans tot 90% zakt. De planner gaat na of je genoeg hebt laten zien om verder te gaan.
   </p>
-  <!-- Mode Switcher: Exam-Day Schedule Duel first -->
+  <!-- Mode switcher -->
   <div class="fs-mode-tabs" role="tablist" aria-label="Weergavemodus FSRS-visualizer">
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-selected="true">Examendag-duel (Blokken vs. Spreiden)</button>
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-selected="false">Enkele tijdlijn &amp; drempelcontrole</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">Eén tijdlijn en je voorbereiding</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Vergelijk drie schema’s</button>
   </div>
 
-  <!-- Exam-Day Schedule Duel Panel (open by default) -->
-  <div class="fs-duel-panel" id="fs-duel-panel">
+  <!-- Exam-Day Schedule Duel Panel -->
+  <div class="fs-duel-panel" id="fs-duel-panel" hidden>
     <div class="fs-panel-head">
-      <span class="fs-panel-title">Examendag-duel: Gelijke start, gelijk aantal herhalingen &amp; scores</span>
-      <span class="fs-panel-sub">Exacte FSRS-5-engine met 19 gewichten (<code>fsrs-rs</code> v2.0.0)</span>
+      <span class="fs-panel-title">Dezelfde opdrachten en beoordelingen op andere dagen</span>
+      <span class="fs-panel-sub">In beide blokken oefen je om de halve dag. Het late blok eindigt één dag voor het examen. Het gespreide schema kort de tussenpozen van FSRS zo nodig in. Verschuif de examendag om de schema’s opnieuw te berekenen.</span>
     </div>
 
     <div class="fs-duel-controls">
       <div class="fs-duel-ctrl">
         <div class="fs-slider-row">
-          <label class="fs-slider-label" for="fs-duel-count">Aantal gelijke herhalingen</label>
-          <span class="fs-slider-val" id="fs-duel-count-val">5 reviews</span>
+          <label class="fs-slider-label" for="fs-duel-count">Aantal beurten</label>
+          <span class="fs-slider-val" id="fs-duel-count-val">5 beurten</span>
         </div>
         <input class="fs-range" id="fs-duel-count" type="range" min="3" max="8" step="1" value="5">
       </div>
@@ -47,67 +47,86 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
       </div>
       <div class="fs-duel-ctrl">
         <div class="fs-slider-row">
-          <label class="fs-slider-label" for="fs-duel-ret">Doelretentie</label>
+          <label class="fs-slider-label" for="fs-duel-ret">Streefdoel</label>
           <span class="fs-slider-val" id="fs-duel-ret-val">90%</span>
         </div>
         <input class="fs-range" id="fs-duel-ret" type="range" min="80" max="95" step="1" value="90">
       </div>
       <div class="fs-duel-ctrl">
-        <label class="fs-slider-label" for="fs-duel-profile">Verondersteld scoreprofiel</label>
+        <label class="fs-slider-label" for="fs-duel-profile">Beoordeling per beurt</label>
         <select class="fs-select" id="fs-duel-profile">
           <option value="good">Alles Good (juist · gemiddeld)</option>
           <option value="hard_start">Start met Hard → Good (realistische opbouw)</option>
           <option value="mixed">Mix Good + Easy (sterke herinnering)</option>
         </select>
       </div>
+      <div class="fs-duel-ctrl">
+        <label class="fs-slider-label" for="fs-duel-tasks">Opdrachten in elk schema</label>
+        <select class="fs-select" id="fs-duel-tasks">
+          <option value="varied">Dezelfde afwisseling</option>
+          <option value="single">Alleen uit het hoofd</option>
+        </select>
+      </div>
     </div>
-
+    <p class="fs-panel-sub">Het streefdoel is de kans op een juist antwoord waarmee het model de tussenpozen berekent. Kies alleen oefenen uit het hoofd en kijk hoe de score verandert. De datums en de geschatte kansen blijven gelijk.</p>
+    <p class="fs-panel-sub" id="fs-duel-sequence"></p>
     <div class="fs-duel-kpis" aria-live="polite">
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Herinnering op examendag R(exam)</span>
+        <span class="fs-duel-kpi-k">Kans op de examendag</span>
         <span class="fs-duel-kpi-v" id="fs-duel-exam-r">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-exam-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Laagste R(t) vóór het examen</span>
+        <span class="fs-duel-kpi-k">Laagste kans van de eerste beurt tot het examen</span>
         <span class="fs-duel-kpi-v" id="fs-duel-min-r">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-min-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Eindstabiliteit S (90%-venster)</span>
+        <span class="fs-duel-kpi-k">Stabiliteit in dagen na de laatste beurt</span>
         <span class="fs-duel-kpi-v" id="fs-duel-stab">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-stab-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Totale werklast &amp; drempelcontrole</span>
+        <span class="fs-duel-kpi-k">Voorbereiding op de examendag (op 100)</span>
         <span class="fs-duel-kpi-v" id="fs-duel-work">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-work-sub">--</span>
       </div>
     </div>
 
+    <div class="fs-duel-dates" id="fs-duel-dates"></div>
     <div class="fs-svg-wrap">
-      <svg class="fs-chart-svg" id="fs-duel-svg" viewBox="0 0 760 280" role="img" aria-label="Vergelijking tussen de vergeetcurves van blokken en gespreid herhalen tot aan de examendag"></svg>
+      <svg class="fs-chart-svg" id="fs-duel-svg" viewBox="0 0 760 280" role="img" aria-label="Vroeg, vlak voor het examen en gespreid oefenen"></svg>
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Gespreid oefenen (FSRS-gestuurd)</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Blokken (intervallen van 0,5d)</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Doelretentie</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Vroeg blok</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--late"></span>Vlak voor het examen</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Gespreid</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Streefdoel</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Examendag-markering</span>
     </div>
     <p class="fs-duel-note" id="fs-duel-note" aria-live="polite"></p>
   </div>
 
   <!-- Single Timeline & Readiness Gate Panel (hidden while Duel tab is active) -->
-  <div id="fs-single-panel" hidden>
+  <div id="fs-single-panel">
   <!-- 1. Realistic Learner Presets -->
   <div class="fs-presets-bar" role="group" aria-label="Realistische leerlingprofielen">
     <span class="fs-eyebrow">Profielen:</span>
-    <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Laatste-momentblokker</button>
-    <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="true">Stabiele FSRS-spreiding</button>
+    <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="true">Eén gelukstreffer</button>
+    <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Vroeg blok</button>
+    <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="false">Stabiele FSRS-spreiding</button>
     <button type="button" class="fs-preset-btn" data-preset="holiday" aria-pressed="false">Vergeten na vakantie</button>
     <button type="button" class="fs-preset-btn" data-preset="mastery" aria-pressed="false">Examengerichte beheersing</button>
-    <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="false">Eén gelukstreffer</button>
     <p class="fs-preset-caption" id="fs-preset-caption" aria-live="polite"></p>
+  </div>
+
+  <div id="fs-followup" class="fs-panel">
+    <strong>Een leerling kiest €80 als prijs na 20% korting op €100. Hoe ga je na of dat een gok was?</strong>
+    <div class="fs-util-row">
+      <button type="button" class="fs-btn-subtle" data-followup="repeat">Geef dezelfde keuzes</button>
+      <button type="button" class="fs-btn-subtle" data-followup="explain">Laat de berekening voor €60 uitleggen</button>
+    </div>
+    <span id="fs-followup-result" aria-live="polite"></span>
   </div>
 
   <!-- 2. Live Metric Readout Cards -->
@@ -137,10 +156,11 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
       <span class="fs-kpi-value" id="fs-kpi-examr">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-examr-sub">--</span>
     </div>
-    <div class="fs-kpi fs-kpi-verdict" id="fs-kpi-verdict-card" data-tier="exam-ready">
+    <div class="fs-kpi fs-kpi-verdict" id="fs-kpi-verdict-card" data-tier="fragile">
       <span class="fs-kpi-label">Oordeel drempelcontrole</span>
       <span class="fs-kpi-value" id="fs-kpi-verdict">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-verdict-sub">--</span>
+      <span class="fs-kpi-sub" id="fs-skips"></span>
     </div>
   </div>
 
@@ -148,14 +168,15 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
   <div class="fs-chart-card">
     <div class="fs-chart-head">
       <span class="fs-chart-title">Machtswet-vergeetcurve: R(t, S) = (1 + (19/81) · t / S)<sup>−0.5</sup></span>
-      <span class="fs-chart-hint">Klik of sleep rechtstreeks op de grafiek om de datum van vandaag te verzetten</span>
+      <span class="fs-chart-hint">Klik of sleep om de datum te wijzigen tot dag 365</span>
     </div>
     <div class="fs-svg-wrap">
+      <p class="fs-duel-note" id="fs-review-dates"></p>
       <svg class="fs-chart-svg" id="fs-chart-svg" viewBox="0 0 760 310" role="img" aria-label="Interactieve FSRS-5-geheugenvervalcurve"></svg>
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--curve"></span>R(t) verval &amp; prognose</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Doelretentie</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Streefdoel</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Examendag-markering</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--overdue"></span>Achterstallige schuldzone</span>
       <span class="fs-legend-item"><span class="fs-dot fs-dot--again"></span>Again</span>
@@ -184,7 +205,7 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
         <button type="button" class="fs-gap-btn" data-gap="optimal" aria-pressed="false" title="Zet de tussenpoos op het volgende optimale FSRS-5-interval">Optimaal</button>
         <label class="fs-custom-gap" for="fs-custom-gap">
           <span>Aangepast:</span>
-          <input class="fs-num-input" id="fs-custom-gap" type="number" min="0.25" max="365" step="0.5" value="7" aria-label="Aangepast aantal dagen">
+          <input class="fs-num-input" id="fs-custom-gap" type="number" min="0.25" max="365" step="0.25" value="7" aria-label="Aangepast aantal dagen">
           <span>d</span>
         </label>
       </div>
@@ -214,14 +235,15 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
           <option value="varied">Gemengde vormen (oproepen / scenario / uitleggen)</option>
           <option value="single">Enkel één vorm (alleen oproepen)</option>
         </select>
-        <button type="button" class="fs-btn-subtle" id="fs-skip-btn" title="Registreer een StudyState-uitstel zonder de openstaande schuld te wissen">Geplande herhaling overslaan (Override)</button>
+        <button type="button" class="fs-btn-subtle" id="fs-skip-btn" title="Sla de beurt over en laat ze openstaan">Geplande beurt overslaan</button>
         <button type="button" class="fs-btn-subtle" id="fs-undo-btn">Ongedaan maken</button>
         <button type="button" class="fs-btn-subtle" id="fs-reset-btn">Alles wissen</button>
       </div>
       <p class="fs-panel-sub" style="margin: 0.35rem 0 0.5rem 0; font-size: 0.78rem;">
-        <em>Bewijsvormen</em> vragen minstens 2 verschillende taaktypes (niet alleen flitskaarten) voor bevestigde beheersing. <em>Geplande herhaling overslaan (Override)</em> simuleert het uitstellen van een openstaande herhaling terwijl de achterstallige schuld blijft staan.
+        De voorzichtige regel vraagt minstens twee soorten opdrachten. Als je een beurt overslaat, blijft die openstaan. Ligt de geplande datum nog in de toekomst, dan springt de klok naar twee dagen erna. Deel de link om het aantal overgeslagen beurten en de beslissing te tonen.
       </p>
 
+      <p class="fs-panel-sub" aria-live="polite" id="fs-skip-feedback"></p>
       <div class="fs-history-list" id="fs-history-list" aria-label="Opgeslagen herhalingsgebeurtenissen"></div>
     </div>
 
@@ -235,9 +257,9 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
       <div class="fs-slider-block">
         <div class="fs-slider-row">
           <label class="fs-slider-label" for="fs-clock-slider">Simuleer datum van vandaag</label>
-          <span class="fs-slider-val" id="fs-clock-val">Dag 60</span>
+          <span class="fs-slider-val" id="fs-clock-val">Dag 2</span>
         </div>
-        <input class="fs-range" id="fs-clock-slider" type="range" min="0" max="365" step="1" value="60">
+        <input class="fs-range" id="fs-clock-slider" type="range" min="0" max="365" step="1" value="2">
         <div class="fs-quick-jumps">
           <button type="button" class="fs-jump-btn" data-jump="last">Laatste herhaling</button>
           <button type="button" class="fs-jump-btn" data-jump="due">Vervaldag</button>
@@ -249,7 +271,7 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
 
       <div class="fs-slider-block">
         <div class="fs-slider-row">
-          <label class="fs-slider-label" for="fs-ret-slider">Doelretentie (<code>desired_retention</code>)</label>
+          <label class="fs-slider-label" for="fs-ret-slider">Streefdoel (<code>desired_retention</code>)</label>
           <span class="fs-slider-val" id="fs-ret-val">90%</span>
         </div>
         <input class="fs-range" id="fs-ret-slider" type="range" min="80" max="95" step="1" value="90">
@@ -258,9 +280,9 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
       <div class="fs-slider-block">
         <div class="fs-slider-row">
           <label class="fs-slider-label" for="fs-exam-slider">Examendag-markering</label>
-          <span class="fs-slider-val" id="fs-exam-val">Dag 90</span>
+          <span class="fs-slider-val" id="fs-exam-val">Dag 30</span>
         </div>
-        <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="90">
+        <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="30">
       </div>
 
       <div class="fs-gate-box">
@@ -327,7 +349,7 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
 
 | Scenario | Herhalingsreeks | Eindstabiliteit `S` | Moeilijkheid `D` | Voorspelde `R(t)` op examen | Naïeve AI-tutor | Conservatieve StudyState-controle |
 | :--- | :--- | ---: | ---: | ---: | :--- | :--- |
-| **Laatste-momentblokker** | `D0 Hard`, `D0.5 Good`, `D1.0 Good`, `D1.5 Good` | `3.30 d` | `6.44` | `57.5%` (Dag 30) | `exam-ready` (95, vals groen) | `fragile` (`practiced`, 55) |
+| **Vroeg blok** | `D0 Hard`, `D0.5 Good`, `D1.0 Good`, `D1.5 Good` | `3.30 d` | `6.44` | `57.5%` (Dag 30) | `exam-ready` (95, vals groen) | `fragile` (`practiced`, 55) |
 | **Stabiele FSRS-spreiding** | `D0 Good`, `+1d`, `+4d`, `+12d`, `+32d Good` | `101.89 d` | `5.24` | `95.6%` (Dag 90) | `exam-ready` (95) | `exam-ready` (`confirmed`, 94) |
 | **Vergeten na vakantie** | `D0, D3, D12 Good` → `D57 Again` → `D58, D63 Good` | `14.64 d` | `6.75` | `83.5%` (Dag 90) | `exam-ready` (95, vals groen) | `progressing` (`demonstrated`, 77) |
 | **Examengerichte beheersing** | `D0, D3 Good`, `D14 Easy`, `D44 Good`, `D90 Easy` | `411.69 d` | `3.60` | `99.2%` (Dag 120) | `exam-ready` (100) | `exam-ready` (`confirmed`, 98) |
@@ -335,6 +357,11 @@ Elke berekening draait de exacte 19 parameters van de `fsrs-rs` v2.0.0-vergelijk
 </noscript>
 
 ## Onder de motorkap: FSRS-5-wiskunde & de controle van StudyState
+
+**Welke dag kies je?** Je oefent op dag 20. Het model stelt een tussenpoos van 60 dagen voor. Je leerkracht laat hoogstens 30 dagen tussen twee beurten. Bereken beide datums.
+
+??? tip "Vergelijk de datums"
+    Het model stelt dag 80 voor (20 + 60). De planner kiest dag 50 (20 + 30). Zo heb je nog tijd om een fout recht te zetten voor de volgende les. De limiet verandert de afspraak. De schatting blijft dezelfde.
 
 ### 1. Machtswet-vergeetcurve (`fsrs-rs` v2.0.0)
 
@@ -357,7 +384,7 @@ FSRS-5 modelleert geheugen met twee variabelen die per item in `reviews/REVIEW_S
 
 ### 3. Waarom de conservatieve drempelcontrole bestaat
 
-Een AI-tutor zonder deterministische toestand trapt voortdurend in **vals groen**: één antwoord met veel zelfvertrouwen of vier herhalingen op dezelfde dag worden meteen geprezen als "beheerst". StudyState trekt een harde grens tussen geheugenschatting en promotie naar examenklaar:
+De eenvoudige regel kijkt alleen naar het laatste antwoord. De voorzichtige regel in dit labo houdt ook rekening met afwisseling, spreiding en gemiste beurten.
 
 1. **Eén juist antwoord blijft steken op `practiced` (`55/100`):** `validate_touched_state.py` weigert elke vaardigheid met minder dan 2 afzonderlijke bewijsregels die een gereedheid van `>= 70` opeist.
 2. **Eén enkele oefenvorm blijft `fragile`:** Enkel flitskaarten in `recall`-modus oplossen bewijst nooit dat je de stof kan toepassen in `scenario`, `troubleshoot` of `explain-back`.

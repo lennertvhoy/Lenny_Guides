@@ -5,10 +5,16 @@ description: Modèles de prompts prêts à copier et diffs avant/après concrets
 
 # Modèles de prompts prêts à copier
 
-Modèles de prompts réutilisables et **diffs avant/après** concrets pour agents de code pilotés par le dépôt, conçus pour éviter la complaisance, la dérive de périmètre et les déclarations « terminé » non vérifiées dans les workflows **CLI** (interface en ligne de commande) comme dans le chat.
+Indiquez à l’assistant de programmation quels fichiers il peut modifier, ce qui doit rester intact et quel test peut révéler l’erreur. Essayez cet exemple dans un projet Python équipé de pytest et des fichiers cités, ou adaptez les chemins et la commande.
 
-!!! tip "Vous cherchez des manœuvres rapides en cours de session ?"
-    Utilisez cette page lorsque vous démarrez une **tranche** (un petit livrable autonome), un sous-agent ou un audit avec un contrat formel de **tour 0** (le prompt d'ouverture qui cadre une session). Pour 16 manœuvres courtes de 10 à 35 mots en cours de vol issues de 129 sessions réelles et d'une analyse complémentaire de 966 prompts sur quatre CLI, voir **[Techniques de guidage sur le terrain](field-prompting-techniques.md)**.
+```text
+Corrige la lecture des dates uniquement dans src/dates.py et tests/test_dates.py.
+Accepte 2024-02-29 et refuse 2025-02-29. Préserve l’interface publique.
+Lance python -m pytest -q tests/test_dates.py avant et après la correction.
+Montre le cas en échec, le résultat final et les fichiers modifiés.
+```
+
+**En binôme.** Votre partenaire peut-il citer les deux fichiers, la modification exclue et la commande de vérification ? En cours de session, [rectifiez une décision à la fois](field-prompting-techniques.md).
 
 ## Problème
 
@@ -21,13 +27,13 @@ Pour les données mesurées derrière ces modèles, voir [Sept modes de défaill
 ### Diff 1 : Remaniement borné (stopper la dérive de périmètre)
 
 ```diff
-- Clean up scripts/parse_logs.py and improve error handling while you're in there.
-- Make sure tests pass.
-+ Task: Fix malformed-UTF8 handling in scripts/parse_logs.py.
-+ Scope: Edit ONLY scripts/parse_logs.py and tests/test_parse_logs.py.
-+ Non-goals: Do NOT reformat unrelated functions, rename public symbols, or touch CI configs.
-+ Verification: Run `pytest -v tests/test_parse_logs.py` after final edit and paste raw stdout + exit code.
-+ Report: Changed file list, 1-line root cause, and verbatim test summary (<150 words).
+- Nettoie scripts/parse_logs.py et améliore la gestion des erreurs au passage.
+- Vérifie les tests.
++ Corrige le traitement du texte mal encodé en UTF-8 dans scripts/parse_logs.py.
++ Modifie uniquement scripts/parse_logs.py et tests/test_parse_logs.py.
++ Préserve le reste de la mise en forme, les noms publics et la configuration des tests automatisés.
++ Lance pytest -v tests/test_parse_logs.py et fournis la sortie et le code de retour.
++ En moins de 150 mots, indique les fichiers modifiés, la cause et le bilan exact des tests.
 ```
 
 *Différence observée :* Le prompt vague provoque un diff de nettoyage sur 9 fichiers et un poli `"tests look good"` ; le prompt cadré limite le diff à 2 fichiers et produit une sortie de commande vérifiable.
@@ -35,12 +41,12 @@ Pour les données mesurées derrière ces modèles, voir [Sept modes de défaill
 ### Diff 2 : Triage de régression (prouver d'abord l'identité d'exécution)
 
 ```diff
-- My local MCP daemon stopped responding after the last commit. Fix it.
-+ Investigate the unresponsive MCP daemon in READ-ONLY mode. Do NOT edit files yet.
-+ 1. Prove runtime identity: exact repo path, `git rev-parse --short HEAD`, running PID, and listening socket path.
-+ 2. Confirm whether the running process was restarted after the latest commit.
-+ 3. Capture verbatim error lines from the health check (`<daemon-health-cmd>` or `journalctl --user -n 40`).
-+ Stop after listing up to 3 candidate root causes ranked by evidence (label guesses `not proven`).
+- Mon service local MCP ne répond plus depuis le dernier commit. Répare-le.
++ Examine le service MCP en lecture seule.
++ Relève le chemin du dépôt, git rev-parse --short HEAD, le numéro du processus et le chemin du socket.
++ Vérifie si le processus a redémarré depuis le dernier commit.
++ Recopie les erreurs pertinentes du contrôle de santé ou de journalctl --user -n 40.
++ Classe au plus trois causes selon les preuves et signale les hypothèses non démontrées.
 ```
 
 *Différence observée :* Empêche les agents de réécrire du code Python fonctionnel alors que la vraie cause est un vieux **PID** (identifiant de processus) de démon d'avant le commit ou un fichier socket restant.
@@ -48,12 +54,12 @@ Pour les données mesurées derrière ces modèles, voir [Sept modes de défaill
 ### Diff 3 : Clôture de tranche (remplacer l'auto-certification par un registre d'artefacts)
 
 ```diff
-- Review my branch and tell me if it's ready to ship.
-+ Independent verification only (ignore prior summaries).
-+ 1. Run `git status` and `git diff --stat origin/main...HEAD`.
-+ 2. Execute the project verification script on a clean HEAD clone.
-+ 3. Return a claim ledger: `<criterion> -> <exact command/file observed> -> PASS | FAIL | NOT PROVEN`.
-+ Final status must be `validated` or `failed` (never `accepted`; a human decides acceptance).
+- Relis ma branche et dis-moi si elle est prête à publier.
++ Vérifie indépendamment sans lire les résumés précédents.
++ Lance git status et git diff --stat origin/main...HEAD.
++ Exécute le script de vérification du projet dans un clone propre du commit courant.
++ Pour chaque critère, indique la commande ou le fichier contrôlé et le verdict (réussi, échoué ou non démontré).
++ Conclus par « validé » ou « en échec ». La décision de publier revient à une personne.
 ```
 
 *Différence observée :* Supprime les réponses complaisantes `"LGTM!"` (« Looks Good To Me ») et oblige chaque affirmation à citer une commande ou un fichier sur disque.
@@ -63,7 +69,7 @@ Pour les données mesurées derrière ces modèles, voir [Sept modes de défaill
 ## Bibliothèque de modèles prêts à copier
 
 !!! info "Comment utiliser ces modèles"
-    Avant d'envoyer un prompt, remplacez les espaces réservés entre `[crochets]` par vos propres chemins de dépôt, commandes ou journaux d'erreurs. Chaque modèle est autonome et fonctionne dans n'importe quel agent de code CLI ou chat sans wrapper spécifique. Pour l'index épuré de 38 modèles répartis sur les dix chapitres, consultez la [bibliothèque de prompts Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
+    Remplacez les champs entre crochets par des chemins, données et commandes partageables. Vérifiez les outils et autorisations de l’agent. Voir aussi la [bibliothèque de prompts Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
 
 | Situation | Modèle | Garde-fou principal |
 |---|---|---|
@@ -110,6 +116,8 @@ Pour les données mesurées derrière ces modèles, voir [Sept modes de défaill
 
 **Quand l'utiliser :** Vous voulez une revue honnête d'architecture ou de passation sans éloges ni remplissage. Collez dans une session de revue séparée avec le diff ou le rapport de passation.
 
+**Modèle en anglais [EN]**
+
 ```text
 Review the attached diff, handoff, or proposal as a skeptical principal engineer.
 
@@ -134,6 +142,8 @@ Return strictly:
 ### 2. Fiche étroite de sous-agent { #2-narrow-subagent-brief }
 
 **Quand l'utiliser :** Pour envoyer un worker parallèle sur une lecture bornée, un remaniement, une classification ou une exécution de tests. Attribuez des checkouts `git worktree` séparés aux rédacteurs parallèles.
+
+**Modèle en anglais [EN]**
 
 ```text
 Task: [one-sentence objective]
@@ -164,6 +174,8 @@ Output channel:
 
 **Quand l'utiliser :** Après qu'un agent déclare qu'un bogue est corrigé ou qu'une fonctionnalité est terminée. À exécuter dans une session neuve **sans** coller le récit du développeur.
 
+**Modèle en anglais [EN]**
+
 ```text
 You are an independent verifier. Do NOT trust narrative summaries or prior claims of success.
 
@@ -190,6 +202,8 @@ Report strictly:
 ### 4. Contrat spécification avant code { #4-spec-before-code-contract }
 
 **Quand l'utiliser :** Avant toute modification multi-fichiers, migration ou tranche fonctionnelle.
+
+**Modèle en anglais [EN]**
 
 ```text
 Before editing any code, draft and confirm this Slice Contract in YAML. Stop and wait for confirmation if any escalation trigger applies.
@@ -220,6 +234,8 @@ slice:
 
 **Quand l'utiliser :** Une régression visuelle, un démon instable ou un bogue du type « ça marchait il y a cinq minutes », là où les agents se précipitent d'habitude pour deviner des rustines.
 
+**Modèle en anglais [EN]**
+
 ```text
 Investigate this issue in READ-ONLY diagnostic mode. Do NOT edit any files or propose a patch yet.
 
@@ -246,6 +262,8 @@ Stop after reporting the diagnosis and wait before modifying code.
 ### 6. Amorçage par vérification d'état { #6-state-check-bootstrap }
 
 **Quand l'utiliser :** Premier message dans tout dépôt utilisant la structure à 4 fichiers de [ProjectState](../workflows/projectstate.md) (`AGENTS.md`, `PROJECT.md`, `STATE.yaml`, `evidence/`) afin que l'agent lise l'état existant au lieu d'inventer une architecture.
+
+**Modèle en anglais [EN]**
 
 ```text
 Read the repository state files first in this order (skip any that do not exist, and report them as `not found`):
@@ -278,6 +296,8 @@ Always distinguish `implemented`, `validated`, and `accepted`. Never claim a tes
 
 **Quand l'utiliser :** Avant de marquer une version, de fusionner une grosse branche multi-agents ou de déployer une automatisation sans surveillance.
 
+**Modèle en anglais [EN]**
+
 ```text
 Perform an adversarial audit of this branch/service. Assume something subtle is broken or overclaimed.
 
@@ -299,6 +319,8 @@ For every finding, cite `file:line` or exact command output. If a check could no
 
 **Quand l'utiliser :** Démarrer un dépôt neuf depuis un dossier vide quand vous voulez verrouiller compromis et hors-périmètres dans des fichiers plats en 90 secondes.
 
+**Modèle en anglais [EN]**
+
 ```text
 Create a fresh instance of https://github.com/lennertvhoy/ProjectState_Template here for [idea]. Ask me 20 concrete questions scored 0-10 with clear examples of what 0, 5, and 10 mean so we lock in trade-offs and non-goals. Write my answers into PROJECT.md and STATE.yaml.
 ```
@@ -308,6 +330,8 @@ Create a fresh instance of https://github.com/lennertvhoy/ProjectState_Template 
 ### 9. Point d'étape en 10 questions sur objectif flou { #9-10-question-fuzzy-goal-check-in }
 
 **Quand l'utiliser :** Les exigences paraissent floues ou le périmètre dérive en cours de projet, et vous voulez des décisions concrètes avant d'éditer le code.
+
+**Modèle en anglais [EN]**
 
 ```text
 Pause before editing any code for [feature or change]. Ask me 10 concrete questions scored 0-10 where 0, 5, and 10 each have a short, specific example covering scope, trade-offs, and non-goals. Wait for my 10 numbers, then update PROJECT.md and STATE.yaml with the locked-in decisions and confirm the single smallest next step.
@@ -319,6 +343,8 @@ Pause before editing any code for [feature or change]. Ask me 10 concrete questi
 
 **Quand l'utiliser :** Vous avez besoin de documentations officielles à jour, de numéros de version ou de benchmarks web avant d'arrêter une conception.
 
+**Modèle en anglais [EN]**
+
 ```text
 Do not guess from memory on [question or decision]. Write a tight one-page research brief I can hand to a dedicated web research pass (or run separately): state the exact decision we need to make, 3 to 5 specific questions to answer, constraints from PROJECT.md, and what evidence counts (official docs, benchmarks, version numbers, and failure modes). Once the findings are back, save the short conclusions and source links in [output path in docs/] and update STATE.yaml.
 ```
@@ -328,6 +354,8 @@ Do not guess from memory on [question or decision]. Write a tight one-page resea
 ### 11. Rétrofit des quatre fichiers plats { #11-retrofit-the-four-plain-files }
 
 **Quand l'utiliser :** Ajouter une mémoire durable en fichiers plats (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `LOG.md`) à un dépôt existant sans toucher au code applicatif.
+
+**Modèle en anglais [EN]**
 
 ```text
 Inspect this repository's real files, README, and recent git log without modifying existing code. Create the four plain-text memory files at the repo root: (1) PROJECT.md stating [project goal and non-goals], (2) STATE.yaml (under 20 KB) summarizing current status and open tasks from disk truth, (3) AGENTS.md with hard limits and the exact test command [canonical test command], and (4) an append-only LOG.md with one initial dated entry. Keep every file concise and verify that no secrets or machine-specific paths are included.
@@ -341,6 +369,8 @@ Inspect this repository's real files, README, and recent git log without modifyi
 
 **Quand l'utiliser :** Avant une tâche non triviale pour choisir entre rester dans un seul volet, lancer un sous-agent, découper en volets `git worktree` (extractions sœurs partageant une même base `.git`) ou ouvrir une session neuve sans historique.
 
+**Modèle en anglais [EN]**
+
 ```text
 Do not edit files yet. Inspect [repo scope] for this task: [task description]. Recommend the smallest safe execution shape from four options: (1) Same pane (short sequential work), (2) Ephemeral subagent (read-only lookup or narrow check), (3) Parallel panes with separate git worktrees (independent concurrent streams with disjoint files), or (4) Fresh zero-history session (clean reset or blind review). Explain your choice in five lines, name the exact file boundaries or shared interfaces if splitting, and state the verification command before starting.
 ```
@@ -350,6 +380,8 @@ Do not edit files yet. Inspect [repo scope] for this task: [task description]. R
 ### 13. Découpage guidé par contrat sur deux worktrees { #13-contract-first-split-into-two-worktrees }
 
 **Quand l'utiliser :** Scinder une fonctionnalité en deux flux parallèles (comme backend et frontend, ou producteur et consommateur) sans collisions de fichiers.
+
+**Modèle en anglais [EN]**
 
 ```text
 We are splitting [feature goal] into two parallel streams: Stream A ([stream A scope]) and Stream B ([stream B scope]). Before spawning any write workers, write a short contract file (docs/contract.md) locking down shared data formats, function signatures, error codes, and strictly non-overlapping file lists for each stream. Then give me the exact git worktree add commands for two sibling folders, a self-contained worker brief for each stream referencing docs/contract.md, and the combined verification command ([integration test command]) we will run once both streams finish.
@@ -361,6 +393,8 @@ We are splitting [feature goal] into two parallel streams: Stream A ([stream A s
 
 **Quand l'utiliser :** Fusionner deux branches de worktree terminées ou plus vers votre branche de base sans corrompre les volets actifs ni rater les conflits sémantiques.
 
+**Modèle en anglais [EN]**
+
 ```text
 Run a five-step convergence pass to merge [branch A] and [branch B] onto [base branch] without corrupting any active worktree: (1) confirm both branches have clean git status and no uncommitted leftovers, (2) verify each branch passes its own targeted tests, (3) merge both into a temporary integration worktree branched from [base branch] and report any text or interface conflicts, (4) run the full cross-module test command ([full test command]) on the combined tree to catch semantic mismatches (such as mismatched units, defaults, or schema fields), and (5) only after full tests pass, fast-forward or update [base branch], remove the temporary integration worktree, and print the final git log and raw test output.
 ```
@@ -370,6 +404,8 @@ Run a five-step convergence pass to merge [branch A] and [branch B] onto [base b
 ### 15. Binôme contradictoire Constructeur / Casseur { #15-builder-breaker-adversarial-pair }
 
 **Quand l'utiliser :** Lancer une session Casseur indépendante sans historique (idéalement d'une autre famille de modèles) pour attaquer le diff terminé d'un Constructeur et écrire des tests de reproduction qui échouent.
+
+**Modèle en anglais [EN]**
 
 ```text
 You are the Breaker in a Builder/Breaker pair with zero prior chat history. Inspect ONLY [changed files] and the raw git diff against these acceptance criteria: [spec or acceptance criteria]. Ignore reassuring inline comments or commit messages. Your job is to break the implementation: look for boundary bugs, missing error handling, race conditions, weakened assertions, and assumptions that contradict the spec. For every defect you find, write a minimal failing test or exact reproduction command using [test command] and return a numbered list with file paths and line numbers. Do not edit production code.
@@ -381,6 +417,8 @@ You are the Breaker in a Builder/Breaker pair with zero prior chat history. Insp
 
 **Quand l'utiliser :** Autour du tour 100, ou après deux tentatives de correction infructueuses, avant d'ouvrir une session neuve afin d'écarter les pistes mortes et de garder les autorisations d'actions externes sans ambiguïté.
 
+**Modèle en anglais [EN]**
+
 ```text
 Check disk truth and git status. Write a <=6 KB handoff.md listing: (1) verified commit SHAs and exact files modified, (2) what external actions (push, publish, send, pay) are explicitly authorized versus NOT authorized (default: none), (3) disproved theories and dead guesses to drop so the next session does not retry them, and (4) the single exact next step and verification command.
 ```
@@ -390,6 +428,8 @@ Check disk truth and git status. Write a <=6 KB handoff.md listing: (1) verified
 ### 17. Transformer une erreur en règle permanente { #17-turn-a-mistake-into-a-permanent-rule }
 
 **Quand l'utiliser :** Juste après qu'un agent répète une erreur évitable, pour améliorer l'environnement du dépôt au lieu de répéter la même correction dans le chat la semaine suivante.
+
+**Modèle en anglais [EN]**
 
 ```text
 You just made this mistake: [mistake] in [where it happened]. Do not only patch the file. First check whether our instructions or repo setup left room for a brand-new session to guess wrong. Then: (1) fix the immediate bug, (2) add the smallest permanent guardrail that prevents a fresh session from repeating it (a clear rule in AGENTS.md, a linter check, a regression test, or a short example), and (3) run [test or check command] to prove the check catches the bug and passes on the fix. Report the exact file changes and command output.
@@ -403,6 +443,8 @@ You just made this mistake: [mistake] in [where it happened]. Do not only patch 
 
 **Quand l'utiliser :** Juste après qu'un agent signale des tests verts, pour prouver que le moteur de test a vraiment exécuté le fichier et attrape des bogues réalistes aux bornes.
 
+**Modèle en anglais [EN]**
+
 ```text
 Prove that our test suite actually guards [target file] instead of passing by accident. Step 1 (runner proof): add one deliberately failing assertion to [test file], run [exact test command], show the raw failing output proving the runner executed that file (not skipped by a framework mismatch such as unittest skipping pytest), then remove the dummy failure. Step 2 (mutation check): plant one realistic bug in [target file] by flipping a boundary condition (such as < to <=) or removing one input validation guard, run [exact test command], and show the raw failure. If the suite stays green, write a real test that catches that bug first. Step 3: revert the planted bug, re-run [exact test command], and show clean git diff output confirming only intended changes remain.
 ```
@@ -412,6 +454,8 @@ Prove that our test suite actually guards [target file] instead of passing by ac
 ### 19. Revue de code à l'aveugle sur diff brut (ignorer les commentaires rassurants) { #19-blind-raw-diff-code-review }
 
 **Quand l'utiliser :** Dans un tout nouveau chat sur une famille de modèles différente sans aucun historique antérieur, pour attraper les défauts que masquent les commentaires rassurants ou les résumés de l'auteur.
+
+**Modèle en anglais [EN]**
 
 ```text
 You are an independent read-only code reviewer seeing this change for the first time. Goal or spec: [goal or spec]. Rules: (1) Base your review ONLY on the raw diff below; do not assume earlier tests or summaries were accurate. (2) Ignore reassuring inline comments such as 'verified race-free', 'safe because...', or 'handled upstream' and verify the actual behavior in code. (3) List concrete ways this diff can fail: broken edge cases, race conditions, wrong units or defaults, weakened assertions, skipped error paths, or ambiguous spec assumptions. For each issue, cite the exact file and line in the diff, explain how to trigger it, and state what test would prove it fixed. If you find no real defects, state which paths remain untested. Raw git diff:
@@ -424,6 +468,8 @@ You are an independent read-only code reviewer seeing this change for the first 
 
 **Quand l'utiliser :** Dans une session neuve en lecture seule avant de publier tout README, guide, page web, jeu de diapositives ou diagramme, afin qu'un inconnu arrivant pour la première fois ne bute jamais sur du jargon inexpliqué ou des commandes cassées.
 
+**Modèle en anglais [EN]**
+
 ```text
 Read [file or URL] as a complete stranger with zero knowledge of my machine, other repos, or earlier drafts. Audit it strictly against this four-point gate and quote every failing line: (1) First-use definitions: flag every project name, brand name, or specialist acronym not explained in plain English where it first appears on this page, plus any leaked local paths, ticket IDs, or private workstation tool names. (2) Upfront scope and prerequisites: verify that the first screen states what this does, who it is for, exact OS/hardware/account requirements, the UI language, and whether anything is archived, read-only, or unmeasured. (3) Cold-runnable commands and UI/chart parity: check that every copy-paste quickstart runs in order (git clone, cd, dependency installs) with zero undefined variables, and that every chart, diagram, or interactive widget defines its metrics and matches actual UI colors and layout. (4) Cross-surface parity: compare this page against [companion files, e.g., PDFs, SVGs, metadata dates, release notes] and list every contradiction or dead link. Output a numbered list of concrete fixes with exact quotes.
 ```
@@ -435,6 +481,8 @@ Read [file or URL] as a complete stranger with zero knowledge of my machine, oth
 ### 21. Ajouter six limites strictes et retirer la fausse bureaucratie { #21-add-six-hard-limits-strip-fake-red-tape }
 
 **Quand l'utiliser :** Ancrer de vraies limites dans `AGENTS.md` (secrets, bureau actif, envois externes, données pro/perso, connexions **MFA** [authentification multifacteur] / **SSO** [authentification unique] et sauvegardes) tout en supprimant les modes `dry-run` non demandés ou les plafonds journaliers inventés.
+
+**Modèle en anglais [EN]**
 
 ```text
 Update AGENTS.md (or create it if missing) without deleting existing project rules, then audit this repo for fake red tape.
@@ -450,6 +498,8 @@ Part 2 (Repo cleanup): Search this repo for unrequested DRY_RUN defaults, invent
 
 **Quand l'utiliser :** Demander à un agent d'inspecter visuellement une application web ou une interface graphique de bureau sans toucher à votre bureau actif, votre curseur ni votre presse-papiers (à l'aide d'un navigateur sans tête, d'un moniteur virtuel Wayland imbriqué ou de **`Xvfb`** [X Virtual Framebuffer] sous Linux).
 
+**Modèle en anglais [EN]**
+
 ```text
 Inspect the UI for [app URL or launch command] without touching my live desktop, mouse, keyboard, or window focus. Run the check inside a headless browser (for web apps) or an isolated virtual display (such as a nested Wayland virtual monitor or an Xvfb virtual framebuffer on Linux). Perform these checks: [viewports or actions, e.g., desktop 1440x900 and mobile 390x844, open the settings modal, submit an empty form]. Save screenshots and console or error logs to [screenshot folder], verify there are no clipped labels, broken layouts, or uncaught errors, and summarize what passed and what broke with screenshot paths. Remember that a virtual display isolates screen input and focus, not files or credentials, so never load untrusted code or personal accounts inside it.
 ```
@@ -459,6 +509,8 @@ Inspect the UI for [app URL or launch command] without touching my live desktop,
 ### 23. Fusion en store d'objets et quarantaine de 14 jours { #23-object-store-merge-14-day-quarantine }
 
 **Quand l'utiliser :** Fusionner une branche alors que votre dossier de travail contient des modifications non validées, ou nettoyer d'anciens scripts et images de conteneurs sans suppressions aveugles.
+
+**Modèle en anglais [EN]**
 
 ```text
 Follow two strict zero-collision rules for [source branch] -> [target branch] and cleanup in [scripts folder]:
@@ -471,6 +523,8 @@ Follow two strict zero-collision rules for [source branch] -> [target branch] an
 ### 24. Reprise sûre de boîte d'envoi et triage sans outil des entrées { #24-crash-safe-outbox-recovery-zero-tool-inbound-triage }
 
 **Quand l'utiliser :** Récupérer des webhooks sortants, e-mails ou poussées bloqués en `NEEDS_CHECK` après un plantage sans envoyer de doublons, ou trier sans danger des textes externes non fiables (pull requests, e-mails, rapports de bogues) dans une session de modèle sans outils.
+
+**Modèle en anglais [EN]**
 
 ```text
 Part A (Outbox recovery, run with read-only remote lookups only): Inspect all rows marked NEEDS_CHECK in [outbox database or table]. Do NOT retry any send blindly. For each entry: (1) compare time since SENDING against the remote service's tracking-key retention window ([key retention window, e.g., 24 hours]); (2) if still inside that window and a read-only lookup exists, query remote state and mark confirmed sends DONE or confirmed-missing sends ready for one safe retry; (3) if no read-only lookup exists, or if a 404 lookup occurred after the key window expired, leave the row paused and list it for one human check.
@@ -485,9 +539,9 @@ Part B (Zero-tool inbound triage, run in a separate session with NO shell, file,
 **Quand l'utiliser :** Les contrôles de santé paraissent verts alors que le vrai travail reste immobile, ou avant de lancer des exécutions en arrière-plan pour aligner les tâches sur votre quota d'abonnement restant.
 
 ```text
-Part 1 (Stall audit): Ignore green health checks and verify real throughput for [queue, cron, or workflow path]. Count how many approved tasks actually started, finished, and produced [expected completed output] in the last 7 days versus how many sat pending, skipped, or stuck in dry-run or approval-wait states. Report the age of the oldest approved job still waiting untouched, and cite file:line for every unrequested gate blocking execution.
+Pour [file], indique la plus longue attente après approbation et les tâches terminées et vérifiées depuis 00:00 UTC. Compare séparément sur sept jours les tâches lancées, terminées, ignorées et bloquées. Cite le réglage responsable de chaque blocage.
 
-Part 2 (Quota-band sort): Read [backlog file or issue list] and sort open tasks using our current rolling usage ([current quota %]): (1) 0% to < 70% Healthy (primary model + independent diff review; pause speculative multi-pane fan-outs at 60%): failing releases, real bugs, deadlines; (2) 70% to < 90% Tight (plain scripts first, then cheaper models): quick diagnostics, small fixes, lint or link sweeps while pausing large refactors; (3) >= 90% Hold (zero-token scripts only): backups, disk-trend checks, quarantining 30+ day clutter; (4) Skip or Defer: cosmetic churn on working code, tasks interrupting deep focus, or anything hitting our six hard limits. Output a concise table of bucket, estimated human time saved, and rationale.
+Classe [liste des tâches] selon [quota utilisé] et le temps gagné. Sous 70 %, traite les bogues et les échéances, en évitant les lancements parallèles facultatifs dès 60 %. De 70 % à moins de 90 %, privilégie scripts et petits correctifs. Dès 90 %, limite-toi aux scripts locaux sans appel au modèle. Reporte les tâches accessoires ou hors autorisation. Justifie chaque choix.
 ```
 
 ---
@@ -497,6 +551,8 @@ Part 2 (Quota-band sort): Read [backlog file or issue list] and sort open tasks 
 ### 26. Construire d'abord un plan textuel { #26-build-a-textual-blueprint-first }
 
 **Quand l'utiliser :** Dans un chat dédié à bas coût avant d'invoquer un constructeur coûteux (comme **Copilot Cowork**, le mode agent autonome multi-étapes de Microsoft, un générateur de diapositives ou de médias, ou une grosse session de code), afin que chaque compromis soit verrouillé en texte brut d'abord.
+
+**Modèle en anglais [EN]**
 
 ```text
 Do not generate the final artifact yet. This chat is our cheap Blueprint Forge for [deliverable type, e.g., PowerPoint deck, client proposal, or web app] aimed at [audience and goal] under these constraints: [constraints]. Maintain one complete, plain-text representation of the finished product (for slides: slide titles, key points, visual layout cues, and speaker notes; for docs or apps: exact structure, interfaces, and acceptance checks). Before drafting, ask up to 10 concrete 0-10 anchored questions if any trade-off is unclear. Whenever I paste findings from a separate research, legal, or review chat, fold only the verified changes cleanly into the blueprint. Only when I say 'lock blueprint', print the complete, self-contained prompt I can paste into a fresh expensive execution session to compile the final product in one shot.
@@ -508,6 +564,8 @@ Do not generate the final artifact yet. This chat is our cheap Blueprint Forge f
 
 **Quand l'utiliser :** De retour dans votre chat Forge à plans à bas coût chaque fois qu'une génération coûteuse Cowork, média ou modèle principal a raté sa cible, afin de réparer la spec racine et recompiler à neuf au lieu de brûler des crédits en retouches manuelles.
 
+**Modèle en anglais [EN]**
+
 ```text
 The rendered output from our fresh execution run missed the mark in these specific ways: [what looked wrong in the rendered output]. Do NOT tell me how to hand-patch the output. Instead: (1) diagnose which lines in our textual blueprint were vague, missing, or contradictory enough to let a probabilistic builder guess wrong, (2) update the textual blueprint so those requirements are explicit and testable, and (3) output the clean, updated one-shot build prompt so I can compile again in a brand-new execution session.
 ```
@@ -517,6 +575,8 @@ The rendered output from our fresh execution run missed the mark in these specif
 ### 28. Lancer un audit qualité à dimensions pondérées { #28-run-a-weighted-dimension-quality-audit }
 
 **Quand l'utiliser :** Pour améliorer un site multi-pages, un jeu de diapositives ou une base de code en traitant d'abord les déficits à fort impact et en cessant de sur-polir les détails secondaires (voir [Évaluation par dimensions pondérées](../workflows/weighted-dimension-grading.md)).
+
+**Modèle en anglais [EN]**
 
 ```text
 Audit [project surface or blueprint] using a five-step weighted-dimension pass. (1) Map every file, page, or artifact in scope. (2) Define [number of dimensions, e.g., 20 or 50] concrete, measurable quality dimensions grouped by theme, each scorable from 0.0 to 10.0 by a probe or cold-reader check. (3) Read ONLY safe project context from [safe local docs to read] (exclude secrets, credentials, and private/employer folders) to assign independent 0.00-1.00 importance weights per dimension without forcing them to sum to 1.00. (4) Grade each dimension from real checks and probes, not impressions. (5) Compute weighted deficit = weight * (1 - grade/10) with a realistic 9.5/10 ceiling, and sort every dimension into four quadrants: Q1 Optimize Now (weight >= 0.70, grade < 8.0), Q2 Protect (weight >= 0.70, grade >= 8.0), Q3 Freeze Polishing (weight < 0.70, grade >= 8.0), and Q4 Defer. Print the top 10 deficits to fix first and the explicit Q3 Freeze list to stop touching.
@@ -529,6 +589,8 @@ Audit [project surface or blueprint] using a five-step weighted-dimension pass. 
 ### 29. Sonde déterministe à zéro token d'abord { #29-zero-token-deterministic-probe-first }
 
 **Quand l'utiliser :** Avant de lancer des sous-agents ou de dépenser des tokens sur des inventaires, vérifications d'état ou comptages ; remplacez `[target paths or services]`, `[preconditions to verify]` et `[probe output file]`.
+
+**Modèle en anglais [EN]**
 
 ```text
 Before launching any subagents or multi-turn analysis, run a zero-token deterministic probe script (Bash or Python stdlib) against [target paths or services].
@@ -543,6 +605,8 @@ Before launching any subagents or multi-turn analysis, run a zero-token determin
 
 **Quand l'utiliser :** Avant de livrer toute page web, site de documentation ou interface d'application web pour repérer barres d'onglets écrasées, défilements horizontaux accidentels et défauts de contraste en mode sombre ; remplacez `[URL or local server command]`, `[page routes to check]` et `[screenshot output folder]`.
 
+**Modèle en anglais [EN]**
+
 ```text
 Run a fresh-context headless Chromium visual and layout audit against [URL or local server command] covering [page routes to check].
 1. Capture full-page and above-the-fold screenshots at mobile (360x800 and 390x844) and desktop (1280x800 and 1440x900) widths in BOTH light and dark color schemes, saving labeled PNGs to [screenshot output folder].
@@ -555,6 +619,8 @@ Run a fresh-context headless Chromium visual and layout audit against [URL or lo
 ### 31. Synchronisation automatique source canonique vers langues et audio { #31-canonical-source-i18n-audio-sync }
 
 **Quand l'utiliser :** Lors de la maintenance de documentations ou supports de cours comportant une source anglaise canonique, des traductions et des compagnons audio parlés **TTS** (synthèse vocale) afin que les éditions ne dérivent jamais silencieusement, avec contrôle par manifestes **SHA-256** (empreinte cryptographique de contenu) en **CI** (intégration continue) ; remplacez `[canonical source folder]`, `[target language folders]`, `[audio script/output folder]` et `[manifest path]`.
+
+**Modèle en anglais [EN]**
 
 ```text
 Build a deterministic sync-check and trigger workflow treating [canonical source folder] as the single source of truth for [target language folders] and [audio script/output folder].
@@ -569,6 +635,8 @@ Build a deterministic sync-check and trigger workflow treating [canonical source
 
 **Quand l'utiliser :** Chaque mois ou après un gros sprint pour transformer vos habitudes de guidage répétées en compétences testées (`SKILL.md`) et modèles prêts à copier ; remplacez `[sanitized transcript folder or JSON]`, `[minimum recurrence count, e.g., 3]` et `[output catalog path]`.
 
+**Modèle en anglais [EN]**
+
 ```text
 Mine [sanitized transcript folder or JSON] to extract recurring workflows and steering patterns (appearing at least [minimum recurrence count, e.g., 3] times) without leaking any personal, employer, or private machine details.
 1. Filter out automated system reminders and tool payloads; cluster real human requests by scenario (debugging, visual audits, handoffs, quota pacing, publishing, cleanup).
@@ -581,6 +649,8 @@ Mine [sanitized transcript folder or JSON] to extract recurring workflows and st
 ### 33. Audit multi-dépôts de parité inter-surfaces et de liens { #33-multi-repo-cross-surface-parity-audit }
 
 **Quand l'utiliser :** Avant de publier ou d'annoncer des mises à jour sur un ensemble de documentations, README, sites statiques, schémas **SVG** (Scalable Vector Graphics), PDF et notes de version afin qu'aucune page n'en contredise une autre ; remplacez `[list of repo or site folders]` et `[audit report path]`.
+
+**Modèle en anglais [EN]**
 
 ```text
 Run a read-only cross-surface parity and link audit across [list of repo or site folders].
@@ -596,50 +666,55 @@ Run a read-only cross-surface parity and link audit across [list of repo or site
 **Quand l'utiliser :** Lorsqu'un bogue tenace, un incident matériel/OS ou une erreur d'exécution intermittente pousse un agent à tâtonner sur les réglages ; remplacez `[symptom and reproduction steps]`, `[log or trace locations]` et `[verification proof command]`.
 
 ```text
-Diagnose [symptom and reproduction steps] in strict READ-ONLY mode first. Do NOT apply speculative workarounds or config guesses.
-1. Inspect [log or trace locations], runtime environment variables, process state, and exact error outputs from the failing run.
-2. State one falsifiable root-cause hypothesis backed by exact file paths, line numbers, or log evidence, and explicitly rule out at least two plausible competing causes.
-3. Only after the root cause is proven, apply the smallest permanent fix (no band-aid retries or sleeps), run `[verification proof command]`, and report raw before/after evidence.
+Commence en lecture seule. Reproduis [symptôme et étapes]. Aucun correctif à ce stade.
+1. Examine [journaux ou traces], l’environnement, les processus et les erreurs exactes.
+2. Formule une cause réfutable. Cite les preuves et teste au moins deux autres explications plausibles.
+3. Une fois la cause établie, applique la correction minimale dans le périmètre autorisé. Lance [commande de vérification] et montre les résultats avant et après.
 ```
 
 ## Recettes de prompts enchaînées (combiner les modèles de bout en bout) { #chained-prompt-recipes }
 
-Utilisez les modèles séparément pour un tour isolé, ou enchaînez-les par passations en fichiers plats entre sessions. Pour les artefacts disque exacts, frontières de sessions neuves et règles de réinitialisation de chaque chaîne, voir [Chaînes de prompts de bout en bout](../workflows/wave-orchestration.md#chained-prompt-workflows).
+| Procédure de transmission | Éléments à préparer |
+|---|---|
+| [Lancer un projet](../workflows/wave-orchestration.md#chaine-1-nouvelle-fonctionnalite-ou-projet-depuis-zero) | Périmètre et tests de validation |
+| [Répartir les modifications](../workflows/wave-orchestration.md#chaine-2-sprint-multi-agents-parallele-sans-collisions) | Interfaces communes et fichiers attribués |
+| [Diagnostiquer un plantage](../workflows/wave-orchestration.md#chaine-3-bogue-bloque-ou-reprise-apres-plantage-silencieux) | Commande et erreur exacte |
+| [Vérifier les pages publiques](../workflows/wave-orchestration.md#chaine-4-porte-de-livraison-documentation-publique-et-interface) | Rendu et versions linguistiques |
+| [Repérer une tâche bloquée](../workflows/wave-orchestration.md#chaine-5-debloquer-une-file-dautomatisation-figee) | Attente et résultats vérifiés |
+| [Vérifier une action externe](../workflows/wave-orchestration.md#chaine-6-donnees-sensibles-et-actions-externes-sures-en-cas-de-plantage) | État distant avant une nouvelle tentative |
+| [Organiser la maintenance mensuelle](../workflows/wave-orchestration.md#chaine-7-boucle-mensuelle-dhygiene-auto-capitalisante) | Test de restauration et modifications proposées |
 
-| Chaîne | Objectif | Séquence de modèles étape par étape | Session neuve / Porte |
-| :--- | :--- | :--- | :--- |
-| **1. Nouvelle fonctionnalité ou projet** | Cadrer, bâtir, vérifier et clôturer proprement | [#8 Lancement](#8-20-question-0-10-anchored-project-kickoff) -> [#11 4 fichiers plats](#11-retrofit-the-four-plain-files) -> [#4 Spec avant code](#4-spec-before-code-contract) -> [#18 Test mutation](#18-test-runner-mutation-check) -> [#19 Revue aveugle](#19-blind-raw-diff-code-review) -> [#16 Reset tour 100](#16-clean-turn-100-reset-permission-safe-handoff) | Session neuve sans historique pour `#19` ; réinitialisation après clôture `LOG.md` |
-| **2. Sprint parallèle multi-agents** | Faire tourner 2+ volets concurrents sans collisions | [#29 Sonde déterministe](#29-zero-token-deterministic-probe-first) -> [#12 Topologie](#12-choose-the-right-execution-shape) -> [#13 Deux worktrees](#13-contract-first-split-into-two-worktrees) -> [#23 Fusion store d'objets](#23-object-store-merge-14-day-quarantine) + [#14 Convergence](#14-converge-parallel-agent-streams-safely) -> [#3 Vérificateur artefacts](#3-artifact-only-independent-verifier) | Verrouiller `docs/contract.md` avant de lancer les rédacteurs ; vérificateur neuf pour `#3` |
-| **3. Bogue bloqué ou reprise plantage** | Sortir d'une boucle à 2 échecs et prouver la cause | [Manœuvre #6 Œil neuf](field-prompting-techniques.md#6-fresh-eyes-escalation) -> [Manœuvre #15 Faits bruts](field-prompting-techniques.md#15-unbiased-raw-observations-dump) -> [#34 Cause racine](#34-deep-root-cause-diagnosis-before-patching) -> [#17 Règle permanente](#17-turn-a-mistake-into-a-permanent-rule) | Arrêt après l'échec #2 ; passer uniquement les observations brutes en session neuve pour `#34` |
-| **4. Porte doc publique et UI** | Publier des mises à jour sans jargon et vérifiées | [#20 Audit lecteur froid](#20-four-point-cold-reader-public-text-audit) -> [#33 Parité inter-surfaces](#33-multi-repo-cross-surface-parity-audit) -> [#30 Audit visuel](#30-multi-viewport-theme-visual-audit) -> [Purge sortante](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> [#31 Synchro langues/audio](#31-canonical-source-i18n-audio-sync) | Audit neuf en lecture seule sur le rendu d'abord ; traduire après validation EN |
-| **5. Débloquer une file figée** | Rétablir le débit sans retirer les vraies limites | [#25 Audit blocages](#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) -> [#21 Six limites et retrait bureaucratie](#21-add-six-hard-limits-strip-fake-red-tape) -> [Tranches de quota](../workflows/queue-scheduling-and-anti-stall.md#quota-bands) -> [Manœuvre #14 Clôture pause](field-prompting-techniques.md#14-graceful-hold-line-wrap-up) | Mesurer d'abord l'âge réel d'attente ; jalonner sur disque à 90 % du quota glissant |
-| **6. Données sensibles et envois externes** | Consulter sûrement et éviter les doubles envois | [Manœuvre #13 Consultant sans outil](field-prompting-techniques.md#13-zero-tool-consultant) -> [Isolation domaines](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) -> [Frontière employeur](../safety/data-isolation-and-crash-safe-outbox.md#door-checks) -> [#24 Reprise boîte d'envoi](#24-crash-safe-outbox-recovery-zero-tool-inbound-triage) | Dossier sans outil en dossier vide pour Manœuvre #13 ; contrôle TTL (durée de vie) en lecture seule avant réessai |
-| **7. Boucle mensuelle d'hygiène** | Capitaliser les compétences, élaguer et tester les sauvegardes | [#32 Extraire historique](#32-mine-session-history-prompts-skills) -> [Manœuvre #16 Élagage 7/10](field-prompting-techniques.md#16-salvage-or-cut-editorial-prune) -> [#23 Quarantaine 14 jours](#23-object-store-merge-14-day-quarantine) -> [Exercice restauration](../linux/backups-and-disk-survival.md#restore-drill) | Fils-pièges réversibles à 14 jours au lieu de suppressions dures ; restauration canari en conteneur propre |
+**Après deux échecs**, arrêtez les modifications. [Consignez les observations](field-prompting-techniques.md#15-unbiased-raw-observations-dump) et donnez à un nouveau lecteur la [consigne de diagnostic](#34-deep-root-cause-diagnosis-before-patching). Incluez la commande, les chemins, le résultat attendu et l’erreur partageable. Écartez le diagnostic et le correctif proposés auparavant.
 
 ## Adapter selon les CLI d'agents
 
-Fermez l'entrée standard (`< /dev/null`) sur tout lanceur CLI sans tête afin que les sous-processus ne restent jamais bloqués en attente d'**EOF** (fin de fichier ; voir [Blocages de sous-processus sur stdin ouvert](agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)) :
+Choisissez une commande pour un outil déjà configuré. Placez une consigne partageable dans `brief.txt`. Les services en ligne nécessitent un compte et peuvent être payants. Ollama exige le modèle indiqué en local. [Fermez l’entrée standard inutilisée](agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) si la consigne est déjà passée en argument. Ollama lit directement le fichier.
 
 ```bash
-# OpenCode (cheap bulk profile with stripped MCP tools)
-WORKER_PROFILE="flash-bulk"
-opencode run "$(cat brief.txt)" --agent "$WORKER_PROFILE" --format json < /dev/null > worker-raw.json
+# OpenCode
+opencode run "$(cat brief.txt)" --format json < /dev/null > worker-raw.json
+```
 
-# Claude Code (non-interactive print mode with explicit model)
+```bash
+# Claude Code
 claude -p "$(cat brief.txt)" --model sonnet --output-format json < /dev/null > worker-raw.json
+```
 
-# OpenAI Codex CLI (non-interactive exec mode)
+```bash
+# OpenAI Codex
 codex exec "$(cat brief.txt)" < /dev/null > worker-raw.txt
+```
 
-# Local Ollama (offline zero-quota draft or classification)
+```bash
+# Ollama
 LOCAL_MODEL="qwen2.5-coder:7b"
 ollama run "$LOCAL_MODEL" < brief.txt > worker-raw.txt
 ```
 
-Vérification rapide pour repérer les lancements non interactifs sans fermeture de `stdin` dans les scripts shell :
+Repérez les commandes avec ripgrep (`rg`). Examinez aussi les lignes suivantes. Fermez l’entrée standard avec `< /dev/null` si aucune donnée n’est attendue. Conservez les entrées fournies par fichier ou par tube.
 
 ```bash
-rg -n '(opencode run|claude -p|codex exec)' scripts/ | grep -v '/dev/null' || echo "All non-interactive runs close stdin"
+rg -n '(opencode run|claude -p|codex exec)' scripts/
 ```
 
 ## Modes d'échec et limites honnêtes

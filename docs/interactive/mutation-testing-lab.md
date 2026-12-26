@@ -5,7 +5,7 @@ description: Interactive browser mutation-testing lab with 2 valid RFC-4180 CSV 
 
 # Interactive Lab: Would Your Tests Catch This?
 
-Two rows share an identifier. One disappears on export. The lab opens with **Partial Suite (3/8)**. Switch to **Naive Green CI (0/8)**, the basic automated test, then tick **#7**.
+You are checking generated code that exports comma-separated values (CSV). Two orders share a customer number. One disappears. The lab opens with **Partial Suite (3/8)**. Switch to **Naive Green CI (0/8)**, the basic test in continuous integration (CI), then tick **#7**.
 
 **1/8 means you caught the missing row.** Seven other faults still slip through. The counter tracks how many faults your tests catch.
 
@@ -25,6 +25,7 @@ Runs in your browser with JavaScript. No account or installation needed.
 
 <div class="mt-wrap" id="mt-app" role="region" aria-label="Mutation Testing Lab: Would Your Tests Catch This?">
 
+  <p class="mt-lesson" id="mt-restore" hidden></p>
   <div class="mt-presets-bar" role="group" aria-label="Test suite presets">
     <span class="mt-eyebrow">Suites:</span>
     <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Naive Green CI (0/8)</button>
@@ -40,9 +41,13 @@ Runs in your browser with JavaScript. No account or installation needed.
 
   <div class="mt-pred-panel" id="mt-pred-panel" hidden>
     <div class="mt-pred-head">
-      <span class="mt-pred-title">Click the mutants you predict will SURVIVE your checked assertions, then run the suite:</span>
+      <span class="mt-pred-title">Select the faults you expect your checks to miss. Run the tests to compare.</span>
       <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Run Suite &amp; Grade Predictions</button>
     </div>
+    <p class="mt-lesson">Try the partial suite. After grading, inspect a wrong prediction in the matrix. Could a line break lose one of its two characters? Before trying the full suite, write one field that catches M2. It doubles only the first double quote. Type the value as you want to read it, without CSV formatting.</p>
+    <label class="mt-lesson" for="mt-quote-field">Your fictional field for M2</label>
+    <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-quote-result">
+    <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
     <div class="mt-pred-grid" id="mt-pred-grid"></div>
     <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
   </div>
@@ -81,17 +86,21 @@ Runs in your browser with JavaScript. No account or installation needed.
         <span class="mt-panel-title">Selectable Assertions (#1–#10)</span>
         <span class="mt-panel-sub">Baseline smoke always runs</span>
       </div>
+      <p class="mt-lesson">Customer 7 places two orders. The file must keep <code>7,a</code> then <code>7,b</code>. Check #7 compares both rows in order. M7 keeps only the second order.</p>
       <div class="mt-assert-list" id="mt-assert-list"></div>
 
       <div class="mt-custom-wrap" id="mt-custom-wrap" hidden>
         <div class="mt-custom-head">
-          <label for="mt-custom-csv">#9 Custom Rectangular CSV (runs 100% locally in browser)</label>
+          <label for="mt-custom-csv">#9 Local CSV · same number of columns on each row</label>
           <label class="mt-file-label">
             Load local .csv
             <input type="file" accept=".csv,text/csv" class="mt-file-input" id="mt-custom-file">
           </label>
         </div>
-        <textarea class="mt-custom-area" id="mt-custom-csv" spellcheck="false" aria-label="Custom rectangular CSV input"></textarea>
+        <p class="mt-lesson">Use invented data. Links share the checks and open row. Reports include results. Neither includes your text or file name. If you edit or load data, the link skips #9 and the score may change. Load the fictional rows to share a repeatable example.</p>
+        <button type="button" class="mt-preset-btn" id="mt-example">Load fictional rows</button>
+        <textarea class="mt-custom-area" autocomplete="off" id="mt-custom-csv" spellcheck="false" aria-label="Custom rectangular CSV input"></textarea>
+        <p class="mt-lesson" id="mt-custom-result" aria-live="polite"></p>
         <p class="mt-custom-err" id="mt-custom-err" hidden aria-live="polite"></p>
       </div>
     </div>
@@ -122,6 +131,7 @@ Runs in your browser with JavaScript. No account or installation needed.
 
   <div class="mt-inspector-card" id="mt-inspector" aria-live="polite"></div>
 
+  <p class="mt-lesson" id="mt-privacy" aria-live="polite"></p>
   <div class="li-toolbar" role="toolbar" aria-label="Experiment sharing and evidence export" style="margin-top: 1rem;">
     <div class="li-toolbar-group">
       <span class="li-toolbar-label">Share &amp; Export</span>
@@ -171,7 +181,12 @@ Both outputs parse to the exact same `[["id","value"], ["1","alpha"], ["2","a,b"
 1. **False positives on valid refactors:** Switching libraries, quoting policy, or JSON key ordering breaks CI even though behavior is identical.
 2. **Correlated blind spots:** If the test only mirrors how the author happened to format one happy path, it can fail valid alternatives while still letting silent data corruption slip through.
 
-**Rule of thumb:** Always test through an independent parser against **observable contract invariants** (cell count, exact string equality, ordering, encoding), and validate your assertions against at least two compliant implementations whenever the spec allows degrees of freedom.
+For this exporter, use an independent parser to check cell counts, exact strings, encoding and order. Test both valid quoting styles.
+
+**Would spaces matter?** A reader accepts both `[1,2]` and `[1, 2]` as the same list. Would you accept the second file as an exact copy of a signed original?
+
+??? tip "Check your answer"
+    Compare the parsed values for the list. For a signature covering the original bytes, preserve every byte, including spaces. Inside a CSV value, even a space can change the data. Try #6.
 
 ---
 

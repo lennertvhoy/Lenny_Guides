@@ -1,32 +1,32 @@
 ---
 title: FSRS-5 Memory Decay & StudyState Readiness Visualizer
-description: Interactive FSRS-5 spaced-repetition duel and forgetting-curve simulator showing why spaced practice beats cramming and how StudyState prevents false-green mastery.
+description: Try a lucky guess and compare predicted recall after early, last-minute and spaced reviews with the same tasks and ratings.
 ---
 
 # Interactive Lab: FSRS-5 Memory Decay & Readiness Visualizer
 
-Five reviews before an exam. Would you spread them out or save them for the last few days? Move the exam date and compare the two curves. **FSRS-5** (Free Spaced Repetition Scheduler) estimates the chance of remembering an answer on a given day. It cannot predict your exam grade. Switch to a single timeline to see how [StudyState](../workflows/studystate.md), a study planner, handles a lucky guess.
+You pick the right answer on a multiple-choice question. Are you ready to use the idea in a new problem? Compare a simple rule with a cautious one inspired by [StudyState](../workflows/studystate.md), a study planner. Then try three revision schedules. **FSRS-5** (Free Spaced Repetition Scheduler) estimates your chance of recalling one answer on a given day. It cannot predict your exam grade.
 
 Runs in your browser with JavaScript. No account or installation needed.
 
-Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 1:1 from [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) in plain JavaScript.
+The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py). The scores out of 100 illustrate teaching rules. Only recall is a probability.
 
 
 <div class="fs-lab" id="fs-app">
   <p class="fs-panel-sub" style="margin: 0 0 0.65rem 0; line-height: 1.5;">
-    <strong>Key terms:</strong> <code>R(t)</code> = predicted recall probability on day <code>t</code> &middot; <code>S</code> = stability, days until recall drops from 100% to 90% &middot; <code>Gate</code> = StudyState's anti-false-green readiness check.
+    <code>R(t)</code> is predicted recall after <code>t</code> days. Stability <code>S</code> is the time until recall falls to 90%. The readiness check asks whether you have shown enough evidence to move on.
   </p>
-  <!-- Mode Switcher: Exam-Day Schedule Duel first -->
+  <!-- Mode switcher -->
   <div class="fs-mode-tabs" role="tablist" aria-label="FSRS visualizer mode">
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-selected="true">Exam-Day Schedule Duel (Cramming vs Spaced)</button>
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-selected="false">Single Timeline &amp; Readiness Gate</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">One timeline &amp; readiness</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Compare three schedules</button>
   </div>
 
-  <!-- Exam-Day Schedule Duel Panel (open by default) -->
-  <div class="fs-duel-panel" id="fs-duel-panel">
+  <!-- Exam-Day Schedule Duel Panel -->
+  <div class="fs-duel-panel" id="fs-duel-panel" hidden>
     <div class="fs-panel-head">
-      <span class="fs-panel-title">Exam-Day Schedule Duel: Identical Memory Start, Review Count &amp; Ratings</span>
-      <span class="fs-panel-sub">Exact 19-weight FSRS-5 engine (<code>fsrs-rs</code> v2.0.0)</span>
+      <span class="fs-panel-title">Same tasks and ratings, different review days</span>
+      <span class="fs-panel-sub">The two blocks use half-day gaps. The late block ends one day before the exam. The spaced schedule uses FSRS intervals shortened when necessary to fit. Change the exam day to rebuild the schedules.</span>
     </div>
 
     <div class="fs-duel-controls">
@@ -59,37 +59,47 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
           <option value="mixed">Good + Easy mix (strong recall)</option>
         </select>
       </div>
+      <div class="fs-duel-ctrl">
+        <label class="fs-slider-label" for="fs-duel-tasks">Tasks in every schedule</label>
+        <select class="fs-select" id="fs-duel-tasks">
+          <option value="varied">Same mix of tasks</option>
+          <option value="single">Recall only</option>
+        </select>
+      </div>
     </div>
-
+    <p class="fs-panel-sub">The target is the recall probability used to set review intervals. Select recall only to check how the teaching rule responds to a single task type. The dates and memory estimates stay the same.</p>
+    <p class="fs-panel-sub" id="fs-duel-sequence"></p>
     <div class="fs-duel-kpis" aria-live="polite">
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Exam-Day Recall R(exam)</span>
+        <span class="fs-duel-kpi-k">Recall on exam day</span>
         <span class="fs-duel-kpi-v" id="fs-duel-exam-r">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-exam-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Lowest Recall R(t) Before Exam</span>
+        <span class="fs-duel-kpi-k">Lowest recall from first review through exam</span>
         <span class="fs-duel-kpi-v" id="fs-duel-min-r">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-min-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Final Stability S (90% Window)</span>
+        <span class="fs-duel-kpi-k">Final stability in days</span>
         <span class="fs-duel-kpi-v" id="fs-duel-stab">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-stab-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Total Workload &amp; Readiness Gate</span>
+        <span class="fs-duel-kpi-k">Readiness on exam day (out of 100)</span>
         <span class="fs-duel-kpi-v" id="fs-duel-work">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-work-sub">--</span>
       </div>
     </div>
 
+    <div class="fs-duel-dates" id="fs-duel-dates"></div>
     <div class="fs-svg-wrap">
-      <svg class="fs-chart-svg" id="fs-duel-svg" viewBox="0 0 760 280" role="img" aria-label="Overlay comparing Cramming versus Spaced Practice forgetting curves up to Exam Day"></svg>
+      <svg class="fs-chart-svg" id="fs-duel-svg" viewBox="0 0 760 280" role="img" aria-label="Early, last-minute and spaced review curves"></svg>
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Spaced Practice (FSRS-guided)</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Cramming (0.5d intervals)</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Early block</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--late"></span>Last minute</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Spaced</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Target retention</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Exam Day marker</span>
     </div>
@@ -97,16 +107,25 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
   </div>
 
   <!-- Single Timeline & Readiness Gate Panel (hidden while Duel tab is active) -->
-  <div id="fs-single-panel" hidden>
+  <div id="fs-single-panel">
   <!-- 1. Realistic Learner Presets -->
   <div class="fs-presets-bar" role="group" aria-label="Realistic learner presets">
     <span class="fs-eyebrow">Presets:</span>
-    <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Last-Minute Crammer</button>
-    <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="true">Steady FSRS Spacing</button>
+    <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="true">One Lucky Guess</button>
+    <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Early review block</button>
+    <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="false">Steady FSRS Spacing</button>
     <button type="button" class="fs-preset-btn" data-preset="holiday" aria-pressed="false">Forgot After Holiday</button>
     <button type="button" class="fs-preset-btn" data-preset="mastery" aria-pressed="false">Exam-Ready Mastery</button>
-    <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="false">One Lucky Guess</button>
     <p class="fs-preset-caption" id="fs-preset-caption" aria-live="polite"></p>
+  </div>
+
+  <div id="fs-followup" class="fs-panel">
+    <strong>A learner picks €80 as the price after a 20% discount on €100. Which follow-up could expose a lucky guess?</strong>
+    <div class="fs-util-row">
+      <button type="button" class="fs-btn-subtle" data-followup="repeat">Repeat the same choices</button>
+      <button type="button" class="fs-btn-subtle" data-followup="explain">Ask for the calculation on €60</button>
+    </div>
+    <span id="fs-followup-result" aria-live="polite"></span>
   </div>
 
   <!-- 2. Live Metric Readout Cards -->
@@ -136,10 +155,11 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
       <span class="fs-kpi-value" id="fs-kpi-examr">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-examr-sub">--</span>
     </div>
-    <div class="fs-kpi fs-kpi-verdict" id="fs-kpi-verdict-card" data-tier="exam-ready">
+    <div class="fs-kpi fs-kpi-verdict" id="fs-kpi-verdict-card" data-tier="fragile">
       <span class="fs-kpi-label">Readiness Gate Verdict</span>
       <span class="fs-kpi-value" id="fs-kpi-verdict">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-verdict-sub">--</span>
+      <span class="fs-kpi-sub" id="fs-skips"></span>
     </div>
   </div>
 
@@ -147,9 +167,10 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
   <div class="fs-chart-card">
     <div class="fs-chart-head">
       <span class="fs-chart-title">Power-Law Forgetting Curve: R(t, S) = (1 + (19/81) · t / S)<sup>−0.5</sup></span>
-      <span class="fs-chart-hint">Click or drag directly on the graph to change Today's Date</span>
+      <span class="fs-chart-hint">Click or drag to move today’s marker up to day 365</span>
     </div>
     <div class="fs-svg-wrap">
+      <p class="fs-duel-note" id="fs-review-dates"></p>
       <svg class="fs-chart-svg" id="fs-chart-svg" viewBox="0 0 760 310" role="img" aria-label="Interactive FSRS-5 memory decay curve"></svg>
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
@@ -183,7 +204,7 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
         <button type="button" class="fs-gap-btn" data-gap="optimal" aria-pressed="false" title="Set gap to FSRS-5 next optimal interval">Optimal</button>
         <label class="fs-custom-gap" for="fs-custom-gap">
           <span>Custom:</span>
-          <input class="fs-num-input" id="fs-custom-gap" type="number" min="0.25" max="365" step="0.5" value="7" aria-label="Custom elapsed days">
+          <input class="fs-num-input" id="fs-custom-gap" type="number" min="0.25" max="365" step="0.25" value="7" aria-label="Custom elapsed days">
           <span>d</span>
         </label>
       </div>
@@ -218,9 +239,10 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
         <button type="button" class="fs-btn-subtle" id="fs-reset-btn">Clear All</button>
       </div>
       <p class="fs-panel-sub" style="margin: 0.35rem 0 0.5rem 0; font-size: 0.78rem;">
-        <em>Evidence modes</em> require at least 2 task types (not flashcards alone) for confirmed readiness. <em>Skip Due (Override)</em> simulates postponing a due review while keeping overdue debt open.
+        The cautious rule needs at least two types of task. Skipping keeps the review open. If it is still in the future, the clock jumps two days past its due date. Share the link to replay the count and decision.
       </p>
 
+      <p class="fs-panel-sub" aria-live="polite" id="fs-skip-feedback"></p>
       <div class="fs-history-list" id="fs-history-list" aria-label="Recorded review events"></div>
     </div>
 
@@ -234,9 +256,9 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
       <div class="fs-slider-block">
         <div class="fs-slider-row">
           <label class="fs-slider-label" for="fs-clock-slider">Simulate Today's Date</label>
-          <span class="fs-slider-val" id="fs-clock-val">Day 60</span>
+          <span class="fs-slider-val" id="fs-clock-val">Day 2</span>
         </div>
-        <input class="fs-range" id="fs-clock-slider" type="range" min="0" max="365" step="1" value="60">
+        <input class="fs-range" id="fs-clock-slider" type="range" min="0" max="365" step="1" value="2">
         <div class="fs-quick-jumps">
           <button type="button" class="fs-jump-btn" data-jump="last">Last Review</button>
           <button type="button" class="fs-jump-btn" data-jump="due">Due Day</button>
@@ -257,9 +279,9 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
       <div class="fs-slider-block">
         <div class="fs-slider-row">
           <label class="fs-slider-label" for="fs-exam-slider">Exam Day Marker</label>
-          <span class="fs-slider-val" id="fs-exam-val">Day 90</span>
+          <span class="fs-slider-val" id="fs-exam-val">Day 30</span>
         </div>
-        <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="90">
+        <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="30">
       </div>
 
       <div class="fs-gate-box">
@@ -326,7 +348,7 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
 
 | Scenario | Review Sequence | Final Stability `S` | Difficulty `D` | Predicted `R(t)` at Exam | Naive AI Tutor | StudyState Conservative Gate |
 | :--- | :--- | ---: | ---: | ---: | :--- | :--- |
-| **Last-Minute Crammer** | `D0 Hard`, `D0.5 Good`, `D1.0 Good`, `D1.5 Good` | `3.30 d` | `6.44` | `57.5%` (Day 30) | `exam-ready` (95, false green) | `fragile` (`practiced`, 55) |
+| **Early review block** | `D0 Hard`, `D0.5 Good`, `D1.0 Good`, `D1.5 Good` | `3.30 d` | `6.44` | `57.5%` (Day 30) | `exam-ready` (95, false green) | `fragile` (`practiced`, 55) |
 | **Steady FSRS Spacing** | `D0 Good`, `+1d`, `+4d`, `+12d`, `+32d Good` | `101.89 d` | `5.24` | `95.6%` (Day 90) | `exam-ready` (95) | `exam-ready` (`confirmed`, 94) |
 | **Forgot After Holiday** | `D0, D3, D12 Good` → `D57 Again` → `D58, D63 Good` | `14.64 d` | `6.75` | `83.5%` (Day 90) | `exam-ready` (95, false green) | `progressing` (`demonstrated`, 77) |
 | **Exam-Ready Mastery** | `D0, D3 Good`, `D14 Easy`, `D44 Good`, `D90 Easy` | `411.69 d` | `3.60` | `99.2%` (Day 120) | `exam-ready` (100) | `exam-ready` (`confirmed`, 98) |
@@ -334,6 +356,11 @@ Every calculation runs the exact 19-parameter `fsrs-rs` v2.0.0 equations ported 
 </noscript>
 
 ## Under the hood: FSRS-5 math & StudyState's gate
+
+**Which day would you choose?** You review on day 20. The model estimates a 60-day interval. Your teacher limits gaps to 30 days. Work out both dates.
+
+??? tip "Compare dates"
+    The model suggests day 80 (20 + 60). The planner picks day 50 (20 + 30). An earlier check leaves time to correct a mistake before the next unit. The cap changes the appointment and leaves the memory estimate intact.
 
 ### 1. Power-law forgetting curve (`fsrs-rs` v2.0.0)
 
@@ -356,7 +383,7 @@ FSRS-5 models memory with two variables stored per item in `reviews/REVIEW_STATE
 
 ### 3. Why the Conservative Readiness Gate exists
 
-An LLM tutor without deterministic state routinely commits **false green**: one confident answer or four same-day repetitions gets praised as "mastered." StudyState separates memory estimation from readiness promotion:
+The simple rule uses the last answer alone. The cautious rule in this lab also considers task variety, spacing and missed reviews.
 
 1. **One right answer caps at `practiced` (`55/100`):** `validate_touched_state.py` rejects any skill claiming readiness `>= 70` with fewer than 2 distinct evidence records.
 2. **Single-mode repetition stays `fragile`:** Answering flashcards in `recall` mode alone never confirms transfer into `scenario`, `troubleshoot`, or `explain-back`.

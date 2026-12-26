@@ -1,46 +1,46 @@
 ---
 title: Visualiseur de dégradation mémoire FSRS-5 et de préparation StudyState
-description: Duel interactif de répétition espacée FSRS-5 et simulateur de courbe d'oubli montrant pourquoi la pratique espacée bat le bachotage et comment StudyState empêche les faux verts de maîtrise.
+description: Testez une réponse au hasard et comparez trois calendriers de révision à exercices et évaluations identiques.
 ---
 
 # Laboratoire interactif : Visualiseur de dégradation mémoire FSRS-5 et de préparation
 
-Cinq révisions avant un examen. Faut-il les espacer ou attendre les derniers jours ? Déplacez la date de l’examen et comparez les deux courbes. **FSRS-5** (Free Spaced Repetition Scheduler) estime la probabilité de retrouver une réponse un jour donné. Il ne prédit pas votre note à l’examen. Passez à une seule chronologie pour voir comment [StudyState](../workflows/studystate.md), un outil de planification des révisions, traite une bonne réponse obtenue par hasard.
+Vous cochez la bonne réponse à une question à choix multiple. Saurez-vous appliquer le raisonnement à un autre problème ? Comparez une règle simple et une règle prudente inspirée de [StudyState](../workflows/studystate.md), un outil de planification des révisions, puis essayez trois calendriers. **FSRS-5** (Free Spaced Repetition Scheduler) estime la probabilité de retrouver une réponse un jour donné. Il ne prédit pas votre note à l’examen.
 
 Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
 
-Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` v2.0.0 portées à l'identique depuis [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) `[EN]` en JavaScript pur.
+La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_Template/scripts/review_state.py`](https://github.com/lennertvhoy/StudyState_Template/blob/main/scripts/review_state.py) [EN]. Les scores sur 100 illustrent deux règles pédagogiques. Seul le rappel exprime une probabilité.
 
 
 <div class="fs-lab" id="fs-app">
   <p class="fs-panel-sub" style="margin: 0 0 0.65rem 0; line-height: 1.5;">
-    <strong>Termes clés :</strong> <code>R(t)</code> = probabilité de rappel prévue au jour <code>t</code> &middot; <code>S</code> = stabilité, nombre de jours avant que le rappel ne chute de 100% à 90% &middot; <code>Gate</code> = filtre de préparation anti-faux-vert de StudyState.
+    <code>R(t)</code> indique la probabilité de rappel après <code>t</code> jours. La stabilité <code>S</code> est le délai avant que cette probabilité tombe à 90 %. Le planificateur vérifie si vos réponses suffisent pour passer à la suite.
   </p>
-  <!-- Mode Switcher: Exam-Day Schedule Duel first -->
+  <!-- Mode switcher -->
   <div class="fs-mode-tabs" role="tablist" aria-label="Mode du visualiseur FSRS">
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-selected="true">Duel pour le jour J (Bachotage vs Espacé)</button>
-    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-selected="false">Chronologie unique &amp; Filtre de préparation</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="single" aria-controls="fs-single-panel" aria-selected="true">Chronologie et préparation</button>
+    <button type="button" class="fs-mode-tab" role="tab" data-mode="duel" aria-controls="fs-duel-panel" aria-selected="false">Comparer trois calendriers</button>
   </div>
 
-  <!-- Exam-Day Schedule Duel Panel (open by default) -->
-  <div class="fs-duel-panel" id="fs-duel-panel">
+  <!-- Exam-Day Schedule Duel Panel -->
+  <div class="fs-duel-panel" id="fs-duel-panel" hidden>
     <div class="fs-panel-head">
-      <span class="fs-panel-title">Duel pour le jour J : même départ mémoire, même nombre de révisions et mêmes notes</span>
-      <span class="fs-panel-sub">Moteur exact FSRS-5 à 19 poids (<code>fsrs-rs</code> v2.0.0)</span>
+      <span class="fs-panel-title">Mêmes exercices et évaluations à des dates différentes</span>
+      <span class="fs-panel-sub">Les deux blocs utilisent des intervalles d’une demi-journée. Le bloc tardif finit la veille de l’examen. Le calendrier espacé raccourcit les intervalles de FSRS si nécessaire. Déplacez l’examen pour recalculer les dates.</span>
     </div>
 
     <div class="fs-duel-controls">
       <div class="fs-duel-ctrl">
         <div class="fs-slider-row">
           <label class="fs-slider-label" for="fs-duel-count">Nombre identique de révisions</label>
-          <span class="fs-slider-val" id="fs-duel-count-val">5 reviews</span>
+          <span class="fs-slider-val" id="fs-duel-count-val">5 révisions</span>
         </div>
         <input class="fs-range" id="fs-duel-count" type="range" min="3" max="8" step="1" value="5">
       </div>
       <div class="fs-duel-ctrl">
         <div class="fs-slider-row">
           <label class="fs-slider-label" for="fs-duel-exam">Jour de l'examen</label>
-          <span class="fs-slider-val" id="fs-duel-exam-val">Day 45</span>
+          <span class="fs-slider-val" id="fs-duel-exam-val">Jour 45</span>
         </div>
         <input class="fs-range" id="fs-duel-exam" type="range" min="14" max="120" step="1" value="45">
       </div>
@@ -59,37 +59,47 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
           <option value="mixed">Mélange Bien + Facile (rappel solide)</option>
         </select>
       </div>
+      <div class="fs-duel-ctrl">
+        <label class="fs-slider-label" for="fs-duel-tasks">Exercices communs</label>
+        <select class="fs-select" id="fs-duel-tasks">
+          <option value="varied">Même alternance</option>
+          <option value="single">Rappel seul</option>
+        </select>
+      </div>
     </div>
-
+    <p class="fs-panel-sub">La cible est la probabilité de rappel utilisée pour calculer les intervalles. Choisissez le rappel seul pour voir comment la règle réagit à un seul type d’exercice. Les dates et les probabilités restent identiques.</p>
+    <p class="fs-panel-sub" id="fs-duel-sequence"></p>
     <div class="fs-duel-kpis" aria-live="polite">
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Rappel le jour de l'examen R(exam)</span>
+        <span class="fs-duel-kpi-k">Rappel à l’examen</span>
         <span class="fs-duel-kpi-v" id="fs-duel-exam-r">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-exam-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Plus bas rappel R(t) avant l'examen</span>
+        <span class="fs-duel-kpi-k">Rappel minimal de la première révision à l’examen</span>
         <span class="fs-duel-kpi-v" id="fs-duel-min-r">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-min-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Stabilité finale S (fenêtre 90%)</span>
+        <span class="fs-duel-kpi-k">Stabilité finale en jours</span>
         <span class="fs-duel-kpi-v" id="fs-duel-stab">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-stab-sub">--</span>
       </div>
       <div class="fs-duel-kpi">
-        <span class="fs-duel-kpi-k">Charge totale &amp; Filtre de préparation</span>
+        <span class="fs-duel-kpi-k">Préparation à l’examen (sur 100)</span>
         <span class="fs-duel-kpi-v" id="fs-duel-work">--</span>
         <span class="fs-duel-kpi-sub" id="fs-duel-work-sub">--</span>
       </div>
     </div>
 
+    <div class="fs-duel-dates" id="fs-duel-dates"></div>
     <div class="fs-svg-wrap">
-      <svg class="fs-chart-svg" id="fs-duel-svg" viewBox="0 0 760 280" role="img" aria-label="Superposition comparant les courbes d'oubli entre bachotage et pratique espacée jusqu'au jour de l'examen"></svg>
+      <svg class="fs-chart-svg" id="fs-duel-svg" viewBox="0 0 760 280" role="img" aria-label="Courbes des révisions précoces, tardives et espacées"></svg>
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Pratique espacée (guidée par FSRS)</span>
-      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Bachotage (intervalles de 0,5 j)</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--cram"></span>Bloc précoce</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--late"></span>Dernière minute</span>
+      <span class="fs-legend-item"><span class="fs-swatch fs-swatch--spaced"></span>Révisions espacées</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--target"></span>Rétention cible</span>
       <span class="fs-legend-item"><span class="fs-swatch fs-swatch--exam"></span>Repère jour d'examen</span>
     </div>
@@ -97,16 +107,25 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
   </div>
 
   <!-- Single Timeline & Readiness Gate Panel (hidden while Duel tab is active) -->
-  <div id="fs-single-panel" hidden>
+  <div id="fs-single-panel">
   <!-- 1. Realistic Learner Presets -->
   <div class="fs-presets-bar" role="group" aria-label="Préréglages réalistes d'apprenants">
     <span class="fs-eyebrow">Préréglages :</span>
-    <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Bachoteur de dernière minute</button>
-    <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="true">Espacement FSRS régulier</button>
+    <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="true">Un coup de chance</button>
+    <button type="button" class="fs-preset-btn" data-preset="crammer" aria-pressed="false">Bloc précoce</button>
+    <button type="button" class="fs-preset-btn" data-preset="steady" aria-pressed="false">Espacement FSRS régulier</button>
     <button type="button" class="fs-preset-btn" data-preset="holiday" aria-pressed="false">Oubli après les vacances</button>
     <button type="button" class="fs-preset-btn" data-preset="mastery" aria-pressed="false">Maîtrise prête pour l'examen</button>
-    <button type="button" class="fs-preset-btn" data-preset="lucky" aria-pressed="false">Un coup de chance</button>
     <p class="fs-preset-caption" id="fs-preset-caption" aria-live="polite"></p>
+  </div>
+
+  <div id="fs-followup" class="fs-panel">
+    <strong>Un élève choisit 80 € après une remise de 20 % sur 100 €. Comment repérer une réponse donnée au hasard ?</strong>
+    <div class="fs-util-row">
+      <button type="button" class="fs-btn-subtle" data-followup="repeat">Reprendre les mêmes choix</button>
+      <button type="button" class="fs-btn-subtle" data-followup="explain">Faire expliquer le calcul pour 60 €</button>
+    </div>
+    <span id="fs-followup-result" aria-live="polite"></span>
   </div>
 
   <!-- 2. Live Metric Readout Cards -->
@@ -136,10 +155,11 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
       <span class="fs-kpi-value" id="fs-kpi-examr">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-examr-sub">--</span>
     </div>
-    <div class="fs-kpi fs-kpi-verdict" id="fs-kpi-verdict-card" data-tier="exam-ready">
+    <div class="fs-kpi fs-kpi-verdict" id="fs-kpi-verdict-card" data-tier="fragile">
       <span class="fs-kpi-label">Verdict du filtre de préparation</span>
       <span class="fs-kpi-value" id="fs-kpi-verdict">--</span>
       <span class="fs-kpi-sub" id="fs-kpi-verdict-sub">--</span>
+      <span class="fs-kpi-sub" id="fs-skips"></span>
     </div>
   </div>
 
@@ -147,9 +167,10 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
   <div class="fs-chart-card">
     <div class="fs-chart-head">
       <span class="fs-chart-title">Courbe d'oubli en loi de puissance : R(t, S) = (1 + (19/81) · t / S)<sup>−0.5</sup></span>
-      <span class="fs-chart-hint">Cliquez ou faites glisser sur le graphique pour déplacer la date d'aujourd'hui</span>
+      <span class="fs-chart-hint">Cliquez ou faites glisser pour déplacer la date jusqu’au jour 365</span>
     </div>
     <div class="fs-svg-wrap">
+      <p class="fs-duel-note" id="fs-review-dates"></p>
       <svg class="fs-chart-svg" id="fs-chart-svg" viewBox="0 0 760 310" role="img" aria-label="Courbe interactive de dégradation mémoire FSRS-5"></svg>
     </div>
     <div class="fs-chart-legend" aria-hidden="true">
@@ -183,7 +204,7 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
         <button type="button" class="fs-gap-btn" data-gap="optimal" aria-pressed="false" title="Régler l'écart sur le prochain intervalle optimal FSRS-5">Optimal</button>
         <label class="fs-custom-gap" for="fs-custom-gap">
           <span>Perso :</span>
-          <input class="fs-num-input" id="fs-custom-gap" type="number" min="0.25" max="365" step="0.5" value="7" aria-label="Nombre personnalisé de jours écoulés">
+          <input class="fs-num-input" id="fs-custom-gap" type="number" min="0.25" max="365" step="0.25" value="7" aria-label="Nombre personnalisé de jours écoulés">
           <span>j</span>
         </label>
       </div>
@@ -218,9 +239,10 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
         <button type="button" class="fs-btn-subtle" id="fs-reset-btn">Tout effacer</button>
       </div>
       <p class="fs-panel-sub" style="margin: 0.35rem 0 0.5rem 0; font-size: 0.78rem;">
-        <em>Modes de preuve</em> exige au moins 2 types d'exercices (pas seulement des cartes mémoire) pour confirmer la maîtrise. <em>Sauter l'échéance (report)</em> simule le report d'une révision due tout en gardant la dette ouverte.
+        La règle prudente exige au moins deux types d’exercice. Une révision sautée reste à faire. Si l’échéance est à venir, la date avance jusqu’à deux jours après celle-ci. Le lien conserve le nombre de reports et la décision.
       </p>
 
+      <p class="fs-panel-sub" aria-live="polite" id="fs-skip-feedback"></p>
       <div class="fs-history-list" id="fs-history-list" aria-label="Événements de révision enregistrés"></div>
     </div>
 
@@ -234,9 +256,9 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
       <div class="fs-slider-block">
         <div class="fs-slider-row">
           <label class="fs-slider-label" for="fs-clock-slider">Simuler la date du jour</label>
-          <span class="fs-slider-val" id="fs-clock-val">Day 60</span>
+          <span class="fs-slider-val" id="fs-clock-val">Jour 2</span>
         </div>
-        <input class="fs-range" id="fs-clock-slider" type="range" min="0" max="365" step="1" value="60">
+        <input class="fs-range" id="fs-clock-slider" type="range" min="0" max="365" step="1" value="2">
         <div class="fs-quick-jumps">
           <button type="button" class="fs-jump-btn" data-jump="last">Dernière révision</button>
           <button type="button" class="fs-jump-btn" data-jump="due">Jour d'échéance</button>
@@ -257,9 +279,9 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
       <div class="fs-slider-block">
         <div class="fs-slider-row">
           <label class="fs-slider-label" for="fs-exam-slider">Repère du jour d'examen</label>
-          <span class="fs-slider-val" id="fs-exam-val">Day 90</span>
+          <span class="fs-slider-val" id="fs-exam-val">Jour 30</span>
         </div>
-        <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="90">
+        <input class="fs-range" id="fs-exam-slider" type="range" min="7" max="180" step="1" value="30">
       </div>
 
       <div class="fs-gate-box">
@@ -326,7 +348,7 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
 
 | Scénario | Séquence de révisions | Stabilité finale `S` | Difficulté `D` | `R(t)` prévu à l'examen | Tuteur IA naïf | Filtre prudent StudyState |
 | :--- | :--- | ---: | ---: | ---: | :--- | :--- |
-| **Bachoteur de dernière minute** | `D0 Hard`, `D0.5 Good`, `D1.0 Good`, `D1.5 Good` | `3.30 d` | `6.44` | `57.5%` (Jour 30) | `exam-ready` (95, faux vert) | `fragile` (`practiced`, 55) |
+| **Bloc précoce** | `D0 Hard`, `D0.5 Good`, `D1.0 Good`, `D1.5 Good` | `3.30 d` | `6.44` | `57.5%` (Jour 30) | `exam-ready` (95, faux vert) | `fragile` (`practiced`, 55) |
 | **Espacement FSRS régulier** | `D0 Good`, `+1d`, `+4d`, `+12d`, `+32d Good` | `101.89 d` | `5.24` | `95.6%` (Jour 90) | `exam-ready` (95) | `exam-ready` (`confirmed`, 94) |
 | **Oubli après les vacances** | `D0, D3, D12 Good` → `D57 Again` → `D58, D63 Good` | `14.64 d` | `6.75` | `83.5%` (Jour 90) | `exam-ready` (95, faux vert) | `progressing` (`demonstrated`, 77) |
 | **Maîtrise prête pour l'examen** | `D0, D3 Good`, `D14 Easy`, `D44 Good`, `D90 Easy` | `411.69 d` | `3.60` | `99.2%` (Jour 120) | `exam-ready` (100) | `exam-ready` (`confirmed`, 98) |
@@ -334,6 +356,11 @@ Chaque calcul exécute exactement les équations à 19 paramètres de `fsrs-rs` 
 </noscript>
 
 ## Sous le capot : mathématiques FSRS-5 et filtre de StudyState
+
+**Quel jour choisir ?** Vous révisez le jour 20. Le modèle propose un intervalle de 60 jours. Votre professeur fixe une limite de 30 jours. Calculez les deux dates.
+
+??? tip "Comparez les dates"
+    Le modèle propose le jour 80 (20 + 60). Le planificateur choisit le jour 50 (20 + 30). Ce contrôle laisse le temps de corriger une erreur avant le chapitre suivant. La limite avance le rendez-vous sans modifier l’estimation.
 
 ### 1. Courbe d'oubli en loi de puissance (`fsrs-rs` v2.0.0)
 
@@ -356,7 +383,7 @@ FSRS-5 modélise la mémoire avec deux variables stockées par élément dans `r
 
 ### 3. Pourquoi le filtre de préparation prudent existe
 
-Un tuteur LLM sans état déterministe produit régulièrement de **faux verts** : une seule réponse assurée ou quatre répétitions le même jour sont applaudies comme « maîtrisées ». StudyState sépare l'estimation de mémoire de la validation de préparation :
+La règle simple utilise uniquement la dernière réponse. La règle prudente du laboratoire tient aussi compte de la variété des exercices, de leur espacement et des révisions manquées.
 
 1. **Une seule bonne réponse plafonne à `practiced` (`55/100`) :** `validate_touched_state.py` rejette toute compétence revendiquant une préparation `>= 70` avec moins de 2 enregistrements de preuve distincts.
 2. **La répétition dans un seul mode reste `fragile` :** Répondre à des cartes en mode `recall` seul ne confirme jamais le transfert vers `scenario`, `troubleshoot` ou `explain-back`.

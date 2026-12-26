@@ -19,13 +19,15 @@ Wanneer kun je een AI-antwoord vertrouwen? Ontdek hoe een taalmodel werkt en zoe
 1. [Hoe verwerkt een taalmodel je woorden?](essays/turtles-to-silicon.md)
    Waarom werkt “maak het korter” in het ene gesprek wel en in het andere niet?
 2. [Wat controleer je voor je een taak uitbesteedt?](essays/conscious-delegation.md)
-   Bekijk hoe één regel op een router honderden computers toegang geeft in plaats van twee.
+   Ga na waarom een regel voor twee computers op 256 bronadressen past.
 3. [Probeer het testlabo](interactive/mutation-testing-lab.md)
    Vink één controle aan en ontdek welke rij ontbreekt in het exportbestand.
 4. [Waarom missen twee controles dezelfde fout?](prompts/correlated-verifier-problem.md)
    Vergelijk zichtbare en verborgen tests in een onderzoek naar AI-agents.
 
 </div>
+
+**Lesgeven met alleen een browser?** Lees samen de eerste twee voorbeelden. Waar slaat “het” op? Voor welke derde computer geldt de regel ook? Je kunt hier stoppen zodra je één gemiste fout kunt uitleggen en tonen hoe je ze opspoort.
 
 ## Kies je vraag
 
@@ -129,28 +131,31 @@ Vergelijk studieschema’s, test een exportbestand, schat de kosten van een chat
 
 ## Beluister de inleiding { #listen }
 
+**Een kort antwoord kost veel van je quotum.** Vergelijk [de invoer buiten de cache met de nieuwe uitvoer](prompts/agent-failure-modes.md#resends). Voor een antwoord van 121 tokens (stukjes tekst) waren in één geval zo’n 38.000 invoertokens nodig. Herhaal de taak met een korte samenvatting in een nieuwe chat. Daalt de invoer en klopt het antwoord nog? Kort dan eerst de voorgeschiedenis in voor je van model wisselt.
+
+Je hoort de Engelse inleiding `[EN]`. De tekst onder de speler is een vertaling. De labo’s tellen mee in het aantal pagina’s.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/guides-overview.mp3"
   data-key="lg-guides-overview"
-  data-title="Hoe je deze gidsen, diagnoses en workflows gebruikt [EN]"
-  data-duration="180.75"
-  data-chapters='[{"title":"Start bij wat stukliep","start":0.0,"end":57.15},{"title":"Platte bestanden boven chatgeheugen","start":57.15,"end":119.17},{"title":"Test aannames met concreet bewijs","start":119.17,"end":180.75}]'>
-  <p class="lvh-audio-fallback">Audiobegeleiding (Engelstalige audio): <a href="/Lenny_Guides/assets/audio/guides-overview.mp3">Download MP3</a> (schakel JavaScript in voor hoofdstukbediening).</p>
+  data-title="Waarom verbruikt een kort antwoord zoveel van je quotum?"
+  data-duration="111.836"
+  data-chapters='[{"title":"Begin bij wat je merkt","start":0.0,"end":38.248},{"title":"Toets één verklaring","start":38.248,"end":82.518},{"title":"Zorg dat je de controle kunt herhalen","start":82.518,"end":111.836}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/guides-overview.mp3">Download de mp3 [EN]</a>. Schakel JavaScript in om een hoofdstuk te kiezen.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Volledig audiotranscript lezen (vertaald)</summary>
-  <h4>Start bij wat stukliep</h4>
-  <p>Hoe gebruik je een technisch handboek zonder dertig pagina's te lezen die je vandaag niet nodig hebt? Begin bij de fout voor je neus, niet bij de inhoudstafel.</p>
-  <p>Stel dat je codingagent in twintig minuten de helft van je rollende quotum erdoor joeg, een regel negeerde die je tien beurten geleden gaf, of elke unittest groen maakte terwijl de echte app stuk is. Dan heb je niets aan algemeen advies over prompts schrijven. Je hebt één vaste eerste controle nodig die een modelfout scheidt van een fout in je configuratie. Daarom openen deze gidsen met een diagnosekaart per symptoom voor negentien veelvoorkomende problemen bij agents, testcontroles, Linux-systemen en lesopstellingen.</p>
-  <p>Kernles: gebruik deze site als een werkbank voor probleemoplossing, niet als een handboek om van voor naar achter te lezen. Benoem eerst exact wat er misloopt, draai één concrete check en lees alleen de gids die hoort bij de oorzaak die je net aantoonde.</p>
-  <h4>Platte bestanden boven chatgeheugen</h4>
-  <p>Waarom hameren deze workflows zo hard op gewone Markdown- en YAML-bestanden in plaats van te vertrouwen op een lange chatgeschiedenis? Omdat taalmodellen geen blijvend geheugen hebben en lange gesprekken stilletjes achteruitgaan.</p>
-  <p>Laat je regels, projectstatus of leervoortgang opgesloten zitten in één chatvenster, dan lopen drie zaken mis. Oudere afspraken raken uit beeld, het hele gesprek bij elke beurt opnieuw meesturen vreet je quotum op, en een nieuwe sessie start blind. Door projectstatus, herhalingsschema's en overdrachtsnotities naar kleine, platte bestanden in je repository te verhuizen, los je alle drie tegelijk op. Je leest ze met gewone tools, vergelijkt wijzigingen in Git en geeft ze mee aan een verse agent zonder chatballast.</p>
-  <p>Kernles: als een regel, statusupdate of leerpunt morgen nog telt, haal het uit de chat en zet het op schijf in een gewoon bestand.</p>
-  <h4>Test aannames met concreet bewijs</h4>
-  <p>Wat onderscheidt een bruikbare praktijkgids van een opiniestuk op een blog? Cijfers die je zelf opnieuw kan meten en proefjes die je zelf kan slopen.</p>
-  <p>Elke opstelling hier, van gedeeld SQLite-geheugen, veilige parallelle Git-merges en crashbestendige wachtrijen tot lokale spraaksynthese op je GPU, split-tunnel VPN-configuraties en AI-beoordelingsschema's voor de klas, toont wat er echt stukloopt wanneer je een vlag weglaat of een korte weg kiest. Alle zesendertig gidsen zijn beschikbaar in het Engels, Nederlands en Frans. Daarnaast staan er vier lokale browserlabs klaar waarin je fouten in een groene testsuite stopt, blokken vergelijkt met gespreid herhalen, kwadratisch tokenverbruik doorrekent of muisacceleratiecurves test zonder enige tracking.</p>
-  <p>Kernles: neem geen enkele regel zomaar op goed geloof aan. Kies één gewoonte waar je vandaag op rekent, test ze tegen een echt foutgeval of in een van de browserlabs, en houd alleen over wat standhoudt.</p>
+  <summary>Lees de Nederlandse vertaling van de Engelse opname</summary>
+  <h4>Begin bij wat je merkt</h4>
+  <p>Je programmeerassistent zegt “Klaar.” Eén woord. Toch schiet de verbruiksmeter omhoog. Moet je van model veranderen?</p>
+  <p>Zoek in het overzicht met problemen naar een kleine wijziging die veel context vergde. Bekijk de verbruiksgegevens van die ene vraag. Vergelijk het aantal nieuwe invoertokens met het aantal uitvoertokens. Tokens zijn stukjes tekst die het model verwerkt. Nieuwe invoer is het deel dat volgens de dienst niet uit de cache kwam.</p>
+  <p>Stel dat er twintigduizend nieuwe tokens binnenkomen en er maar tien buiten gaan. Het antwoord is kort. Wat zat er allemaal in de aanvraag?</p>
+  <h4>Toets één verklaring</h4>
+  <p>Misschien stuurde de toepassing een lang gesprek mee of een uitgebreid resultaat van een hulpmiddel. Uit de aantallen alleen kun je dat niet afleiden. Bekijk de details van de aanvraag als dat kan. Stel daarna dezelfde vraag in een nieuwe chat met een korte samenvatting. Gebruik hetzelfde model en dezelfde hulpmiddelen voor dezelfde taak.</p>
+  <p>Vergelijk de aantallen. Was er minder nieuwe invoer? Doorstond het antwoord dezelfde controle? Zo ja, probeer dan de volgende keer een korte overdracht. Blijft de invoer groot, kijk dan welke bestanden en beschrijvingen van hulpmiddelen telkens meegaan.</p>
+  <p>Zie je alleen een verbruiksmeter, kijk dan wanneer die is bijgewerkt en of andere taken hetzelfde quotum gebruiken. Aan een sprong op de meter zie je niet hoeveel één antwoord kostte.</p>
+  <h4>Zorg dat je de controle kunt herhalen</h4>
+  <p>Bewaar voor de volgende sessie een kort tekstbestand met de taak, het model, de hulpmiddelen, de precieze vraag, beide paren aantallen en de uitgevoerde controle. Laat privégegevens weg.</p>
+  <p>Moest je bijvoorbeeld een fout in de export herstellen, noteer dan dat twee rijen met hetzelfde nummer in dezelfde volgorde moeten blijven staan. In de volgende sessie kun je dat opnieuw controleren voor je de kortere opdracht aanvaardt. Zo ga je na of de taak ook met minder invoer lukt.</p>
 </details>
 
 ## Hoe deze gidsen geschreven zijn
@@ -159,4 +164,4 @@ Vergelijk studieschema’s, test een exportbestand, schat de kosten van een chat
 2. **Publieksveilige voorbeelden:** Geen wachtwoorden, privédomeinen of persoonlijke paden in configuraties of scripts.
 3. **Uitleg vanuit wat stukloopt:** Elke niet-vanzelfsprekende vlag of grens legt uit wat er misgaat als je ze weglaat.
 
-*Alle 36 gidsen en interactieve labpagina's zijn beschikbaar in het [Engels](https://lennertvhoy.github.io/Lenny_Guides/) (standaardtaal), Nederlands (`/nl/`) en [Frans](https://lennertvhoy.github.io/Lenny_Guides/fr/) (`/fr/`) via de taalkiezer. De audiobegeleiding bij pagina's die er een hebben is in het Engels ingesproken, met de volledige Nederlandse vertaling eronder.*
+*Met de taalkiezer lees je de gidsen in het Nederlands, [Engels](https://lennertvhoy.github.io/Lenny_Guides/) `[EN]` of [Frans](https://lennertvhoy.github.io/Lenny_Guides/fr/).*

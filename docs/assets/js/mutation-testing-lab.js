@@ -407,7 +407,7 @@
   }
 
   function parseCustomMatrix(csvText) {
-    var parsed = parseStrictCsv(String(csvText || "").trim(), { allowBareLf: true });
+    var parsed = parseStrictCsv(String(csvText || ""), { allowBareLf: true });
     if (!parsed.ok) {
       return { ok: false, error: "Custom CSV parse error: " + parsed.error, headers: null, dataRows: null };
     }
@@ -679,7 +679,10 @@
       refBResults[a.id] = resB;
 
       if (isSelected) {
-        if (!resA.passed || !resB.passed) {
+        if (resA.invalidFixture) {
+          // A malformed input says nothing about either reference.
+          excludedIds[a.id] = true;
+        } else if (!resA.passed || !resB.passed) {
           excludedIds[a.id] = true;
           falsePositives.push({
             assertionId: a.id,
@@ -848,6 +851,7 @@
       "- **Selected Assertions:** " + (report.selectedIds.length ? report.selectedIds.join(", ") : "Baseline smoke only"),
       ""
     ];
+    if (state.customOmitted) lines.push("Check #9 used local data. This report includes its results. The link omits #9, so the score may differ.", "");
     if (url) lines.push("- **Permalink:** " + url, "");
     lines.push("| Mutant | Injected Defect | Baseline Smoke | Valid Suite Status | First Failing Check |");
     lines.push("|---|---|---|---|---|");
@@ -864,8 +868,8 @@
     return lines.join("\n");
   }
 
-  function buildCsvReport(report) {
-    var headers = ["mutant_code", "mutant_name", "defect", "smoke_passed", "status", "killed_by", "excluded_triggers"];
+  function buildCsvReport(report, customOmitted) {
+    var headers = ["mutant_code", "mutant_name", "defect", "smoke_passed", "status", "killed_by", "excluded_triggers", "custom_input_omitted"];
     var rows = report.mutants.map(function (mr) {
       return [
         mr.mutant.code,
@@ -874,7 +878,8 @@
         mr.smokePassed ? "true" : "false",
         mr.killed ? "KILLED" : "SURVIVED",
         mr.killedBy.join(";"),
-        mr.excludedTriggeredBy.join(";")
+        mr.excludedTriggeredBy.join(";"),
+        customOmitted ? "true" : "false"
       ];
     });
     if (global.LabInstrument && typeof global.LabInstrument.toCsv === "function") {
@@ -1059,6 +1064,9 @@
           fill = "var(--mt-cell-off)";
           txt = "·";
           txtFill = "var(--mt-muted)";
+        } else if (res && res.invalidFixture) {
+          txt = "EXCL";
+          txtFill = "var(--mt-warn)";
         } else if (rm.kind === "ref") {
           if (res && res.passed) {
             fill = "var(--mt-good-bg)";
@@ -1191,6 +1199,11 @@
     if (!root || root.dataset.bound === "1") return;
     root.dataset.bound = "1";
 
+    var lang = document.documentElement.lang;
+    function t(en, nl, fr) {
+      return lang === "nl" ? nl : lang === "fr" ? fr : en;
+    }
+
     var state = {
       preset: "partial",
       selected: PRESETS.partial.selected.slice(),
@@ -1209,18 +1222,28 @@
       var restored = li.loadHash("mutation-lab");
       if (!restored) return;
       if (Array.isArray(restored.selected)) {
-        state.selected = restored.selected.filter(function (id) { return Boolean(ASSERTION_MAP[id]); });
+        state.selected = Array.from(new Set(restored.selected.filter(function (id) {
+          return typeof id === "string" && Object.hasOwn(ASSERTION_MAP, id);
+        })));
         state.preset = "";
       }
-      if (typeof restored.customCsv === "string" && restored.customCsv.trim()) {
-        state.customCsv = restored.customCsv;
-      }
+      // Keep old links usable locally, then replace the input-bearing fragment.
+      var legacy = Object.hasOwn(restored, "customCsv");
+      if (typeof restored.customCsv === "string") state.customCsv = restored.customCsv;
       if (typeof restored.predictionMode === "boolean") {
         state.predictionMode = restored.predictionMode;
         state.revealed = !restored.predictionMode;
       }
-      if (typeof restored.inspectedId === "string") {
+      if (["refA", "refB"].includes(restored.inspectedId) || MUTANTS.some(function (m) { return m.id === restored.inspectedId; })) {
         state.inspectedId = restored.inspectedId;
+      }
+      if (legacy) li.saveHash("mutation-lab", getShareableState(), { updateUrl: true });
+      if (legacy || restored.customOmitted) {
+        var notice = root.querySelector("#mt-restore");
+        notice.hidden = false;
+        notice.textContent = legacy
+          ? t("This older link contained text. New links omit it.", "Deze oude link bevatte tekst. Nieuwe links laten die weg.", "Cet ancien lien contenait du texte. Les nouveaux liens l’omettent.")
+          : t("The sender used local data for #9. This replay skips it, so the score may differ.", "De afzender gebruikte eigen gegevens voor #9. Die controle valt hier weg. De score kan dus verschillen.", "Le contrôle n° 9 utilisait des données locales. Il est omis ici, le score peut donc changer.");
       }
     }
     hydrateFromHash();
@@ -1329,7 +1352,7 @@
 
         var preview = document.createElement("span");
         preview.className = "mt-assert-preview";
-        preview.textContent = a.preview;
+        preview.textContent = a.num === 9 ? t("Paste CSV or choose a local file", "Plak tekst of kies een lokaal bestand", "Collez du texte ou choisissez un fichier local") : a.preview;
 
         meta.appendChild(title);
         meta.appendChild(preview);
@@ -1348,6 +1371,11 @@
     function renderPredictionChips(report) {
       els.predGrid.innerHTML = "";
       var matched = 0;
+      var names = t(null,
+        ["Komma", "Aanhalingstekens", "Regeleinde", "Leeg laatste veld", "Nullen vooraan", "Spaties", "Dubbel nummer", "Accent"],
+        ["Virgule", "Guillemets", "Saut de ligne", "Dernier champ vide", "Zéros initiaux", "Espaces", "Identifiant répété", "Accent"]);
+      var missed = t("Missed", "Gemist", "Non détectée");
+      var caught = t("Caught", "Gevonden", "Détectée");
       for (var i = 0; i < MUTANTS.length; i++) {
         var m = MUTANTS[i];
         var mr = report.mutants[i];
@@ -1365,16 +1393,16 @@
           btn.setAttribute("data-grade", correct ? "hit" : "miss");
         }
         btn.innerHTML =
-          "<strong>" + m.code + " " + m.name + "</strong>" +
-          "<span>" + (predSurv ? "Predict: SURVIVES" : "Predict: KILLED") + "</span>" +
-          (state.revealed ? '<span class="mt-pred-grade">' + (correct ? "✓ Matched" : "✗ Was " + (actualSurv ? "SURVIVED" : "KILLED")) + "</span>" : "");
+          "<strong>" + m.code + " " + (names ? names[i] : m.name) + "</strong>" +
+          "<span>" + t("Prediction · ", "Voorspelling · ", "Prévision · ") + (predSurv ? missed : caught) + "</span>" +
+          (state.revealed ? '<span class="mt-pred-grade">' + (correct ? t("✓ Correct", "✓ Juist", "✓ Exact") : "✗ " + (actualSurv ? missed : caught)) + "</span>" : "");
         els.predGrid.appendChild(btn);
       }
       if (state.revealed) {
-        els.predScore.textContent = "Prediction accuracy: " + matched + " / " + MUTANTS.length + " (" + Math.round((matched / MUTANTS.length) * 100) + "%)";
+        els.predScore.textContent = t("Correct predictions · ", "Juiste voorspellingen · ", "Prévisions exactes · ") + matched + " / " + MUTANTS.length + " (" + Math.round((matched / MUTANTS.length) * 100) + "%)";
       } else {
         var countSurv = Object.keys(state.predictions).filter(function (k) { return state.predictions[k]; }).length;
-        els.predScore.textContent = "Marked " + countSurv + " of 8 mutants as likely survivors — click Run Suite to grade.";
+        els.predScore.textContent = t("Predicted misses", "Verwachte missers", "Erreurs prévues comme non détectées") + " · " + countSurv + " / 8";
       }
     }
 
@@ -1427,6 +1455,10 @@
       if (!mr) mr = report.mutants[0];
 
       var chosenFailure = mr.firstFailure;
+      if (state.inspectedAssertion === "a9_custom" && report.customParseError) {
+        els.inspector.textContent = els.customErr.textContent;
+        return;
+      }
       if (state.inspectedAssertion && mr.cells[state.inspectedAssertion]) {
         var pickedAsrt = ASSERTION_MAP[state.inspectedAssertion] || (state.inspectedAssertion === "smoke" ? BASELINE_SMOKE : null);
         if (pickedAsrt) {
@@ -1457,7 +1489,9 @@
       }
 
       var rObj = chosenFailure.result;
-      var statusBadge = !rObj.passed
+      var statusBadge = chosenFailure.assertionId !== "smoke" && !report.selectedIds.includes(chosenFailure.assertionId)
+        ? '<span class="mt-pill mt-pill--warn">' + t("Not selected", "Niet gekozen", "Non sélectionné") + '</span>'
+        : !rObj.passed
         ? (report.excludedIds[chosenFailure.assertionId]
             ? '<span class="mt-pill mt-pill--warn">FAILED EXCLUDED CHECK</span>'
             : '<span class="mt-pill mt-pill--good">KILLED BY ' + escapeHtml(chosenFailure.short.toUpperCase()) + '</span>')
@@ -1522,6 +1556,9 @@
           if (!checked) {
             badge.textContent = "";
             badge.className = "mt-assert-badge";
+          } else if (aid === "a9_custom" && report.customParseError) {
+            badge.textContent = t("Fix input", "Kijk invoer na", "À corriger");
+            badge.className = "mt-assert-badge mt-assert-badge--danger";
           } else if (report.excludedIds[aid]) {
             badge.textContent = copy ? copy.rejected : "EXCLUDED · FP";
             badge.className = "mt-assert-badge mt-assert-badge--danger";
@@ -1544,11 +1581,29 @@
       if (document.activeElement !== els.customArea) {
         els.customArea.value = state.customCsv;
       }
+      var local = hasLocalInput();
+      root.querySelector("#mt-privacy").textContent = local
+        ? t("No input in links or reports. Reports include local results. Links skip #9, so scores may differ.",
+            "Links en rapporten bevatten geen invoer. Rapporten tonen je resultaten. Links slaan #9 over, dus de score kan verschillen.",
+            "Aucune saisie dans les liens ou rapports. Les rapports gardent les résultats. Les liens omettent le n° 9, le score peut donc changer.")
+        : t("Share checks and results without input. Check #9 uses the built-in example when shared.",
+            "Deel controles en resultaten zonder invoer. Een gedeelde controle #9 gebruikt het ingebouwde voorbeeld.",
+            "Partagez contrôles et résultats sans vos données. Le contrôle n° 9 partagé utilise l’exemple intégré.");
+      var result = root.querySelector("#mt-custom-result");
+      result.textContent = "";
       if (report.customParseError) {
-        els.customErr.textContent = report.customParseError;
+        els.customErr.textContent = t("Check #9 skipped. " + report.customParseError,
+          "Controle #9 telt niet mee. Gebruik een kopregel en minstens één rij met evenveel kolommen (minstens twee). Kijk de aanhalingstekens na.",
+          "Contrôle n° 9 ignoré. Ajoutez un en-tête et au moins une ligne de même largeur (deux colonnes minimum). Vérifiez les guillemets.");
         els.customErr.hidden = false;
       } else {
         els.customErr.hidden = true;
+        if (!els.customWrap.hidden && !veiled) {
+          var codes = report.mutants.filter(function (m) { return m.killedBy.includes("a9_custom"); })
+            .map(function (m) { return m.mutant.code; });
+          result.textContent = t("Caught by #9", "Gevonden met #9", "Détectées par le n° 9") + " · " +
+            (codes.join(", ") || t("none", "geen", "aucune"));
+        }
       }
 
       // Summary KPIs
@@ -1625,9 +1680,27 @@
           'Both valid reference implementations pass cleanly while every single defect class is caught by semantic cell assertions—with zero brittle byte coupling.';
       }
 
+      if (report.customParseError) {
+        els.banner.textContent = els.customErr.textContent;
+        els.banner.setAttribute("data-tone", "warn");
+      } else if (!veiled && state.selected.length === 1 && state.selected[0] === "a7_dupes") {
+        els.banner.textContent = t("M7 overwrote 7,a with 7,b. Check #7 caught the missing first order. Seven faults remain.",
+          "M7 verving 7,a door 7,b. Controle #7 vond de ontbrekende eerste bestelling. Zeven fouten blijven onopgemerkt.",
+          "M7 a remplacé 7,a par 7,b. Le contrôle n° 7 a repéré la première commande manquante. Sept erreurs subsistent.");
+      }
+
       // SVG kill-matrix + First Failing Input Inspector
       renderMatrixSvg(els.svg, report, state);
       renderInspector(report);
+      if (!veiled && state.inspectedId === "refB" && report.excludedIds.a10_exact_bytes) {
+        var reminder = document.createElement("p");
+        reminder.className = "mt-lesson";
+        reminder.textContent = t(
+          "Both files give the same cells. Check #10 rejects B only because it quotes every field. Would you require identical bytes for a signed original?",
+          "Beide bestanden leveren dezelfde cellen op. Controle #10 keurt B af omdat elk veld tussen aanhalingstekens staat. Moeten alle bytes gelijk blijven bij een ondertekend origineel?",
+          "Les deux fichiers donnent les mêmes cellules. Le contrôle n° 10 rejette B parce que chaque champ est entre guillemets. Faudrait-il conserver chaque octet d’un original signé ?");
+        els.inspector.prepend(reminder);
+      }
     }
 
     buildAssertionList();
@@ -1663,7 +1736,8 @@
           state.selected = p.selected.slice();
           if (state.predictionMode) state.revealed = false;
           if (pk === "brittle") state.inspectedId = "refB";
-          else if (pk === "naive") state.inspectedId = "m1_comma_leak";
+          else if (pk === "naive") state.inspectedId = "m7_key_collision";
+          else if (pk === "partial") state.inspectedId = "m3_newline_fold";
           state.inspectedAssertion = null;
           render();
         }
@@ -1676,6 +1750,7 @@
         state.predictions[mid] = !state.predictions[mid];
         state.revealed = false;
         render();
+        els.predGrid.querySelector('[data-pred-mutant="' + mid + '"]').focus({ preventScroll: true });
         return;
       }
 
@@ -1707,8 +1782,13 @@
       var idx = state.selected.indexOf(aid);
       if (cb.checked && idx === -1) state.selected.push(aid);
       if (!cb.checked && idx !== -1) state.selected.splice(idx, 1);
+      if (!cb.checked && state.inspectedAssertion === aid) state.inspectedAssertion = null;
       state.preset = "";
       if (state.predictionMode) state.revealed = false;
+      if (aid === "a7_dupes" && cb.checked) {
+        state.inspectedId = "m7_key_collision";
+        state.inspectedAssertion = aid;
+      }
       if (aid === "a10_exact_bytes" && cb.checked) {
         state.inspectedId = "refB";
         state.inspectedAssertion = "a10_exact_bytes";
@@ -1716,7 +1796,31 @@
       render();
     });
 
+    root.querySelector("#mt-example").addEventListener("click", function () {
+      state.customCsv = DEFAULT_CUSTOM_CSV;
+      els.customFile.value = "";
+      root.querySelector("#mt-restore").hidden = true;
+      render();
+    });
+
+    var quoteField = root.querySelector("#mt-quote-field");
+    quoteField.addEventListener("input", function () {
+      // Feed the learner's literal cell through the real exporter and parser.
+      var csv = exportRefA([["1", quoteField.value]], ["id", "value"]);
+      var check = ASSERTION_MAP.a9_custom;
+      var detected = check.run(exportRefA, csv).passed && check.run(exportRefB, csv).passed &&
+        !check.run(MUTANTS[1].fn, csv).passed;
+      root.querySelector("#mt-quote-result").textContent = detected
+        ? t("M2 caught. The second quote breaks the field. Both valid exporters preserve your text.",
+            "M2 gevonden. Het tweede aanhalingsteken breekt het veld af. Beide geldige versies bewaren je tekst.",
+            "M2 détectée. Le deuxième guillemet coupe le champ. Les deux versions valides conservent votre texte.")
+        : t('M2 still passes. Try two straight double quotes (") in one field.',
+            'M2 slaagt nog. Typ twee rechte dubbele aanhalingstekens (") in één veld.',
+            'M2 passe encore. Essayez deux guillemets droits (") dans le même champ.');
+    });
+
     els.customArea.addEventListener("input", function () {
+      els.customFile.value = "";
       state.customCsv = els.customArea.value;
       render();
     });
@@ -1727,6 +1831,7 @@
         if (!file) return;
         var reader = new FileReader();
         reader.onload = function () {
+          if (els.customFile.files[0] !== file) return;
           state.customCsv = String(reader.result || "");
           els.customArea.value = state.customCsv;
           if (state.selected.indexOf("a9_custom") === -1) {
@@ -1746,16 +1851,39 @@
 
     els.predRunBtn.addEventListener("click", function () {
       state.revealed = true;
+      var mistake = lastReport.mutants.find(function (m) {
+        return Boolean(state.predictions[m.mutant.id]) === m.killed;
+      });
+      if (mistake) {
+        state.inspectedId = mistake.mutant.id;
+        state.inspectedAssertion = null;
+      }
       render();
+      if (mistake) {
+        var inspect = document.createElement("a");
+        inspect.href = "#mt-inspector";
+        if (mistake.mutant.code === "M3" && !mistake.killed) {
+          els.predScore.append(t(" M3 changed two characters (\\r\\n) to one (\\n). Try #3.",
+            " M3 verving twee tekens (\\r\\n) door één (\\n). Probeer #3.",
+            " M3 a remplacé deux caractères (\\r\\n) par un seul (\\n). Essayez le n° 3."));
+        }
+        inspect.textContent = t("Inspect", "Bekijk", "Examiner") + " " + mistake.mutant.code;
+        els.predScore.append(" · ", inspect);
+      }
     });
 
     // LabInstrument toolbar wiring
+    function hasLocalInput() {
+      return state.selected.includes("a9_custom") && state.customCsv !== DEFAULT_CUSTOM_CSV;
+    }
+
     function getShareableState() {
+      var omit = hasLocalInput();
       return {
-        selected: state.selected,
+        selected: state.selected.filter(function (id) { return id !== "a9_custom" || !omit; }),
         predictionMode: state.predictionMode,
         inspectedId: state.inspectedId,
-        customCsv: state.selected.indexOf("a9_custom") !== -1 ? state.customCsv : undefined
+        customOmitted: omit
       };
     }
 
@@ -1763,7 +1891,12 @@
       els.shareBtn.addEventListener("click", function () {
         var li = global.LabInstrument;
         if (li) {
-          li.copyShareLink("mutation-lab", getShareableState(), els.shareBtn, els.toolbarStatus);
+          var url = li.saveHash("mutation-lab", getShareableState(), { updateUrl: true });
+          li.copyText(url).then(function (ok) {
+            els.toolbarStatus.textContent = ok
+              ? t("Link copied without input.", "Link zonder invoer gekopieerd.", "Lien copié sans vos données.")
+              : t("Copy the updated address.", "Kopieer het aangepaste adres.", "Copiez l’adresse mise à jour.");
+          });
         }
       });
     }
@@ -1773,6 +1906,10 @@
         state.preset = "partial";
         state.selected = PRESETS.partial.selected.slice();
         state.customCsv = DEFAULT_CUSTOM_CSV;
+        els.customFile.value = "";
+        quoteField.value = "";
+        root.querySelector("#mt-quote-result").textContent = "";
+        root.querySelector("#mt-restore").hidden = true;
         state.predictionMode = false;
         state.revealed = true;
         state.predictions = {};
@@ -1780,7 +1917,7 @@
         state.inspectedAssertion = null;
         if (global.LabInstrument) {
           global.LabInstrument.clearStateHash();
-          global.LabInstrument.flashFeedback(els.resetBtn, els.toolbarStatus, "Reset", "Restored default partial suite.");
+          els.toolbarStatus.textContent = t("Partial suite restored.", "Drie controles hersteld.", "Trois contrôles rétablis.");
         }
         render();
       });
@@ -1791,8 +1928,11 @@
         var li = global.LabInstrument;
         if (!li || !lastReport) return;
         var url = li.saveHash("mutation-lab", getShareableState(), { updateUrl: false });
-        var md = buildMarkdownReport(lastReport, state, url);
-        li.copyMarkdown(md, els.exportMdBtn, els.toolbarStatus);
+        var md = buildMarkdownReport(lastReport, getShareableState(), url);
+        li.copyText(md).then(function (ok) {
+          els.toolbarStatus.textContent = ok ? t("Markdown copied without input.", "Markdown zonder invoer gekopieerd.", "Markdown copié sans vos données.")
+            : t("Copy failed.", "Kopiëren mislukt.", "Échec de la copie.");
+        });
       });
     }
 
@@ -1805,6 +1945,7 @@
           version: "1.0.0",
           contract: "UTF-8, comma delimiter, id,value header, CRLF record terminators, string preservation, duplicate IDs permitted",
           state: getShareableState(),
+          evaluatedChecks: lastReport.selectedIds,
           summary: {
             kills: lastReport.kills,
             totalMutants: lastReport.totalMutants,
@@ -1814,7 +1955,7 @@
           }
         };
         li.downloadText("mutation-testing-report.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
-        li.flashFeedback(els.exportJsonBtn, els.toolbarStatus, "JSON Saved", "Downloaded mutation-testing-report.json.");
+        els.toolbarStatus.textContent = "JSON · " + t("Download without input", "Download zonder invoer", "Téléchargement sans vos données");
       });
     }
 
@@ -1822,8 +1963,8 @@
       els.exportCsvBtn.addEventListener("click", function () {
         var li = global.LabInstrument;
         if (!li || !lastReport) return;
-        li.downloadText("mutation-testing-matrix.csv", buildCsvReport(lastReport), "text/csv;charset=utf-8");
-        li.flashFeedback(els.exportCsvBtn, els.toolbarStatus, "CSV Saved", "Downloaded mutation-testing-matrix.csv.");
+        li.downloadText("mutation-testing-matrix.csv", buildCsvReport(lastReport, hasLocalInput()), "text/csv;charset=utf-8");
+        els.toolbarStatus.textContent = "CSV · " + t("Download without input", "Download zonder invoer", "Téléchargement sans vos données");
       });
     }
 
@@ -1834,6 +1975,15 @@
       }, { once: true });
     }
 
+    // A direct link to the editor or prediction controls must expose its panel.
+    var anchor = document.getElementById(location.hash.slice(1));
+    if (els.customWrap.contains(anchor)) {
+      state.selected.push("a9_custom");
+      state.preset = "";
+    } else if (els.predPanel.contains(anchor)) {
+      state.predictionMode = true;
+      state.revealed = false;
+    }
     render();
   }
 

@@ -6,7 +6,7 @@ lang: nl
 
 # Interactief labo: Halen je tests deze fouten eruit?
 
-Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt er één. Het labo start met **Drie controles (3/8)**. Kies **Alleen de basistest (0/8)** en vink **#7** aan.
+Je controleert gegenereerde code die gegevens uitvoert met komma’s als scheidingsteken (CSV). Twee bestellingen hebben hetzelfde klantnummer. Eén verdwijnt. Het labo start met **Drie controles (3/8)**. Kies **Alleen de basistest (0/8)** en vink **#7** aan.
 
 **1/8 betekent dat je de ontbrekende rij hebt opgespoord.** De zeven andere fouten blijven onopgemerkt. De teller geeft aan hoeveel fouten je tests vinden.
 
@@ -26,6 +26,7 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
 
 <div class="mt-wrap" id="mt-app" role="region" aria-label="Mutation Testing Lab: Halen je tests deze fouten eruit?">
 
+  <p class="mt-lesson" id="mt-restore" hidden></p>
   <div class="mt-presets-bar" role="group" aria-label="Testsuite-voorbeelden">
     <span class="mt-eyebrow">Suites:</span>
     <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Alleen de basistest (0/8)</button>
@@ -41,9 +42,13 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
 
   <div class="mt-pred-panel" id="mt-pred-panel" hidden>
     <div class="mt-pred-head">
-      <span class="mt-pred-title">Klik op de mutanten waarvan je verwacht dat ze je aangevinkte assertions OVERLEVEN, en draai daarna de suite:</span>
-      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Draai suite &amp; beoordeel voorspellingen</button>
+      <span class="mt-pred-title">Kies de fouten die je controles volgens jou zullen missen. Voer de tests uit en vergelijk.</span>
+      <button type="button" class="mt-pred-run-btn" id="mt-pred-run">Controleer mijn voorspellingen</button>
     </div>
+    <p class="mt-lesson">Kies de drie controles. Bekijk na de test een foute voorspelling in de tabel. Kan een regeleinde een van zijn twee tekens verliezen? Probeer eerst zelf M2 te betrappen voor je alle controles kiest. M2 verdubbelt alleen het eerste dubbele aanhalingsteken. Typ één veld zoals je het wil lezen, zonder CSV-opmaak.</p>
+    <label class="mt-lesson" for="mt-quote-field">Je verzonnen veld voor M2</label>
+    <input id="mt-quote-field" type="text" autocomplete="off" spellcheck="false" aria-describedby="mt-quote-result">
+    <p class="mt-lesson" id="mt-quote-result" aria-live="polite"></p>
     <div class="mt-pred-grid" id="mt-pred-grid"></div>
     <div class="mt-pred-score" id="mt-pred-score" aria-live="polite"></div>
   </div>
@@ -82,17 +87,21 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
         <span class="mt-panel-title">Kies je controles (#1–#10)</span>
         <span class="mt-panel-sub">De basistest loopt altijd mee</span>
       </div>
+      <p class="mt-lesson">Klant 7 plaatst twee bestellingen. In het bestand moet eerst <code>7,a</code> staan en dan <code>7,b</code>. Controle #7 kijkt beide rijen en hun volgorde na. M7 bewaart alleen de tweede bestelling.</p>
       <div class="mt-assert-list" id="mt-assert-list"></div>
 
       <div class="mt-custom-wrap" id="mt-custom-wrap" hidden>
         <div class="mt-custom-head">
-          <label for="mt-custom-csv">#9 Eigen rechthoekige CSV (draait 100% lokaal in je browser)</label>
+          <label for="mt-custom-csv">#9 Eigen CSV-bestand · evenveel kolommen per rij</label>
           <label class="mt-file-label">
             Laad lokaal .csv-bestand
             <input type="file" accept=".csv,text/csv" class="mt-file-input" id="mt-custom-file">
           </label>
         </div>
-        <textarea class="mt-custom-area" id="mt-custom-csv" spellcheck="false" aria-label="Eigen rechthoekige CSV-invoer"></textarea>
+        <p class="mt-lesson">Gebruik verzonnen gegevens. De link deelt je controles en de gekozen rij. Rapporten bevatten de resultaten. Je tekst en bestandsnaam blijven hier. Als je gegevens invoert of laadt, slaat de link #9 over en kan de score veranderen. Gebruik het verzonnen voorbeeld om dezelfde test te delen.</p>
+        <button type="button" class="mt-preset-btn" id="mt-example">Vul het verzonnen voorbeeld in</button>
+        <textarea class="mt-custom-area" autocomplete="off" id="mt-custom-csv" spellcheck="false" aria-label="Eigen rechthoekige CSV-invoer"></textarea>
+        <p class="mt-lesson" id="mt-custom-result" aria-live="polite"></p>
         <p class="mt-custom-err" id="mt-custom-err" hidden aria-live="polite"></p>
       </div>
     </div>
@@ -123,6 +132,7 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
 
   <div class="mt-inspector-card" id="mt-inspector" aria-live="polite"></div>
 
+  <p class="mt-lesson" id="mt-privacy" aria-live="polite"></p>
   <div class="li-toolbar" role="toolbar" aria-label="Experiment delen en bewijs exporteren" style="margin-top: 1rem;">
     <div class="li-toolbar-group">
       <span class="li-toolbar-label">Delen &amp; Export</span>
@@ -172,7 +182,12 @@ Beide uitvoerbestanden parsen onder strikt RFC-4180 naar exact dezelfde matrix `
 1. **Fout-positieven bij geldige refactors:** Overschakelen naar een andere library, ander aanhalingstekensbeleid of een andere JSON-sleutelvolgorde laat CI rood uitslaan terwijl het gedrag identiek blijft.
 2. **Gecorreleerde blinde vlekken:** Als de test alleen spiegelt hoe de auteur toevallig één normaal voorbeeld uitschreef, keurt hij geldige alternatieven af terwijl stille datacorruptie er gewoon doorheen glipt.
 
-**Vuistregel:** Test altijd via een onafhankelijke parser tegen **waarneembare contracteigenschappen** (aantal cellen, exacte stringgelijkheid, volgorde, tekencodering) en controleer je assertions tegen minstens twee geldige implementaties zodra de specificatie vrijheidsgraden toelaat.
+Lees de uitvoer met een onafhankelijk programma. Controleer het aantal velden, de exacte tekst, de tekencodering en de volgorde. Test beide geldige manieren om aanhalingstekens te plaatsen.
+
+**Maken spaties een verschil?** Een programma leest `[1,2]` en `[1, 2]` als dezelfde lijst. Mag het tweede bestand dan doorgaan voor een exacte kopie van een ondertekend origineel?
+
+??? tip "Controleer je antwoord"
+    Vergelijk de ingelezen waarden voor de lijst. Als de handtekening de oorspronkelijke bytes dekt, moet elke byte gelijk blijven, ook een spatie. In een CSV-veld kan een spatie de waarde veranderen. Probeer #6.
 
 ---
 

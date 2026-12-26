@@ -13,34 +13,31 @@ I asked for a router rule that would let two computers reach the management netw
 
 That is my first question before handing work to an agent. **Can I name a case that must fail, and show how I would test it?**
 
-**Audio clarification.** The rule below covers half of the campus subnet. The wrong mask can change routing, but a timeout depends on the network setup.
+**Try it on a report.** Only paid invoices belong in the export. Give the agent paid invoices A and B and unpaid C. Compare the returned identifiers with A and B. A report containing A and C has the right count and still fails.
+
+**Try another address.** Suppose only `10.50.0.5` and `10.50.0.6` are approved. The rule also matches `10.50.0.7`. It covers half the campus `/23`. A match alone cannot tell you whether the packet arrives or times out.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/conscious-delegation.mp3"
   data-key="lg-conscious-delegation"
-  data-title="What to Delegate and What Must Stay Yours"
-  data-duration="291.24"
-  data-chapters='[{"title":"Why Looks Right Is Not Verification","start":0.0,"end":101.32},{"title":"The Map Test and Four Delegation Gates","start":101.32,"end":192.78},{"title":"Cognitive Debt, Fake Red Tape, and Moving Up One Rung","start":192.78,"end":291.24}]'>
-  <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/conscious-delegation.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
+  data-title="How much work can you verify yourself?"
+  data-duration="115.364"
+  data-chapters='[{"title":"A third computer","start":0.0,"end":44.056},{"title":"Trace the route","start":44.056,"end":72.942},{"title":"Decide what to hand over","start":72.942,"end":115.364}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/conscious-delegation.mp3">Download MP3</a>. Enable JavaScript for chapter controls.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Read full audio transcript</summary>
-  <h4>Why Looks Right Is Not Verification</h4>
-  <p>Why is fluent AI output more dangerous in engineering than an obviously broken answer? Because a clean, well-commented file slips past a casual skim and breaks production quietly.</p>
-  <p>Take a networking example. Someone prompts a model to configure a Cisco router with VLAN 50 for HR on ten dot fifty dot zero dot zero, a DHCP pool, and an ACL restricting access to VLAN 10 management except for two approved IPs. The model returns neat syntax with subinterfaces, DHCP relay, an explicit ACL, and NAT exemption. On a quick read, it looks textbook.</p>
-  <p>Tracing it line by line turns up four bugs. First, it uses GigabitEthernet zero slash one because that is a common default, while the actual trunk lives on zero slash two. Second, it assumes slash twenty-four because that is the textbook default, while the campus runs slash twenty-three subnets, causing silent intermittent ARP timeouts for half the clients. Third, it reads restricting access backwards and permits the entire HR subnet into management instead of only the two approved hosts. Fourth, it configures NAT on a nonexistent two-slot interface instead of three-slot hardware naming. Only one of the four bugs even raises a router warning.</p>
-  <p>Takeaway: reading checks whether syntax looks familiar; verification traces real hardware, packets, edge cases, and intent against your environment.</p>
-  <h4>The Map Test and Four Delegation Gates</h4>
-  <p>Before an agent touches a file, how do you decide whether to delegate, co-do, or do the work yourself? Start with the five-question Map Test.</p>
-  <p>A Map is your own working mental model of what good output looks like and how it breaks. Ask five questions: Can you describe good output in two sentences? Can you name three common ways this task fails? Have you done a similar task manually at least five times? Can you spot an AI error without asking another model? Would you stake your reputation on verifying it? If any answer is no, do not delegate execution yet. Keep AI as a tutor while you build manual fluency, because delegating without a Map is gambling.</p>
-  <p>Apply four gates before delegating any task. First, never outsource medical, legal, safety-critical sign-off, grading finality, or irreversible outbound commitments. Second, never delegate without passing the five-question Map Test. Third, protect core skills with co-do mode where you steer and check every piece. Fourth, delegate bounded, verifiable work only when verifying is faster than doing, and verify it blind from artifacts rather than trusting the worker&#x27;s story.</p>
-  <p>Takeaway: if you cannot verify the output without consulting another model, you are not ready to delegate it.</p>
-  <h4>Cognitive Debt, Fake Red Tape, and Moving Up One Rung</h4>
-  <p>How does delegation go wrong even when you start with strong skills? Through quiet cognitive debt on your side, and fake red tape on the agent&#x27;s side.</p>
-  <p>Cognitive debt is the gap between what you can ship with AI and what you actually understand. Check five warning signs monthly: shipping code you cannot explain line by line, fixing bugs by regenerating instead of finding root causes, review time dropping near zero, feeling uneasy working without AI, or failing to teach the topic on blank paper. If two or more fit, pause delegation and repay the debt by explaining from blank paper, stress-testing output with malformed input, or reconstructing one task manually.</p>
-  <p>At the same time, distrusting agents never justifies fake bureaucracy. Agents inventing their own guardrails add dry-run defaults, arbitrary daily caps, and ask-first stops that stall local work. Strip unrequested friction, keep real boundaries like secrets, live desktops, and irreversible external actions non-negotiable, and throttle on real quota telemetry instead of guesses.</p>
-  <p>When boilerplate becomes cheap, human value moves up one rung to scoping clean slices, designing ungameable checks, catching subtle drift, and deciding what deserves to be built.</p>
-  <p>Takeaway: repay cognitive debt early, refuse fake red tape, and move your effort to the layer where human judgment bites.</p>
+  <summary>Read the full transcript</summary>
+  <h4>A third computer</h4>
+  <p>Only two computers in the personnel department should reach the management network. An assistant writes a router rule. Before you read it, pick a third computer whose traffic the router should block.</p>
+  <p>Suppose the computer at ten dot fifty dot zero dot forty-two has no permission. The proposed rule ignores the last number in the source address. It would allow that computer’s traffic to the management network. An address starting with ten dot fifty dot one falls outside this rule.</p>
+  <p>The rule matches two hundred and fifty-six source addresses, half the campus subnet. A match tells you what this line permits. Other rules and routing still affect whether a connection succeeds.</p>
+  <h4>Trace the route</h4>
+  <p>There is a second mistake. The campus uses a slash twenty-three network mask. The draft uses slash twenty-four. A computer using that narrower mask may send traffic for the other half to a router instead of contacting its neighbour directly. Whether the traffic times out depends on the network.</p>
+  <p>Check the actual interfaces too. A perfectly valid command on the wrong port can leave the intended traffic untouched.</p>
+  <h4>Decide what to hand over</h4>
+  <p>Try explaining the two mistakes without looking at the draft. Can you name a packet that should pass, one that should fail and one just outside the rule? Can you trace each decision yourself?</p>
+  <p>If you cannot, ask the assistant to teach you how the mask works. Work through the examples together. Once you can predict the results, let it draft a change and check the draft against your own examples. Keep the final decision about access in your hands.</p>
+  <p>Try the explanation again next month on a blank sheet. If you can still produce a configuration but can no longer explain it, practise tracing a packet by hand before handing over more work.</p>
 </details>
 
 ---
@@ -54,11 +51,11 @@ Consider a concrete example from networking. (If you do not work with routers, s
 Tracing it line by line turned up **four separate bugs**:
 
 1. **Wrong trunk port (`GigabitEthernet0/1.50`):** The model picked `Gi0/1` because it is the most common textbook default. The actual trunk lived on `Gi0/2`. The subinterface would exist in software and nowhere on the wire.
-2. **Unverified subnet mask (`10.50.0.1 255.255.255.0`):** The campus used `/23` subnets. The prompt omitted that detail, so the agent guessed `/24`. A client at `10.50.0.5` would now try to reach `10.50.1.5` through a router even though both addresses belong to the same campus subnet.
+2. **Unverified subnet mask (`10.50.0.1 255.255.255.0`):** The campus uses `/23`. The prompt left that out. A client at `10.50.0.5` configured with the guessed `/24` would normally send traffic for `10.50.1.5` via its gateway. With `/23` it would try direct delivery. Check the client’s mask too.
 3. **Inverted security intent (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** The wildcard `0.0.0.255` ignores the last number in the source address. The rule would admit traffic from `10.50.0.0` through `10.50.0.255`, including computers outside the approved pair.
-4. **Nonexistent WAN interface (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`):** The hardware used three-slot naming (`GigabitEthernet0/0/0`). NAT packets would drop silently.
+4. **Nonexistent WAN interface (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`):** The hardware used three-slot naming (`GigabitEthernet0/0/0`). Check whether the router accepts the command before predicting packet loss.
 
-Only one of the four errors (the interface name) would even raise a router warning. The other three would pass a casual skim and fail slowly in production. Reading is skimming for familiar syntax; verification is tracing assumptions, packets, edge cases, and real intent against your environment.
+A router may flag a missing interface. It cannot infer which two computers you meant. Trace one approved address and one forbidden address against the actual rules in order.
 
 ---
 

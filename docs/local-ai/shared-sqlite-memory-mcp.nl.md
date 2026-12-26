@@ -44,7 +44,7 @@ flowchart LR
 
 ### 1. Minimaal SQLite FTS5-schema en indexer
 
-Maak eerst `~/.local/bin` aan (`mkdir -p ~/.local/bin`), controleer of je repository-hoofdmap bestaat (bijvoorbeeld `~/Projects`), bewaar dit script als `~/.local/bin/index_memory.py` en maak het uitvoerbaar (`chmod +x ~/.local/bin/index_memory.py`). Het indexeert de gekozen werkmappen, dwingt `0600`-bestandsrechten af, schakelt WAL-modus in zodat lezers nooit schrijvers blokkeren en slaat verborgen geheime bestanden automatisch over.
+Voer `mkdir -p ~/.local/bin` uit en bewaar het script als `~/.local/bin/index_memory.py`. Kijk de bronmap eerst na. Ook geselecteerde bestanden en titels van Git-commits kunnen vertrouwelijke tekst bevatten. De bestandsnaam en grootte zeggen daar weinig over.
 
 ```python
 #!/usr/bin/env python3
@@ -171,11 +171,14 @@ def index_roots(conn: sqlite3.Connection, roots: list[Path]) -> tuple[int, int]:
 
     for root in roots:
         root = root.expanduser().resolve()
-        if not root.exists():
-            continue
+        if not root.is_dir():
+            raise FileNotFoundError(root)
 
         # Walk once per root, pruning heavy/ignored directories in-place
-        for dirpath, dirs, filenames in os.walk(root):
+        def stop_on_error(exc):
+            raise exc
+
+        for dirpath, dirs, filenames in os.walk(root, onerror=stop_on_error):
             current_dir = Path(dirpath)
             if (current_dir / ".git").exists():
                 decisions = recent_git_decisions(current_dir)
@@ -201,15 +204,12 @@ def index_roots(conn: sqlite3.Connection, roots: list[Path]) -> tuple[int, int]:
 
             for fname in filenames:
                 path = current_dir / fname
-                if not path.is_file() or not should_index(path):
+                if path.is_symlink() or not should_index(path) or not path.is_file():
                     continue
-                try:
-                    stat = path.stat()
-                    if stat.st_size > MAX_FILE_BYTES:
-                        continue
-                    body = path.read_text(encoding="utf-8", errors="ignore")
-                except OSError:
+                stat = path.stat()
+                if stat.st_size > MAX_FILE_BYTES:
                     continue
+                body = path.read_text(encoding="utf-8", errors="ignore")
 
                 spath = str(path)
                 seen_paths.add(spath)
@@ -539,35 +539,76 @@ printf '%s\n%s\n%s\n' \
 
 ### Waarom een bronbestand wissen het NIET uit SQLite verwijdert
 
-Als je per ongeluk een bestand met een token, e-mailadres van een klant of privénotitie indexeert en het Markdown-bestand daarna van schijf wist, blijven er nog twee kopieën van die tekst in `memory.db` zitten:
+Als je een bronbestand wist, blijft de rij staan tot de volgende geslaagde opruiming. Ook daarna kunnen de zoekindex, vrije pagina’s of het schrijflogboek (WAL) nog tekst bevatten. Zet een kopie van `index_memory.py` in een lege map. Bewaar dit voorbeeld ernaast als `check_removal.py` en voer `python3 check_removal.py` uit. Het wist alleen zijn eigen testbestand.
 
-1. **Omgekeerde FTS5-indexsegmenten** bewaren oude getokeniseerde termen tot de virtuele tabel opnieuw opgebouwd wordt.
-2. **Vrije pagina's in de SQLite-freelist** houden gewiste bytes fysiek op schijf tot ze overschreven of vrijgegeven zijn. `strings memory.db | grep <gevoelige-term>` vindt de gewiste tekst nog altijd terug.
+```python
+import sqlite3
+import tempfile
+from pathlib import Path
+from index_memory import init_db, index_roots
 
-Om een foutief geïndexeerd bestand volledig te wissen, verwijder je de rij, herbouw je de FTS5-index, zet je `secure_delete` aan en draai je `VACUUM` (wat het volledige databankbestand herschrijft zonder freelist-pagina's):
+MARK = b"canary8472sample"
 
-```bash
-DB="$HOME/.local/share/agent-memory/personal.db"
-BAD_PATH="/path/to/accidentally/indexed/file.md"
+def contains_marker(db):
+    found = False
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path = Path(str(db) + suffix)
+        try:
+            if path.is_symlink():
+                raise OSError("Unexpected symbolic link")
+            data = path.read_bytes()
+        except FileNotFoundError:
+            if suffix:
+                continue  # optional sidecar, all connections closed
+            raise RuntimeError("Database unavailable")
+        except OSError as exc:
+            raise RuntimeError("Scan failed") from exc
+        if not suffix and not data.startswith(b"SQLite format 3\0"):
+            raise RuntimeError("Invalid or empty database")
+        found |= MARK in data  # still read every remaining file
+    return found
 
-sqlite3 "$DB" <<SQL
-PRAGMA busy_timeout = 5000;
-PRAGMA secure_delete = ON;
-DELETE FROM docs WHERE path = '${BAD_PATH}';
-INSERT INTO docs_fts(docs_fts) VALUES('rebuild');
-VACUUM;
-PRAGMA wal_checkpoint(TRUNCATE);
-SQL
+def drill(root):
+    db = root / "index.db"
+    sources = root / "sources"
+    sources.mkdir()
+    note = sources / "README.md"
+    note.write_bytes(MARK)
+    conn = init_db(db)
+    try:
+        index_roots(conn, [sources])
+        count = conn.execute("SELECT count(*) FROM docs_fts WHERE docs_fts MATCH ?",
+                             (MARK.decode(),)).fetchone()[0]
+    finally:
+        conn.close()
+    note.unlink()
+    if count != 1 or not contains_marker(db):
+        raise RuntimeError("Positive control failed")
+    print("FOUND after source removal")
 
-# Replace sensitive-substring with the actual leaked token or phrase you removed
-strings "$DB" "${DB}-wal" "${DB}-shm" 2>/dev/null | grep -F "sensitive-substring" || echo "CLEAN: substring not present"
+    conn = sqlite3.connect(db.as_uri() + "?mode=rw", uri=True)
+    try:
+        conn.execute("PRAGMA secure_delete=ON")
+        deleted = conn.execute("DELETE FROM docs WHERE path=?", (str(note),))
+        if deleted.rowcount != 1:
+            raise RuntimeError("Unexpected row count")
+        conn.execute("INSERT INTO docs_fts(docs_fts) VALUES('rebuild')")
+        conn.commit()
+        conn.execute("VACUUM")
+        if conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]:
+            raise RuntimeError("Checkpoint busy")
+    finally:
+        conn.close()
+    if contains_marker(db):
+        raise RuntimeError("Marker remains")
+    print("ABSENT in scanned files")
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as folder:
+        drill(Path(folder).resolve())
 ```
 
-!!! note "Paden met aanhalingstekens of speciale tekens"
-    Kan `BAD_PATH` enkele aanhalingstekens of onbetrouwbare tekens bevatten, vermijd dan shell-interpolatie in SQL. Geef het pad als gebonden parameter mee via Python (`conn.execute("DELETE FROM docs WHERE path = ?", (bad_path,))`) of met `.param set :p "$BAD_PATH"` in de SQLite-CLI voordat je `DELETE FROM docs WHERE path = :p;` draait.
-
-!!! warning "Checkpoint WAL altijd na VACUUM"
-    Wanneer SQLite in WAL-modus draait, kunnen oude frames in `memory.db-wal` blijven hangen tot een `TRUNCATE`-checkpoint afgerond is. Draai daarom altijd `PRAGMA wal_checkpoint(TRUNCATE);` vlak na `VACUUM;` en controleer opnieuw met `strings`.
+Verwacht eerst `FOUND` en dan `ABSENT`. Bij een ontbrekende databank, een leesfout of een geblokkeerde controle stopt de oefening. Sluit andere lezers en schrijvers voor je een kopie controleert. Dit kleine voorbeeld leest hele bestanden in het geheugen. Je zoekt één exacte reeks bytes. Fragmenten, andere coderingen, snapshots en back-ups kunnen blijven bestaan. Vervang uitgelekte sleutels.
 
 ### Houd persoonlijke en werkdatabanken fysiek gescheiden
 
@@ -579,7 +620,7 @@ Indexeer nooit bedrijfsdocumentatie, leerlinggegevens of klantendossiers in je p
 | :--- | :--- | :--- |
 | `sqlite3.OperationalError: database is locked` | De indexer schreef terwijl een agent zonder wachttijd bevroeg | Zet `PRAGMA journal_mode = WAL;` aan en stel `PRAGMA busy_timeout = 5000;` in op zowel indexer- als lezerverbindingen. |
 | `fts5: syntax error near "-"` | Ruwe zoekopdracht van gebruiker zonder aanhalingstekens naar `MATCH` gestuurd | Zet elk token tussen aanhalingstekens in `safe_fts_query()` (zoals in `memory_mcp.py`) voordat je `MATCH` draait. |
-| Gewist geheim nog zichtbaar via `strings` | SQLite-freelist of niet-gecheckpoint `-wal`-bestand | Draai `DELETE`, `INSERT INTO docs_fts(docs_fts) VALUES('rebuild')`, `PRAGMA secure_delete = ON`, `VACUUM` en `PRAGMA wal_checkpoint(TRUNCATE)`. |
+| Gewist geheim nog zichtbaar via `strings` | SQLite-freelist of niet-gecheckpoint `-wal`-bestand | `PRAGMA secure_delete = ON` → `DELETE` → `INSERT INTO docs_fts(docs_fts) VALUES('rebuild')` → `COMMIT` → `VACUUM` → `PRAGMA wal_checkpoint(TRUNCATE)` |
 | MCP-server werkt in terminal, faalt in IDE | Niet-interactieve host mist virtualenv of `~/.local/bin` op `PATH` | Registreer absolute paden (`/usr/bin/python3` en volledig scriptpad) plus expliciete `MEMORY_DB_PATH` in de clientconfiguratie. |
 | `brief()` snijdt belangrijke context af | `README.md` is enorm en drukt `STATE.yaml` weg | Houd `STATE.yaml` onder 2 KB en zet `PROJECT.md` + `STATE.yaml` vóór `README.md` in `priority`. |
 | `SyntaxError` of `TypeError` op macOS (`dict \| None` of `list[str]`) | Client startte Apples systeem-`/usr/bin/python3` (Python 3.9) | Zoek Python 3.11+ met `PY3="$(command -v python3)" && "$PY3" --version` (bv. `/opt/homebrew/bin/python3`) en vul dat pad in bij alle vier de MCP-configs. |
@@ -634,9 +675,9 @@ Plak dit nadat je een geheim, privénotitie of onbedoeld geplakte tekst uit bron
 
 ```text
 Audit onze lokale SQLite-geheugenindex op [databankpad] gevoed door [bronmappen] om te bevestigen dat [kanarie- of verwijderde string] volledig verdwenen is uit zowel zoekresultaten als ruwe schijfbytes.
-1. Herindexeer vanaf schone bronbestanden, herbouw de FTS5-index (`INSERT INTO docs_fts(docs_fts) VALUES('rebuild')`), draai `PRAGMA wal_checkpoint(TRUNCATE);` en draai `VACUUM;`.
+1. Indexeer de nagekeken bronnen opnieuw, bouw FTS5 opnieuw op, voer VACUUM uit en controleer daarna het resultaat van PRAGMA wal_checkpoint(TRUNCATE).
 2. Scan de ruwe binaire bytes van `[databankpad]`, `[databankpad]-wal` en `[databankpad]-shm` op `[kanarie- of verwijderde string]` (hoofdletterongevoelig) en print de exacte aantallen matches (moet 0 zijn).
-3. Voeg een unittest toe met een synthetisch kanarie-token die bewijst dat enkel een bestand wissen zonder herbouw + checkpoint + VACUUM bytes achterlaat, en dat de volledige opschoning elk voorkomen verwijdert.
+3. Zoek de fictieve markering vóór het opruimen. Controleer nadien of ze weg is. Stop bij ontbrekende opslag of leesfouten.
 ```
 
 ### 5. Draai een MCP-koppelings- en latentietest over alle CLI's heen

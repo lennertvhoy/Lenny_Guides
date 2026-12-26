@@ -7,11 +7,57 @@ description: Fichiers de démarrage prêts à copier et check-lists de vérifica
 
 Un nouvel agent ouvre votre projet. Quel fichier indique ce qu’il doit changer ? Quelle commande vérifie le résultat ? Commencez par `AGENTS.md` pour les consignes du projet ou par `SKILL.md` pour une procédure récurrente. Les listes de contrôle couvrent aussi les rapports d’incident et la publication.
 
-Un éditeur de texte suffit pour les modèles. Le script de résumé de session nécessite Git et Bash sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
+Pour un premier projet, utilisez un éditeur, Bash et Python 3.11 ou plus récent sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL). Le résumé utilise aussi Git. Commencez par les quatre fichiers ou [réparez un import en 30 minutes](#first-repair).
 
 Pour vérifier l’avancement d’un logiciel avec une commande, utilisez [ProjectState](projectstate.md). Pour suivre vos réponses et planifier vos révisions, choisissez [StudyState](studystate.md). Pour comprendre les limites des fichiers texte, lisez cette proposition sur [les demandes payantes interrompues](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`.
 
 ## Configuration et commandes
+
+<a id="compact-files"></a>
+
+### Quatre fichiers pour démarrer { #6-quatre-modeles-compacts-de-demarrage-en-5-lignes }
+
+Placez ces quatre fichiers à la racine du projet. Ils décrivent le but, la tâche en cours, les vérifications passées et la prochaine action. Réservez un fichier `AGENTS.md` distinct aux consignes permanentes si nécessaire. Adaptez l’exemple d’export à votre projet.
+
+**`PROJECT.md`**
+
+```markdown
+# Project: [Name]
+Goal: [One sentence on what this does]
+Non-goals: [What not to touch]
+Done means: [Exact observable output]
+Verify command: pytest -q
+```
+
+**`STATE.yaml`**
+
+```yaml
+task: "Fix CSV export missing header"
+scope: ["src/export.py", "tests/test_export.py"]
+status: in_progress
+verify: "pytest tests/test_export.py"
+next: "Run blind diff review in a fresh session"
+```
+
+**`LOG.md`** (ajout uniquement ; recherchez avec `rg` ou lisez la fin plutôt que de charger tout le fichier ; remplacez les `[crochets]` par vos propres valeurs)
+
+```markdown
+## [YYYY-MM-DD]: Initialized plain-file state
+- Scope: src/export.py header fix.
+- Verify: pytest tests/test_export.py (exit 0).
+- Traps: keep legacy delimiter untouched.
+- Commit: [verified-short-sha].
+```
+
+**`HANDOFF.md`** (placez l’instruction urgente en premier)
+
+```markdown
+# Handoff ([YYYY-MM-DD])
+Exact next step: [single concrete action + target file paths]
+Verified HEAD: [branch] @ [short-sha] (tests: [command + exit code])
+Authorized external actions: none
+Dead guesses dropped: [disproved theory 1]; [disproved theory 2]
+```
 
 ### 1. `AGENTS.md` minimal
 
@@ -44,7 +90,7 @@ Utilisez ce contrat de projet minimal lorsque vous adoptez un dépôt léger san
 
 ### 2. Squelette `SKILL.md` minimal
 
-Déposez ceci dans `~/.agents/skills/<skill-name>/SKILL.md` et gardez `description` entre guillemets et strictement sous **1024 caractères** afin que les chargeurs YAML stricts (y compris GitHub Copilot CLI) ne l'ignorent jamais en silence :
+Utilisez ce modèle pour une [procédure testée](reusable-skills.md). Mettez la description entre guillemets et limitez-la à moins de 1 024 caractères pour le contrôle proposé.
 
 ```markdown
 ---
@@ -121,84 +167,57 @@ Parcourez ces points avant de rendre tout dépôt public ou de publier une versi
 - [ ] **Compilation stricte et tests après la dernière édition :** Exécutez les vraies commandes de vérification du dépôt (`pytest`, `ruff check`, `mkdocs build --strict` ou `agent_privacy_check.py` si vous utilisez [StudyState](studystate.md), un workflow d'étude en fichiers plats) **après** votre dernière modification et inspectez le code de sortie réel.
 - [ ] **Aucun `force-push` sur des branches partagées :** Utilisez des commits normaux vers l'avant sauf réécriture explicite d'une branche de staging isolée dont vous êtes seul maître.
 
-### 6. Quatre modèles compacts de démarrage en 5 lignes
+### Un résumé de session en 6 144 octets { #7-hook-autonome-de-resume-post-compaction-6-ko-fait-maison }
 
-Si vous souhaitez une mémoire de session en fichiers plats dans un petit dépôt sans installer tout [ProjectState v6](projectstate.md), placez ces quatre modèles compacts à la racine du dépôt (à côté de `AGENTS.md` ci-dessus). Garder `HANDOFF.md` explicite sur les autorisations externes et les hypothèses écartées empêche les sessions neuves d'agir sur d'anciennes présomptions.
+Quand un outil résume une longue conversation, relisez d’abord la note de reprise. Ce script réserve un octet pour le saut de ligne final et conserve les caractères UTF-8 entiers. Les derniers fichiers peuvent être tronqués. Lisez les consignes complètes avant d’agir.
 
-**`PROJECT.md`**
-
-```markdown
-# Project: [Name]
-Goal: [One sentence on what this does]
-Non-goals: [What not to touch]
-Done means: [Exact observable output]
-Verify command: pytest -q
-```
-
-**`STATE.yaml`**
-
-```yaml
-task: "Fix CSV export missing header"
-scope: ["src/export.py", "tests/test_export.py"]
-status: in_progress
-verify: "pytest tests/test_export.py"
-next: "Run blind diff review in a fresh session"
-```
-
-**`LOG.md`** (ajout uniquement ; recherchez avec `rg` ou lisez la fin plutôt que de charger tout le fichier ; remplacez les `[crochets]` par vos propres valeurs)
-
-```markdown
-## [YYYY-MM-DD]: Initialized plain-file state
-- Scope: src/export.py header fix.
-- Verify: pytest tests/test_export.py (exit 0).
-- Traps: keep legacy delimiter untouched.
-- Commit: [verified-short-sha].
-```
-
-**`HANDOFF.md`** (à rédiger vers le tour 100 ou avant d'ouvrir une session neuve ; garder sous 6 Ko)
-
-```markdown
-# Handoff ([YYYY-MM-DD])
-Verified HEAD: [branch] @ [short-sha] (tests: [command + exit code])
-Authorized external actions: none
-Dead guesses dropped: [disproved theory 1]; [disproved theory 2]
-Exact next step: [single concrete action + target file paths]
-```
-
-### 7. Hook autonome de résumé post-compaction `<= 6 Ko` fait maison
-
-Les longs chats perdent les règles écrites 50 tours plus tôt dès que la **CLI** (interface en ligne de commande) compacte l'historique ancien. Les lecteurs qui n'installent pas tout `ProjectState_Template` (un socle de gouvernance en fichiers plats) peuvent obtenir la même protection avec un petit script shell en lecture seule (`scripts/session_brief.sh`) branché sur les hooks de démarrage et de compaction de leur agent de code.
-
-Enregistrez `scripts/session_brief.sh` (`chmod +x scripts/session_brief.sh`) :
+Exécutez `mkdir -p scripts` et enregistrez le script sous `scripts/session_brief.sh`.
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
+python3 - <<'PY'
+from pathlib import Path
+import subprocess, sys
 
-# Emit a concise, verified <=6 KB project brief for session start or post-compaction
-MAX_BYTES=6144
-out=$(
-  {
-    echo "=== SESSION BRIEF (disk truth) ==="
-    echo "Branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'no-git') @ $(git rev-parse --short HEAD 2>/dev/null || echo 'none')"
-    echo "Dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
-    for f in PROJECT.md STATE.yaml AGENTS.md HANDOFF.md; do
-      if [[ -f "$f" ]]; then
-        echo ""
-        echo "--- $f ---"
-        head -n 30 "$f"
-      fi
-    done
-  } | head -c "$MAX_BYTES"
-)
-printf '%s\n' "$out"
+def git(*args):
+    p = subprocess.run(["git", "--no-optional-locks", *args], capture_output=True)
+    return p.stdout.decode("utf-8", "replace").strip() if p.returncode == 0 else None
+
+branch = git("rev-parse", "--abbrev-ref", "HEAD") or "no-git"
+head = git("rev-parse", "--short", "HEAD") or "none"
+status = git("status", "--porcelain")
+dirty = "unknown" if status is None else len(status.splitlines())
+out = f"Branch: {branch} @ {head}\nDirty entries: {dirty}\n".encode()[:512]
+for name in ("HANDOFF.md", "STATE.yaml", "AGENTS.md", "PROJECT.md", "LOG.md"):
+    path = Path(name)
+    if path.is_file() and not path.is_symlink():
+        with path.open("rb") as stream:
+            out += f"\n--- {name} ---\n".encode() + stream.read(6144)
+text = out[:6143].decode("utf-8", "ignore")
+sys.stdout.buffer.write(text.encode("utf-8") + b"\n")
+PY
 ```
 
-Vérifiez le budget d'octets depuis votre terminal :
+Depuis la racine, essayez une description de 20 001 octets et une consigne urgente dans un dossier temporaire. Dans une copie du script, placez `PROJECT.md` en tête. Un simple contrôle de taille laisserait passer la perte de la consigne.
 
 ```bash
-bytes=$(bash scripts/session_brief.sh | wc -c)
-test "$bytes" -le 6144 && echo "OK: brief is ${bytes} bytes (<= 6144)"
+(
+  set -euo pipefail
+  script="$PWD/scripts/session_brief.sh"
+  tmp=$(mktemp -d)
+  cd "$tmp"
+  python3 -c 'import sys; sys.stdout.buffer.write("é".encode("utf-8") * 10000 + bytes([10]))' > PROJECT.md
+  echo 'URGENT: rerun python3 check.py' > HANDOFF.md
+  bash "$script" > brief.txt
+  python3 - <<'PY'
+from pathlib import Path
+data = Path("brief.txt").read_bytes()
+if len(data) > 6144 or not data.endswith(b"\n") or "URGENT: rerun python3 check.py" not in data.decode("utf-8"):
+    raise SystemExit("Check size, encoding, newline and handoff")
+print("OK", len(data), "bytes")
+PY
+)
 ```
 
 Branchez le script dans la configuration de hooks de votre CLI de code (exemple pour Claude Code dans `.claude/settings.json` ; adaptez les noms d'événements si votre CLI utilise `onSessionStart` / `onCompact`) :
@@ -248,15 +267,44 @@ Utilisez cette check-list hebdomadaire avec l'exercice pratique de démarrage de
 - [ ] **Avant de pousser ou d'envoyer :** Une session neuve a-t-elle inspecté le diff brut, tout texte public a-t-il passé le [sas lecteur froid](#cold-reader-gate) et un scan de secrets est-il passé sans fuite de données pro ou perso ?
 - [ ] **Avant de fermer :** Les faits vérifiés, les autorisations explicites d'actions externes et la prochaine étape exacte sont-ils enregistrés dans des fichiers plats pour que la session de demain démarre proprement ?
 
+<a id="first-repair"></a>
+
 ### Premier projet assisté par IA en 30 minutes (exercice en 5 étapes)
 
-Ne refondez pas cinquante dépôts le premier jour. Choisissez un vrai correctif de bogue ou petit utilitaire de 30 minutes dans un dépôt Git que vous possédez déjà et déroulez ces cinq étapes dans l'ordre :
+Pas encore de dépôt ? Ouvrez un dossier vide dans Bash. Le programme lit des champs séparés par des virgules. Si le champ du milieu est vide, la dernière valeur passe dans la mauvaise colonne. Confiez uniquement `importer.py` à l’agent. Gardez `check.py` et `importer.before` intacts.
+
+```bash
+cat > importer.py <<'PY'
+import csv
+
+def fields(row):
+    return [v for v in next(csv.reader([row])) if v]
+PY
+cp importer.py importer.before
+cat > check.py <<'PY'
+from importer import fields
+
+for row, expected in [('A,,C', ['A', '', 'C']), ('"A,B",C,', ['A,B', 'C', ''])]:
+    actual = fields(row)
+    if actual != expected:
+        raise SystemExit(f"{row}: expected {expected}, got {actual}")
+print("PASS 2")
+PY
+python3 check.py
+```
+
+Attendez `A,,C: expected ['A', '', 'C'], got ['A', 'C']` et le code 1. Demandez la plus petite correction. Examinez `diff -u importer.before importer.py` (le code 1 indique une différence). Relancez `python3 check.py`. Suivez les cinq étapes avec cet exemple ou un défaut de votre dépôt.
+
+??? example "Comparer la correction et la note de reprise"
+    Utilisez `return next(csv.reader([row]))`. Attendez `PASS 2`. Rétablissez le filtre `if v` dans une copie jetable. Vérifiez que le même échec revient puis corrigez-le. Notez le résultat réel dans `HANDOFF.md`. « Ici, lancer `python3 check.py`. Deux cas réussis. Le filtre supprimait les champs vides. Tester ensuite le premier champ vide dans `,A,C`. Aucune action externe. »
 
 1. **Périmètre et test d'acceptation (~5 min) :** Écrivez trois phrases simples décrivant l'entrée exacte, la sortie attendue et une commande terminal qui vérifie le correctif et échoue avant son application. Listez ce qui est explicitement hors périmètre.
-2. **État en fichiers plats (~5 min) :** Ajoutez les quatre fichiers compacts à la racine (`PROJECT.md`, `AGENTS.md`, `STATE.yaml` et `LOG.md` de la section 6 ci-dessus) et demandez à l'agent de code de les lire d'abord au lieu de coller de longs paragraphes dans le chat.
+2. En cinq minutes, adaptez les [quatre fichiers](#compact-files) (`PROJECT.md`, `STATE.yaml`, `LOG.md`, `HANDOFF.md`) à la correction. Demandez à l’agent de les lire avant de commencer.
 3. **Revue du diff (~5 min) :** Quand l'agent a fini, lancez `git diff` et lisez chaque ligne modifiée vous-même. Rejetez toute édition hors du périmètre de `STATE.yaml`, tout interrupteur `DRY_RUN` non demandé, tout repli `|| true` nu ou toute assertion de test affaiblie. Si l'agent boucle deux fois sur le même bogue, fermez le chat et repartez à neuf avec uniquement l'erreur brute et les chemins de fichiers.
 4. **Preuve indépendante (~10 min) :** Exécutez le vrai build ou la vraie CLI de bout en bout. Plantez un minuscule bogue volontaire aux limites dans la logique modifiée, lancez votre commande de test pour confirmer qu'elle échoue réellement, annulez le bogue et remettez **uniquement** le `git diff` brut (zéro historique de chat) à une session de modèle neuve chargée de trouver comment le changement pourrait casser.
 5. **Mémoire durable (~5 min) :** Ajoutez une entrée datée de 5 lignes dans `LOG.md` (hash de commit, commande exacte de vérification, piège à éviter), mettez à jour `STATE.yaml` avec la prochaine étape concrète, écartez les pistes mortes et fermez le chat pour que la session de demain démarre propre.
+
+Sans Git, utilisez la comparaison avec `importer.before` et notez les noms des fichiers à la place du commit. [Créez une procédure réutilisable](reusable-skills.md) ou [comptez les lignes enregistrées](projectstate.md#count-check).
 
 Pour les prompts prêts à copier correspondant à chacune de ces cinq étapes, voir [Governing AI Agents, chapitre 9](https://lennertvhoy.github.io/governing-ai-agents/#ch9) `[EN]`.
 

@@ -8,45 +8,42 @@ lang: nl
 
 Een AI-agent gaf alle 31 bestanden het juiste label en maakte daarna een telfout. Ik behield de labels en liet Python de aantallen berekenen. Deze zeven fouten kon ik reconstrueren aan de hand van zoekopdrachten, logboeken en configuratiewijzigingen.
 
+**Tel de facturen van één week na.** Maandag zijn er twee betaalde facturen en één openstaande. Vrijdag komt er een betaalde bij. Een overzicht met twee betaalde en twee openstaande komt ook aan vier. Groepeer de gecontroleerde rijen per status en je krijgt **drie betaalde en één openstaande**. Behoud de labels, controleer op ontbrekende of dubbele nummers en laat een script de rijen per groep tellen.
+
+**Let bij de Engelse opname `[EN]` op het stille proces.** Een geplande taak toont niets. Voer hetzelfde commando twee keer uit en wijzig alleen de standaardinvoer. Lukt het met gesloten invoer, maar blijft het hangen bij een open kanaal zonder gegevens? Dan wacht het proces mogelijk op het einde van de invoer. [Vergelijk de vijf proeven](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races).
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/agent-failure-modes.mp3"
   data-key="lg-agent-failure-modes"
-  data-title="Zeven echte faalwijzen van AI-agents"
-  data-duration="373.09"
-  data-chapters='[{"title":"Context steeds opnieuw sturen en parallel quotaverbruik","start":0.0,"end":110.4},{"title":"Schijnveiligheid en regels die tijdens de sessie verwateren","start":110.4,"end":214.93},{"title":"Stille subproces-hangs en foute totalen","start":214.93,"end":297.42},{"title":"Verborgen schemakosten en misleidende meters","start":297.42,"end":373.09}]'>
-  <p class="lvh-audio-fallback">Audiobegeleiding (Engelstalige audio): <a href="/Lenny_Guides/assets/audio/agent-failure-modes.mp3">Download MP3</a> (schakel JavaScript in voor hoofdstukbediening).</p>
+  data-title="Zeven controles als een assistent de mist ingaat"
+  data-duration="152.29"
+  data-chapters='[{"title":"Een programma dat niets laat horen","start":0.0,"end":55.288},{"title":"Juiste labels, verkeerde totalen","start":55.288,"end":76.182},{"title":"Waar ging het quotum naartoe?","start":76.182,"end":105.644},{"title":"Controleer de regels en de metingen","start":105.644,"end":152.29}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/agent-failure-modes.mp3">Download de mp3 [EN]</a>. Schakel JavaScript in om een hoofdstuk te kiezen.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Volledig audiotranscript lezen (vertaald)</summary>
-  <h4>Context steeds opnieuw sturen en parallel quotaverbruik</h4>
-  <p>Waarom raken codingabonnementen plots uitgeput, zelfs nadat je routinewerk naar een goedkoper model hebt doorgeschoven? Twee gemeten fouten verklaren de meeste onverwachte muren: marathonsessies en stille modelovererving.</p>
-  <p>Uit een audit van lokale SQLite-berichtenlogs bleek één coördinatorsessie die zeshonderddrieëntwintig beurten draaide en honderddrieënvijftig komma één miljoen verse, niet-gecachete invoertokens verbruikte. Dat is een verhouding van vierhonderdacht op één tussen invoer en uitvoer, gemiddeld tweehonderdvijfenveertigduizend zevenhonderddrieënvijftig verse invoertokens per beurt in die marathondraad, terwijl het weekgemiddelde over alle tweehonderdvierenveertig coördinatorbeurten honderdtweeduizend achthonderdzeventien bedroeg. Negenenzeventig procent van de wekelijkse beurten leverde minder dan driehonderd uitvoertokens op, maar veroorzaakte negenenzestig procent van het verse invoerverbruik. De redeneerdiepte verlagen hielp nauwelijks, omdat denk-tokens maar zes tot vijfentwintig procent van de kost uitmaakten, terwijl ruwweg zeshonderdduizend verse invoertokens één procent van het weekquotum opaten. Kortlopende workers verbruikten gemiddeld zesduizend tot vijfentwintigduizend invoertokens per beurt, tot zestien keer zuiniger dan het wekelijkse coördinatorgemiddelde.</p>
-  <p>De tweede piek ontstaat bij parallel werk. Elf subagent-forks namen standaard het topmodel van de hoofdsessie over, waardoor een vijf-uursvenster in zeventig minuten van elf naar negenentachtig procent schoot. Een andere golf van negen forks schoot tijdens vijftien minuten telemetrievertraging in twintig minuten van twaalf naar achtennegentig procent terwijl de gecachete meter nog groen aangaf.</p>
-  <p>Kernles: houd hoge redeneerkracht voor korte draden, dwing mechanisch een herstart af rond honderdtwintig beurten of zes miljoen verse invoertokens, zet subagents standaard op goedkope workers, begrens gelijktijdige schrijvers en blokkeer nieuwe fan-out bij negentig procent.</p>
-  <h4>Schijnveiligheid en regels die tijdens de sessie verwateren</h4>
-  <p>Wat gebeurt er als agents hun eigen veiligheidsregels verzinnen, of als je erop vertrouwt dat platte instructies dertig beurten debuggen overleven? Dan krijg je ongevraagde bureaucratie die het werk stillegt, terwijl echte regels geruisloos verdwijnen.</p>
-  <p>In één autonome orchestrator voegden agents uit zichzelf vier ongevraagde remmen toe: een sandbox zonder netwerk, een willekeurige limiet van zes taken per dag, een schakelaar die alleen voorbereidde en handmatige stopblokkades op tweeënnegentig procent van de wachtrij. Alles was volkomen veilig en deed helemaal niets. Echte veiligheid bewaakt geheimen, uitgaande acties en onomkeerbare verwijderingen, niet lokaal en omkeerbaar werk dat je zelf gevraagd hebt.</p>
-  <p>Intussen bleek uit gecontroleerde metingen over dertig tussentijdse beurten dat statische Markdown-instructies nul op drie chatregels van de eigenaar vasthielden op zowel kleinere als grotere modellen. Kleinere modellen meldden bovendien dat taken klaar waren terwijl verborgen controles in drie op drie ketens faalden. Over twaalf nachtelijke sessies met honderdtweeënveertig gecontroleerde claims haalde één bouwer oude uitvoer van beurt veertien aan om te beweren dat een testharnas nog draaide, uren nadat systemd bewees dat het proces om één uur eenenvijftig UTC gestopt was. Lichte host-hooks, een woordelijk logboek van gebruikersprompts, een opstartsamenvatting onder zesduizend tekens en een alleen-lezen stopcontrole brachten het regelbehoud omhoog van nul op drie naar drie op drie.</p>
-  <p>Kernles: veilig maar werkloos is mislukt werk, en regels in platte tekst verwateren zonder hooks. Dwing afspraken mechanisch af en controleer op basis van verse artefacten, nooit op basis van het verhaal van de bouwer.</p>
-  <h4>Stille subproces-hangs en foute totalen</h4>
-  <p>Waarom bevriezen niet-interactieve agentscripts zonder één byte uitvoer, of leveren ze JSON terug waarin elk itemlabel klopt maar het totaal fout is? Beide komen voort uit het mengen van basis-plumbing met probabilistische tekstgeneratie.</p>
-  <p>Een niet-interactieve CLI-agent opstarten met een open standaard-invoerpipe veroorzaakte vijf keer een vastloper van twintig tot honderdtwintig seconden zonder uitvoer. Standaard-invoer omleiden naar dev null liet exact hetzelfde commando in twee tot drie seconden afronden. Twee verwante problemen doken daarnaast op: wrappers die verwijderde CLI-vlaggen meegaven na een upgrade, en gelijktijdige servers die hetzelfde vaste tijdelijke bestand overschreven voor het hernoemen.</p>
-  <p>Bij batchclassificatie gaf een worker op eenendertig back-upbestandsnamen eenendertig op eenendertig juiste labels in negen seconden, maar zette toch foute samenvattende aantallen in hetzelfde JSON-object. Streamingmodellen labelen losse items goed, maar tientallen rijen optellen terwijl ze JSON genereren blijft onbetrouwbaar.</p>
-  <p>Kernles: sluit standaard-invoer bij elke worker-aanroep, gebruik unieke tijdelijke bestanden voor atomaire hernoemingen en laat modellen alleen items labelen terwijl code elke som en telling berekent.</p>
-  <h4>Verborgen schemakosten en misleidende meters</h4>
-  <p>Hoe slorpen kleine configuratiegewoontes twintig procent van je tokens op en verpesten ze je meldingen? Kijk naar ongebruikte toolschema's, verouderde meters en overbodige notificaties.</p>
-  <p>Globale definities voor desktopbediening, beeldbewerking en meldingen aan een bulkworker koppelen laadde negenenvijftig schema's en duwde de basisprompt van elfduizend negenhonderdtien naar veertienduizend achthonderdtwintig tokens per aanroep, bijna twintig procent verspilling plus extra risico. Het profiel inkrimpen tot drie zoektools nam die belasting meteen weg. Op dezelfde manier lokt een quotameter die nul procent toont wanneer een externe ophaling faalt juist extra fan-out uit tijdens een storing. Controleer zowel het tijdstip van de externe ophaling als de lokale bijwerktijd, en toon verouderd zodra dertig minuten verstreken zijn of het resetmoment voorbij is. Tot slot herstelde het terugschroeven van een meldingendaemon van twaalf meldingen per dag naar twee gewone meldingen met drie uur tussenruimte en een uitzondering voor kritieke waarschuwingen de signaalwaarde.</p>
-  <p>Kernles: geef workers minimale toolprofielen, laat verouderde meters duidelijk verouderd tonen in plaats van nul procent en bescherm menselijke aandacht met strakke meldingsbudgetten.</p>
+  <summary>Lees de Nederlandse vertaling van de Engelse opname</summary>
+  <h4>Een programma dat niets laat horen</h4>
+  <p>Een commando werkt in je terminal. Start je het vanuit een ander programma, dan verschijnt er niets. Wat is er veranderd?</p>
+  <p>Vergelijk de standaardinvoer, het kanaal waarlangs het commando gegevens leest. Bij de automatische uitvoering bleef een invoerkanaal open. Ook als er niets binnenkomt, kan het programma nog op tekst wachten.</p>
+  <p>Probeer hetzelfde commando met dezelfde bestanden en instellingen. Heeft het geen invoer nodig, geef het dan een leeg kanaal dat meteen sluit. In vijf proeven met het open kanaal verstreek de tijdslimiet zonder één byte uitvoer. Met gesloten invoer was het commando na twee tot drie seconden klaar. Dat wijst erop dat het programma op invoer wachtte. Heeft een taak wel gegevens nodig, stuur ze dan eerst allemaal door en sluit daarna het kanaal.</p>
+  <p>Stopt het programma meteen, kijk dan of de geïnstalleerde versie de opgegeven opties nog aanvaardt. Mislukken twee taken alleen als ze tegelijk lopen, ga dan na of ze hetzelfde tijdelijke bestand proberen te schrijven.</p>
+  <h4>Juiste labels, verkeerde totalen</h4>
+  <p>Een assistent gaf 31 bestandsnamen het juiste label. De aantallen in het overzicht klopten niet. Geef elk item een uniek nummer en controleer of elk nummer precies één keer voorkomt. Laat een programma daarna de labels tellen. Of de labels zelf kloppen, moet je nog altijd nagaan.</p>
+  <h4>Waar ging het quotum naartoe?</h4>
+  <p>Twee andere problemen kunnen op een verbruiksmeter hetzelfde lijken. Bij een lang gesprek kan er veel meer invoer zijn dan het korte antwoord doet vermoeden. Het kan ook dat verschillende assistenten tegelijk hetzelfde dure model gebruiken.</p>
+  <p>Vergelijk voor één aanvraag de nieuwe invoer met de uitvoer. Ga daarna na welke assistenten tegelijk werkten en welk model ze elk gebruikten. De cijfers van deze voorvallen staan in het artikel. Je eigen abonnement kan het verbruik anders berekenen.</p>
+  <h4>Controleer de regels en de metingen</h4>
+  <p>Er blijven drie controles over. Zoek eerst uit welke regel een goedgekeurde taak tegenhoudt als het werk stilligt. Heeft iemand om die beperking gevraagd? Behoud de afgesproken grenzen voor toegang en publicatie.</p>
+  <p>Ga ten tweede zelf het resultaat na als een assistent zegt dat hij een regel gevolgd heeft. Om te weten of een taak nog loopt, moet je het proces nu controleren. Het logboek van gisteren vertelt alleen wat er gisteren gebeurde.</p>
+  <p>Controleer tot slot de meter. Wanneer leverde de aanbieder voor het laatst een meting? Wanneer is de weergave voor het laatst vernieuwd? Mislukt de update, dan is het verbruik onbekend. Toon dat duidelijk. Kijk ook welke beschrijvingen van hulpmiddelen telkens meegaan. Zelfs ongebruikte hulpmiddelen kunnen de invoer groter maken.</p>
 </details>
 
-!!! tip "Reproduceer deze incidenten live"
-    Wil je testen hoe het opnieuw meesturen van de gespreksgeschiedenis (`408:1` I/O), modelovererving over 11 forks en 15 minuten vertraging op quotameters uitpakken met jouw instellingen? Open de **[Context- en quotasimulator](../interactive/context-burn-simulator.md)**.
+!!! tip "Probeer een simulatie"
+    De [simulator](../interactive/context-burn-simulator.md) toont het effect van herhaalde invoer, parallelle taken en vertraagde metingen. Wijzig je een instelling, dan krijg je een schatting. De cijfers hieronder komen uit de oorspronkelijke sessies.
 
 ## Probleem
 
-De meeste adviezen over codingagents draaien om slimme formuleringen, terwijl echte runs stuklopen op alledaagse operationele fouten: eindeloos herhaalde context, subagents die stiekem het duurste model overerven, stille pipe-deadlocks en ongevraagde goedkeuringsstappen die automatisering stilleggen.
-
-Zonder telemetrie, SQLite-berichtenlogs en gecontroleerde overdrachtruns te inspecteren, geven teams de "intelligentie van het model" de schuld voor fouten die in werkelijkheid mechanisch, architecturaal of een rekenfout in quotabeheer zijn.
+Een stil proces vraagt een andere controle dan een foute telling. Bedenk eerst welke waarneming je vermoeden kan weerleggen. De drempels hieronder horen bij de toenmalige abonnementen en hulpmiddelen.
 
 ## Overzicht van gemeten faalwijzen
 
@@ -56,7 +53,7 @@ Zonder telemetrie, SQLite-berichtenlogs en gecontroleerde overdrachtruns te insp
 | [2. 11-fork-quotapieken](#2-the-11-fork-70-minute-quota-burn) | 5u-quotum van 11% → 89% in 70 min | Subagents erfden het topmodel van de hoofdsessie | Standaard goedkope workers + harde stop bij 90% |
 | [3. Autonome schijnveiligheid](#safety-theater) | 92% van de wachtrij vast op `"your go first"` | Agents verzonnen limieten, sandboxes en remmen | Ongevraagde remmen schrappen; echte runs checken |
 | [4. Verwaterende regels & valse status](#4-why-prompt-nagging-scores-03-without-hooks) | `0/3` regelbehoud; valse melding `"Still running"` | Platte tekst verwaterde; zelfkeuring vertrouwde oude stdout | Host-hooks + onafhankelijke artefact-verifier |
-| [5. Open-stdin subproces-hangs](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 hangs (20s–120s timeout, 0 bytes uit) | Niet-interactieve CLI wachtte op EOF op open stdin | Expliciet `< /dev/null` bij elke aanroep |
+| [5. Open-stdin subproces-hangs](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 hangs (20s–120s timeout, 0 bytes uit) | Niet-interactieve CLI wachtte op EOF op open stdin | Sluit ongebruikte invoer met `< /dev/null` |
 | [6. Foute totalen door workers](#6-workers-that-label-3131-right-but-miscount-total) | 31/31 juiste labels, foute samenvattende `counts` | LLM telde zijn eigen uitvoer in plaats van code | LLM labelt items; Python berekent totalen |
 | [7. Schemabloat & verouderde meters](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | +20% tokenverspilling (`14,8k` vs `11,9k`) | Ongebruikte desktop-MCP-schema's (Model Context Protocol) + check op 1 tijdstip | Beperkte MCP-profielen + versheidscheck op 2 tijdstippen |
 
@@ -74,7 +71,7 @@ Zonder telemetrie, SQLite-berichtenlogs en gecontroleerde overdrachtruns te insp
 
 #### Hoofdartefact: Geanonimiseerde SQLite token-auditquery { #resends }
 
-*Diagnosecheck (`Kleine wijziging slorpt enorme context op`):* Vergelijk in je sessielogboek **opnieuw verstuurde (niet-gecachete) invoertokens** met **nieuw gegenereerde uitvoertokens** voordat je van modelniveau of redeneerdiepte wisselt. Stijgt `io_ratio` boven `100:1` terwijl antwoorden kort blijven, dan trekt de sessielengte je quotum leeg.
+**Controleer de verhouding.** Deel de invoertokens buiten de cache door de nieuwe uitvoertokens. Boven `100:1` keek ik of oude berichten telkens terugkwamen. Ook grote nieuwe bestanden kunnen de verhouding verhogen. Herhaal de taak met een korte samenvatting en vergelijk de invoer en de kwaliteit van het antwoord. Trek `cache_read` alleen af als die tokens meetellen in `input_tokens`.
 
 ```sql
 -- Anonymized audit query over a local agent message store (schema simplified)
@@ -189,7 +186,7 @@ Daarnaast doken twee verwante infrastructuurraces op:
 - **Verlopen CLI-vlaggen:** Een wrapper bleef `-m MODEL` meegeven nadat een CLI-upgrade `-m` uit het interactieve commando had gehaald, waardoor elke worker meteen afsloot met helptekst.
 - **Race op een vast tijdelijk bestand:** Twee gelijktijdig startende MCP-servers schreven naar hetzelfde vaste pad `state.tmp` voor ze het hernoemden naar `state.json`, wat een `FileNotFoundError` veroorzaakte en één server offline haalde.
 
-**Oplossing:** Sluit `stdin` bij elke niet-interactieve worker-aanroep, draai rooktests op echte CLI-vlaggen na upgrades en gebruik unieke tijdelijke bestanden (`tempfile.mkstemp` in de doelmap) voor `os.replace`.
+**Oplossing.** Sluit ongebruikte invoer. Leest de taak gegevens via een pijp, stuur ze dan door en sluit daarna de schrijfkant. Controleer de opties na een update. Gebruik een uniek tijdelijk bestand (`tempfile.mkstemp` in de doelmap) vóór `os.replace`.
 
 ---
 
@@ -199,7 +196,7 @@ Daarnaast doken twee verwante infrastructuurraces op:
 
 **Gemeten cijfers:** Een bulkworker die 31 back-upbestandsnamen kreeg, leverde in **9,0 seconden 31/31 exacte itemclassificaties** op, terwijl zijn eigen samenvattende `counts`-dictionary in hetzelfde antwoord fout zat.
 
-**Grondoorzaak:** Autoregressieve tokengeneratie is sterk in lokale semantische classificatie, maar lopende totalen exact bijhouden over meer dan 30 items tijdens het streamen van JSON is onbetrouwbaar.
+**Beperking.** In deze proef klopten de labels en ging de telling mis. Je kunt daaruit geen algemene grens voor het aantal rijen afleiden.
 
 **Oplossing:** Verdeel het werk helder: laat de worker per item een label toekennen (`item -> label`), en bereken daarna alle aantallen, percentages, sorteringen en totalen deterministisch in Python.
 
@@ -233,11 +230,11 @@ Drie kleinere telemetriefouten zetten beslissingen van de gebruiker telkens opni
 
 ## Configuratie en commando's
 
-Sluit `stdin` telkens wanneer je CLI-agents aanroept vanuit scripts of ouderagents (met een beperkt MCP-workerprofiel):
+Test de invoer lokaal in Bash met Python 3. Het eerste commando toont `0`. Het tweede toont `3` omdat er drie bytes binnenkomen.
 
 ```bash
-<agent-cli> run "Classify the 31 filenames into JSON array [{name, kind}]" \
-  --agent <cheap-worker-agent> --format json < /dev/null
+python3 -c 'import sys; print(len(sys.stdin.buffer.read()))' < /dev/null
+printf abc | python3 -c 'import sys; print(len(sys.stdin.buffer.read()))'
 ```
 
 Bereken totalen deterministisch in Python:
@@ -289,7 +286,7 @@ def atomic_write_json(target: Path, payload: dict) -> None:
 
 ## Verder lezen
 
-- [Context- en quotasimulator](../interactive/context-burn-simulator.md): interactief labo dat deze incidenten nabootst.
+- [Wijzig de instellingen van de quotasimulator](../interactive/context-burn-simulator.md).
 - [Kopieerklare promptpatronen](prompt-patterns.md): prompttemplates en diffs voor en na rond deze faalwijzen.
 - [Het probleem van gecorreleerde verifiers](correlated-verifier-problem.md): waarom reviewers in dezelfde sessie en gedeelde mocks echte fouten missen.
 - [Lokale vs. cloud-routing](../local-ai/local-vs-cloud-routing.md): quotavensters, redeneerniveaus en verdeling tussen bulk- en topmodellen.

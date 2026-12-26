@@ -19,13 +19,15 @@ Quand se fier à une IA ? Découvrez comment fonctionne un modèle de langage, p
 1. [Comment un modèle traite vos mots](essays/turtles-to-silicon.md)
    Pourquoi « fais plus court » fonctionne-t-il dans une conversation et pas dans une autre ?
 2. [Que vérifier avant de déléguer ?](essays/conscious-delegation.md)
-   Examinez une règle de routeur qui autorise des centaines d’ordinateurs au lieu de deux.
+   Vérifiez pourquoi une règle prévue pour deux postes couvre 256 adresses sources.
 3. [Essayer le labo de tests](interactive/mutation-testing-lab.md)
    Activez un contrôle pour détecter la ligne manquante dans un fichier exporté.
 4. [Pourquoi deux contrôles ratent la même erreur](prompts/correlated-verifier-problem.md)
    Comparez tests visibles et tests cachés dans une étude sur les agents IA.
 
 </div>
+
+**Un navigateur suffit pour la séance.** Lisez ensemble les deux premiers exemples. Que désigne « la » ? Quel troisième poste correspond aussi à la règle ? Arrêtez-vous dès que vous pouvez expliquer une erreur passée inaperçue et proposer un contrôle qui la révèle.
 
 ## Choisissez votre question
 
@@ -129,28 +131,31 @@ Comparez deux calendriers de révision, testez un export, estimez le coût d’u
 
 ## Écouter l’introduction { #listen }
 
+**Une réponse courte épuise votre quota.** Comparez [l’entrée hors cache à la sortie générée](prompts/agent-failure-modes.md#resends). Dans un cas, une réponse de 121 tokens (fragments de texte) a demandé environ 38 000 tokens en entrée. Réessayez dans une nouvelle discussion avec un bref résumé. Si l’entrée diminue et que la réponse reste valable, raccourcissez l’historique avant de changer de modèle.
+
+L’introduction est enregistrée en anglais. Le texte sous le lecteur en est la traduction. Le total des pages inclut les travaux pratiques.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/guides-overview.mp3"
   data-key="lg-guides-overview"
-  data-title="Comment utiliser ces guides, diagnostics et workflows [EN]"
-  data-duration="180.75"
-  data-chapters='[{"title":"Partir de ce qui a cassé","start":0.0,"end":57.15},{"title":"Des fichiers simples plutôt que la mémoire du chat","start":57.15,"end":119.17},{"title":"Tester les hypothèses avec des preuves concrètes","start":119.17,"end":180.75}]'>
-  <p class="lvh-audio-fallback">Compagnon audio (en anglais) : <a href="/Lenny_Guides/assets/audio/guides-overview.mp3">Télécharger le MP3</a> (activez JavaScript pour les contrôles par chapitre).</p>
+  data-title="Pourquoi une réponse courte entame-t-elle autant votre quota ?"
+  data-duration="111.836"
+  data-chapters='[{"title":"Partez du symptôme","start":0.0,"end":38.248},{"title":"Vérifiez une hypothèse","start":38.248,"end":82.518},{"title":"Laissez un contrôle reproductible","start":82.518,"end":111.836}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/guides-overview.mp3">Télécharger le MP3 en anglais</a>. Activez JavaScript pour choisir un chapitre.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Lire la transcription complète de l'audio</summary>
-  <h4>Partir de ce qui a cassé</h4>
-  <p>Comment utiliser un manuel technique sans lire trente pages dont vous n'avez pas besoin aujourd'hui ? Partez de la panne devant vous, pas d'une table des matières.</p>
-  <p>Imaginez que votre agent de codage vient de brûler la moitié de votre quota glissant en vingt minutes, qu'il a ignoré une règle donnée dix tours plus tôt, ou qu'il a fait passer tous les tests unitaires tout en cassant l'application réelle. Vous n'avez pas besoin de conseils généraux sur l'art du prompt. Il vous faut une première vérification déterministe qui distingue une erreur du modèle d'un problème de plomberie logicielle. C'est pourquoi ces guides s'ouvrent sur une carte de diagnostic par symptôme couvrant dix-neuf pannes courantes entre agents, vérification de tests, systèmes Linux et configurations de cours.</p>
-  <p>À retenir : traitez ce site comme un banc de dépannage, pas comme un manuel scolaire. Nommez d'abord la panne exacte, lancez une vérification concrète, puis ne lisez que le guide lié à la cause que vous venez de prouver.</p>
-  <h4>Des fichiers simples plutôt que la mémoire du chat</h4>
-  <p>Pourquoi ces méthodes insistent-elles autant sur de simples fichiers Markdown et YAML au lieu de faire confiance aux longs historiques de discussion ? Parce que les modèles de langage sont sans état, et que les longues conversations se dégradent en silence.</p>
-  <p>Lorsque vous laissez des règles, l'avancement d'un projet ou une progression d'étude coincés dans une fenêtre de chat, trois problèmes surviennent. Les contraintes anciennes sortent du champ d'attention, le renvoi complet de l'historique à chaque tour épuise votre quota, et une nouvelle session repart à l'aveugle. Déplacer l'état du projet, le calendrier de répétition espacée et les notes de relais dans de petits fichiers bruts au sein de votre dépôt résout ces trois problèmes. Vous pouvez les inspecter avec des outils standards, comparer leurs différences dans Git et les confier à un agent neuf sans aucun bagage de conversation.</p>
-  <p>À retenir : si une règle, une mise à jour de statut ou un point d'étape compte encore demain, sortez-le du chat et écrivez-le sur disque dans un fichier simple.</p>
-  <h4>Tester les hypothèses avec des preuves concrètes</h4>
-  <p>Qu'est-ce qui distingue un guide d'ingénierie utile d'un billet d'opinion ? Des chiffres reproductibles et des expériences que vous pouvez casser vous-même.</p>
-  <p>Chaque configuration présentée ici, de la mémoire SQLite partagée, des fusions Git parallèles sûres et des files d'envoi résistantes aux plantages jusqu'à la synthèse vocale locale sur GPU, aux tunnels VPN sélectifs et aux grilles d'évaluation IA en classe, documente ce qui casse réellement quand on omet un drapeau ou qu'on suit un raccourci. Les trente-six guides sont tous disponibles en anglais, en néerlandais et en français, et quatre laboratoires locaux dans le navigateur permettent d'injecter des bogues dans une suite de tests verte, de comparer le bachotage à la répétition espacée, de modéliser la consommation quadratique de tokens ou de tester des courbes d'accélération souris sans aucun pistage.</p>
-  <p>À retenir : ne croyez aucune règle sur parole. Choisissez une habitude sur laquelle vous comptez aujourd'hui, mettez-la à l'épreuve d'un vrai cas de panne ou d'un laboratoire du navigateur, et ne gardez que ce qui résiste.</p>
+  <summary>Lire la traduction française de l’enregistrement en anglais</summary>
+  <h4>Partez du symptôme</h4>
+  <p>Votre assistant de programmation répond « Terminé ». Un seul mot. Pourtant, la jauge de consommation vient de bondir. Faut-il changer de modèle ?</p>
+  <p>Dans le guide de dépannage, cherchez le cas d’une petite modification qui a mobilisé beaucoup de contexte. Consultez le relevé de cette demande. Comparez le nombre de nouveaux jetons en entrée au nombre de jetons en sortie. Un jeton est un fragment de texte traité par le modèle. Les nouveaux jetons en entrée sont ceux que le service indique comme absents du cache.</p>
+  <p>Imaginez vingt mille nouveaux jetons en entrée et seulement dix en sortie. La réponse est courte. Que contenait donc la demande ?</p>
+  <h4>Vérifiez une hypothèse</h4>
+  <p>L’application a peut-être inclus une longue discussion ou le résultat volumineux d’un outil. Les chiffres seuls ne permettent pas de trancher. Consultez le détail de la demande si possible. Posez ensuite la même question dans une nouvelle discussion avec un bref résumé. Gardez le même modèle, les mêmes outils et la même tâche.</p>
+  <p>Comparez les chiffres. Le nombre de nouveaux jetons en entrée a-t-il diminué ? La réponse a-t-elle passé le même contrôle ? Si oui, essayez une courte note de relais la prochaine fois. Si le volume reste élevé, regardez quels fichiers et quelles descriptions d’outils accompagnent chaque demande.</p>
+  <p>Si vous disposez seulement d’une jauge, vérifiez l’heure de sa mise à jour et si d’autres tâches partagent le quota. Un bond de la jauge ne suffit pas à déterminer le coût d’une réponse.</p>
+  <h4>Laissez un contrôle reproductible</h4>
+  <p>Préparez un court fichier texte pour la prochaine session. Notez la tâche, le modèle, les outils, la question exacte, les deux paires de chiffres et le contrôle effectué. Écartez les données privées.</p>
+  <p>Par exemple, pour corriger un export, précisez que deux lignes portant le même numéro doivent rester dans leur ordre initial. La prochaine session pourra refaire ce contrôle avant de retenir la consigne plus courte. Vous pourrez ainsi vérifier si une demande plus légère suffit pour accomplir la tâche.</p>
 </details>
 
 ## Comment ces guides sont rédigés
@@ -159,4 +164,4 @@ Comparez deux calendriers de révision, testez un export, estimez le coût d’u
 2. **Des exemples publiables sans risque :** Aucun identifiant, nom d'hôte personnel ou route privée n'apparaît dans les configurations ou les scripts.
 3. **Des explications par l'échec d'abord :** Chaque drapeau ou contrainte non évidente explique précisément ce qui casse lorsqu'on l'omet.
 
-*Tous les 36 guides de ce site (ainsi que les 19 diagnostics) sont disponibles en anglais, en néerlandais et en français via le sélecteur de langue. Les compagnons audio des pages qui en proposent restent enregistrés en anglais, avec leur transcription complète traduite en français juste en dessous.*
+*Le sélecteur de langue permet de lire les guides en français, en anglais ou en néerlandais.*

@@ -1,49 +1,38 @@
-# Audio Companion Script: Field Prompting Techniques
-# Target page: docs/prompts/field-prompting-techniques.md (~6-7 min, 4 chapters)
-# [hoofdstuk Title] marks chapter boundaries for the TTS builder
+# Audio companion: Choosing a follow-up question
+# Target page: docs/prompts/field-prompting-techniques.md
 
-[hoofdstuk Why 16-Word Steering Beats 400-Word Essays]
+[hoofdstuk What the samples tell us]
 
-Most prompting guides teach you to write four-hundred-word essays on every turn. What do real coding-agent transcripts actually show?
+How long should your next instruction be? In one developer’s records, the median length of five hundred and sixty-six human turns was seventeen words. A separate collection of nine hundred and sixty-six distinct prompts had a median of sixteen.
 
-Across sixteen hundred local transcripts from three coding CLIs, filtering out automated tool payloads leaves one hundred twenty-nine interactive human sessions and five hundred sixty-six human turns. The median turn is seventeen words. Forty-eight point one percent of turns are fifteen words or fewer, and over three-quarters are sixty words or fewer. The mean reaches one hundred thirty-five words only when someone pastes a spec or error log.
+Those figures describe habits. Neither sample tested whether a shorter instruction got a better result. Try three situations from the guide. After each one, choose what you would ask next.
 
-A follow-up mine of nine hundred sixty-six unique sanitized user prompts across four coding CLIs (four hundred seventy-four from Antigravity, two hundred forty-six from OpenCode, two hundred twenty-two from Claude Code, and twenty-four from Codex) confirmed the exact same pattern: a median of sixteen words, with forty-eight point nine percent at fifteen words or fewer and seventy-two point four percent at thirty words or fewer.
+[hoofdstuk Limit the change]
 
-Short turns work because files, Git diffs, and tests carry the detail. Start a slice with a structured Turn-zero contract, then steer mid-flight with sixteen short ten-to-thirty-five-word moves while letting agents generate the long handoffs and briefs.
+One button is too wide on a phone. The assistant proposes changing the shared style for every button on the site. What would you say?
 
-Takeaway: stop writing repetitive essays mid-session. Let files carry the state, and steer in short, concrete moves.
+[pause 4s]
 
-[hoofdstuk Forcing Live Proof, Sweeping Error Classes, and Cutting Red Tape]
+“Try a change just for this button first. Show me which other pages would be affected by a shared change.”
 
-What do you say when an agent claims all tests pass while the live UI is broken, or hands you manual commands for local work it can run itself? Three moves fix this fast.
+You have set a boundary and left room to show that the shared style really is at fault.
 
-First is the Forced Demo Trap, appearing in fourteen percent of turns across sixty-one sessions. Require screenshots or a short visual walkthrough of every core flow framed for a brand-new user, and require the agent to inspect every rendered frame itself before reporting back. Second is Error-Class Escalation. When your very first spot-check is wrong, never just say fix line forty-two. Have the agent list every error category uncovered so far, add two new categories you have not noticed yet, and sweep the whole project for sibling bugs. Third is the Authority Flip. When an assistant slips into passive coach mode or stops behind unrequested approval gates on local reversible work, tell it clearly: execute reversible local edits, builds, and verification end to end, and only stop for real external boundaries like secrets, publishing, or irreversible deletes.
+[hoofdstuk Ask for evidence]
 
-Takeaway: require rendered proof on visual work, escalate one bug into a repo-wide class sweep, and cut fake red tape while keeping real external boundaries firm.
+The assistant says the tests pass. On your phone, tapping Save still leaves the form open. What evidence would settle this?
 
-[hoofdstuk Breaking Context Loops, Editorial Bloat, and Blast Radius]
+[pause 4s]
 
-What happens when a debugging thread spins after two failed fixes, a draft swells with polite filler, or an agent tries to silence one stubborn test by relaxing a global linter rule? Nine reset, pruning, and snapback moves restore control.
+“Enter a sample value on a phone, tap Save, reopen the record and show me the value that came back.”
 
-After two failed attempts, fire Fresh-Eyes Escalation: stop patching in the polluted context and spawn a zero-history sub-agent given only the failing command, exact error output, and relevant source files. When a long thread gets heavy before a big refactor, use the One Big Prompt move: ask the outgoing session to compress its map of dead ends into one copy-paste launch prompt for a fresh session, complete with exact files, non-goals, and proof checks. At phase boundaries between exploring, building, and auditing, use a Consolidate-and-Switch-Mode handoff to write verified state to disk and reset.
+An open form alone cannot tell you whether the value was saved. Reopening the record tests the part you care about.
 
-Whenever you hand off an unsolved bug or open audit without biasing the next model's judgment, use the Unbiased Raw-Observations Dump: log only exact file paths, raw commands, and observed outputs with zero theories or preferred conclusions so the fresh session reasons independently.
+[hoofdstuk Start again without the diagnosis]
 
-When an agent reaches for a shared config to fix one component, use Blast-Radius Snapback to force a local override first. For scripts full of fixed sleeps and fragile regexes, run an Anti-Brittleness Pass stating explicitly that slower, boring deterministic checks are fine. For robotic prose or stat dumps, use an Editorial Snapback naming banned crutches and setting a plain builder-to-builder tone.
+Two fixes later, the value still disappears. The handoff says, “The cache is definitely broken. Fix it.” What should a fresh reviewer receive?
 
-When an entire guide, deck, or module feels bloated and mediocre, fire the Seven-Out-of-Ten Salvage-or-Cut Editorial Prune: grade every section honestly, keep what clears seven out of ten, tighten what is close, and delete the weak filler instead of polishing it forever. And whenever the same mistake hits a second repo, run Upstream Immunity Capture so the guard lives permanently in a script, skill, or checklist.
+[pause 4s]
 
-Takeaway: treat polluted context like a dirty workbench. Reset cleanly to unbiased disk facts, cut weak filler early, keep edits scoped locally, and encode recurring fixes into scripts.
+“On the test form, enter seven, tap Save and reopen the same record. I expected seven. The field was empty. Here are the steps, the version and the recording. Can you reproduce it?”
 
-[hoofdstuk Parallel Scouts, Hold Lines, and Zero-Tool Consultations]
-
-How do you audit a multi-part codebase, pause cleanly when rolling quota spikes, or get a max-reasoning second opinion without torching your budget? Separate read-only scouts, cheap bulk lanes, graceful stop rules, and isolated frontier judgment.
-
-Live budget and capability-split steering was the single most common habit in the original corpus at fifteen point four percent of turns across forty-six sessions. For broad audits, use Two-Stage Recon-Then-Synthesis: spawn read-only scouts per category with zero file contention, then feed only their summaries to one synthesizer who picks the minimal set of disjoint fix workers. Keep mechanical work on cheap sub-agents and check rolling headroom before fanning out.
-
-When a rolling quota window hits your ninety percent hold line mid-run, fire the Graceful Hold-Line Wrap-Up: forbid new tasks, finish only the single edit already in hand or revert half-finished files, run one targeted test, commit only verified files by explicit name, and write the exact resume state to disk before exiting.
-
-For high-stakes architecture reviews, never point a max-reasoning model straight at a live repo with MCP tool servers attached, which easily burns fifteen to thirty percent of a rolling window in tool loops. Use the Zero-Tool Frontier Consultant pattern: pre-digest the architecture, metrics, and trade-offs into a sanitized brief under four hundred words with all secrets and paths stripped, run one isolated read-only call in an empty directory, and verify every suggestion against real code before patching. In measured runs, three full consultations cost roughly one percent of a five-hour window and one percent of a weekly window combined, around eight and a half to nine thousand tokens per call.
-
-Takeaway: gather context locally and cheaply, wrap up cleanly at the ninety percent hold line, spend frontier reasoning on clean pre-digested questions, and verify every external recommendation against real code.
+Include any relevant error message after removing private details. Keep the theory about the cache out of that first request. The next person can now test the observation and form an independent explanation.

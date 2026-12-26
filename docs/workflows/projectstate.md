@@ -25,11 +25,12 @@ flowchart TD
     hooks["Host hooks<br/>(owner-log + 6k startup brief)"] -. injects rules & pending words .-> agent["Coding agent"]
     slice --> agent
     agent --> impl["Implemented"]
-    impl --> verify["Independent run<br/>(projectstate_verify.py --receipt --run)"]
+    impl --> verify["Record the run<br/>(projectstate_verify.py --run)"]
     verify -- "2 failures at same boundary" --> simplify["Two-strike simplification:<br/>drop 1 moving part & rerun"]
     simplify --> impl
     verify -- "journey passed" --> gate["projectstate_gate.py<br/>(exit 0)"]
-    gate --> decide["Human decision<br/>(projectstate_decide.py accept/reject/waive)"]
+    gate --> receipt["Check committed version<br/>(--receipt --run)"]
+    receipt --> decide["Human decision<br/>(projectstate_decide.py accept/reject/waive)"]
 ```
 
 ### The 4-file core
@@ -45,22 +46,25 @@ Every file has one clear job, and `README.md` stays product documentation rather
 
 #### Sample `STATE.yaml` (Active Slice)
 
+Excerpt from a generated file before verification. Keep the remaining fields in the template.
+
 ```yaml
-schema_version: 6
-active_slice:
-  id: S04-utf8-parser
-  title: Handle malformed UTF-8 lines without aborting batch ingest
-  status: validated          # implemented | validated | accepted
+current_slice:
+  id: s04-utf8-parser
+  objective: "Keep valid UTF-8 lines even when a batch contains invalid bytes."
+  status: implemented
+  acceptance:
+    - "Save all 48 valid lines in order and isolate the two malformed lines."
   primary_journey:
-    command: "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary"
-    expected: "exit 0, 2 malformed lines quarantined, 48 valid records emitted"
-  acceptance_criteria:
-    - "Quarantines invalid UTF-8 bytes into warnings without crashing"
-    - "Emits exact valid/quarantined counts computed in Python"
-  blockers: []
-  next_action: "Await human review via projectstate_decide.py"
-owner_decision:
-  status: pending
+    description: "Compare both outputs with a known 50-line input."
+    command: "python3 check_counts.py"
+    environment: "Python 3.11 on Linux"
+    status: not_run
+    evidence: "evidence/s04-utf8-parser/summary.md"
+validation:
+  primary_journey: not_run
+  automated_tests: not_run
+  human_acceptance: pending
 ```
 
 ### Precedence of truth
@@ -69,7 +73,7 @@ Status follows a strict three-step ladder where lower rungs never override highe
 
 1. `implemented`: the code or config exists.
 2. `validated`: the named primary user journey ran and passed in the target environment.
-3. `accepted`: an explicit human decision (`accept`, `reject`, or `waive`) is recorded in `evidence/<slice-id>/summary.md` and `STATE.yaml`.
+3. `accepted` requires explicit human acceptance. Rejection (`rejected`) and a waiver (`waived`) are separate decisions.
 
 Unit tests, linters, or clean Git trees can add blockers when they fail, but they **cannot** mark an unrun or failed primary journey green.
 
@@ -77,26 +81,74 @@ Unit tests, linters, or clean Git trees can add blockers when they fail, but the
 
 An agent typing `passed` into `STATE.yaml` is only a claim. Running `projectstate_verify.py --receipt --run` executes the recorded journey command inside a temporary clone of `HEAD` (leaving your working tree untouched) and writes a commit-bound JSON receipt **outside** the repository (by default under `~/.local/state/projectstate/journeys/<repo>/<slice>.json`).
 
+### Count the saved lines { #count-check }
+
+In an empty practice directory, run this Bash block. It creates a tiny importer and a check for UTF-8, a text encoding. The check compares both saved files byte for byte with the expected rows. A parser can exit successfully after dropping a row or duplicating another one.
+
+```bash
+cat > ingest.py <<'PY'
+from pathlib import Path
+import sys
+
+with open("valid.txt", "wb") as good, open("quarantine.bin", "wb") as bad:
+    for row in Path(sys.argv[1]).read_bytes().splitlines(keepends=True):
+        try:
+            row.decode("utf-8")
+        except UnicodeDecodeError:
+            bad.write(row)
+        else:
+            good.write(row)
+PY
+
+cat > check_counts.py <<'PY'
+from pathlib import Path
+import subprocess, sys, tempfile
+
+parser = Path(__file__).with_name("ingest.py").resolve()
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    rows = [f"row-{i}\n".encode() for i in range(48)]
+    broken = [b"\xff\n", b"\xfe\n"]
+    sample = root / "mixed_utf8.log"
+    sample.write_bytes(b"".join(rows[:24] + broken + rows[24:]))
+    subprocess.run([sys.executable, parser, sample], cwd=root, check=True)
+    good = (root / "valid.txt").read_bytes().splitlines(keepends=True)
+    bad = (root / "quarantine.bin").read_bytes().splitlines(keepends=True)
+    print(f"valid={len(good)} quarantined={len(bad)}")
+    if (len(good), len(bad)) != (48, 2) or good != rows or bad != broken:
+        raise SystemExit("Unexpected counts, contents or order")
+PY
+python3 check_counts.py
+```
+
 #### Sample External Receipt JSON
+
+Illustrative extract from `s04-utf8-parser.json` and the corresponding line in the adjacent `s04-utf8-parser.log`. The verifier stores the command’s exit code in the receipt and its output in the log.
 
 ```json
 {
-  "schema": "projectstate.journey_receipt.v1",
-  "repo_name": "log-ingest-demo",
-  "slice_id": "S04-utf8-parser",
-  "head_sha": "7c91e4a2b8f3019d55a0e2c44f8129ab0c7e13d2",
-  "command": "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary",
+  "format": "projectstate-journey-receipt/1",
+  "repository": "log-ingest-demo",
+  "slice": "s04-utf8-parser",
+  "head": "7c91e4a2b8f3019d55a0e2c44f8129ab0c7e13d2",
+  "ran_in": "clone-of-head",
+  "command": "python3 check_counts.py",
   "exit_code": 0,
-  "duration_sec": 0.42,
-  "status": "run passed",
-  "recorded_at_utc": "2026-12-08T14:22:09Z"
+  "result": "passed"
 }
 ```
 
-Status reports compare that external receipt against the repository record and label each slice plainly:
+```text
+valid=48 quarantined=2
+```
+
+In the practice copy insert `if row == b"row-0\n": continue` immediately before `try:` at the same indentation. Run `python3 check_counts.py`. The importer still returns 0 but the check prints `valid=47 quarantined=2` and exits 1. Keep the task at `implemented`. Remove the injected fault, rerun and verify that the receipt matches the repository, task, command and exact commit. Try [a second importer fault](templates-and-checklists.md#first-repair).
+
+
+Compare the receipt to the current revision. Use these labels in the handoff.
 
 - `run passed` / `run FAILED`: tool-observed run matching the recorded command and commit.
-- `receipt stale`: the recorded journey command changed after the receipt was written.
+- `receipt stale` means the command or tested revision no longer matches.
 - `receipt invalid`: the receipt metadata does not match the repository or slice.
 - `record only`: no external receipt exists; the repository's own text is the only claim.
 
@@ -106,20 +158,7 @@ Installing ProjectState's host hooks (for Claude Code via `.claude/settings.json
 
 1. **Verbatim prompt log:** Every owner prompt is appended to a git-ignored local log (`.projectstate/owner-log.md`) with best-effort secret redaction.
 2. **Bounded startup and post-compaction brief (`<= 6,000` chars):** Built fresh from files and git, covering durable constraints, the active slice, receipt status, pending owner decisions, and the last three requests.
-3. **Stop-hook gate:** Prompts once on exit to file standing instructions with a date (project-wide constraints under `## Durable constraints` in `PROJECT.md`, or repo-local agent directives under `## Owner directives` in `AGENTS.md`), and runs `projectstate_gate.py` so self-certified `validated` claims fail immediately:
-
-```text
-# Before running external verification (agent set status=validated after pytest only):
-$ python3 scripts/projectstate_gate.py
-[FAIL] slice S04-utf8-parser claims status=validated, but evidence/S04-utf8-parser/summary.md
-       records unit tests only and external receipt status is `record only`.
-[EXIT 1]
-
-# After running `projectstate_verify.py --receipt --run` and recording observed journey output:
-$ python3 scripts/projectstate_gate.py
-[OK] core files valid | active slice S04-utf8-parser | receipt=run passed (HEAD 7c91e4a)
-[EXIT 0]
-```
+3. The stop hook reminds you to file standing instructions and checks the repository record. The gate reports `OUTCOME NOT VALIDATED` (exit 1) for an incomplete outcome or `RECORDED OUTCOME VALIDATED` (exit 0) for consistent passing evidence. Invalid records exit 2. The external receipt is a separate check.
 
 ### Two-strike simplification and runtime independence
 
@@ -152,9 +191,15 @@ Replace the placeholders in `PROJECT.md` and `STATE.yaml`, specify the command a
 python3 scripts/projectstate_hooks.py install --root "$project" --host all
 ```
 
+First record the run in the project. After reviewing and committing the tested files and evidence, run the second block from the template directory to check that revision independently. `--receipt` alone never updates `STATE.yaml`.
+
+```bash
+(cd "$project" && python3 scripts/projectstate_verify.py --run &&
+  python3 scripts/projectstate_gate.py)
+```
+
 ```bash
 python3 scripts/projectstate_verify.py --root "$project" --receipt --run
-(cd "$project" && python3 scripts/projectstate_gate.py)
 ```
 
 Only record acceptance if the result matches the intended outcome.

@@ -13,6 +13,17 @@ Running GUI-capable AI agents inside an invisible nested **Hyprland** (a tiling 
 !!! warning "Scope of isolation: input and focus only"
     A nested Wayland compositor isolates **display, window focus, keyboard, and mouse input**. It does **not** sandbox the filesystem, network, or credentials. Processes inside the child desktop still run under your Linux user account unless separately containerized (for example with **`bubblewrap`**, an unprivileged Linux namespace sandbox, or a container).
 
+## Non-Hyprland Alternatives (X11, Other Wayland, CI, macOS, and Windows)
+
+You do not need Hyprland to keep GUI agents off your live screen. Match the isolation layer to the apps you are testing and the operating system you run:
+
+| Environment / Task | Recommended Virtual Display | Notes & Trade-Offs |
+| :--- | :--- | :--- |
+| **Web UIs only (any OS)** | Headless **Chromium / Playwright** (`chromium --headless=new`, `playwright test`) | Fastest and zero-compositor. Use this first whenever the target is a web page rather than a native desktop app. |
+| **Linux X11 desktops & CI pipelines** | **`Xvfb`** (X Virtual Framebuffer) + **`scrot`** or ImageMagick **`import`** | Works in any **CI** (Continuous Integration) runner with no GPU. Example: `Xvfb :99 -screen 0 1920x1080x24 & DISPLAY=:99 your-app & DISPLAY=:99 scrot /tmp/out.png`. |
+| **Other Linux Wayland desktops (Sway, GNOME, KDE)** | **`weston --backend=headless`** or **`cage`** with `WLR_BACKENDS=headless` | **`weston`** (the reference Wayland compositor) runs headless with no parent Hyprland dependency; **`cage`** runs a single GUI app in an isolated kiosk compositor. |
+| **macOS and Windows** | Headless Playwright, or a Linux **container** / **VM** (virtual machine) | Neither macOS nor Windows exposes a lightweight nested per-session virtual display for desktop apps. Run native Linux GUI agents inside Docker/Podman (`Xvfb` or `weston`) or a local VM (Lima, UTM, or **WSL2**, Windows Subsystem for Linux 2, with `Xvfb`) so the host mouse and focus remain untouched. |
+
 ## Problem
 
 Giving an AI agent direct access to your live Wayland or **X11** (the legacy Linux display server) session causes immediate collisions:
@@ -53,6 +64,8 @@ flowchart TB
 
 ## Config and commands
 
+Test on a spare session. The helper moves a window on the parent display and can restore its cursor and focus. Do not run it during someone else’s session. Files, credentials and network access remain shared. For the clipboard test install `wl-clipboard` and use synthetic text on both sides.
+
 ### 1. Minimal nested compositor config
 
 Save a dedicated config at `~/.config/agent-desktop/hyprland.conf`:
@@ -84,6 +97,8 @@ windowrule = workspace 22 silent, match:class ^(aquamarine)$
 ```
 
 ### 3. Safe startup, PID check, and hidden-workspace screenshot pattern
+
+These fragments illustrate startup with a single nested instance. Use the complete helper below for the exercise. Check the version of Hyprland and its configuration syntax before running any example.
 
 ```bash
 RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -185,10 +200,16 @@ verify_instance_pid() {
 }
 
 read_env() {
+  local caller_sig="${HYPRLAND_INSTANCE_SIGNATURE:-}" caller_sock="${WAYLAND_DISPLAY:-}"
   [[ -f "$ENV_FILE" ]] || return 1
   # shellcheck disable=SC1090
   source "$ENV_FILE"
-  verify_instance_pid "${HYPRLAND_INSTANCE_SIGNATURE:-}"
+  [[ -n "$WAYLAND_DISPLAY" && "$WAYLAND_DISPLAY" != "$caller_sock" ]] || return 1
+  [[ -S "$RUNTIME/$WAYLAND_DISPLAY" && "$HYPRLAND_INSTANCE_SIGNATURE" != "$caller_sig" ]] || return 1
+  verify_instance_pid "$HYPRLAND_INSTANCE_SIGNATURE" || return 1
+  hyprctl instances -j | jq -e --arg s "$HYPRLAND_INSTANCE_SIGNATURE" \
+    --arg w "$WAYLAND_DISPLAY" --argjson p "$AGENT_DESKTOP_PID" \
+    'any(.[]; .instance == $s and .pid == $p and .wl_socket == $w)' >/dev/null
 }
 
 write_env_atomic() {
@@ -266,8 +287,8 @@ cmd_start() {
   fi
 
   # Post-start boundary checks: child must see zero physical outputs and stay off workspaces 1-20
-  if HYPRLAND_INSTANCE_SIGNATURE="$child_sig" hyprctl monitors -j |
-      jq -e '.[] | select(.name | test("^(HDMI|DP|eDP)"))' >/dev/null; then
+  if ! HYPRLAND_INSTANCE_SIGNATURE="$child_sig" hyprctl monitors -j |
+      jq -e 'length > 0 and all(.[]; .name | test("^(HDMI|DP|eDP)") | not)' >/dev/null; then
     echo "ABORT: child compositor exposed a physical monitor" >&2
     write_env_atomic "$child_sock" "$child_sig" "$child_pid"
     cmd_stop
@@ -276,16 +297,31 @@ cmd_start() {
 
   local win_addr win_ws
   win_addr=$(hyprctl -i "$parent_sig" clients -j |
-    jq -r --argjson p "$child_pid" 'first(.[] | select(.pid == $p or .class == "aquamarine") | .address) // empty')
-  if [[ -n "$win_addr" ]]; then
+    jq -r --argjson p "$child_pid" 'first(.[] | select(.pid == $p and .class == "aquamarine") | .address) // empty')
+  if [[ -z "$win_addr" ]]; then
+    echo "Cannot identify nested window" >&2
+    write_env_atomic "$child_sock" "$child_sig" "$child_pid"
+    cmd_stop
+    exit 1
+  else
     win_ws=$(hyprctl -i "$parent_sig" clients -j |
       jq -r --arg a "$win_addr" 'first(.[] | select(.address == $a) | .workspace.id) // 0')
-    if (( win_ws < 21 || win_ws > 30 )); then
+    if (( win_ws != HEADLESS_WS )); then
       hyprctl -i "$parent_sig" dispatch movetoworkspacesilent "$HEADLESS_WS,address:$win_addr" >/dev/null
     fi
   fi
 
   write_env_atomic "$child_sock" "$child_sig" "$child_pid"
+  if ! hyprctl -i "$parent_sig" clients -j |
+    jq -e --arg a "$win_addr" --argjson ws "$HEADLESS_WS" \
+      'any(.[]; .address == $a and .workspace.id == $ws)' >/dev/null ||
+     ! hyprctl -i "$parent_sig" monitors -j |
+    jq -e --argjson ws "$HEADLESS_WS" \
+      'any(.[]; (.name | startswith("HEADLESS")) and .activeWorkspace.id == $ws)' >/dev/null; then
+    echo "Cannot verify the hidden workspace" >&2
+    cmd_stop
+    exit 1
+  fi
   echo "started (pid=$child_pid sock=$child_sock sig=$child_sig)"
 }
 
@@ -359,7 +395,7 @@ cmd_shot() {
   active_headless_ws="${active_headless_ws:-$HEADLESS_WS}"
 
   win_addr=$(hyprctl -i "$parent_sig" clients -j |
-    jq -r --argjson p "$child_pid" 'first(.[] | select(.pid == $p or .class == "aquamarine") | .address) // empty')
+    jq -r --argjson p "$child_pid" 'first(.[] | select(.pid == $p and .class == "aquamarine") | .address) // empty')
   [[ -n "$win_addr" ]] || { echo "Could not find nested aquamarine window in parent Hyprland" >&2; exit 1; }
   orig_ws=$(hyprctl -i "$parent_sig" clients -j |
     jq -r --arg a "$win_addr" 'first(.[] | select(.address == $a) | .workspace.id)')
@@ -436,17 +472,6 @@ agent-desktop run wayvnc 127.0.0.1 5910 &
 vncviewer -ViewOnly 127.0.0.1::5910
 ```
 
-## Non-Hyprland Alternatives (X11, Other Wayland, CI, macOS, and Windows)
-
-You do not need Hyprland to keep GUI agents off your live screen. Match the isolation layer to the apps you are testing and the operating system you run:
-
-| Environment / Task | Recommended Virtual Display | Notes & Trade-Offs |
-| :--- | :--- | :--- |
-| **Web UIs only (any OS)** | Headless **Chromium / Playwright** (`chromium --headless=new`, `playwright test`) | Fastest and zero-compositor. Use this first whenever the target is a web page rather than a native desktop app. |
-| **Linux X11 desktops & CI pipelines** | **`Xvfb`** (X Virtual Framebuffer) + **`scrot`** or ImageMagick **`import`** | Works in any **CI** (Continuous Integration) runner with no GPU. Example: `Xvfb :99 -screen 0 1920x1080x24 & DISPLAY=:99 your-app & DISPLAY=:99 scrot /tmp/out.png`. |
-| **Other Linux Wayland desktops (Sway, GNOME, KDE)** | **`weston --backend=headless`** or **`cage`** with `WLR_BACKENDS=headless` | **`weston`** (the reference Wayland compositor) runs headless with no parent Hyprland dependency; **`cage`** runs a single GUI app in an isolated kiosk compositor. |
-| **macOS and Windows** | Headless Playwright, or a Linux **container** / **VM** (virtual machine) | Neither macOS nor Windows exposes a lightweight nested per-session virtual display for desktop apps. Run native Linux GUI agents inside Docker/Podman (`Xvfb` or `weston`) or a local VM (Lima, UTM, or **WSL2**, Windows Subsystem for Linux 2, with `Xvfb`) so the host mouse and focus remain untouched. |
-
 ## Troubleshooting { #troubleshooting }
 
 | Symptom | Likely Cause | Fix |
@@ -460,9 +485,9 @@ You do not need Hyprland to keep GUI agents off your live screen. Match the isol
 ### Isolation end-to-end check
 
 <!-- check-procedure -->
-- **Check:** Start the virtual desktop with `agent-desktop start`, copy a marker inside it (`agent-desktop run wl-copy "agent-only"`), capture a screenshot (`agent-desktop shot /tmp/iso-check.png && file /tmp/iso-check.png`), and compare your host clipboard (`wl-paste`) and cursor position (`hyprctl cursorpos`) before and after.
+- **Check:** Start the virtual desktop with `agent-desktop start`, copy a marker inside it (`agent-desktop run wl-copy "agent-only" && agent-desktop run wl-paste`), capture a screenshot (`agent-desktop shot /tmp/iso-check.png && file /tmp/iso-check.png`), and compare your host clipboard (`wl-paste`) and cursor position (`hyprctl cursorpos`) before and after.
 - **Expected:** `agent-desktop status` reports `running`, `/tmp/iso-check.png` is a valid non-empty PNG, your host `wl-paste` output does **not** equal `agent-only`, and your host active window and cursor position remain unchanged.
-- **If different:** Run `agent-desktop stop`, check `agent-desktop env` against your shell's `$WAYLAND_DISPLAY` to confirm they are distinct sockets, and verify that `DISPLAY` and `XAUTHORITY` are unset inside `agent-desktop run`.
+- **If different:** Collect `agent-desktop env` before stopping. Compare sockets and check the child received the marker. Stop the test if either display or clipboard is ambiguous.
 
 ## Copy-Paste Prompt Templates
 

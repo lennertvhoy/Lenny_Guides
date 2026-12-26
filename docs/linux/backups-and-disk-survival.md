@@ -21,8 +21,8 @@ Running secret-checked encrypted cloud backups from Btrfs snapshots without sync
 
 Three quiet traps ruin Linux workstation backups long before you notice:
 
-1. **Empty directories in Btrfs snapshots:** `btrfs subvolume snapshot -r /home` does **not** descend into nested subvolumes. Any folder turned into a nested subvolume shows up as an empty directory in the snapshot, and an unguarded `rclone sync` treats that empty directory as truth and deletes the remote copy.
-2. **All-or-nothing secret gates and blind cleanups:** One accidental token in a single file aborts an entire nightly backup, or an aggressive `git gc --prune=now` destroys unpushed branches because nobody mirrored the repo first.
+1. **Empty directories in Btrfs snapshots:** `btrfs subvolume snapshot -r /home /path/to/snapshots/home-test` does **not** descend into nested subvolumes. Any folder turned into a nested subvolume shows up as an empty directory in the snapshot, and an unguarded `rclone sync` treats that empty directory as truth and deletes the remote copy.
+2. **Incomplete copies.** A scan can exclude a file that matters. Git cleanup can prune unreachable objects. Branch tips still referenced locally are retained even if never pushed.
 3. **Hidden disk creep:** Deleted games, **VM** (virtual machine) images, `.cache` directories, and old Snapper snapshots pin 100+ GiB silently until a build fails with `ENOSPC` (No Space Left on Device).
 
 ## What actually works
@@ -39,7 +39,7 @@ Separate directories into two clear classes:
 Instead of letting one stray token cancel the whole night's backup:
 
 1. **Scan the read-only Btrfs snapshot with `gitleaks`:** Scan the working tree (`dir`), full Git history (`--log-opts=--all`), and staged blobs. Strip `Match` snippets so secret values never land in backup logs.
-2. **Generate a per-run `rclone` filter:** Hold out only the flagged paths (or `.git` folders for history findings), and seal held-out `.git` repos (via verified `git bundle create --all`) and `.env` files into a separate encrypted archive.
+2. **Generate a per-run `rclone` filter:** Hold out only the flagged paths (or `.git` folders for history findings), and seal held-out `.git` repos (via verified `git bundle create /path/to/private/repo.bundle --all`) and `.env` files into a separate encrypted archive.
 3. **Verify uploads incrementally:** Standard `rclone check` cannot compare encrypted `crypt` hashes directly. Pass `--combined` to `rclone sync`, extract only added or modified paths, and verify those paths with `rclone cryptcheck --files-from-raw` before writing a timestamped status marker. Pair that with a periodic time-budgeted rolling `cryptcheck` over older directories.
 
 ### 3. `git clone --mirror` + `git fsck --full` before destructive repo cleanup
@@ -62,18 +62,20 @@ sudo btrfs subvolume list -o /home
 btrfs filesystem du -s ~/Games ~/vms ~/.cache
 ```
 
-When migrating a high-churn folder into a sibling subvolume atomically:
+Stop writers and back up first. This migration takes several steps. Compare contents as well as counts and stop on any difference.
 
 ```bash
 # 1. Copy with CoW reflinks into the new sibling subvolume mounted at /path/to/new_subvol
-cp -a --reflink=always /path/to/source/. /path/to/new_subvol/
+cp -a --reflink=always /path/to/source/. /path/to/new_subvol/ || exit 1
 
 # 2. Verify file counts match before swapping names
 find /path/to/source -mindepth 1 | wc -l
 find /path/to/new_subvol -mindepth 1 | wc -l
 
-# 3. Swap into place, keeping an atomic rollback copy (.pre-subvol-backup)
-mv /path/to/source /path/to/source.pre-subvol-backup
+diff -qr /path/to/source /path/to/new_subvol || exit 1
+# 3. Keep the original as a rollback copy. Check the target name is unused.
+test ! -e /path/to/source.pre-subvol-backup || exit 1
+mv -T /path/to/source /path/to/source.pre-subvol-backup || exit 1
 mkdir -p /path/to/source
 # Mount the sibling subvolume at /path/to/source, then delete .pre-subvol-backup only after verification
 ```
@@ -83,35 +85,52 @@ Wait up to 120 seconds after `snapper delete` for Btrfs background cleanup befor
 ### 2. Mirror and verify a Git repository before destructive cleanup
 
 ```bash
-git clone --mirror /path/to/repo /path/to/backups/repo-pre-cleanup.git
+git clone --mirror --no-local /path/to/repo /path/to/backups/repo-pre-cleanup.git &&
 git -C /path/to/backups/repo-pre-cleanup.git fsck --full
 ```
 
 If `fsck --full` exits non-zero, stop and inspect before pruning anything.
 
+A mirror copies advertised references and their history. Save uncommitted changes, untracked files and any work reachable only through reflogs separately.
+
 ### 3. Incremental `rclone cryptcheck` from `sync --combined`
 
-Set `SNAP_DIR` to the read-only snapshot path you just created (for example, `sudo btrfs subvolume snapshot -r /home /var/tmp/home-snap-$(date +%F)`) and `RUN_FILTER` to the per-run `rclone` filter file produced from your `gitleaks` hold-out list (lines like `- path/to/flagged-file`):
+Use Bash and a disposable `crypt` destination whose underlying storage supports checksums. Set the three paths below. Before a real sync, check the snapshot itself for expected files, review exclusions and preview deletions with `rclone sync "$SNAP_DIR" "$DEST" --filter-from "$RUN_FILTER" --dry-run`. Stop on unexpected deletions. Sync can remove destination files.
+
+The [combined report](https://rclone.org/commands/rclone_sync/) uses a status and one space. For `+ notes/week 1.md` and `* summary.md`, expect two paths and two matches. Keep spaces inside names. Exclude names with line breaks from this exercise. A line-based report cannot represent them reliably.
 
 ```bash
-SNAP_DIR="/var/tmp/home-snap-$(date +%F)"
-RUN_FILTER="/tmp/rclone-run-filter.txt"
+(
+set -euo pipefail
+export LC_ALL=C
+SNAP_DIR=/path/to/read-only-snapshot
+RUN_FILTER=/path/to/reviewed-filter.txt
+DEST=encrypted:backup-drill
+run=$(mktemp -d)
+echo "Reports: $run"
+rclone sync "$SNAP_DIR" "$DEST" --filter-from "$RUN_FILTER" --retries 1 \
+  --combined "$run/report" --missing-on-dst "$run/new" --differ "$run/changed"
 
-# 1. Sync (keep --drive-use-trash=false on Google Drive remotes so purged archives do not fill hidden cloud trash)
-rclone sync "$SNAP_DIR" "<crypt-remote>:" \
-  --filter-from "$RUN_FILTER" \
-  --drive-use-trash=false \
-  --combined /tmp/rclone-combined.txt
-
-# 2. Extract added or updated paths (+ / *) for targeted verification
-awk -F'\t' '$1 ~ /^[*+]$/ {print $2}' /tmp/rclone-combined.txt > /tmp/verify-paths.txt
-
-# 3. Verify encrypted hashes only for touched files before writing a timestamped status marker
-rclone cryptcheck "$SNAP_DIR" "<crypt-remote>:" \
-  --files-from-raw /tmp/verify-paths.txt
+awk '
+  !/^[=+*-] .+/ || /\r/ { exit 1 }
+  /^[+*] / { print substr($0, 3) }
+  END { if (!NR) exit 1 }
+' "$run/report" | sort > "$run/paths"
+sort "$run/new" "$run/changed" > "$run/expected"
+cmp "$run/expected" "$run/paths"
+if [[ ! -s "$run/paths" ]]; then
+  echo "No changes reported. No files checked."
+  exit 0
+fi
+rclone cryptcheck "$SNAP_DIR" "$DEST" --files-from-raw "$run/paths" \
+  --match "$run/matches"
+sort "$run/matches" > "$run/verified"
+cmp "$run/paths" "$run/verified"
+echo "Verified changed files: $(wc -l < "$run/verified")"
+)
 ```
 
-Only clean up orphaned snapshot staging folders once their age exceeds your backup unit's `TimeoutStartSec` (the systemd service startup timeout, plus a safety margin), so a manual test never deletes an active nightly snapshot.
+Keep the private reports for review. A failed check leaves this run unverified. Retry the saved list or check the whole snapshot before relying on a later run with no changes. Before removing old snapshots, check that no job is using them. Age alone is insufficient.
 
 ### 4. Hunting daily disk growth
 
@@ -120,7 +139,10 @@ du -xhd 2 ~ | sort -h | tail -n 25
 du -sh ~/Games ~/vms ~/.cache 2>/dev/null
 
 # Safe uv cache prune (check the lock file directly instead of pgrep -f)
-fuser ~/.cache/uv/.lock 2>/dev/null || UV_LOCK_TIMEOUT=1800 uv cache prune
+# Review errors and stop if a cache operation is active.
+fuser ~/.cache/uv/.lock
+# Run only after checking the cache is idle:
+# UV_LOCK_TIMEOUT=1800 uv cache prune
 ```
 
 Never run `uv cache prune --force`, `podman volume prune`, or `docker volume prune` from unattended timers; container volumes hold stateful data and `--force` can corrupt active tool environments.
@@ -129,29 +151,30 @@ Never run `uv cache prune --force`, `podman volume prune`, or `docker volume pru
 
 An encrypted cloud backup you have never restored inside a clean environment is only a theory. Running a restore from your everyday shell still relies on host caches, local keyrings, and implicit `~/.config/rclone` state that will not exist after a drive failure.
 
-Test recovery quarterly inside an ephemeral, zero-cache container using only your offline recovery `rclone.conf` mounted read-only, compare **SHA-256** (Secure Hash Algorithm 256-bit) checksums against the original file, and tear down the container immediately afterward:
+For a quarterly drill, pick an unchanged sample from that snapshot. Set the paths and the same destination as above. Use a trusted Docker image with a shell, `rclone` and `sha256sum`, and an offline recovery configuration that works without interaction. Only the configuration enters the container. SHA-256 produces a 64-digit hexadecimal fingerprint.
 
 ```bash
-# 1. Pick a real canary file on the host and record its SHA-256 checksum
-CANARY_REL="Documents/canary.txt"
-HOST_SHA=$(sha256sum "$HOME/$CANARY_REL" | awk '{print $1}')
-echo "Host SHA-256: $HOST_SHA"
-
-# 2. Restore inside a fresh zero-cache container using only a read-only recovery rclone.conf
-#    (Pin the image to a verified @sha256:... digest for production scripts.)
-RESTORE_SHA=$(docker run --rm \
-  --read-only \
-  --tmpfs /tmp:rw,noexec,nosuid \
-  -v /path/to/recovery/rclone.conf:/config/rclone/rclone.conf:ro \
-  --entrypoint /bin/sh \
-  rclone/rclone:1.68 \
-  -c 'rclone copyto "<crypt-remote>:'"$CANARY_REL"'" /tmp/restored && sha256sum /tmp/restored | awk "{print \$1}"')
-
-echo "Restored SHA-256: $RESTORE_SHA"
-test "$HOST_SHA" = "$RESTORE_SHA" && echo "PASS: checksums match"
+(
+set -euo pipefail
+SNAP_DIR=/path/to/read-only-snapshot
+DEST=encrypted:backup-drill
+RECOVERY=/path/to/recovery/rclone.conf
+CANARY_REL=Documents/canary.txt
+host=$(sha256sum < "$SNAP_DIR/$CANARY_REL") || exit 1
+restored=$(docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid \
+  --mount "type=bind,src=$RECOVERY,dst=/config/rclone/rclone.conf,readonly" \
+  --entrypoint /bin/sh rclone/rclone:1.68 \
+  -c 'rclone --config /config/rclone/rclone.conf copyto "$1" /tmp/restored &&
+      sha256sum < /tmp/restored' sh "$DEST/$CANARY_REL") || exit 1
+for result in "$host" "$restored"; do
+  [[ $result =~ ^[0-9a-f]{64}[[:space:]]{2}-$ ]] || exit 1
+done
+[[ $host == "$restored" ]] || exit 1
+echo "PASS: checksums match"
+)
 ```
 
-Because the container runs with `--rm` and writes decrypted bytes only into an in-memory `--tmpfs /tmp` mount, teardown wipes the restored plaintext automatically when the command exits.
+Only this sample passed. Try other folders and older versions separately. A missing source, failed restore, invalid digest or mismatch must exit nonzero without PASS. The temporary mount disappears on exit, though memory may be swapped to disk.
 
 <!-- check-procedure -->
 - **Check:** Run the clean-container restore drill above against one known canary file using only your read-only recovery `rclone.conf` (no host `$HOME` or cache mounts) and compare the host and restored SHA-256 hashes.
@@ -225,11 +248,11 @@ A single-day 60 GiB spike that gets cleaned up the next day moves only 1 of 7 sa
 | :--- | :--- | :--- |
 | `rclone sync` wants to delete remote folders after a Btrfs snapshot | A folder inside `/home` is a nested Btrfs subvolume and appears empty in the snapshot | Run `sudo btrfs subvolume list -o /home` before every snapshot; keep backed-up folders as plain directories and move high-churn trees into sibling subvolumes. |
 | `df -h` shows almost no freed space right after `snapper delete` | Btrfs cleans deleted snapshot extents asynchronously in the background | Wait up to 120 seconds (or run `sudo btrfs filesystem sync /home`) and inspect shared extents with `btrfs filesystem du -s`. |
-| `rclone sync` fails with storage-quota errors while `rclone about` looks free | Purged cloud files are piling up in hidden remote trash | Pass `--drive-use-trash=false` (for Google Drive remotes) and empty the remote trash once. |
+| `rclone sync` fails with storage-quota errors while `rclone about` looks free | Purged cloud files are piling up in hidden remote trash | Review storage usage and trash before changing retention. Disabling trash can make deletion permanent. |
 
 ## Failure modes and honest limits
 
-- **Cloud trash quota traps:** `rclone about` can show plenty of free space while uploads fail if `--drive-use-trash=false` was omitted and old purged files sit in remote trash.
+- **Cloud trash quota traps:** Review storage usage and trash before changing retention. Disabling trash can make deletion permanent.
 - **Reflink illusions:** Plain `du -sh` double-counts reflinked Btrfs blocks across files and snapshots. Verify with `btrfs filesystem du -s` first.
 - **Hold-outs do not un-leak pushed secrets:** Holding out a `.git` repo protects future cloud backups, but if a secret already entered a public Git push earlier, rotate the credential immediately.
 
@@ -241,7 +264,7 @@ Replace the text inside `[square brackets]` with your own remote, canary path, a
 
 ```text
 Build two small, reversible operational checks for this Linux host:
-1. A clean-container encrypted backup restore drill script targeting remote [rclone crypt remote] and canary file [canary file path, e.g., Documents/canary.txt] that mounts only a read-only recovery `rclone.conf` into an ephemeral `--rm` container with `--tmpfs /tmp`, restores the canary file, compares its SHA-256 hash against the host file, prints PASS/FAIL, and leaves zero plaintext behind on disk.
+1. A clean-container encrypted backup restore drill script targeting remote [rclone crypt remote] and canary file [canary file path, e.g., Documents/canary.txt] that mounts only a read-only recovery `rclone.conf` into an ephemeral `--rm` container with `--tmpfs /tmp`, restores the canary file, compares its SHA-256 hash against the host file, prints PASS/FAIL, and reports any risk of swap writes.
 2. A daily standard-library Python disk-trend check watching [mount path, e.g., /home] that appends `(date, free_gib)` to `~/.local/state/disk-trend.csv` and exits non-zero only if free space drops below [floor GB, e.g., 40 GB] or the 14-day rolling median falls by at least [drop GiB, e.g., 5 GiB] (ignoring 1-day VM or game spikes).
 Do not print or copy any credentials from `rclone.conf`. Run both scripts locally on synthetic or read-only inputs and show the raw exit codes and outputs.
 ```

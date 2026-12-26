@@ -49,7 +49,10 @@ curl -fsSL https://tailscale.com/install.sh | sh
 ```
 
 - **macOS:** Installeer via de Mac App Store of `brew install --cask tailscale`.
-- **Windows / WSL:** Installeer Tailscale voor Windows via [tailscale.com/download](https://tailscale.com/download) (of draai het Linux-script hierboven in WSL2 (Windows Subsystem for Linux 2) met `systemd`).
+
+<span id="course-wsl"></span>
+
+**Voor de cursus.** Bij de [opstelling voor studenten](../getting-started/student-setup.md) meld je je met je gsm aan op Ubuntu in WSL 2. Verbreek de Tailscale-verbinding van Windows. Gebruik de Linux-installatie hierboven in Ubuntu met `systemd` en voer vóór stap 2 `sudo systemctl enable --now tailscaled` uit. Gebruik het adres, de account en de SSH-server van Ubuntu. Laat Ubuntu open. Voor toegang tot Windows zelf raadt [Tailscale alleen de Windows-app aan](https://tailscale.com/docs/install/windows/wsl2) [EN]. [Download de app](https://tailscale.com/download) [EN].
 
 ### 2. Start Tailscale en meld aan
 
@@ -91,10 +94,10 @@ Krijg je langs beide kanten antwoord, dan werkt je tailnet.
 
 ## Je eerste echte workflow
 
-Open Termux op `student-phone` en verbind via SSH met `studybox` (vervang `<gebruikersnaam>` en `100.x.y.z` door je eigen gebruikersnaam en Tailscale-IP):
+Maak na de [instelling van Termux](termux.md) verbinding vanaf je gsm. Voer de overige opdrachten uit na het aanmelden.
 
 ```bash
-ssh <gebruikersnaam>@100.x.y.z
+ssh studybox
 whoami
 hostname
 tailscale status
@@ -108,7 +111,22 @@ Bind een lokale agent-UI of devserver nooit aan `0.0.0.0` en zet geen routerpoor
 
 ### 1. Laat de service enkel op loopback luisteren
 
-Voorbeeld van een systemd user-unit (`~/.config/systemd/user/local-ui.service`):
+Test met een alleen-lezen statuspagina via [rclone serve http](https://rclone.org/commands/rclone_serve_http/) [EN] op Linux met Bash, systemd, `ss` en `curl`. De server gebruikt `RCLONE_USER` en `RCLONE_PASS` voor HTTP Basic-aanmelding. Volg voor andere toepassingen hun eigen documentatie. Gebruik een nieuwe testmap en een uniek wachtwoord uit je wachtwoordbeheerder. Kies voor dit bestandsformaat alleen letters en cijfers. Hou het bestand privé en buiten de gedeelde map.
+
+```bash
+(
+set -euC
+umask 077
+mkdir -p ~/.config/systemd/user ~/.config/agent-serve
+mkdir ~/.config/agent-serve/dashboard
+printf 'Ready\n' > ~/.config/agent-serve/dashboard/index.html
+read -rsp 'Dashboard password: ' pass
+[[ $pass =~ ^[A-Za-z0-9]+$ ]] || exit 1
+printf 'RCLONE_USER=reader\nRCLONE_PASS=%s\n' "$pass" > ~/.config/agent-serve/env
+)
+```
+
+Bewaar deze service als `~/.config/systemd/user/local-ui.service`.
 
 ```ini
 [Unit]
@@ -119,8 +137,7 @@ After=network.target
 Type=simple
 UMask=0077
 EnvironmentFile=%h/.config/agent-serve/env
-ExecStartPre=/bin/sh -c 'mkdir -p "%h/.local/share/agent-ui" && chmod 700 "%h/.local/share/agent-ui"'
-ExecStart=/usr/bin/env <jouw-servercommando> --hostname 127.0.0.1 --port 4096
+ExecStart=/usr/bin/rclone serve http %h/.config/agent-serve/dashboard --addr 127.0.0.1:4096
 Restart=on-failure
 RestartSec=5
 
@@ -128,30 +145,37 @@ RestartSec=5
 WantedBy=default.target
 ```
 
-Maak `~/.config/agent-serve/env` aan met je wachtwoordvariabele (bijvoorbeeld `AGENT_UI_PASSWORD=<sterk-wachtwoord>`), zet de rechten op `chmod 600` (commit dat bestand nooit), start de service en controleer dat enkel loopback luistert en ongeauthenticeerde verzoeken geweigerd worden:
+Controleer het pad met `command -v rclone` en pas het zo nodig aan. Wacht na het starten tot de dienst luistert. Ga alleen verder als je uitsluitend `127.0.0.1:4096` ziet, een anonieme aanvraag **401** oplevert en je met het juiste wachtwoord **200** krijgt. Stop bij vrije toegang, een omleiding, een geweigerde verbinding of een time-out.
 
 ```bash
-mkdir -p ~/.config/agent-serve
-printf 'AGENT_UI_PASSWORD=<sterk-wachtwoord>\n' > ~/.config/agent-serve/env
-chmod 600 ~/.config/agent-serve/env
 systemctl --user daemon-reload
 systemctl --user enable --now local-ui.service
-
-ss -ltn | grep 4096
-# Verwacht: LISTEN ... 127.0.0.1:4096
-
-curl -i http://127.0.0.1:4096/
-# Verwacht: HTTP/1.1 401 Unauthorized
+systemctl --user restart local-ui.service
 ```
 
 ### 2. Stuur alleen binnen je tailnet door (geen Funnel)
 
 ```bash
+(
+set -euo pipefail
+systemctl --user is-active --quiet local-ui.service
+listeners=$(ss -H -ltn 'sport = :4096' | awk '{print $4}')
+[[ $listeners == 127.0.0.1:4096 ]] || exit 1
+probe() {
+  curl -q --noproxy '*' -sS --max-time 5 -o /dev/null -w '%{http_code}' "$@" http://127.0.0.1:4096/
+}
+anon=$(probe)
+echo "Anonymous: $anon"
+[[ $anon == 401 ]] || exit 1
+auth=$(probe --user reader)
+echo "Authenticated: $auth"
+[[ $auth == 200 ]] || exit 1
 tailscale serve --bg 4096
 tailscale serve status
+)
 ```
 
-Wacht een nieuwe node nog op een HTTPS-certificaat, dan kan je tijdelijk HTTP binnen de WireGuard-tunnel doorsturen (`tailscale serve --bg --http=80 4096`). Schakel `tailscale funnel` **niet** in tenzij je de service bewust publiek op het internet wil zetten.
+Wacht op HTTPS voor je aanmeldt. Open het getoonde adres op je gsm in een privévenster. Je krijgt eerst een wachtwoordvraag en daarna `Ready`. Laat Funnel uit. Controleer wie toegang heeft en stop deze aparte dienst met `tailscale serve --https=443 off`.
 
 ## Veelvoorkomende problemen en oplossingen
 
@@ -159,8 +183,8 @@ Wacht een nieuwe node nog op een HTTPS-certificaat, dan kan je tijdelijk HTTP bi
 |---|---|---|
 | `tailscale up` blijft hangen of zegt `NeedsLogin` | Een captive portal, andere VPN of firewall blokkeert de aanmeldservers. | Rond de login af in een browser, of draai `sudo tailscale up --operator=$USER` en open de link op een ander toestel. |
 | Toestellen zien elkaar niet in `tailscale status` | Aangemeld met verschillende Tailscale-accounts. | Meld je af op je gsm en meld opnieuw aan met exact hetzelfde account. |
-| `ssh` faalt met `Connection refused` of `Connection timed out` | SSH-server draait niet, lokale firewall blokkeert poort 22, of Mullvad VPN blokkeert antwoorden. | Controleer `sudo systemctl status sshd` en je ACL's. Gebruik je Mullvad VPN, pas dan de table-52-regel uit [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md) toe. |
-| `tailscale status` toont verbonden, maar `ping` faalt | Firewall blokkeert rechtstreeks UDP (`41641`). | Laat uitgaand UDP toe; Tailscale schakelt automatisch terug naar een **DERP-relay** (Tailscales versleutelde relayserver) als rechtstreeks verkeer geblokkeerd is. |
+| `ssh` faalt met `Connection refused` of `Connection timed out` | SSH-server draait niet, lokale firewall blokkeert poort 22, of Mullvad VPN blokkeert antwoorden. | Controleer de SSH-dienst en toegangsregels en [bekijk de routes](../linux/mullvad-and-tailscale.md#route-check). |
+| `ping` | Een geblokkeerd pingantwoord kan een werkende verbinding verbergen. | Test SSH apart. Kijk eerst de toegangsregels na. |
 | De MagicDNS-naam `studybox` werkt niet | MagicDNS staat uit of de DNS-cache is nog niet ververst. | Gebruik rechtstreeks het `100.x.y.z`-IP-adres, of zet MagicDNS aan in je Tailscale-console. |
 | Tailscale valt weg zodra het scherm vergrendelt | Android-batterijoptimalisatie pauzeert de app op de achtergrond. | Zet batterijoptimalisatie voor Tailscale uit in de Android-instellingen. |
 | Tailscale SSH blokkeert gewone SSH-sleutels | Tailscale SSH neemt de login op de `tailscale0`-interface over. | Gebruik `tailscale ssh user@host`, of zet Tailscale SSH uit als je gewone `sshd`-sleutels wil gebruiken. |

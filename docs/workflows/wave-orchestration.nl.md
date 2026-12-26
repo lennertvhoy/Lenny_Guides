@@ -41,7 +41,7 @@ Spreek per ronde af wie welke bestanden mag wijzigen. Geef elke agent een korte 
 
 ```mermaid
 flowchart LR
-    q{"Quotacheck<br/>(< 60% / < 90% stop)"} -->|OK| scout["1. Verkennen<br/>(alleen-lezen, gedeelde checkout)"]
+    q{"Quotacheck<br/>(< 60% / >= 90% stop)"} -->|OK| scout["1. Verkennen<br/>(alleen-lezen, gedeelde checkout)"]
     q -->|">= 90% venster"| hold["STOP nieuwe forks;<br/>rond af & schakel terug naar scripts"]
     scout -->|"compacte bestandsbriefing"| build["2. Bouwen<br/>(gescheiden git worktrees,<br/>1 schrijver per checkout)"]
     build --> polish["3. Afwerken<br/>(gerichte lint/opschoning,<br/>eenvoudige taken bundelen)"]
@@ -100,7 +100,7 @@ flowchart LR
 
 ## Configuratie en commando's
 
-Draai een niet-interactieve goedkope bulkworker proper met gesloten stdin zodat ze in **2 tot 3 seconden** terugkeert in plaats van te blijven hangen:
+Vul in dit voorbeeld het commando, het profiel en de bestandslijst van je eigen programma in. Sluit de standaardinvoer zodat het programma niet op meer tekst wacht. De uitvoeringstijd varieert.
 
 ```bash
 # Always close stdin (< /dev/null) when calling non-interactive worker CLIs
@@ -144,10 +144,9 @@ Volg deze volgorde telkens wanneer twee codingagents tegelijk code moeten schrij
 2. **Maak twee zusterworktrees aan vanaf een schone commit:**
 
 ```bash
-# Run from your primary repository root
-git fetch origin
-git worktree add ../wt-stream-a -b feat/stream-a HEAD
-git worktree add ../wt-stream-b -b feat/stream-b HEAD
+base=$(git rev-parse --verify refs/heads/main) &&
+git worktree add ../wt-stream-a -b feat/stream-a "$base" &&
+git worktree add ../wt-stream-b -b feat/stream-b "$base"
 git worktree list
 ```
 
@@ -173,48 +172,41 @@ git -C ../wt-stream-b status -sb
 git -C ../wt-stream-b diff --stat
 ```
 
+<a id="combine-streams"></a>
+
 ### Het 5-staps samenvoegingsdraaiboek (2+ parallelle sporen veilig mergen)
 
-Merge nooit blindelings twee groene agentbranches rechtstreeks naar `main`. Zelfs een conflictloze Git-merge kan runtimegedrag breken (bijvoorbeeld Spoor A dat een timeout van seconden naar milliseconden zet terwijl Spoor B een nieuwe aanroep met seconden toevoegt). Draai deze vijf stappen vanuit je coördinatorpane:
+Loont het om te splitsen? Moeten beide taken dezelfde router aanpassen, laat dan één persoon dat bestand wijzigen. Past A de wachttijd aan en voegt B een aanroep toe, spreek dan de eenheid af. Test of 30 seconden als 30 000 milliseconden bij de timer aankomen. Dat kan mislopen terwijl beide branches apart slagen.
+
+1. Laat een bevoegde beheerder de geteste wijzigingen vastleggen. Stop daarna met bewerken en controleer de tests en de onafhankelijke beoordeling.
+2. Voer het Bash-blok hieronder uit in de werkmap van de coördinator. Het leest `main` vóór het samenvoegen en weigert openstaande wijzigingen in de twee werkmappen.
+3. Het [gedeelde mergescript](parallel-git-merges-and-quarantine.md#object-store-merge) controleert die beginstand, stopt bij overlappende paden en verwerkt de vastgelegde commits in volgorde.
+4. Vervang `pytest -q` door de volledige integratietest met alle vereiste controles. Bij een fout in de tijdelijke werkmap stopt het script.
+5. Git vergelijkt `main` bij het schrijven met de beginstand. Was iemand je voor, voeg dan alles opnieuw samen en herhaal de tests. Alleen de tijdelijke testmap verdwijnt. Bewaar beide werkmappen tot de betrokkenen klaar zijn.
 
 ```bash
-# Step 1: Freeze check (confirm both worktrees have clean committed state, zero stray edits)
-test -z "$(git -C ../wt-stream-a status --porcelain)" || { echo "Stream A dirty"; exit 1; }
-test -z "$(git -C ../wt-stream-b status --porcelain)" || { echo "Stream B dirty"; exit 1; }
-
-# Step 2: File overlap check (verify disjoint file ownership against base branch 'main')
-comm -12 \
-  <(git diff --name-only main...feat/stream-a | sort) \
-  <(git diff --name-only main...feat/stream-b | sort)
-# Expected: empty output. Any listed path requires manual review before merging.
-
-# Step 3: Dry-run merge in Git's object store (zero working-tree changes), then dependency-ordered integration merge
-git merge-tree --write-tree feat/stream-a feat/stream-b >/dev/null
-git worktree add --detach ../wt-integrate main
-git -C ../wt-integrate merge --no-ff feat/stream-a -m "Integrate stream A"
-git -C ../wt-integrate merge --no-ff feat/stream-b -m "Integrate stream B"
-
-# Step 4: Combined semantic-drift test (run the FULL cross-module test suite on the merged tree)
-# Replace pytest -q with your repo's full cross-module test command
-(cd ../wt-integrate && pytest -q)
-
-# Step 5: Land cleanly and remove temporary worktrees (only after Step 4 passes)
-INTEGRATED_SHA=$(git -C ../wt-integrate rev-parse HEAD)
-OLD_MAIN=$(git rev-parse refs/heads/main)
-printf 'update refs/heads/main %s %s\n' "$INTEGRATED_SHA" "$OLD_MAIN" | git update-ref --stdin
-git worktree remove ../wt-integrate ../wt-stream-a ../wt-stream-b
-git worktree prune
-git branch -d feat/stream-a feat/stream-b
+(
+  set -euo pipefail
+  base=$(git rev-parse --verify refs/heads/main)
+  for stream in a b; do
+    folder="../wt-stream-$stream"
+    branch=$(git -C "$folder" symbolic-ref HEAD)
+    [[ $branch == "refs/heads/feat/stream-$stream" ]]
+    dirty=$(git -C "$folder" status --porcelain)
+    [[ -z $dirty ]] || { echo "Uncommitted work in $folder" >&2; exit 1; }
+  done
+  a=$(git rev-parse --verify refs/heads/feat/stream-a)
+  b=$(git rev-parse --verify refs/heads/feat/stream-b)
+  EXPECTED_BASE="$base" bash ~/.local/bin/merge-branch-cas.sh "$a" main 'pytest -q' "$b"
+)
 ```
-
-Voor onbemande achtergrondmerges wanneer je hoofdwerkmap vuile ongecommitte wijzigingen bevat, zie [Parallelle Git-merges en quarantaine](parallel-git-merges-and-quarantine.md) voor het zuivere patroon met `git merge-tree --write-tree` + `git commit-tree` + compare-and-swap.
 
 ## Rampen met meerdere panes oplossen { #troubleshooting-multi-pane }
 
 | Ramp | Grondoorzaak | Herstel en preventie |
 | :--- | :--- | :--- |
-| **Tekstuele mergeconflicten over sporen heen** | Beide panes bewerkten hetzelfde gedeelde bestand (vaak een router, barrel-export of configbestand) doordat eigenaarschap vooraf niet gesplitst was. | Breek de merge af (`git -C ../wt-integrate merge --abort`), leg de interface vast in `docs/contract.md`, laat één aangewezen integrator het gedeelde bestand oplossen en voeg de `comm -12`-overlapcontrole uit Stap 2 toe voor toekomstige merges. |
-| **Semantische drift na een schone tekstmerge** | Spoor A en Spoor B raakten gescheiden bestanden aan en haalden lokale unittests, maar verschillen over eenheden, standaardwaarden of schemavelden. | Sla Stap 4 (volledige module-overschrijdende tests op `../wt-integrate`) nooit over. Voeg een contracttest toe die gedeelde schemavormen en eenheden afdwingt en los de mismatch op in één pane voor het landen. |
+| **Tekstuele mergeconflicten over sporen heen** | Beide panes bewerkten hetzelfde gedeelde bestand (vaak een router, barrel-export of configbestand) doordat eigenaarschap vooraf niet gesplitst was. | Wijs het gedeelde bestand toe aan één persoon, controleer `docs/contract.md` en herbegin bij stap 1. |
+| **Semantische drift na een schone tekstmerge** | Spoor A en Spoor B raakten gescheiden bestanden aan en haalden lokale unittests, maar verschillen over eenheden, standaardwaarden of schemavelden. | Sla Stap 4 (volledige module-overschrijdende tests op de kandidaat) nooit over. Voeg een contracttest toe die gedeelde schemavormen en eenheden afdwingt en los de mismatch op in één pane voor het landen. |
 | **Verouderde, vergrendelde of `"already checked out"` worktrees** | Een vorige sessie wiste een worktreemap met `rm -rf` in plaats van `git worktree remove`, of probeerde een branch uit te checken die al actief is in een andere pane. | Draai `git worktree list` om koppelingen te bekijken, `git worktree prune` om gewiste paden op te ruimen en maak per worktree een aparte branchnaam (`-b feat/stream-c`). |
 | **Op hol geslagen quotaverbruik over panes heen** | Drie of vier panes erfden allemaal een topmodel en bleven tegelijk hangen op falende tests. | Check actueel quotum voor je opschaalt, houd nieuwe forks tegen bij `>= 90%`, zet mechanische workers vast op een goedkoop model in `models.yaml` en stop elke pane na twee mislukte fixpogingen. |
 | **Bewerkingen in verkeerde pane of map** | Een workerprompt vermeldde zijn werkmap niet, of een mens typte in de coördinatorpane in plaats van een worktreepane. | Check `pwd` en `git branch --show-current` bovenaan elke briefing, draai een alleen-lezen zijpaneel dat `git status` bewaakt en draai verdwaalde edits terug voor het mergen. |
@@ -269,7 +261,7 @@ Losse prompttemplates pakken één stap tegelijk aan. Echte programmeertaken lop
 
 - **Wanneer gebruiken:** Achtergrondplanners of agentwachtrijen melden groene healthchecks terwijl goedgekeurde taken blijven liggen, geruisloos falen of rollend modelquotum opbranden.
 - **Gekoppelde reeks:**
-  1. [Patroon #25 (Groene setup auditen op stilstand)](../prompts/prompt-patterns.md#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) + [Anti-stilstandmetrieken](queue-scheduling-and-anti-stall.md#anti-stall-metrics) -> schrijft de leeftijd van de oudste wachtende goedgekeurde taak en het 7-daagse aantal voltooide taken weg in een basisauditrapport.
+  1. [Patroon #25 (Groene setup auditen op stilstand)](../prompts/prompt-patterns.md#25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band) + [Anti-stilstandmetrieken](queue-scheduling-and-anti-stall.md#anti-stall-metrics) Noteer de langste wachttijd, de gecontroleerde resultaten van vandaag, de tijd sinds de laatste controle en de looptijden.
   2. [Patroon #21 (Zes harde limieten en schijnremmen schrappen)](../prompts/prompt-patterns.md#21-add-six-hard-limits-strip-fake-red-tape) -> wist ongevraagde dry-run-standaarden, willekeurige daglimieten en verzonnen goedkeuringsblokkades terwijl de zes echte grenzen helder in `AGENTS.md` komen.
   3. [Routing per quotaband](queue-scheduling-and-anti-stall.md#quota-bands) -> sorteert wachtende backlogtaken over de banden 0% tot < 70% (Gezond), 70% tot < 90% (Krap) en >= 90% (Stop) op basis van echte quotavensters bij de provider.
   4. **Controlepoort & proper afsluiten:** [Beweging #14 (Nette afronding op de stopgrens)](../prompts/field-prompting-techniques.md#14-graceful-hold-line-wrap-up) + [Hervattingsprompts voor wachtrijen](queue-scheduling-and-anti-stall.md#kopieerklare-prompttemplates) zet voltooide commits en openstaande werkpunten op schijf zodra het verbruik 90% bereikt, zodat het volgende venster proper hervat zonder afgewerkt werk opnieuw te doen.
@@ -314,7 +306,8 @@ We splitsen [featuredoel] op in twee parallelle sporen: Spoor A ([bereik spoor A
 ### 3. Parallelle agentstromen veilig samenvoegen
 
 ```text
-Draai een vijf-staps samenvoeging om [branch A] en [branch B] op [basisbranch] te mergen zonder een actieve worktree te verstoren: (1) bevestig dat beide branches een propere git status hebben zonder ongecommitte resten, (2) controleer dat elke branch zijn eigen gerichte tests haalt, (3) merge beide in een tijdelijke integratieworktree afgetakt van [basisbranch] en meld elk tekst- of interfaceconflict, (4) draai het volledige module-overschrijdende testcommando ([volledig testcommando]) op de gecombineerde boom om semantische mismatches (zoals afwijkende eenheden, standaardwaarden of schemavelden) op te sporen, en (5) werk pas nadat alle tests slagen [basisbranch] via fast-forward bij, verwijder de tijdelijke integratieworktree en print de uiteindelijke git log en ruwe testuitvoer.
+Controleer of [branch A] en [branch B] geen openstaande wijzigingen hebben en apart voor hun tests slagen. Bekijk gedeelde paden. Combineer beide op [basisbranch], voer [volledig testcommando] uit over alle modules, controleer eenheden en standaardwaarden en toon de testuitvoer en de geschiedenis.
+Leg de doelcommit vooraf vast. Gebruik het gedeelde mergescript en stop bij elke fout of gewijzigde basis. Lees de verwachte waarde nooit opnieuw na de tests. Bewaar de werkmappen.
 ```
 
 ### 4. Tegenspelerpaar Builder / Breaker

@@ -9,11 +9,38 @@ translation_key: conscious-delegation
 
 > *Ik vertrouw mijn AI-agents niet. Net daarom kunnen ze doorwerken terwijl ik slaap.*
 
-*(Liever luisteren? Op de [Engelstalige versie van dit essay](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/) `[EN]` staat een gesproken samenvatting van 5 minuten.)*
+[Engelstalige versie van dit essay](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/) `[EN]`
 
 Ik vroeg om twee computers toegang te geven tot het beheernetwerk. De regel van de agent liet 256 bronadressen toe. Het commando zag er juist uit. Pas toen ik naging wat er met een pakket van een derde computer zou gebeuren, zag ik de fout.
 
 Voor ik een taak aan een agent geef, stel ik mezelf één vraag. **Kan ik een geval bedenken dat moet mislukken en tonen hoe ik dat zou testen?**
+
+**Probeer het met facturen.** Alleen betaalde facturen horen in het overzicht. A en B zijn betaald, C staat nog open. Vergelijk de nummers in het resultaat met A en B. Een lijst met A en C telt evenveel rijen en is toch fout.
+
+**Probeer nog een ander adres.** Stel dat alleen `10.50.0.5` en `10.50.0.6` toegang mogen krijgen. Ook `10.50.0.7` voldoet aan de regel. Die bestrijkt de helft van het `/23`-subnet. Of het pakket aankomt of de verbinding vastloopt, hangt ook van de rest van het netwerk af.
+
+<section class="lvh-audio-guide"
+  data-src="/Lenny_Guides/assets/audio/conscious-delegation.mp3"
+  data-key="lg-conscious-delegation"
+  data-title="Hoeveel van het werk kun je zelf controleren?"
+  data-duration="115.364"
+  data-chapters='[{"title":"Een derde computer","start":0.0,"end":44.056},{"title":"Volg de route","start":44.056,"end":72.942},{"title":"Beslis wat je uit handen geeft","start":72.942,"end":115.364}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/conscious-delegation.mp3">Download de mp3 [EN]</a>. Schakel JavaScript in om een hoofdstuk te kiezen.</p>
+</section>
+<details class="lvh-audio-transcript">
+  <summary>Lees de Nederlandse vertaling van de Engelse opname</summary>
+  <h4>Een derde computer</h4>
+  <p>Slechts twee computers van de personeelsdienst mogen het beheernetwerk bereiken. Een assistent schrijft een regel voor de router. Kies vóór je die leest een derde computer waarvan de router het verkeer moet tegenhouden.</p>
+  <p>Stel dat de computer met adres 10.50.0.42 geen toestemming heeft. De voorgestelde regel houdt geen rekening met het laatste getal van het bronadres. Die regel zou verkeer van deze computer naar het beheernetwerk toelaten. Een adres dat begint met 10.50.1 valt buiten de regel.</p>
+  <p>De regel geldt voor 256 bronadressen, de helft van het subnet van de campus. Zo weet je wat deze ene regel toelaat. Of de verbinding lukt, hangt ook af van andere regels en van de route die de pakketten volgen.</p>
+  <h4>Volg de route</h4>
+  <p>Er is nog een fout. De campus gebruikt een netwerkmasker van /23. In het voorstel staat /24. Met dat kleinere bereik kan een computer verkeer voor de andere helft naar een router sturen, ook al kan hij de andere computer rechtstreeks bereiken. Of er een time-out volgt, hangt van het netwerk af.</p>
+  <p>Controleer ook de aansluitingen op het toestel. Zelfs een geldig commando kan op de verkeerde poort het bedoelde verkeer ongemoeid laten.</p>
+  <h4>Beslis wat je uit handen geeft</h4>
+  <p>Probeer beide fouten uit te leggen zonder naar het voorstel te kijken. Kun je een pakket bedenken dat erdoor moet, een dat de router moet tegenhouden en een dat net buiten de regel valt? Kun je elke beslissing zelf volgen?</p>
+  <p>Lukt dat nog niet, laat de assistent dan uitleggen hoe het masker werkt. Neem de voorbeelden samen door. Zodra je de uitkomst kunt voorspellen, kun je een wijziging laten voorstellen en die aan je eigen voorbeelden toetsen. Beslis zelf wie uiteindelijk toegang krijgt.</p>
+  <p>Probeer het volgende maand opnieuw op een blanco blad. Kun je nog een configuratie maken maar niet meer uitleggen wat ze doet? Volg dan eerst zelf weer de weg van een pakket voor je meer werk uit handen geeft.</p>
+</details>
 
 ---
 
@@ -26,11 +53,11 @@ Neem een concreet netwerkvoorbeeld. *(Werk je niet met routers, lees gerust over
 Regel voor regel nakijken legde **vier afzonderlijke fouten** bloot:
 
 1. **Verkeerde trunkpoort (`GigabitEthernet0/1.50`):** Het model koos `Gi0/1` omdat dat de klassieke standaard in voorbeelden is. De echte trunk zat op `Gi0/2`. De subinterface bestond alleen in software en nergens op de kabel.
-2. **Niet-gecontroleerd subnetmasker (`10.50.0.1 255.255.255.0`):** Het campusnetwerk gebruikte `/23`. Dat stond niet in de opdracht, dus koos de agent `/24`. Een computer met adres `10.50.0.5` zou `10.50.1.5` nu via de router proberen te bereiken, hoewel beide adressen in hetzelfde subnet liggen.
+2. **Niet-gecontroleerd subnetmasker (`10.50.0.1 255.255.255.0`):** Op de campus geldt `/23`. Dat stond niet in de opdracht. Gebruikt de computer op `10.50.0.5` ook de veronderstelde `/24`, dan stuurt hij verkeer naar `10.50.1.5` normaal via de router. Met `/23` probeert hij rechtstreeks te leveren. Controleer dus ook het masker op de computer.
 3. **Omgekeerd beveiligingsbeleid (`access-list 150 permit ip 10.50.0.0 0.0.0.255 10.10.0.0 0.0.0.255`):** Door het jokertekenmasker `0.0.0.255` telt het laatste getal in het bronadres niet mee. De regel laat verkeer toe van `10.50.0.0` tot en met `10.50.0.255`, ook van computers die geen toegang mogen krijgen.
-4. **Onbestaande WAN-interface (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`):** De echte router gebruikte interfacenamen met drie cijfers (`GigabitEthernet0/0/0`). NAT-pakketten zouden stilzwijgend wegvallen.
+4. **Onbestaande WAN-interface (`ip nat inside source list 1 interface GigabitEthernet0/0 overload`):** De echte router gebruikte interfacenamen met drie cijfers (`GigabitEthernet0/0/0`). Ga eerst na of de router de opdracht aanvaardt.
 
-Alleen de vierde fout (de interfacenaam) had een waarschuwing op de router zelf gegeven. De andere drie hadden een snelle controle overleefd en pas later schade aangericht. Lezen is scannen op herkenbare syntax; verifiëren is aannames, pakketpaden, randgevallen en echte bedoeling nakijken tegenover je eigen omgeving.
+Een router kan melden dat een poort ontbreekt. Hij weet niet welke twee computers je bedoelt. Doorloop de regels in volgorde voor een toegelaten en een verboden adres.
 
 ---
 

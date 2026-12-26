@@ -16,7 +16,7 @@ Envoyer chaque tâche vers un modèle conversationnel de pointe, ou laisser des 
 
 1. **Fonte des quotas par les sous-agents :** Onze sous-agents lancés en parallèle en héritant d'un modèle phare ont fait passer une fenêtre de quota glissante de 5 heures de **11% à 89% en 70 minutes**. Lors d'un second essai, neuf ouvriers ont brûlé **12% à 98% en 20 minutes** parce que la télémétrie de quota amont avait environ 15 minutes de retard et que le lanceur ne l'avait vérifiée qu'une seule fois.
 2. **Gonflement par ré-envoi du contexte :** L'audit d'une longue session de coordination de 623 tours a révélé **153,1 M de jetons d'entrée frais (non mis en cache)** (ratio entrée/sortie de `408:1` ; **~246 k jetons d'entrée frais par tour** sur cette session marathon, pour une moyenne hebdomadaire du coordinateur de **102 817/tour**). Ré-envoyer une transcription de plus de 100 k jetons à chaque tour consommait ~1% d'un quota hebdomadaire tous les **~600 000 jetons d'entrée frais**, alors que les jetons de raisonnement ne représentaient que **6% à 25%** de la dépense totale.
-3. **Bogues de fiabilité liés à une mauvaise voie :** Demander à des modèles en masse bon marché de compter des fichiers ou d'auto-certifier l'achèvement échoue discrètement. Un ouvrier bon marché chargé de classer 31 motifs de sauvegarde a renvoyé **31/31 classifications sémantiques exactes en 9,0 s**, tout en se trompant dans les comptes de son propre dictionnaire récapitulatif, et des contrats statiques en prompt ont échoué aux vérifications cachées dans **3/3** chaînes sur des modèles plus petits.
+3. **Erreurs de comptage.** Confiez les étiquettes au modèle et le calcul au programme. Voyez [le cas des 31 fichiers](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total). Avec des consignes statiques, les petits modèles ont aussi échoué aux contrôles cachés des trois essais.
 
 ## Tableau de routage rapide (délégation + 4 voies de calcul)
 
@@ -58,7 +58,7 @@ flowchart TD
 
 ## Quand l'inférence GPU locale bat les API cloud
 
-- **Voix et audio locaux à faible latence :** Diffuser en streaming un modèle TTS neuronal de 2 milliards de paramètres (`VoxCPM2`, avec `kv_cache=1024`, réduisant le tampon du cache clé-valeur d'attention de 8192 à 1024 jetons) sur un GPU AMD de 16 Go atteint **0,1–0,35 s** avant le premier son, avec zéro coût d'API, zéro télémétrie cloud et un fonctionnement hors ligne complet en salle de cours (voir [TTS local ROCm et VRAM](rocm-local-tts-and-vram.md), qui couvre **ROCm**, la pile de calcul GPU open source d'AMD).
+- **Synthèse locale.** Le modèle déjà chargé a produit les premiers sons en 0,1 à 0,35 seconde. [Réglez les moteurs de secours](rocm-local-tts-and-vram.md) avant de traiter du texte privé. La liste par défaut inclut un service en ligne.
 - **Rédaction sensible à la confidentialité et hors ligne :** Exécuter des modèles locaux quantifiés via Ollama ou `llama.cpp` (comme les familles Qwen2.5-Coder ou Llama 3.x, dimensionnés selon votre VRAM) avec de l'OCR locale garde les fichiers sensibles hors des API tierces et maintient l'activité quand les quotas cloud atteignent le blocage à 90%.
 - **Recherche sans jeton et filtrage d'images :** Le moteur **FTS5** (recherche plein texte intégrée de SQLite) recherche dans des milliers de blocs de documentation en **~60 ms**, et le hachage perceptuel ou MD5 des images évite les appels vision redondants quand l'écran n'a pas changé.
 
@@ -73,12 +73,16 @@ flowchart TD
 Quand vous avez besoin d'un avis d'architecture de haut niveau sans payer la boucle d'outils multi-tours ni la taxe des schémas MCP, découpez la revue en trois étapes (**Pré-condenser -> Isoler -> Vérifier**) :
 
 1. **Pré-condensez localement :** Utilisez un script déterministe ou un ouvrier bon marché pour compresser la structure, les métriques mesurées, les contraintes et les compromis ouverts en une unique note assainie (zéro secret, PII, chemin interne ou nom de dépôt privé).
-2. **Isolez dans un répertoire vide :** Invoquez votre **CLI** (interface en ligne de commande, par exemple `codex exec`) en raisonnement maximal sous forme d'un unique appel éphémère en lecture seule dans un dossier `mktemp -d` vierge, avec les configurations utilisateur et vérifications de dépôt désactivées (`codex exec --ignore-user-config --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR"`).
+2. **Limitez les accès.** Désactivez outils et connecteurs. Un répertoire en lecture seule permet encore de lire les fichiers. Ne partagez que le texte vérifié.
 3. **Vérifiez localement sur le vrai code :** Transmettez l'avis obtenu à votre agent de codage local pour contrôler chaque hypothèse, symbole et contrainte face au vrai dépôt avant toute modification.
 
 Lors d'exécutions mesurées, **3 consultations d'architecture complètes ont coûté ~1% d'une fenêtre de 5 heures et ~1% d'une fenêtre hebdomadaire combinées (~8,5 k à 9 k jetons par appel)** avec zéro exposition du dépôt ou de MCP, contre **15% à 30%** d'une fenêtre glissante lorsqu'un modèle à raisonnement maximal enchaîne des boucles d'outils en direct dans un dépôt. Voir [Techniques de prompt de terrain (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) pour le modèle prêt à copier.
 
 ### Vérification du pré-condensé : quand le consultant demande l'accès au dépôt { #zero-tool }
+
+**Première question.** « Peut-on fusionner les lignes par nom de fichier ? » On repère un risque, mais on ignore ce qui rend une ligne unique.
+
+**Question précisée.** « Chaque ligne contient `project`, `path` et `category`. Un chemin est unique dans son projet. A et B ont chacun un `README.md`. Un nouvel import peut modifier la catégorie. Quelle clé conserve les deux lignes ? » Retenez `(project, path)`. Vérifiez localement qu’un nouvel import de A modifie seulement A et laisse deux lignes. Extrayez le schéma localement et partagez uniquement des exemples fictifs.
 
 <!-- check-procedure -->
 - **Vérification:** Inspectez la note assainie remise au consultant sans outils. Contient-elle les contrats d'interface exacts, l'organisation des fichiers, les chiffres mesurés et les contraintes strictes nécessaires pour répondre à la question ?
@@ -112,35 +116,45 @@ verifier:
   effort: high
 ```
 
-Schéma d'invocation sans tête sûr pour un ouvrier en masse (`stdin` fermé, prompt allégé avec uniquement des noms/chemins, comptage déterministe ensuite) :
+Testez la seconde question en local avec Python 3. Utilisez ensuite seulement `path` comme clé. Le contrôle doit échouer.
 
-```bash
-# Always close stdin (< /dev/null) so non-interactive subprocesses never block on EOF
-<agent-cli> run "Classify the 31 filenames in ./tmp/patterns.txt into categories; output JSON only." \
-  --profile <cheap-worker-profile> --format json < /dev/null > ./tmp/labels.json
-
-# Compute all totals deterministically in code instead of trusting model arithmetic
-python3 -c '
-import json, collections
-rows = json.load(open("./tmp/labels.json"))
-print(collections.Counter(r["category"] for r in rows))
-'
+```python
+from collections import Counter
+rows = {}
+for project, path, category in [
+    ("A", "README.md", "draft"),
+    ("B", "README.md", "draft"),
+    ("A", "README.md", "ready"),
+]:
+    key = (project, path)
+    rows[key] = category
+assert rows == {("A", "README.md"): "ready", ("B", "README.md"): "draft"}
+print(Counter(rows.values()))
 ```
 
-Schéma de consultation isolée à raisonnement maximal sans outils :
+Pour une série plus longue, regroupez un objet JSON par fichier dans un tableau nommé `labels.json`. Comparez les noms à la liste initiale et repérez les doublons avant de compter. Essayez `[{"file":"a.md","category":"draft"},{"file":"b.md","category":"ready"}]`.
 
 ```bash
-EMPTY_DIR=$(mktemp -d)
-trap 'rm -rf "$EMPTY_DIR"' EXIT
+python3 - <<'PYTHON'
+import json
+from collections import Counter
+with open("labels.json", encoding="utf-8") as f:
+    labels = json.load(f)
+if sorted(row["file"] for row in labels) != ["a.md", "b.md"]:
+    raise SystemExit("Check input coverage")
+print(Counter(row["category"] for row in labels))
+PYTHON
+```
 
-codex exec \
-  --ignore-user-config \
-  --ephemeral \
-  --skip-git-repo-check \
-  -s read-only \
-  -C "$EMPTY_DIR" \
-  -c model_reasoning_effort=max \
-  "$(cat ./tmp/sanitized-architecture-brief.md)" < /dev/null > ./tmp/consult-advice.md
+Cet exemple Bash distinct ferme l’entrée standard et choisit un répertoire temporaire. Des outils peuvent rester actifs. Utilisez seulement une question fictive.
+
+```bash
+(
+EMPTY_DIR=$(mktemp -d) || exit 1
+trap 'rmdir "$EMPTY_DIR"' EXIT
+codex exec --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR" \
+  "A and B each have README.md. Is path alone unique across projects?" < /dev/null
+)
 ```
 
 ## Modes d'échec et limites réelles

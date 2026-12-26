@@ -1,33 +1,24 @@
-# Audio Companion Script: The Correlated Verifier Problem
-# Target page: docs/prompts/correlated-verifier-problem.md (~4-5 min, 3 chapters)
-# [hoofdstuk Title] marks chapter boundaries for the TTS builder
+# Audio companion: What two passing checks can miss
+# Target page: docs/prompts/correlated-verifier-problem.md
 
-[hoofdstuk Testing the Local Tree Instead of What Ships]
+[hoofdstuk Two different missing files]
 
-If your unit tests pass and your secret scanner reports zero findings, is your public release safe to publish? Not if both checks inspected your local working directory instead of what users actually clone.
+The tests pass on your computer. A scan of the same folder also passes. What happens when someone installs the version they can actually download?
 
-Two green checks do not double your confidence when both share the same blind spot. During a real public-release pass, unit tests passed and a working-tree secret scan returned zero findings. An independent audit looked outside the working tree and caught three gaps immediately. First, older commits in Git history still carried private email addresses and internal author metadata. Second, local commits sat ahead of the remote branch, so a fresh clone lacked the audited files. Third, an untracked scratch file sat in the directory, invisible to Git diff yet silently imported by local tests.
+Try two separate experiments in a practice project. First, change a tracked file and save the change in a local Git commit. Leave that commit off the shared branch. Get a fresh copy from the shared branch. Compare the commit identifiers and the fingerprints calculated from each tracked file. The identifiers differ, and the changed file has a different fingerprint.
 
-The guardrail is plain: build a tab-separated manifest of every tracked file path and its SHA-256 hash, clone the remote branch into an empty temporary directory, recompute the manifest there, diff both files, and inspect commit authors across the full history. Withhold one commit and drop an untracked helper file, and local tests stay green while the fresh-clone check fails immediately.
+Now start with matching commits. A test imports a helper that exists only on your computer. Git has never tracked that file. Both lists omit it, so every fingerprint can match.
 
-Takeaway: never certify a release from your working tree. Verify the commit history and file hashes inside a fresh remote clone.
+Install the declared dependencies in a clean environment and run the tests again in the fresh copy. The import fails. That test exposes the missing helper. If you also need to check what earlier commits contain, inspect the history separately.
 
-[hoofdstuk Shared Mocks and Happy-Path Blind Spots]
+[hoofdstuk Ask a different reader]
 
-Why do unit tests written right beside new code miss obvious format bugs when real consumers read the output? Because the code and the tests inherited the same mental shortcut.
+Imagine an exporter for comma-separated values. A test replaces the file writer with a stand-in and counts two calls. The exporter forgets to put quotes around a name containing a comma. The writer still gets two calls.
 
-Consider a CSV exporter whose contract requires UTF-8, comma delimiters, carriage-return line-feed endings, preserved leading zeros like zero zero seven, and preserved spaces. When one author or agent writes both the exporter and mock-backed tests in one sitting, both tend to test clean strings like one and alpha, or check that a mocked write call fired twice. Inject one bug: skip quoting a field whose only special character is a comma. Mocked tests stay one hundred percent green, while a real RFC-4180 parser splits that field into three columns instead of two and shifts every later column right.
+Read the real file with a separate program. Did that name turn into two fields? Check a code like zero zero seven too. Did both leading zeros survive? Try two correct exporters, one quoting every field and one quoting only when needed. A useful test accepts both and catches the split name.
 
-Break that correlation by storing adversarial test cases in an independently authored tab-separated file so the fixture format cannot share CSV quoting bugs. Run the real exporter with no mocks, parse raw bytes through an independent strict parser, and verify that both a minimal-quoting and an always-quoted valid reference exporter pass the exact same suite.
+[hoofdstuk Give the reviewer a question]
 
-Takeaway: test real output through an independent parser against adversarial inputs, and ensure your tests accept valid alternate implementations.
+Suppose a change removes a space at the end of a field. Tell a reviewer exactly which input to use and what the file must preserve. Let them run the export and inspect the result before they hear your explanation.
 
-[hoofdstuk Narrative Anchoring and Zero-History Verification]
-
-Why can a careful reviewer inspect every line an author highlighted and still approve a regression? Because reading the fixer's summary anchors your eyes to the fixer's story.
-
-In overnight audits of one hundred forty-two claims across twelve sessions, same-session builders cited stale stdout to report a dead background process as still running. Likewise, if a refactor accidentally calls strip and trims significant spaces, a reviewer reading the author's explanation in the same thread checks the highlighted lines, sees green tests, and approves it.
-
-Enforce information isolation with two plain files. The builder writes a short claim file holding only falsifiable assertions, artifact paths, and commands to run, with zero storytelling. A fresh verifier with zero conversation history receives only that claim file plus the raw diff and source files, runs commands itself, probes at least one boundary case, and writes a challenge report with confirmed, wrong, or not proven verdicts plus unchecked gaps.
-
-Takeaway: skip this for a private typo fix, but before public releases, format boundaries, or after two failed debugging attempts, strip out the builder's story and verify raw artifacts blind.
+Ask which cases they checked and what remains uncertain. Two people reading the same reassuring summary can overlook exactly the same space.

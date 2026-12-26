@@ -5,7 +5,7 @@ description: Socket-activated local neural text-to-speech on Linux using systemd
 
 # Local Neural TTS on AMD ROCm (Zero Idle VRAM)
 
-A socket-activated local text-to-speech architecture on Linux combining `systemd` socket activation, `/sys/class/drm` VRAM (GPU video memory) admission guards, and a ~20 ms Python stdlib client so neural speech stays fast when needed and uses **0 GiB of VRAM** when idle.
+Planning a Linux speech demo? Allow **36–62 seconds** for the first load after the model unloads. The **0.12–0.17 seconds** measured here were for interrupting a batch with the model already loaded. A client launch of about 20 ms measures neither. Only after unloading does the daemon release its graphics memory.
 
 !!! note "Test Environment"
     All timings and benchmarks below were measured with [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) on Arch Linux with an AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2 (AMD's GPU compute stack), PyTorch 2.14.1+rocm7.2, and OpenBMB VoxCPM2 (2B parameters, `bf16`).
@@ -67,12 +67,22 @@ Local VoxCPM2 matches cloud Edge neural voices on Dutch and English intelligibil
 
 ## Config and commands
 
-First clone and install [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) (which sets up the ROCm virtualenv, downloads model weights, and installs the `say`, `gpu-tts`, and `tts-render` CLIs into `~/.local/bin`):
+For the tested ROCm 7.2 setup use Python 3.11+, `ffmpeg` and `paplay`. Install online first. Put a short recording you have permission to use in the clone as `english-clip.wav`. Keep the virtual environment active. See the [project setup](https://github.com/lennertvhoy/rocm-gpu-tts) for other graphics drivers.
 
 ```bash
 git clone https://github.com/lennertvhoy/rocm-gpu-tts.git
 cd rocm-gpu-tts
-./install.sh
+base="$HOME/.local/share/rocm-gpu-tts"
+mkdir -p "$base" ~/.config/systemd/user ~/.config/rocm-gpu-tts
+python3 -m venv "$base/venv"
+source "$base/venv/bin/activate"
+python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/rocm7.2
+python -m pip install -e ".[daemon]"
+HF_HOME="$base/hf" HF_HUB_OFFLINE=0 python -c \
+  "from voxcpm import VoxCPM; VoxCPM.from_pretrained('openbmb/VoxCPM2', load_denoiser=False)"
+# Place english-clip.wav here before continuing.
+gpu-tts voice-add en-male english-clip.wav --lang en
+cp systemd/rocm-gpu-tts.{socket,service} ~/.config/systemd/user/
 ```
 
 Then install or inspect the `systemd` user units so the socket listens immediately while Python stays unloaded until first use:
@@ -106,7 +116,6 @@ Type=simple
 ExecStartPre=/usr/bin/mkdir -p %h/.local/share/rocm-gpu-tts/cache/tmp %h/.local/share/rocm-gpu-tts/cache/torchinductor %h/.local/share/rocm-gpu-tts/cache/triton
 ExecStart=%h/.local/share/rocm-gpu-tts/venv/bin/python -m gpu_tts.daemon
 Environment=ROCM_GPU_TTS_HOME=%h/.local/share/rocm-gpu-tts
-Environment=PYTHONPATH=%h/.local/share/rocm-gpu-tts/src
 Environment=HF_HOME=%h/.local/share/rocm-gpu-tts/hf
 Environment=TMPDIR=%h/.local/share/rocm-gpu-tts/cache/tmp
 Environment=TORCHINDUCTOR_CACHE_DIR=%h/.local/share/rocm-gpu-tts/cache/torchinductor
@@ -146,18 +155,28 @@ min_free_vram_gib = 10.0
 yield_vram_gib = 1.0
 ```
 
+The default tries Edge online before Piper. Text may leave the machine while the graphics processor warms up. For offline playback replace the existing `order` line under `[client]` with the following line. Install `piper-say` and a local voice first. Avoid explicit Edge overrides. For a strict local graphics test, use `--engine gpu` and expect `none` if unavailable.
+
+```toml
+order = ["gpu", "piper"]
+```
+
 Enable the socket and control the lifecycle:
 
 ```bash
 systemctl --user daemon-reload
 systemctl --user enable --now rocm-gpu-tts.socket
 
-say "Build finished. All checks passed."
+gpu-tts guard
+gpu-tts warm
+gpu-tts speak --engine gpu --lang en --voice en-male --no-play "Local test."
+./bin/say "Build finished. All checks passed."
 gpu-tts status          # daemon state, DRM VRAM usage, active voices
 gpu-tts stop            # immediate unload (frees ~8.2 GiB VRAM)
 gpu-tts hold "gaming"   # block GPU daemon and route to fallback chain
 gpu-tts release
 
+printf "%s\n" "Workshop notes." > script.txt
 tts-render script.txt -o talk.mp3 --title "Workshop Notes"
 ```
 

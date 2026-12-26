@@ -71,14 +71,19 @@ REPO_NAME="my-project"
 python3 -m pip install --dry-run "$PACKAGE_NAME"
 
 find "$HOME/Projects/$REPO_NAME" -name "*.log" -print
-# Inspect output, then run:
-find "$HOME/Projects/$REPO_NAME" -name "*.log" -delete
+# Only after approval and backup, restrict deletion to reviewed files:
+# find "$HOME/Projects/$REPO_NAME" -type f -name "*.log" -delete
 ```
 
-Replace bare `--force` pushes on branches you own with `--force-with-lease`, which refuses to push if the remote branch changed since your last fetch so you never overwrite someone else's commits blindly:
+For an explicitly authorized rewrite of your own `topic` branch, record the exact remote tip you reviewed. If another contributor updates it, a refusal protects their work. A background fetch can silently change the default expectation of a bare `--force-with-lease`.
 
 ```bash
-git push --force-with-lease
+git fetch origin || exit 1
+reviewed=$(git rev-parse --verify refs/remotes/origin/topic) || exit 1
+git log --oneline "HEAD..$reviewed"
+git diff --stat "$reviewed" HEAD
+# Only after review, backup and explicit approval:
+# git push --force-with-lease="refs/heads/topic:$reviewed" origin HEAD:refs/heads/topic
 ```
 
 ## Catching Silent Error-Hiding (`|| true`, Weakened Assertions)
@@ -89,13 +94,14 @@ Run a quick sweep with `rg` (`ripgrep`, a fast recursive code-search tool) and `
 
 ```bash
 # 1. Audit bare `|| true` or swallowed errors in scripts, Makefiles, and CI workflows
-rg -n '\|\|\s*true\b' scripts/ .github/ Makefile 2>/dev/null
+rg -n '\|\|\s*true\b' scripts/ .github/ Makefile
 
 # 2. Catch unrequested dry-run, shadow-mode, or no-op defaults
-rg -ni '(dry[_-]?run|shadow[_-]?mode|no[_-]?op)\s*[:=]\s*(1|true|yes)' scripts/ src/ 2>/dev/null
+rg -ni '(dry[_-]?run|shadow[_-]?mode|no[_-]?op)\s*[:=]\s*(1|true|yes)' scripts/ src/
 
 # 3. Inspect every added, removed, or skipped assertion in the current test diff
 git diff -- tests/ | rg -n '^[+-].*(assert|expect|skip|xfail|pytest\.mark)'
+git diff --cached -- tests/ | rg -n '^[+-].*(assert|expect|skip|xfail|pytest\.mark)'
 ```
 
 Every `|| true` in a script needs a one-line comment explaining the exact benign non-zero condition it expects (for example, `grep` returning `1` when zero lines match). Any unrequested `DRY_RUN=1` default or weakened assertion should be rejected and fixed at the root cause.
@@ -106,7 +112,7 @@ Every `|| true` in a script needs a one-line comment explaining the exact benign
 | :--- | :--- | :--- |
 | An automation still refuses to act without `"your go first"` or defaults to `DRY_RUN=1` | Wrapper script or old instruction file still contains an unrequested safety gate | Run the `rg` sweep above, delete the unrequested gate, and re-run the real workflow end to end. |
 | Removing `.env` from staging still triggers secret alerts on push | `.env` was committed in an earlier Git commit | Rotate the leaked credential immediately, then scrub history or export via an orphan root commit ([Secret Hygiene & Exports](secret-hygiene-and-exports.md)). |
-| `git push --force-with-lease` fails with `stale info` | The remote branch advanced since your last `git fetch` | Run `git fetch`, inspect `git log HEAD..origin/<branch>` to confirm you are not overwriting someone else's work, then rebase or merge cleanly. |
+| `git push --force-with-lease` fails with `stale info` | The remote branch advanced since your last `git fetch` | Run `git fetch`, inspect `git log HEAD..origin/topic` to confirm you are not overwriting someone else's work, then rebase or merge cleanly. Never retry with bare `--force`. |
 
 ## Failure modes and honest limits
 

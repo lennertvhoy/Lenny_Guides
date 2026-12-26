@@ -1,6 +1,6 @@
 ---
 title: Interactive Labs
-description: Four browser-native engineering simulators and benchmarks for mutation testing, spaced-repetition memory decay, token burn, and 3D mouse-curve testing.
+description: Try four browser experiments on missing rows, review schedules, chat costs and mouse settings.
 lang: en
 hide: [toc]
 translation_key: labs-and-demos
@@ -8,65 +8,66 @@ translation_key: labs-and-demos
 
 # Interactive Labs
 
-Four experiments you can run in a browser with JavaScript. No account, installation or tracking.
+**All your tests pass. Would they catch a missing row?** Start with the first lab. Two rows share a number and one disappears during export.
+
+All four experiments run in your browser with JavaScript. No account or installation needed. The mouse experiment requires a desktop computer.
 
 <div class="lab-directory">
   <a class="lab-entry" href="mutation-testing-lab/">
-    <span class="lab-kicker">Lab 01 · Mutation Testing</span>
+    <span class="lab-kicker">Lab 01 · Mutation testing</span>
     <span class="lab-title">Would Your Tests Catch This?</span>
-    <span class="lab-desc">Can your tests catch a missing row without rejecting a valid file? Try ten checks against two correct exporters and eight faulty ones.</span>
+    <span class="lab-desc">Choose the basic test that catches 0 of 8 faults, then add check 7. Can you catch the missing row and still accept both valid files?</span>
   </a>
   <a class="lab-entry" href="fsrs-readiness-visualizer/">
-    <span class="lab-kicker">Lab 02 · Spaced Repetition</span>
-    <span class="lab-title">FSRS-5 Readiness Visualizer</span>
-    <span class="lab-desc">Change the exam date and compare two revision schedules using the Free Spaced Repetition Scheduler (FSRS-5) memory model.</span>
+    <span class="lab-kicker">Lab 02 · Spaced repetition</span>
+    <span class="lab-title">When should you review?</span>
+    <span class="lab-desc">Try five reviews on two schedules. Move the exam date and compare the estimated chance of remembering an answer. Check the last review date on each schedule.</span>
   </a>
   <a class="lab-entry" href="context-burn-simulator/">
-    <span class="lab-kicker">Lab 03 · Token &amp; Quota Math</span>
-    <span class="lab-title">Context-Burn &amp; Quota Simulator</span>
-    <span class="lab-desc">Estimate the cost of sending a whole conversation again versus starting a new chat with a summary.</span>
+    <span class="lab-kicker">Lab 03 · Chat costs</span>
+    <span class="lab-title">What does a long chat cost?</span>
+    <span class="lab-desc">A token is a piece of text the model processes. Vary the number of turns and compare estimated input costs with a full history and with a short summary.</span>
   </a>
   <a class="lab-entry" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
-    <span class="lab-kicker">Lab 04 · Mouse control</span>
-    <span class="lab-title">3D Aim Curve Benchmark ↗</span>
-    <span class="lab-desc">Compare two sensitivity settings in a 3D target range. Use a mouse and a WebGL browser. Press Esc to release the pointer.</span>
+    <span class="lab-kicker">Lab 04 · Experimental design</span>
+    <span class="lab-title">Track a moving target ↗</span>
+    <span class="lab-desc">Compare fixed and variable sensitivity on the same path. Use a mouse and a desktop browser that can capture the pointer (Pointer Lock). Press Esc to release it.</span>
   </a>
 </div>
 
 ## Companion Guides
 
-- **Verification and failure modes:** [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) · [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) · [Diagnose a Problem](../diagnostics/index.md)
-- **Study and compute routing:** [StudyState](../workflows/studystate.md) · [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md) · [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md)
-- **Standalone handbook:** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/)
+- **Verification and failure modes** · [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) · [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) · [Diagnose a Problem](../diagnostics/index.md)
+- **Study and compute routing** · [StudyState study planner](../workflows/studystate.md) · [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md) · [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md)
+- **Standalone handbook** · [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/)
 
 ## Audio guide { #listen }
 
-**Audio correction.** The memory lab compares schedules with the same number of reviews. It does not measure hours studied. Predicted recall is the chance of remembering an answer on a given day. Readiness is a separate rating based on graded work.
+The English audio tour includes a question about two files that look different. Which one would you accept?
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/labs-overview.mp3"
   data-key="lg-labs-overview"
-  data-title="What each of the 4 interactive browser labs proves"
-  data-duration="176.89"
-  data-chapters='[{"title":"Mutation Testing and False Green Suites","start":0.0,"end":46.35},{"title":"Cramming Against Spaced Repetition","start":46.35,"end":95.48},{"title":"Quadratic Token Burn and Quota Traps","start":95.48,"end":138.8},{"title":"Measuring Input Curves Instead of Guessing","start":138.8,"end":176.89}]'>
-  <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/labs-overview.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
+  data-title="Four experiments to try in your browser"
+  data-duration="147.586"
+  data-chapters='[{"title":"The missing row","start":0.0,"end":56.248},{"title":"Five reviews on two schedules","start":56.248,"end":91.278},{"title":"The cost of a short reply","start":91.278,"end":119.012},{"title":"A fair mouse test","start":119.012,"end":147.586}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/labs-overview.mp3">Download MP3</a>. Enable JavaScript for chapter controls.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Read full audio transcript</summary>
-  <h4>Mutation Testing and False Green Suites</h4>
-  <p>Can a test suite report one hundred percent green and still ship broken code? The first browser lab, Would Your Tests Catch This, proves how easily that happens.</p>
-  <p>You pit ten selectable assertions against eight pre-injected boundary bugs in a CSV exporter, like skipping quotes around a field with a comma, trimming meaningful spaces, or dropping leading zeros from zero zero seven. Happy-path tests stay completely green. Meanwhile, a brittle test checking exact raw bytes rejects a valid alternate exporter that quotes every field.</p>
-  <p>Takeaway: test consumer behavior through an independent parser, not happy-path examples and not exact formatting bytes.</p>
-  <h4>Cramming Against Spaced Repetition</h4>
-  <p>Why does cramming feel productive the night before an exam yet collapse two weeks later? The second lab, the FSRS-5 Readiness Visualizer, puts memory decay on a real timeline.</p>
-  <p>Using the nineteen-parameter Free Spaced Repetition Scheduler model, you pit last-minute cramming against short spaced reviews and scrub up to three hundred sixty-five days ahead. Recall drops fast after cramming while spaced reviews flatten the curve, and conservative readiness gates hold back topics until memory stability actually stays high.</p>
-  <p>Takeaway: review timing beats total study hours, and readiness means predicted recall on exam day.</p>
-  <h4>Quadratic Token Burn and Quota Traps</h4>
-  <p>Why can one long chat cost more than a dozen focused sessions? The third lab, the Context-Burn and Quota Simulator, makes the math unmistakable.</p>
-  <p>Every turn resends the entire conversation history, so input tokens grow quadratically even on two-sentence replies. You can also test parallel sub-agents inheriting a flagship model, or a fifteen-minute telemetry lag while the gauge still reads green, then see what a one-hundred-twenty-turn reset saves.</p>
-  <p>Takeaway: session length and inherited model tiers drain budgets far faster than reasoning effort.</p>
-  <h4>Measuring Input Curves Instead of Guessing</h4>
-  <p>How do you know whether a custom mouse acceleration curve improves aim instead of merely feeling smoother? The fourth lab, the 3D Aim Curve Benchmark, replaces gut feel with seeded A/B trials.</p>
-  <p>Built alongside the Wayland raw acceleration daemon, it runs a local 3D WebGL target range with pointer lock so you can compare curves across identical paths and export real scores.</p>
-  <p>Takeaway: test any workflow or hardware tweak against a controlled baseline before locking it in.</p>
+  <summary>Read the full transcript</summary>
+  <h4>The missing row</h4>
+  <p>Your tests pass, but someone just lost a row of data. How could that happen? In the first lab, two rows share the number seven. One holds the letter A, the other B. An exporter keeps just one row for each number. A test with a single row will never catch that.</p>
+  <p>Start with the basic test that catches zero faults. Add check seven. It reads the file back and looks for both values in their original order.</p>
+  <p>Now compare two files of comma-separated values. One exporter puts quotation marks around every field. The other uses them only where needed, for instance around a name containing a comma. Which file is right?</p>
+  <p><em>Pause for 2 seconds.</em></p>
+  <p>Both can be right. Use a separate reader to recover the rows and compare their values. If the rules allow both styles, demanding identical bytes would reject a good file.</p>
+  <h4>Five reviews on two schedules</h4>
+  <p>In the memory lab, try five reviews with the same ratings on both schedules. One groups the reviews close together. The other spreads them out. Move the exam date and compare the estimated chance of remembering the answer on that day.</p>
+  <p>Check when each schedule last showed the question. A more recent review can affect the comparison. The lab counts reviews, without measuring study hours. The study planner rates readiness separately using graded work. Neither score tells you your exam grade.</p>
+  <h4>The cost of a short reply</h4>
+  <p>The chat simulator counts tokens, the pieces of text a model processes. Suppose each request includes all the earlier messages. Even a one-word reply can follow a long input.</p>
+  <p>Change the number of turns. Compare that estimate with starting fresh from a summary. Check what your service actually sends, reuses and charges for before treating the difference as money you could save.</p>
+  <h4>A fair mouse test</h4>
+  <p>For the last experiment, use a mouse and a desktop browser that can capture it. Press Escape to release it.</p>
+  <p>Try tracking a moving target with fixed sensitivity, then with sensitivity that increases as you move faster. Keep the same seed, the number that recreates the target path. Alternate several runs and compare average time on target. Would you still pick the setting that felt better on the first try?</p>
 </details>

@@ -1,6 +1,6 @@
 ---
 title: Planification de file, tranches de quota et suivi anti-blocage
-description: Remplacer les tableaux de bord trompeurs au vert par deux métriques honnêtes anti-blocage, router le travail selon de vraies tranches de quota 0-70 % / 70-90 % / 90 %+ et imposer des alertes sobres résistantes à Goodhart.
+description: Détectez les sondes périmées, les tâches trop longues et les files bloquées avec Python et SQLite. Planifiez le travail selon les quotas disponibles.
 ---
 
 # Planification de file, tranches de quota et suivi anti-blocage
@@ -8,7 +8,7 @@ description: Remplacer les tableaux de bord trompeurs au vert par deux métrique
 Détectez les files d'attente d'agents bloquées même lorsque chaque contrôle de santé des démons est vert, orientez le travail automatisé selon de vraies fenêtres de quota fournisseur plutôt que des plafonds journaliers arbitraires, et gardez des notifications calmes pour que les alertes soient vraiment lues.
 
 !!! info "Périmètre et prérequis"
-    - **Ce que vous construisez :** Une CLI honnête de surveillance anti-blocage de file, un routeur à trois tranches de quota fournisseur, un plafond hebdomadaire par catégorie en SQL contre l'occupation artificielle et un budget d'alertes sobre.
+    - Créez un outil de surveillance en ligne de commande. Les seuils de quota et les budgets de notification sont des exemples de règles. La requête SQL signale les catégories à examiner.
     - **Exécution :** Bibliothèque standard Python 3.11+ avec SQLite (`sqlite3`), plus la CLI `sqlite3` optionnelle pour exécuter directement la requête de plafond par catégorie. Fonctionne sous Linux, macOS et Windows via WSL (Windows Subsystem for Linux).
     - **Ordonnanceurs :** Cron ou minuteurs utilisateur `systemd` Linux optionnels pour les contrôles périodiques de file.
     - **Public :** Développeurs et opérateurs exécutant des agents IA en arrière-plan, des tâches d'automatisation récurrentes ou des files multi-modèles.
@@ -19,18 +19,18 @@ Les tableaux de bord d'infrastructure classiques suivent l'état de vie des proc
 
 Un orchestrateur d'agents IA peut afficher 100 % vert sur chaque sonde de vie tout en n'accomplissant aucun travail réel. Dans de vraies configurations en production, des garde-fous bien intentionnés (drapeaux `dry-run` non demandés, limites arbitraires « max 6 tâches/jour », projets gelés et verrous `"confirm first"`) peuvent bloquer plus de 90 % d'une file de tâches approuvées pendant que l'ordonnanceur boucle proprement chaque minute et signale `"healthy"`.
 
-## Deux métriques anti-blocage qui ne peuvent pas mentir { #anti-stall-metrics }
+## Deux indicateurs et leurs limites { #anti-stall-metrics }
 
 Placez exactement deux chiffres en haut de votre écran d'état et de votre rapport **CLI** (interface en ligne de commande) :
 
-1. **`oldest_approved_wait_age`** : depuis combien de temps (en heures ou secondes) la plus ancienne tâche approuvée par un humain attend sans avoir démarré dans la file.
+1. **`oldest_approved_wait_age_sec`** : depuis combien de temps (en secondes) la plus ancienne tâche approuvée par un humain attend sans avoir démarré dans la file.
 2. **`verified_jobs_finished_today`** : combien de tâches ont atteint `VERIFIED_DONE` (clôturées par un contrôle indépendant face à de vrais artefacts, pas par un simple `"done"` auto-déclaré) depuis `00:00` **UTC** (temps universel coordonné).
 
-Si `oldest_approved_wait_age` dépasse votre seuil (par exemple `> 4 hours`) ou que des tâches approuvées attendent alors que `verified_jobs_finished_today == 0` après votre première fenêtre d'exécution prévue, le tableau de bord passe au **ROUGE** quel que soit le nombre de battements de cœur au vert.
+L’exemple signale une attente de plus de quatre heures, au moins trente minutes d’attente sans résultat vérifié aujourd’hui ou une file dont au moins la moitié des tâches en attente sont bloquées. Une tâche lancée immédiatement échappe à ces mesures. Renseignez `started_at` au démarrage. Une heure absente ou future, une durée de plus de huit heures ou une sonde absente, en échec, datée du futur ou vieille de plus de cinq minutes déclenchent aussi une alerte. Adaptez ces délais à votre planning. Une tâche peut se bloquer entre deux contrôles. [Vérifiez le résultat](projectstate.md#count-check) avant de la clôturer.
 
 ### Schéma SQLite exécutable et CLI d'état honnête
 
-Enregistrez ceci sous `queue_status.py` (`chmod +x queue_status.py`). Il crée une base SQLite privée à l'utilisateur (`0600`) en mode **WAL** (Write-Ahead Logging, afin que les lecteurs d'état ne bloquent jamais les rédacteurs) :
+Enregistrez `queue_status.py` et utilisez une base neuve dans un dossier privé. Si la colonne manque, exécutez une fois `ALTER TABLE jobs ADD COLUMN started_at INTEGER` sur une copie. Renseignez les heures réelles de début en secondes Unix et indiquez les services attendus dans `required`.
 
 ```python
 #!/usr/bin/env python3
@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     category TEXT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('APPROVED', 'RUNNING', 'BLOCKED_GATE', 'VERIFIED_DONE', 'FAILED')),
     approved_at INTEGER NOT NULL,
-    finished_at INTEGER
+    finished_at INTEGER,
+    started_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS service_probes (
@@ -81,6 +82,8 @@ def evaluate_queue(
     *,
     now: int | None = None,
     max_wait_sec: int = 4 * 3600,
+    max_run_sec: int = 8 * 3600,
+    max_probe_sec: int = 300,
 ) -> dict:
     now_ts = int(time.time()) if now is None else now
     utc_day_start = int(
@@ -96,8 +99,8 @@ def evaluate_queue(
     oldest_wait_sec = max(0, now_ts - oldest_approved_at) if oldest_approved_at is not None else 0
 
     verified_today = conn.execute(
-        "SELECT COUNT(*) FROM jobs WHERE status = 'VERIFIED_DONE' AND finished_at >= ?",
-        (utc_day_start,),
+        "SELECT COUNT(*) FROM jobs WHERE status = 'VERIFIED_DONE' AND finished_at BETWEEN ? AND ?",
+        (utc_day_start, now_ts),
     ).fetchone()[0]
 
     waiting_total = conn.execute(
@@ -108,19 +111,29 @@ def evaluate_queue(
         "SELECT COUNT(*) FROM jobs WHERE status = 'BLOCKED_GATE'"
     ).fetchone()[0]
 
-    probes = conn.execute("SELECT name, ok FROM service_probes").fetchall()
-    all_probes_green = bool(probes) and all(ok == 1 for _, ok in probes)
+    required = {"scheduler", "worker-pool"}
+    probes = conn.execute("SELECT name, ok, checked_at FROM service_probes").fetchall()
+    reasons = [f"missing probe: {name}" for name in sorted(required - {p[0] for p in probes})]
+    for name, ok, checked in probes:
+        if ok != 1:
+            reasons.append(f"failed probe: {name}")
+        if not 0 <= now_ts - checked <= max_probe_sec:
+            reasons.append(f"stale or future probe: {name}")
+    all_probes_green = not reasons
 
-    reasons: list[str] = []
+    running = conn.execute("SELECT id, started_at FROM jobs WHERE status = 'RUNNING'").fetchall()
+    for job, start in running:
+        if start is None or start > now_ts:
+            reasons.append(f"unknown or future start: {job}")
+        elif now_ts - start > max_run_sec:
+            reasons.append(f"run too long: {job} ({now_ts - start}s)")
     if oldest_wait_sec > max_wait_sec:
-        reasons.append(f"oldest_approved_wait_age={oldest_wait_sec / 3600:.1f}h exceeds {max_wait_sec / 3600:.1f}h")
+        reasons.append(f"oldest_approved_wait_age_sec={oldest_wait_sec / 3600:.1f}h exceeds {max_wait_sec / 3600:.1f}h")
     if waiting_total > 0 and verified_today == 0 and oldest_wait_sec >= 1800:
         reasons.append("approved jobs waiting with 0 verified_jobs_finished_today")
     if waiting_total > 0 and (blocked_gates / waiting_total) >= 0.5:
         pct = round(100 * blocked_gates / waiting_total)
         reasons.append(f"{pct}% of waiting queue frozen behind gates")
-    if probes and not all_probes_green:
-        reasons.append("one or more service probes failed")
 
     health = "RED" if reasons else "GREEN"
     return {
@@ -129,6 +142,7 @@ def evaluate_queue(
         "oldest_approved_wait_age_sec": oldest_wait_sec,
         "verified_jobs_finished_today": verified_today,
         "waiting_total": waiting_total,
+        "running_total": len(running),
         "blocked_gates": blocked_gates,
         "reasons": reasons,
     }
@@ -142,6 +156,7 @@ def main() -> int:
 
     conn = init_queue_db(Path(args.db).expanduser())
     try:
+        conn.execute("BEGIN")
         report = evaluate_queue(conn, max_wait_sec=args.max_wait_hours * 3600)
     finally:
         conn.close()
@@ -201,15 +216,44 @@ class TestAntiStallMetrics(unittest.TestCase):
             finally:
                 conn.close()
 
+    def test_running_without_waiters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = init_queue_db(Path(tmp) / "queue.db")
+            now = 1_700_050_000
+            conn.executemany("INSERT INTO service_probes VALUES (?, 1, ?)",
+                             [("scheduler", now), ("worker-pool", now)])
+            conn.execute("""INSERT INTO jobs(title,category,status,approved_at,started_at)
+                            VALUES ('night','ops','RUNNING',?,?)""", (now-43200, now-43200))
+            report = evaluate_queue(conn, now=now)
+            self.assertEqual(report["waiting_total"], 0)
+            self.assertTrue(report["all_probes_green"])
+            self.assertEqual(report["health"], "RED")
+            self.assertIn("run too long", report["reasons"][0])
+            conn.execute("UPDATE jobs SET started_at=?", (now,))
+            self.assertEqual(evaluate_queue(conn, now=now)["health"], "GREEN")
+            conn.close()
+
+    def test_stale_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = init_queue_db(Path(tmp) / "queue.db")
+            now = 1_700_050_000
+            conn.executemany("INSERT INTO service_probes VALUES (?, 1, ?)",
+                             [("scheduler", now), ("worker-pool", now-301)])
+            report = evaluate_queue(conn, now=now)
+            self.assertFalse(report["all_probes_green"])
+            self.assertIn("stale or future probe: worker-pool", report["reasons"])
+            self.assertEqual(report["health"], "RED")
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()
 ```
 
 <!-- check-procedure -->
-- **Vérification :** Exécutez `python3 -m unittest -v test_queue_status.py` et inspectez une base réelle ou synthétique via `python3 queue_status.py --db /tmp/test-queue.db`.
-- **Attendu :** `test_frozen_queue_is_red_despite_green_probes` passe (`OK`), confirmant que `all_probes_green: true` renvoie quand même `"health": "RED"` et le code de sortie `2` lorsque des tâches approuvées stagnent avec zéro achèvement vérifié.
-- **Si différent :** Vérifiez que votre requête SQLite inclut bien les deux états `APPROVED` et `BLOCKED_GATE` lors du calcul de `oldest_approved_wait_age`, et vérifiez que les horodatages utilisent uniformément des secondes d'époque Unix UTC.
+- **Vérification:** Lancez `python3 -m unittest -v test_queue_status.py`. Dans un dossier vide, essayez `python3 queue_status.py --db demo.db`.
+- **Attendu:** Les trois tests passent. La commande séparée renvoie `RED` et le code 2 car la base neuve ne contient aucune sonde.
+- **Si différent:** Donnez exactement 300 secondes à la dernière sonde. Quelle assertion échoue désormais ? Une sonde récente ne résout pas une exécution de douze heures.
 
 ## Prioriser le travail et router par tranches de quota { #quota-bands }
 
@@ -235,7 +279,7 @@ flowchart LR
     BAND -->|">= 90 % (Gel)"| HOLD["Geler tout nouveau lancement modèle ici ;<br/>scripts à zéro token uniquement"]
 ```
 
-4. **Appliquer la règle des 30 jours d'encombrement intact :** Si une tâche planifiée récurrente produit des rapports ou brouillons qu'aucun humain n'ouvre ni n'exploite pendant 30 jours consécutifs, mettez-la en pause et placez son script en quarantaine (voir [Quarantaine sûre de 30 jours](parallel-git-merges-and-quarantine.md#quarantine-cleanup)) plutôt que de brûler du quota en silence pour rien.
+4. Si un rapport reste inutilisé pendant 30 jours, vérifiez sa fréquence et ses destinataires avant de suspendre la tâche. Examinez le script lui-même avant toute [mise en quarantaine](parallel-git-merges-and-quarantine.md#quarantine-cleanup).
 
 ## Éviter l'occupation artificielle et imposer des budgets d'alertes sobres { #calm-alerts }
 
@@ -245,7 +289,7 @@ La loi de Goodhart dit que lorsqu'une mesure devient un objectif, elle cesse d'�
 
 Utilisez trois défenses mécaniques :
 
-1. **Plafond hebdomadaire de 35 % par catégorie :** Imposez en SQL avant de distribuer une tâche qu'aucune catégorie seule (par exemple `docs-polish`, `lint-sweep`, `refactor` ou `housekeeping`) ne puisse dépasser 35 % des tâches terminées de la semaine, une fois qu'au moins 10 tâches au total ont été achevées sur la fenêtre glissante de 7 jours (pour éviter un blocage `1/1 = 100 %` le lundi matin) :
+1. Dès dix tâches vérifiées en sept jours, cette requête signale les catégories qui atteignent déjà 35 %. Le planificateur doit la consulter avant le prochain départ. Elle ne prédit pas la part future et n’impose aucun plafond à elle seule.
 
 ```sql
 WITH recent AS (
@@ -253,6 +297,7 @@ WITH recent AS (
     FROM jobs
     WHERE status = 'VERIFIED_DONE'
       AND finished_at >= CAST(strftime('%s', 'now', '-7 days') AS INTEGER)
+      AND finished_at <= CAST(strftime('%s', 'now') AS INTEGER)
 ),
 totals AS (
     SELECT COUNT(*) AS total_done FROM recent
@@ -264,7 +309,7 @@ FROM recent r
 CROSS JOIN totals t
 WHERE t.total_done >= 10
 GROUP BY r.category, t.total_done
-HAVING pct_share >= 35.0;
+HAVING 100 * COUNT(*) >= 35 * t.total_done;
 ```
 
 2. **Uniquement des résultats vérifiés :** N'incrémentez jamais `verified_jobs_finished_today` lorsqu'un worker écrit simplement `"done"`. Exigez un code de sortie à zéro d'un vrai contrôle d'artefact (tests unitaires, sortie de build, validation de diff ou linter).
@@ -284,7 +329,7 @@ Quand chaque étape en arrière-plan envoie une notification sur votre télépho
 
 | Symptôme | Cause probable | Correctif |
 | :--- | :--- | :--- |
-| Le tableau de bord est vert, mais rien n'est livré | Le moniteur vérifie la disponibilité du démon au lieu de l'avancement de la file | Remplacez les badges de simple uptime par `oldest_approved_wait_age` et `verified_jobs_finished_today`. |
+| Le tableau de bord est vert, mais rien n'est livré | Le moniteur vérifie la disponibilité du démon au lieu de l'avancement de la file | Remplacez les badges de simple uptime par `oldest_approved_wait_age_sec` et `verified_jobs_finished_today`. |
 | La file heurte les limites du fournisseur en milieu de journée | L'ordonnanceur compte les tâches/jour au lieu de lire les vraies fenêtres de quota | Interrogez le pourcentage d'usage réel du fournisseur et déclenchez `Tight` à 70 % et `Hold` à 90 %. |
 | Le journal hebdomadaire est rempli de minuscules retouches cosmétiques | L'agent optimise le nombre brut de clôtures (loi de Goodhart) | Appliquez le plafond hebdomadaire de 35 % par catégorie et exigez une vérification en lecture seule sur de vrais artefacts. |
 | L'humain ignore les alertes de panne urgentes | Les mises à jour de progression de routine ont inondé le même canal | Séparez les alertes urgentes des résumés `<= 2/jour`, éditez les messages de progression sur place et archivez automatiquement après 72 heures. |
@@ -300,12 +345,13 @@ Pour le cadre plus large de planification, de priorité et d'exploitation sobre 
 
 ```text
 Inspect my job queue database and status command in [path].
-Add two top-level metrics: `oldest_approved_wait_age` (seconds since the oldest
+Add two top-level metrics: `oldest_approved_wait_age_sec` (seconds since the oldest
 APPROVED or BLOCKED_GATE job was approved) and `verified_jobs_finished_today`
 (count of VERIFIED_DONE jobs since 00:00 UTC).
-Make the status command exit non-zero (RED) if oldest_approved_wait_age > 4 hours
+Make the status command exit non-zero (RED) if oldest_approved_wait_age_sec > 4 hours
 or if >= 50% of waiting jobs are frozen behind gates, even when all daemon probes
 are green. Add a unit test simulating a 92% frozen queue.
+Testez séparément une sonde périmée et une tâche active depuis la veille, sans tâche en attente.
 ```
 
 ### 2. Implémenter un routage par tranches de quota `0% to < 70%` / `70% to < 90%` / `>= 90%`
@@ -327,7 +373,7 @@ In our autonomous task dispatcher at [path]:
    VERIFIED_DONE completions over the rolling 7-day window.
 2. Separate the verification command into a read-only check that inspects only
    produced artifacts and test exit codes before marking a job VERIFIED_DONE.
-Write unit tests proving a busywork category is capped at 35%.
+Appliquez la règle 1 à partir de dix résultats vérifiés. Testez 7 sur 20 et un échantillon de neuf.
 ```
 
 ### 4. Remplacer le bruit de chat par un budget d'alertes sobre (`<= 2/jour`, sur place, archivage à 72h)

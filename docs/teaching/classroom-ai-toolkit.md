@@ -7,38 +7,59 @@ description: Ready-to-use classroom exercises, oral checks, a 6-criterion gradin
 
 A student hands in a perfect solution. Change one number and ask what breaks. Their prediction tells you which part they understand and where to start the next lesson. Pick one of seven exercises, try a short oral check or adapt the marking rubric. You can start with pen and paper.
 
+## Quick-Reference Selector
+
+| Goal | Exercise / Format | Time | AI permission |
+|------|-------------------|------|---------------|
+| Test real comprehension | [Explain It Three Ways](#1-explain-it-three-ways) | 15–25 min | Study only |
+| Test structural understanding | [Variable Swap](#2-variable-swap) | 20–30 min | Base only |
+| Build verification habits | [Critique & Correct](#3-critique-and-correct) | 20–30 min | After first pass |
+| Expose hidden gaps fast | [Teach the Back Row](#4-teach-the-back-row) | 35 min | Prep only |
+| Build debugging depth | [Failure Autopsy](#5-failure-autopsy) | 25–35 min | After initial autopsy |
+| Protect manual fluency | [Blank Paper Protocol](#6-blank-paper-protocol) | 45–75 min | None |
+| Build prompting awareness | [Prompt Archaeology](#7-prompt-archaeology) | 25–35 min | Required |
+| Quick comprehension spot-check | [Three-Why Drill](#1-the-three-why-drill-3-to-5-minutes) | 3–5 min | None |
+| Test transfer under pressure | [Cold Adaptation](#2-the-cold-adaptation-5-to-10-minutes) | 5–10 min | None |
+| Test argument rigor | [Devil's Advocate](#3-the-devils-advocate-5-to-10-minutes) | 5–10 min | None |
+| Verify code or procedure | [Walk-Through](#4-the-walk-through-5-to-15-minutes) | 5–15 min | None |
+
+**Three minutes before class?** Try the [hash table dialogue](#1-the-three-why-drill-3-to-5-minutes) first. Then compare your mark with the [rubric](#six-criterion-assessment-rubric).
+
+**A note on the recording.** AI can adapt an explanation when given feedback. Assess what the student does independently when you change the question.
+
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3"
   data-key="lg-classroom-ai-toolkit"
-  data-title="Practical Classroom Drills, Oral Checks and AI Policies"
-  data-duration="314.39"
-  data-chapters='[{"title":"Insight-Proof Assignments Without Banning AI","start":0.0,"end":117.66},{"title":"Short Oral Checks and the Six-Criterion Rubric","start":117.66,"end":224.78},{"title":"Choosing an AI Policy and Running Week One","start":224.78,"end":314.39}]'>
-  <p class="lvh-audio-fallback">Audio companion: <a href="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3">Download MP3</a> (enable JavaScript for chapter controls).</p>
+  data-title="A first week of practice with AI"
+  data-duration="136.908"
+  data-chapters='[{"title":"Set the rules together","start":0.0,"end":43.84},{"title":"Change the question","start":43.84,"end":100.318},{"title":"Practise before grading","start":100.318,"end":136.908}]'>
+  <p class="lvh-audio-fallback"><a href="/Lenny_Guides/assets/audio/classroom-ai-toolkit.mp3">Download MP3</a>. Enable JavaScript for chapter controls.</p>
 </section>
 <details class="lvh-audio-transcript">
-  <summary>Read full audio transcript</summary>
-  <h4>Insight-Proof Assignments Without Banning AI</h4>
-  <p>Can you allow AI in a technical course without grading whoever writes the best prompt? Yes, by shifting graded work from static delivery to proof of understanding under changing constraints.</p>
-  <p>That is the Insight-Proof Principle. AI excels at replication and clean synthesis, so static homework rewards blind delegation. AI cannot adapt an explanation live to a confused classmate or transfer an idea under a flipped constraint without starting over. Seven classroom exercises target those human skills directly.</p>
-  <p>In Explain It Three Ways, students explain one concept to a twelve-year-old with no jargon, an expert peer with real limits, and a skeptic with three objections; surface copying yields three near-identical drafts. In Variable Swap, students solve a base problem with normal resources, then adapt their own solution closed-book when one constraint flips, like scaling load one hundred times. In Critique and Correct, students audit an AI-generated artifact holding four planted flaws, factual, logical, structural, and hidden bias, naming both what works and what AI missed.</p>
-  <p>The remaining four are Teach the Back Row for live no-notes peer teaching, Failure Autopsy for tracing a broken artifact to root cause before revealing whether human or AI wrote it, the Blank Paper Protocol announced forty-eight hours ahead to guard core manual fluency, and Prompt Archaeology comparing minimal, structured, and adversarial prompts on one task to expose how framing shifts hallucinations.</p>
-  <p>Takeaway: let AI help students study and draft, then grade adaptation, critique, and live explanation that a model cannot fake.</p>
-  <h4>Short Oral Checks and the Six-Criterion Rubric</h4>
-  <p>How do you catch over-delegation in five minutes without turning class into an interrogation? Pair short oral checks with a transparent six-criterion rubric.</p>
-  <p>Four oral formats fit normal lab time. The Three-Why Drill takes three to five minutes: pick one decision in submitted work and ask why up to three times. Saying I chose a hash table because it is fast stays on the surface; explaining ten thousand exact user-ID lookups per second where range queries are not needed shows real trade-off grasp.</p>
-  <p>Cold Adaptation transfers an explained principle to a new domain on the spot, like applying subscription pricing logic to a nonprofit clinic. Devil&#x27;s Advocate raises one factual, one logical, and one practical objection to test whether the student concedes real limits honestly. And the Walk-Through traces code or a router config step by step with sudden what-if probes, where saying I am not sure, here is how I would verify it counts as a strong answer.</p>
-  <p>Grade AI-permitted work on six criteria scored one to four: Understanding, Defense, and Critical Evaluation at twenty percent each, Transfer and Metacognition at fifteen percent each, and Original Contribution at ten percent. Schedule this through a Process Portfolio across the term, or a Two-Stage Exam splitting credit fifty-fifty between an AI-permitted take-home project and a closed-book oral defense.</p>
-  <p>Takeaway: five minutes of structured follow-up questions reveals more real learning than a ten-page take-home essay.</p>
-  <h4>Choosing an AI Policy and Running Week One</h4>
-  <p>What should go into your syllabus on day one so expectations stay unambiguous? Pick one of three policy templates instead of vague bans.</p>
-  <p>Minimal High-Trust uses one rule: use AI to study, draft, or debug, provided you can explain, defend orally, and adapt everything you submit, backed by regular oral spot-checks. Moderate Traffic-Light tags tasks green where AI is encouraged, yellow where AI is allowed with a two-line disclosure note, and red with zero AI on oral checks, peer teaching, and blank-paper sessions. Comprehensive Institutional maps every assignment type into a formal permission table with a disclosure checkbox and explicit escalation rules for committee review.</p>
-  <p>In week one, share the policy on day one and ask what edge cases are missing, model Explain It Three Ways yourself on day two, run Critique and Correct on day three, run a twenty-five-minute peer-teaching loop on day four, and hold a low-stakes practice oral check in week two so it feels like a technical conversation rather than a trap.</p>
-  <p>Takeaway: set clear green, yellow, and red boundaries on day one, model the standard yourself, and check weekly that deep understanding with clunky prompts passes while clever prompting without understanding fails.</p>
+  <summary>Read the full transcript</summary>
+  <h4>Set the rules together</h4>
+  <p>A student hands in a polished answer. Could they adapt it if one requirement changed? An artificial intelligence tool can suggest a different explanation too. What you can assess is the reasoning the student shows you.</p>
+  <p>On day one, tell the class where they may use these tools. For example, encourage practice with an assistant. For written lab work, ask for two lines explaining what the tool did and what the student did independently. For a short oral check, ask students to answer unaided.</p>
+  <p>Invite questions. If a tool suggested the test cases but the student wrote the code, what should they disclose? Model a two-line answer yourself.</p>
+  <h4>Change the question</h4>
+  <p>On day two, explain the same idea to a beginner, a classmate and a sceptic. Try this exchange.</p>
+  <p>“Why did you choose a hash table?”</p>
+  <p>“Because it’s fast.”</p>
+  <p>“Fast for what?”</p>
+  <p>“We look up one user at a time by their exact identification number. A hash table usually finds that record quickly.”</p>
+  <p>“Now I need all the numbers from one hundred to two hundred, in order. Would you keep it?”</p>
+  <p>Give the student time to think.</p>
+  <p><em>Pause for 3 seconds.</em></p>
+  <p>“For an occasional request, I could filter and sort the matching records. For frequent ranges, I’d consider an ordered index. That would make ranges easier to read, but keeping the index up to date would add work.”</p>
+  <p>Listen for what changed, how often it happens and what the new choice costs. A different solution can earn credit for the same reasoning.</p>
+  <h4>Practise before grading</h4>
+  <p>On day three, give the class a worked solution with a few deliberate errors. Ask what still works and how they would demonstrate one mistake. On day four, give pairs twenty-five minutes to teach each other and try a follow-up question.</p>
+  <p>In week two, run a short practice conversation with little at stake. Share the criteria beforehand. If a student gets stuck, ask how they would check their idea. Use the answer to decide what to practise next. Hesitation alone tells you very little about who did the work.</p>
 </details>
 
-## The Insight-Proof Principle
+## What counts as evidence of learning? { #the-insight-proof-principle }
 
-A classroom does not need to ban AI to protect real learning. It needs assignments where AI can assist with drafting or research, while the graded work requires understanding, adaptation, and live explanation that a model cannot fake for the student.
+When AI is allowed for research or drafting, tell students which decisions they will have to explain on their own.
 
 | # | Pillar | What it means |
 |---|--------|---------------|
@@ -48,7 +69,7 @@ A classroom does not need to ban AI to protect real learning. It needs assignmen
 | 4 | Peer teaching | Explaining a concept to a confused classmate exposes gaps written tests miss. |
 | 5 | Metacognitive reflection | Students name what changed in their mental model and where they got stuck. |
 
-A language model can draft or rephrase an explanation on demand, and it handles replication and clean synthesis well. What it cannot do is read silent confusion in a live classroom, or prove that a student's own mind holds a transferable mental model during a closed-book Variable Swap or a no-notes peer exchange. The exercises below target those human skills directly.
+For the peer exercise, give the listener one concrete objection. Ask the speaker what they changed in response.
 
 ---
 
@@ -56,7 +77,7 @@ A language model can draft or rephrase an explanation on demand, and it handles 
 
 ### 1. Explain It Three Ways
 
-- **Goal:** Distinguish surface mimicry from real understanding. Surface knowledge produces three near-identical explanations; deep understanding produces three genuinely different ones.
+- **Goal** Adapt one idea to three readers without changing the facts.
 - **Time:** 15 to 25 minutes in class, or take-home with a short oral check.
 - **AI rule:** Allowed for initial study; not allowed when writing or recording the three explanations.
 
@@ -69,7 +90,7 @@ A language model can draft or rephrase an explanation on demand, and it handles 
    - **To a skeptic:** Address three realistic objections, admit limitations, and explain why the idea still holds.
 3. Submit in writing (300 to 500 words each) or as short voice recordings (2 to 3 minutes each).
 
-**Watch for:** Identical sentence patterns across all three versions (a sign of AI copy-paste) or unexplained jargon in the beginner version.
+**Check** Ask which example would confuse a beginner and why. Similar phrasing alone cannot establish who wrote it.
 
 ---
 
@@ -79,14 +100,12 @@ A language model can draft or rephrase an explanation on demand, and it handles 
 - **Time:** 20 to 30 minutes.
 - **AI rule:** Allowed for the base task; closed-book during the swap (15 to 20 minutes).
 
-**Procedure:**
+**Sheet A · With resources.** Plan a fictional event for 120 people. Each of two exits processes 10 people per minute. Assume a steady flow split evenly, with no travel time. Can everyone leave within eight minutes? Show your calculation and choose a queue arrangement.
 
-1. Students solve a base problem using normal course resources.
-2. Hand out the Variable Swap: the same problem with **one changed variable** (scale shifts by 100x, a constraint reverses, a dependency is added, or the domain changes).
-3. Students adapt their own solution without regenerating from scratch.
-4. Students document what changed, what stayed the same, and what downstream effects appeared.
+**Sheet B · Hand out separately, closed book.** Attendance doubles to 240. All other conditions stay fixed. Revise your plan. What changes? Which decision still works, and why?
 
-**Watch for:** Students throwing away their whole solution instead of adapting it, or updating only the obvious number while missing downstream consequences.
+??? note "What the partial answer misses"
+    “I doubled the queue from 60 to 120 per exit. Eight minutes still works.” The split is sound because both exits have equal capacity. But the time rises from 120 ÷ 20 = 6 to 240 ÷ 20 = 12 minutes. Only 160 can pass in eight minutes. Two separate groups of 120 would each meet the target. This toy calculation cannot establish venue safety.
 
 ---
 
@@ -94,29 +113,25 @@ A language model can draft or rephrase an explanation on demand, and it handles 
 
 - **Goal:** Train students to audit AI output instead of accepting fluent errors.
 - **Time:** 20 to 30 minutes.
-- **AI rule:** Students may ask AI to review the text after their first pass, but their submission must catch issues the model missed.
+- **AI use** Optional after the first pass. Check each suggestion against the source.
 
-**Procedure:**
+**Source card.** A club has 100 members. Of 20 volunteers who answered a survey, 12 chose Saturday. No other data are available. The report must separate results from recommendations.
 
-1. Give students an AI-generated artifact (code, router config, essay, or analysis) containing four planted flaws:
-   - One factual error
-   - One logical error
-   - One structural error
-   - One subtle bias or unstated assumption
-2. Students complete a critique worksheet:
-   - What is accurate and useful? (Recognizing good parts matters as much as hunting bugs.)
-   - Quote each flaw, classify it, explain why it is wrong, and propose a fix.
-   - Rate trustworthiness (1 to 5) with justification.
-   - State what they would do differently from scratch.
+> **Results** All 100 members replied. 12 ÷ 20 = 60% chose Saturday. The volunteers represent the whole club. A majority means everyone agrees. Book Saturday.
 
-**Watch for:** Students catching only typos, or dismissing the whole piece instead of separating solid reasoning from subtle bugs.
+Keep what you can defend. Quote and classify four flaws, correct each with evidence, rate confidence from 1 to 5 and write your own conclusion.
+
+??? note "Marking key"
+    Keep **60% of respondents**. Correct the response count to 20 (fact). A majority allows dissent (logic). Volunteers may have different preferences from nonrespondents (assumption). Move the booking decision out of Results (structure).
+
+    Accept either a provisional Saturday booking subject to confirmation or a second poll of the other 80. Ask what evidence would change the recommendation.
 
 ---
 
 ### 4. Teach the Back Row
 
 - **Goal:** Use peer teaching to expose hidden gaps in real time.
-- **Time:** 25 to 35 minutes in class.
+- **Time** 35 minutes. For the shorter version use the [25-minute cards](#peer-teaching-prompt-cards-25-minute-format).
 - **AI rule:** Allowed during the 10-minute prep; no notes, slides, or AI during the live exchange.
 
 **Procedure:**
@@ -163,45 +178,38 @@ A language model can draft or rephrase an explanation on demand, and it handles 
 2. Test core reasoning only: explaining concepts, solving canonical problems, deriving from first principles, and making trade-off calls. Skip trivia lookups and formatting drills.
 3. After collecting the manual work, let students compare their work with an AI solution and write a 200-word reflection on the differences.
 
-**Watch for:** Large gaps between AI-assisted homework and manual performance, which reveal accumulated **cognitive debt** (the gap between what a student can ship with AI and what they actually understand independently) early enough to fix.
+**Check the gap.** Ask the learner to repeat a missed step without help. A gap between assisted and independent work can signal a skill to practise. One low mark has several possible explanations.
 
 ---
 
 ### 7. Prompt Archaeology
 
-- **Goal:** Show students that AI output is shaped by how you frame the question, not retrieved from an oracle.
-- **Time:** 25 to 35 minutes.
-- **AI rule:** Required; the exercise is about using AI critically.
+Allow 25–35 minutes with an approved AI tool. Use the same model, settings and source card throughout. Open a blank chat for every run. The card reads “Draft dated 4 May. Workshop moved from 8 May to 12 May.”
 
-**Procedure:**
+1. **Repeat first.** Ask “When is the workshop?” twice, unchanged. Record both answers even if they disagree.
+2. **Change the framing.** Try “Tell a visitor the current workshop date in one sentence” twice. Then try “A visitor expects 8 May. Check that against the notice” twice.
+3. **Compare.** Count correct dates (12 May) out of two for each wording. Mark invented details and compare tone, structure and omissions. Did answers to the same question vary as much as answers to different questions?
 
-1. Give the class one shared task.
-2. Students run three prompts:
-   - **Minimal:** Bare task statement with no context.
-   - **Structured:** Task, target audience, format, and hard constraints.
-   - **Adversarial:** The same task framed from an unusual angle or with a strict counter-constraint.
-3. Students compare structure, depth, tone, omitted perspectives, and hallucinations that appeared in one run but not another, then write a better fourth prompt and explain why it works.
-
-**Watch for:** Treating the longest output as the best one, or missing fabricated claims that vary between prompts.
+If identical prompts gave 8 and 12 May, one more answer of 12 May cannot establish a wording effect. Draft a fourth prompt, predict the improvement and test all versions equally often in mixed order.
 
 ---
 
 ## Four Oral-Check Formats
 
-AI cannot sit across from you, think under mild pressure, and answer an unexpected follow-up. Use these short verbal checks spontaneously after written or coding submissions.
+Pick one decision in the submission and change a condition. Give the student time to think.
 
 ### 1. The Three-Why Drill (3 to 5 minutes)
 
-Review submitted work together. Pick one key decision and ask "Why?" up to three times.
+“Why a hash table?” A hash table uses a key, such as a user number, to find an entry. Ask why it suits 10,000 exact lookups per second, then ask for all numbers from 200 to 300 in order. Score the best reasoning the student demonstrates.
 
-| Student answer | Level |
-|----------------|-------|
-| "I chose a hash table." | Claim only |
-| "Because lookups need to be O(1)." | Competent: states property |
-| "Because we handle 10,000 lookups/sec and linear scans would stall." | Solid: links to constraint |
-| "Because we only look up exact user IDs and never run range queries, where hash tables fall down." | Insight: understands trade-offs |
+| Defense | Student response |
+|---|---|
+| 1 · Claim | “I chose a hash table. It’s fast.” |
+| 2 · Property | “Looking up one key usually takes roughly constant time.” |
+| 3 · Fit | “We look up one user number at a time. I’d test whether it handles 10,000 requests per second.” |
+| 4 · Trade-off | “For frequent ranges I’d add an ordered index. I could start at 200 and stop after 300. Maintaining it adds work on writes.” |
 
-**Pass bar:** Reaches principle-level trade-offs by the second or third "why." Getting stuck at "because it is faster" signals surface copying.
+[Compare marks using the six criteria](#six-criterion-assessment-rubric).
 
 ### 2. The Cold Adaptation (5 to 10 minutes)
 
@@ -229,16 +237,18 @@ Best for code, network configs, lab procedures, and proofs. Have the student tra
 
 Use this rubric on any assignment where AI assistance is permitted. Score each criterion from 1 to 4 (`1 = Surface`, `2 = Developing`, `3 = Competent`, `4 = Insight`).
 
-| # | Criterion | Weight | What to look for |
-|---|-----------|--------|------------------|
-| 1 | **Understanding** | 20% | Explains in own words, handles edge cases, connects to core principles. |
-| 2 | **Defense** | 20% | Answers "why" questions clearly and refines reasoning under challenge. |
-| 3 | **Critical Evaluation** | 20% | Spots errors and blind spots (including ones AI missed) and separates strong parts from weak ones. |
-| 4 | **Transfer** | 15% | Applies the principle to a new constraint or context cleanly. |
-| 5 | **Metacognition** | 15% | Articulates what changed in their thinking and where they had to verify. |
-| 6 | **Original Contribution** | 10% | Adds real judgment, local context, or testing AI did not supply. |
+| Criterion and weight | Evidence at each level |
+|---|---|
+| **Understanding** 20% | **1** Repeats a term · **2** defines it · **3** explains the mechanism · **4** predicts an edge case |
+| **Defense** 20% | **1** Makes a claim · **2** names a property · **3** links it to the task · **4** weighs an alternative |
+| **Critical Evaluation** 20% | **1** Accepts everything · **2** flags a doubt · **3** corrects it with evidence · **4** also preserves what holds |
+| **Transfer** 15% | **1** Copies · **2** changes a number · **3** adjusts a dependent step · **4** checks what stays valid |
+| **Metacognition** 15% | **1** Reports a result · **2** names a doubt · **3** explains a revision · **4** tests the revised belief |
+| **Original Contribution** 10% | **1** Repeats a suggestion · **2** adds a detail · **3** designs a relevant test · **4** uses its result to revise a decision |
 
-**Scoring rule of thumb:** A score of 3+ on Understanding and Defense shows genuine learning. A score of 4 on Critical Evaluation means the student outperformed the model that helped them. Scores of 1 to 2 on Understanding and Transfer point to cognitive debt (see [Conscious Delegation](../essays/conscious-delegation.md#cognitive-debt-check)).
+**Mark independently.** “Hash tables automatically keep keys sorted” earns **1 for Defense** even if delivered fluently. Each teacher should quote the claim and identify the missing reason why the keys would be ordered before comparing scores. A hesitant “Um… I’d keep the hash table for exact numbers, add an ordered index for ranges, and pay for extra updates” earns **4**. Level 3 explains the original fit. Level 4 also addresses the changed requirement and its cost.
+
+**The next day, without notes.** A shop finds a book by its code. Now it needs all titles between D and F in alphabetical order. Which lookup can stay? Which index would you add? Listen for a distinction between code lookup and ordering by title. If the student struggles, [choose a step to practise independently](../essays/conscious-delegation.md#cognitive-debt-check).
 
 ---
 
@@ -320,7 +330,7 @@ Copy and adapt the level that fits your institution and course load.
 Two grading structures work well alongside these exercises:
 
 1. **Process Portfolio:** Spread the grade across the term instead of one final exam (for example: 10% initial AI-assisted drafts, 25% own analysis, 15% Critique & Correct, 15% peer-teaching reflections, 20% two or three Blank Paper checks, 15% final reflection).
-2. **Two-Stage Exam:** Stage 1 is an AI-permitted take-home project (50%); Stage 2 is a closed-book in-class oral defense (50%) using the formats above. Strong Stage 1 paired with weak Stage 2 makes over-delegation unmistakable.
+2. **Two-stage exam.** A take-home project with AI and a closed-book oral defense each count for 50%. If the marks differ sharply, revisit one decision with the student.
 
 **First-week rollout:** On Day 1, share your AI policy and ask students what edge cases are missing. On Day 2, model *Explain It Three Ways* yourself before asking them to try it. On Day 3, run *Critique and Correct* with planted bugs. On Day 4, run a 25-minute peer-teaching round. In Week 2, run a low-stakes practice oral check so students see it feels like a technical conversation rather than an interrogation.
 
@@ -331,23 +341,6 @@ Two grading structures work well alongside these exercises:
 - [ ] Would a student who writes clever prompts without understanding fail?
 - [ ] Do oral checks feel like conversations about ideas rather than traps?
 
----
-
-## Quick-Reference Selector
-
-| Goal | Exercise / Format | Time | AI permission |
-|------|-------------------|------|---------------|
-| Test real comprehension | Explain It Three Ways | 15–25 min | Study only |
-| Test structural understanding | Variable Swap | 20–30 min | Base only |
-| Build verification habits | Critique & Correct | 20–30 min | After first pass |
-| Expose hidden gaps fast | Teach the Back Row | 25–35 min | Prep only |
-| Build debugging depth | Failure Autopsy | 25–35 min | After initial autopsy |
-| Protect manual fluency | Blank Paper Protocol | 45–75 min | None |
-| Build prompting awareness | Prompt Archaeology | 25–35 min | Required |
-| Quick comprehension spot-check | Three-Why Drill | 3–5 min | None |
-| Test transfer under pressure | Cold Adaptation | 5–10 min | None |
-| Test argument rigor | Devil's Advocate | 5–10 min | None |
-| Verify code or procedure | Walk-Through | 5–15 min | None |
 
 ## Further Reading
 

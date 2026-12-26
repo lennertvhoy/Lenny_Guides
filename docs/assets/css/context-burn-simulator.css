@@ -770,3 +770,37 @@
     transition: none;
   }
 }
+
+.cb-h2h-bar[hidden] {
+  display: none;
+}
+
+.cb-wrap > .cb-ctrl--wide {
+  margin-bottom: 0.8rem;
+}
+
+#cb-comparison {
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.cb-h2h-v, .cb-kpi-sub {
+  overflow-wrap: anywhere;
+}
+
+#cb-comparison > div {
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--cb-border);
+  font-variant-numeric: tabular-nums;
+}
+
+#cb-comparison > strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 600px) {
+  .cb-legend {
+    row-gap: 0.22rem;
+  }
+}

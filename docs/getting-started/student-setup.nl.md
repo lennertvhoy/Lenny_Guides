@@ -74,6 +74,8 @@ Voer `xcode-select --install` uit en voltooi de installatie. Installeer [Homebre
 
 Voer op Windows deze opdrachten **in Ubuntu** uit. Laat Tailscale op Windows zelf uitgeschakeld. Twee actieve clients kunnen de verbinding verstoren. Zie [Tailscale in WSL 2](https://tailscale.com/docs/install/windows/wsl2) `[EN]`.
 
+Je gsm maakt verbinding met de SSH-server in Ubuntu. Het adres van Windows stuurt je aanmelding niet vanzelf door naar Ubuntu. Volg de [netwerkinstellingen van de cursus](../guides/tailscale.md#course-wsl) en laat deze Ubuntu-sessie open.
+
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo systemctl enable --now tailscaled
@@ -134,10 +136,10 @@ pkg update && pkg upgrade -y
 pkg install -y openssh git nano
 ```
 
-Vervang `alex` en `100.x.y.z` door de gebruikersnaam en het adres uit stap 2. Vereist je computer een sleutel? [Stel eerst je SSH-sleutel in](../guides/termux.md).
+Volg de [uitleg over de sleutel op je gsm](../guides/termux.md) tot en met de controle van de publieke sleutel. Vervang `alex` en `100.x.y.z` door de resultaten uit stap 2. Vergelijk de vingerafdruk van de server voor je bevestigt.
 
 ```bash
-ssh alex@100.x.y.z
+ssh -i ~/.ssh/study_phone -o IdentitiesOnly=yes alex@100.x.y.z
 ```
 
 Controleer na het aanmelden met `whoami` de gebruikersnaam. **Typ `exit` om terug te keren naar Termux** voor je de instellingen van je gsm aanpast.
@@ -155,6 +157,8 @@ nano ~/.ssh/config
 Host studybox
   HostName 100.x.y.z
   User alex
+  IdentityFile ~/.ssh/study_phone
+  IdentitiesOnly yes
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -172,6 +176,8 @@ ssh studybox
 ```
 
 Voer na het aanmelden op de computer dit commando uit.
+
+Controleer `whoami`, `hostname` en `tmux ls`. Je verwacht je eigen account, de computer uit stap 2 en de sessie `werk`. Ontbreekt die, kijk dan eerst na waar en onder welke naam je aangemeld bent.
 
 ```bash
 tmux attach -t werk
@@ -211,6 +217,8 @@ mijn-vak/
 Basisregel: elke nieuwe agentsessie leest eerst `PROJECT.md`, `STATE.yaml` (of `state/SKILL_MAP.yaml` en `reviews/REVIEW_STATE.yaml` in `StudyState`) en `AGENTS.md`, en werkt de status plus `evidence/` bij voordat ze iets als klaar meldt.
 
 ## 9. Eerste volledige praktijkopdracht
+
+Nog geen oefentaak? [Herstel in 30 minuten een importprogramma](../workflows/templates-and-checklists.md#eerste-ai-ondersteunde-project-van-30-minuten-oefening-in-5-stappen) in een lege map met Bash en Python 3.11 of hoger. Voer `python3 check.py` uit voor en na je aanpassing. Voer de fout opnieuw in en kijk of de test mislukt. Herstel de fout, bewaar de uitvoer en noteer hoe iemand anders de test kan herhalen. Keer daarna terug naar de checklist hieronder.
 
 Toon aan dat je een taak met een coding agent veilig kan starten, controleren en afronden:
 

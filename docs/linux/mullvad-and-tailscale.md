@@ -7,6 +7,8 @@ description: Run Mullvad VPN in lockdown mode alongside a Tailscale mesh on Linu
 
 Run Mullvad VPN with lockdown mode enabled alongside a Tailscale mesh on Linux without asymmetric reply drops, boot cgroup races, IPv6 dual-stack stalls, torrent leaks, or MagicDNS single points of failure.
 
+Start with the [read-only route checks](#route-check) from a local console. These examples assume Linux, administrator access, two configured virtual private networks (VPNs), and permission to change routing. A change can interrupt remote access.
+
 ## Problem
 
 Running a commercial WireGuard VPN (`wg0-mullvad`) with a strict kill switch next to a peer-to-peer mesh (`tailscale0`) breaks in five subtle ways:
@@ -24,13 +26,13 @@ Running a commercial WireGuard VPN (`wg0-mullvad`) with a strict kill switch nex
 ```mermaid
 flowchart TD
     A[Local service sends reply packet] --> B{ip rule prio 100:<br/>lookup table 52}
-    B -->|Dest matches 100.x.y.z / MagicDNS| C[Route via tailscale0]
-    B -->|No match in table 52| D{ip rule prio 5199:<br/>fwmark != 0x6d6f6c65?}
+    B -->|One selected peer| C[tailscale0]
+    B -->|Other destination| D{ip rule prio 5199:<br/>fwmark != 0x6d6f6c65?}
     D -->|Not excluded / unmarked| E[Route via wg0-mullvad]
     D -->|In net_cls:/mullvad-exclusions| F[Bypass tunnel via LAN/WAN]
 ```
 
-1. **Preempt Mullvad's policy rule for tailnet replies.** Linux evaluates `ip rule` entries from lowest priority number to highest, so rule `5199` always runs before rule `5200`. Mullvad's policy rule (`5199: not from all fwmark 0x6d6f6c65 lookup <vpn-table>`) sits above Tailscale's rule (`5200: from all lookup 52`). `tailscale ping` works only because `tailscaled`'s own socket runs inside the exclusion cgroup. Reply packets (`SYN-ACK`, HTTP, media streams) emitted by local daemons on `tailscale0` carry no `0x6d6f6c65` mark, hit rule `5199` first, and leave through `wg0-mullvad`. Adding an early rule (`ip rule add from all lookup 52 priority 100`) checks Tailscale's table `52` first. Because table `52` holds only tailnet peer and MagicDNS routes, all general internet traffic misses table `52` and falls straight through to Mullvad as intended.
+1. **Trace the reply.** In this setup rule 5199 for Mullvad preceded Tailscale’s rule 5200. The excluded network daemon could reach a peer while an unmarked application reply took the Mullvad tunnel. A successful `tailscale ping` tests a different path. Check your actual priorities and routes before changing either.
 2. **Wait for the `net_cls` cgroup before starting `tailscaled`.** Order `tailscaled.service` after `mullvad-daemon.service` and poll briefly for `/sys/fs/cgroup/net_cls/mullvad-exclusions` in `ExecStartPre` before calling `mullvad-exclude`.
 
 ### Isolate split tunneling by browser profile, not binary
@@ -76,7 +78,7 @@ First verify the exact binary paths and default `ExecStart=` arguments on your d
 After=mullvad-daemon.service
 
 [Service]
-ExecStartPre=/bin/sh -c 'for i in $(seq 1 20); do [ -d /sys/fs/cgroup/net_cls/mullvad-exclusions ] && exit 0; sleep 0.5; done; exit 0'
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 20); do [ -d /sys/fs/cgroup/net_cls/mullvad-exclusions ] && exit 0; sleep 0.5; done; exit 1'
 ExecStart=
 ExecStart=/usr/bin/mullvad-exclude /usr/bin/tailscaled --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock --port=${PORT} $FLAGS
 ```
@@ -86,22 +88,34 @@ Reload and verify `tailscaled` sits inside `/mullvad-exclusions`:
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl restart tailscaled
-sed -n 's/^1:net_cls://p' /proc/$(systemctl show tailscaled -p MainPID --value)/cgroup
+sed -n 's/^[0-9][0-9]*:net_cls://p' /proc/$(systemctl show tailscaled -p MainPID --value)/cgroup
 # Expected: /mullvad-exclusions
 ```
 
 ### 3. Add and persist the early table-52 policy rule
 
-Insert the rule now and verify both routes:
+<span id="route-check"></span>
+Replace the sample address with one actual peer. Compare its route with a public destination before changing anything. Lower priority numbers run first.
 
 ```bash
-sudo ip rule add from all lookup 52 priority 100
-TAILNET_PEER_IP="100.x.y.z"
-ip route get "$TAILNET_PEER_IP"   # Expected: ... dev tailscale0 table 52
-ip route get 1.1.1.1             # Expected: ... dev wg0-mullvad
+peer=100.100.10.20
+ip -4 rule show
+ip -4 route show table 52
+ip -4 route get "$peer"
+ip -4 route get 1.1.1.1
+ip -6 rule show
+ip -6 route show table 52
 ```
 
-Persist it with a small systemd service and 60-second timer so Mullvad reconnects or interface resets cannot leave it missing.
+Stop if priority 100 is taken, the peer already uses `tailscale0`, or the table lacks a specific route for that peer via `tailscale0`. A `default` route from an exit node could capture public traffic under a broad rule. An advertised `192.0.2.0/24` would also capture `192.0.2.8` even if the public probe looks fine. Inspect each such destination. This example changes only one IPv4 peer.
+
+```bash
+sudo ip -4 rule add to "$peer/32" lookup 52 priority 100
+ip -4 route get "$peer"     # tailscale0
+ip -4 route get 1.1.1.1     # wg0-mullvad
+```
+
+Repeat the application test. Undo the trial with `sudo ip -4 rule del to "$peer/32" lookup 52 priority 100`. Only persist a tested result. Substitute the same address in the optional timer service below and disable the timer before undoing a persistent rule.
 
 `/etc/systemd/system/tailscale-mullvad-rule.service`:
 
@@ -112,7 +126,7 @@ After=network-online.target tailscaled.service mullvad-daemon.service
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'ip rule show priority 100 | grep -q "lookup 52" || ip rule add from all lookup 52 priority 100'
+ExecStart=/bin/sh -ec 'rules=$$(ip -4 rule show priority 100); [ -z "$$rules" ] || exit 0; ip -4 route show table 52 exact 100.100.10.20/32 | grep -qw tailscale0; ip -4 rule add to 100.100.10.20/32 lookup 52 priority 100'
 ```
 
 `/etc/systemd/system/tailscale-mullvad-rule.timer`:
@@ -175,7 +189,7 @@ PortForwardingEnabled=false
 Verify every listening and outbound socket binds strictly to `%wg0-mullvad`:
 
 ```bash
-ss -ltnup | grep qbittorrent
+ss -antup | grep qbittorrent
 ```
 
 ### 7. Optional (for mixed Linux/Windows or corporate LAN tailnets): Lock Windows Tailscale DNS policy

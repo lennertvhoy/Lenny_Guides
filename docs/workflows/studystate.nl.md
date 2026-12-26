@@ -54,17 +54,24 @@ R(t, S) = (1 + (19 / 81) * (t / S)) ^ (-0.5)
 # Bereikt exact R = 0.90 wanneer het aantal verstreken dagen t gelijk is aan stabiliteit S
 ```
 
-Elk beoordeeld antwoord (`grade` + `confidence`) vertaalt zich vast naar een FSRS-score en een voorzichtige statusovergang:
+`R` schat de kans dat je het antwoord na `t` dagen nog weet bij een stabiliteit `S` in dagen. De planner kiest de volgende herhaling. Beoordeel je beheersing apart aan de hand van verbeterde oefeningen. Het labo in de browser gebruikt extra examencriteria.
 
 | Resultaat van student | FSRS-score | Effect op stabiliteit en status |
 | :--- | :--- | :--- |
-| `wrong + low` / `wrong + med` / `partial` | `1` (`Again` / terugval) | Verhoogt `lapses`, verlaagt stabiliteit `S`, zet status op `weak` (`wrong <= 30`, `partial 35–50`) |
+| `wrong` / `partial` | `1` (`Again`) | Fout en onzeker? Herhaal vandaag. Na een andere terugval herhaal je morgen. Bij een fout antwoord bedraagt de score hoogstens 30, bij een gedeeltelijk juist antwoord hoogstens 50. |
 | `correct + low` | `2` (`Hard`) | Lichte winst in stabiliteit; eerste goede antwoord blijft `practiced` (max `50–55`) |
-| `correct + medium` | `3` (`Good`) | Standaard winst; `confirmed` (`>= 70`) vereist minstens 2 afzonderlijke bewijsmomenten |
+| `correct + medium` | `3` (`Good`) | Test met een tweede beoordeelde opdracht of je de leerstof ook in een andere situatie kunt toepassen. Twee antwoorden op zich volstaan niet. |
 | `correct + high` | `4` (`Easy`) | Sterkste winst, maar kan na één enkel antwoord nog steeds niet naar `confirmed` springen |
-| `geplande herhaling overslaan` | Geen | Logt expliciet `override_logged: true`; wist de wachtrij nooit stilletjes |
+| `geplande herhaling overslaan` | Geen | Noteer dat je de herhaling overslaat. Ze blijft openstaan en telt niet mee als beoordeeld antwoord. |
 
 #### Voorbeeld van een `REVIEW_STATE.yaml`-diff na een terugval op dag 18
+
+Op 19 maart, 18 dagen na je vorige poging, antwoord je fout. Je was redelijk zeker. Je score was 78 en de volgende herhaling stond op 2 april. Voorspel de nieuwe datum en status. Wat verandert er als je heel onzeker was?
+
+<details markdown="1">
+<summary>Vergelijk met het oorspronkelijke voorbeeld</summary>
+
+Herhaal morgen, op 20 maart. Bij weinig vertrouwen herhaal je vandaag. Het oorspronkelijke lesvoorbeeld hieronder combineert een vaardigheid met een herhaling. De waarden voor stabiliteit en moeilijkheid zijn illustratief.
 
 ```diff
  skill_id: vlsm-cidr-allocation
@@ -83,7 +90,27 @@ Elk beoordeeld antwoord (`grade` + `confidence`) vertaalt zich vast naar een FSR
 +next_due: "2026-03-20"
 ```
 
-*(Speel dit verloop live na in de [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md).)*
+Voer na de installatie dit voorbeeld uit vanuit `StudyState_Template`. De planner schrijft `stability`, `difficulty` en `due_at` weg. Met de beginwaarden hierboven krijg je `2.6646` dagen, `6.486` en 20 maart. De vaardigheidsscore van 30 staat daar los van.
+
+```bash
+python3 - <<'PY'
+import sys
+from datetime import datetime
+sys.path.insert(0, "scripts")
+from review_state import record_review_result
+
+item = dict(stability=14.20, difficulty=4.82, lapses=0,
+            last_reviewed_at="2026-03-01T10:00:00+00:00")
+now = datetime.fromisoformat("2026-03-19T10:00:00+00:00")
+for confidence in ("medium", "low"):
+    result = record_review_result(item.copy(), "wrong", confidence, now)
+    print(result["stability"], result["difficulty"], result["due_at"])
+PY
+```
+
+</details>
+
+Probeer het [labo over herhalen](../interactive/fsrs-readiness-visualizer.md). Je gokt één keer juist en slaat de geplande herhaling over. Beheers je de stof nu beter? Daar is geen bewijs voor. De eerste poging levert hoogstens `practiced` op. Beantwoord de openstaande vraag, los op een andere dag een nieuwe opgave op en leg je werkwijze uit. Het labo houdt ook rekening met de spreiding, de stabiliteit en de geschatte kans op herinneren op de examendag.
 
 ### Vaste prioriteitsvolgorde en compacte opstart
 
@@ -127,6 +154,8 @@ python3 scripts/check_studystate.py
 
 # Scan je persoonlijke studierepo op persoonsgegevens voor je iets deelt
 cd ../Study_Me
+python3 scripts/projectstate_gate.py
+python3 scripts/check_studystate.py
 python3 scripts/agent_privacy_check.py
 ```
 

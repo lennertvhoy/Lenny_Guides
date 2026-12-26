@@ -36,7 +36,7 @@ Réservez les gros diffs, les fusions, les décisions de sécurité et les insta
 ## Ce qu'il vous faut
 
 - Un téléphone ou une tablette Android (désigné par `student-phone` dans les exemples ci-dessous).
-- Termux installé depuis **F-Droid** (la version du Google Play Store n'est plus maintenue et est obsolète).
+- Termux installé depuis **F-Droid**.
 - Votre ordinateur hôte (désigné par `studybox` dans les exemples ci-dessous) joignable sur le réseau local ou via [Tailscale](tailscale.md) (un VPN maillé WireGuard privé), avec SSH activé.
 - Environ 15 minutes pour la configuration initiale.
 
@@ -60,26 +60,23 @@ Réservez les gros diffs, les fusions, les décisions de sécurité et les insta
 
 ## Votre premier workflow réel
 
-### 1. Créer ou copier une clé SSH
+### 1. Créer une clé pour ce téléphone { #1-creer-ou-copier-une-cle-ssh }
 
-Générez une paire de clés dédiée sur le téléphone (ou copiez une clé privée existante dans `~/.ssh/`) :
-
-```bash
-ssh-keygen -t ed25519 -C "<your-username>@student-phone"
-```
-
-Copiez la clé publique vers `studybox` avec `ssh-copy-id` (en remplaçant `<your-username>` et `100.x.y.z` par votre nom d'utilisateur hôte et votre IP Tailscale) :
+Créez une nouvelle paire de clés Secure Shell (SSH) sur chaque téléphone. Choisissez un libellé unique et une phrase secrète. Gardez la clé privée sur ce téléphone. Si le fichier existe, arrêtez-vous et utilisez un autre nom partout. Remplacez `alex` et `100.x.y.z` par le compte et l’adresse du serveur SSH.
 
 ```bash
-ssh-copy-id <your-username>@100.x.y.z
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -f ~/.ssh/study_phone -C study-phone-01
+ssh-keygen -lf ~/.ssh/study_phone.pub
 ```
 
-Si `ssh-copy-id` n'est pas disponible ou si la connexion par mot de passe est désactivée sur `studybox`, affichez la clé publique avec `cat ~/.ssh/id_ed25519.pub` et ajoutez cette ligne unique dans `~/.ssh/authorized_keys` sur `studybox`, puis verrouillez les permissions sur l'hôte :
+Sur l’hôte, affichez l’empreinte du serveur avec `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Comparez-la à l’empreinte Ed25519 du téléphone avant de confirmer. Si le serveur accepte un mot de passe, lancez cette commande dans Termux.
 
 ```bash
-# Run on studybox if you copied the key manually
-mkdir -p ~/.ssh && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+ssh-copy-id -i ~/.ssh/study_phone.pub alex@100.x.y.z
 ```
+
+Sinon, affichez `cat ~/.ssh/study_phone.pub` sur le téléphone. Sur l’hôte, lancez `mkdir -p ~/.ssh && chmod 700 ~/.ssh`, ajoutez cette seule ligne publique à la fin avec `nano ~/.ssh/authorized_keys`, puis exécutez `chmod 600 ~/.ssh/authorized_keys`. Comparez l’empreinte de la clé du téléphone avec la sortie de `ssh-keygen -lf ~/.ssh/authorized_keys`. Notez le libellé et l’empreinte.
 
 ### 2. Ajouter des keepalives SSH mobiles (`~/.ssh/config`)
 
@@ -87,8 +84,10 @@ Les opérateurs mobiles et les basculements Wi-Fi coupent silencieusement les co
 
 ```sshconfig
 Host studybox
-  HostName 100.x.y.z       # replace with your Tailscale IP (or MagicDNS name)
-  User <your-username>     # replace with your Linux/macOS username
+  HostName 100.x.y.z
+  User alex
+  IdentityFile ~/.ssh/study_phone
+  IdentitiesOnly yes
   ServerAliveInterval 30
   ServerAliveCountMax 3
 ```
@@ -97,7 +96,7 @@ Verrouillez les permissions de votre dossier SSH et de sa configuration :
 
 ```bash
 chmod 700 ~/.ssh
-chmod 600 ~/.ssh/config ~/.ssh/id_ed25519
+chmod 600 ~/.ssh/config ~/.ssh/study_phone
 ```
 
 ### 3. Se connecter et vérifier votre projet
@@ -116,7 +115,7 @@ Si vous lancez des tâches en arrière-plan ou des agents de codage dans `tmux` 
 | --- | --- | --- |
 | `ssh: command not found` | OpenSSH n'est pas installé. | Exécutez `pkg install -y openssh`. |
 | `Connection refused` | Le serveur SSH est arrêté sur `studybox` ou le pare-feu bloque le port 22. | Vérifiez `sudo systemctl status sshd` (`ssh` sous Debian/Ubuntu) sur `studybox` et confirmez que Tailscale est actif. |
-| `Permission denied (publickey)` | Clé publique absente sur `studybox` ou permissions trop larges sur la clé. | Ajoutez la ligne `.pub` dans `~/.ssh/authorized_keys` ; exécutez `chmod 600 ~/.ssh/id_ed25519` dans Termux. |
+| `Permission denied (publickey)` | Clé publique absente sur `studybox` ou permissions trop larges sur la clé. | Ajoutez la ligne `.pub` dans `~/.ssh/authorized_keys` ; exécutez `chmod 600 ~/.ssh/study_phone` dans Termux. |
 | Termux fige ou se ferme en changeant d'application | Optimisation de batterie Android ou vieille version du Play Store. | Réinstallez depuis F-Droid et excluez Termux de l'optimisation de batterie dans les paramètres Android. |
 | SSH se bloque après un passage du Wi-Fi à la 4G/5G | Table NAT inactive expirée sans paquets keepalive. | Ajoutez `ServerAliveInterval 30` et `ServerAliveCountMax 3` à `~/.ssh/config`. |
 | Les touches spéciales (`Ctrl`, `Esc`, `|`) sont pénibles à taper | Le clavier mobile par défaut masque les touches de terminal. | Utilisez la barre de touches supplémentaires intégrée à Termux au-dessus du clavier ou installez un clavier pour développeur. |
@@ -128,7 +127,7 @@ Si vous lancez des tâches en arrière-plan ou des agents de codage dans `tmux` 
 
 - Gardez un verrouillage d'écran et le chiffrement complet de l'appareil activés si vous stockez des clés privées SSH sur votre téléphone.
 - Ne stockez jamais de mots de passe ou de clés API dans des notes en clair sur le téléphone.
-- Si vous perdez votre téléphone, supprimez immédiatement sa ligne dans `~/.ssh/authorized_keys` sur `studybox`.
+- Téléphone perdu ? Révoquez son accès réseau et retirez sur chaque hôte la seule clé publique correspondant au libellé et à l’empreinte enregistrés. Fermez les sessions ouvertes et testez un autre appareil.
 - Connectez-vous via [Tailscale](tailscale.md) plutôt que d'exposer directement le port 22 sur un Wi-Fi public.
 
 ## À lire ensuite

@@ -25,11 +25,12 @@ flowchart TD
     hooks["Hooks hôtes<br/>(owner-log + fiche de démarrage 6k)"] -. injecte règles et mots en attente .-> agent["Agent de codage"]
     slice --> agent
     agent --> impl["Implémenté"]
-    impl --> verify["Exécution indépendante<br/>(projectstate_verify.py --receipt --run)"]
+    impl --> verify["Enregistrer le résultat<br/>(projectstate_verify.py --run)"]
     verify -- "2 échecs à la même frontière" --> simplify["Simplification au deuxième échec :<br/>retirer 1 pièce mobile et relancer"]
     simplify --> impl
     verify -- "parcours réussi" --> gate["projectstate_gate.py<br/>(exit 0)"]
-    gate --> decide["Décision humaine<br/>(projectstate_decide.py accept/reject/waive)"]
+    gate --> receipt["Vérifier le commit<br/>(--receipt --run)"]
+    receipt --> decide["Décision humaine<br/>(projectstate_decide.py accept/reject/waive)"]
 ```
 
 ### Le noyau de 4 fichiers
@@ -45,22 +46,25 @@ Chaque fichier a une responsabilité unique, et `README.md` reste la documentati
 
 #### Exemple de `STATE.yaml` (tranche active)
 
+Extrait d’un fichier généré avant vérification. Conservez les autres champs du modèle.
+
 ```yaml
-schema_version: 6
-active_slice:
-  id: S04-utf8-parser
-  title: Handle malformed UTF-8 lines without aborting batch ingest
-  status: validated          # implemented | validated | accepted
+current_slice:
+  id: s04-utf8-parser
+  objective: "Keep valid UTF-8 lines even when a batch contains invalid bytes."
+  status: implemented
+  acceptance:
+    - "Save all 48 valid lines in order and isolate the two malformed lines."
   primary_journey:
-    command: "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary"
-    expected: "exit 0, 2 malformed lines quarantined, 48 valid records emitted"
-  acceptance_criteria:
-    - "Quarantines invalid UTF-8 bytes into warnings without crashing"
-    - "Emits exact valid/quarantined counts computed in Python"
-  blockers: []
-  next_action: "Await human review via projectstate_decide.py"
-owner_decision:
-  status: pending
+    description: "Compare both outputs with a known 50-line input."
+    command: "python3 check_counts.py"
+    environment: "Python 3.11 on Linux"
+    status: not_run
+    evidence: "evidence/s04-utf8-parser/summary.md"
+validation:
+  primary_journey: not_run
+  automated_tests: not_run
+  human_acceptance: pending
 ```
 
 ### Hiérarchie de vérité
@@ -69,7 +73,7 @@ Le statut suit une échelle stricte à trois barreaux où un échelon inférieur
 
 1. `implemented` : le code ou la configuration existe.
 2. `validated` : le parcours utilisateur principal désigné a tourné et réussi dans l'environnement cible.
-3. `accepted` : une décision humaine explicite (`accept`, `reject` ou `waive`) est consignée dans `evidence/<slice-id>/summary.md` et `STATE.yaml`.
+3. Seule une acceptation explicite du responsable donne le statut `accepted`. Le refus (`rejected`) et la dérogation (`waived`) sont deux décisions distinctes.
 
 Les tests unitaires, linters ou arbres Git propres peuvent ajouter des blocages lorsqu'ils échouent, mais ils ne **peuvent pas** marquer vert un parcours principal non exécuté ou en échec.
 
@@ -77,26 +81,74 @@ Les tests unitaires, linters ou arbres Git propres peuvent ajouter des blocages 
 
 Un agent qui tape `passed` dans `STATE.yaml` ne formule qu'une affirmation. Exécuter `projectstate_verify.py --receipt --run` lance la commande de parcours enregistrée dans un clone temporaire de `HEAD` (en laissant votre répertoire de travail intact) et écrit un reçu JSON lié au commit **à l'extérieur** du dépôt (par défaut sous `~/.local/state/projectstate/journeys/<repo>/<slice>.json`).
 
+### Compter les lignes enregistrées { #count-check }
+
+Exécutez ce bloc Bash dans un dossier vide. Il crée un petit programme d’importation et un contrôle de l’encodage de texte UTF-8. Le contrôle compare les deux fichiers enregistrés aux lignes attendues, octet par octet. Le programme peut réussir tout en perdant ou en dupliquant une ligne.
+
+```bash
+cat > ingest.py <<'PY'
+from pathlib import Path
+import sys
+
+with open("valid.txt", "wb") as good, open("quarantine.bin", "wb") as bad:
+    for row in Path(sys.argv[1]).read_bytes().splitlines(keepends=True):
+        try:
+            row.decode("utf-8")
+        except UnicodeDecodeError:
+            bad.write(row)
+        else:
+            good.write(row)
+PY
+
+cat > check_counts.py <<'PY'
+from pathlib import Path
+import subprocess, sys, tempfile
+
+parser = Path(__file__).with_name("ingest.py").resolve()
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    rows = [f"row-{i}\n".encode() for i in range(48)]
+    broken = [b"\xff\n", b"\xfe\n"]
+    sample = root / "mixed_utf8.log"
+    sample.write_bytes(b"".join(rows[:24] + broken + rows[24:]))
+    subprocess.run([sys.executable, parser, sample], cwd=root, check=True)
+    good = (root / "valid.txt").read_bytes().splitlines(keepends=True)
+    bad = (root / "quarantine.bin").read_bytes().splitlines(keepends=True)
+    print(f"valid={len(good)} quarantined={len(bad)}")
+    if (len(good), len(bad)) != (48, 2) or good != rows or bad != broken:
+        raise SystemExit("Unexpected counts, contents or order")
+PY
+python3 check_counts.py
+```
+
 #### Exemple de reçu externe JSON
+
+Extrait fictif de `s04-utf8-parser.json` et ligne correspondante de `s04-utf8-parser.log`. Le reçu contient le code de sortie et le journal contient le résultat affiché.
 
 ```json
 {
-  "schema": "projectstate.journey_receipt.v1",
-  "repo_name": "log-ingest-demo",
-  "slice_id": "S04-utf8-parser",
-  "head_sha": "7c91e4a2b8f3019d55a0e2c44f8129ab0c7e13d2",
-  "command": "python3 -m app.ingest fixtures/mixed_utf8.log --strict-summary",
+  "format": "projectstate-journey-receipt/1",
+  "repository": "log-ingest-demo",
+  "slice": "s04-utf8-parser",
+  "head": "7c91e4a2b8f3019d55a0e2c44f8129ab0c7e13d2",
+  "ran_in": "clone-of-head",
+  "command": "python3 check_counts.py",
   "exit_code": 0,
-  "duration_sec": 0.42,
-  "status": "run passed",
-  "recorded_at_utc": "2026-12-08T14:22:09Z"
+  "result": "passed"
 }
 ```
+
+```text
+valid=48 quarantined=2
+```
+
+Dans la copie d’exercice, ajoutez `if row == b"row-0\n": continue` juste avant `try:`, au même niveau. Lancez `python3 check_counts.py`. L’import renvoie toujours 0 mais le contrôle affiche `valid=47 quarantined=2` et sort avec le code 1. Conservez `implemented`. Retirez la faute, relancez le contrôle et vérifiez que le reçu correspond au dépôt, à la tâche, à la commande et au commit exacts. Essayez [une autre erreur d’importation](templates-and-checklists.md#first-repair).
+
 
 Les rapports de statut comparent ce reçu externe au dossier du dépôt et étiquettent chaque tranche clairement :
 
 - `run passed` / `run FAILED` : exécution observée par l'outil correspondant à la commande et au commit enregistrés.
-- `receipt stale` : la commande de parcours enregistrée a changé après l'écriture du reçu.
+- `receipt stale` signale un changement de commande ou de révision.
 - `receipt invalid` : les métadonnées du reçu ne correspondent pas au dépôt ou à la tranche.
 - `record only` : aucun reçu externe n'existe ; le texte propre du dépôt est la seule affirmation.
 
@@ -106,20 +158,7 @@ Installer les hooks hôtes de ProjectState (pour Claude Code via `.claude/settin
 
 1. **Journal verbatim des prompts :** Chaque prompt du propriétaire est ajouté à un journal local ignoré par Git (`.projectstate/owner-log.md`) avec masquage au mieux des secrets.
 2. **Fiche de démarrage et post-compaction bornée (`<= 6 000` caractères) :** Construite à neuf depuis les fichiers et Git, couvrant les contraintes durables, la tranche active, l'état du reçu, les décisions propriétaire en attente et les trois dernières demandes.
-3. **Porte de contrôle du hook `Stop` :** Invite une fois à la sortie à consigner les instructions permanentes avec une date (les contraintes à l'échelle du projet sous `## Durable constraints` dans `PROJECT.md`, ou les directives d'agent locales au dépôt sous `## Owner directives` dans `AGENTS.md`), et exécute `projectstate_gate.py` afin que les affirmations auto-certifiées `validated` échouent immédiatement :
-
-```text
-# Before running external verification (agent set status=validated after pytest only):
-$ python3 scripts/projectstate_gate.py
-[FAIL] slice S04-utf8-parser claims status=validated, but evidence/S04-utf8-parser/summary.md
-       records unit tests only and external receipt status is `record only`.
-[EXIT 1]
-
-# After running `projectstate_verify.py --receipt --run` and recording observed journey output:
-$ python3 scripts/projectstate_gate.py
-[OK] core files valid | active slice S04-utf8-parser | receipt=run passed (HEAD 7c91e4a)
-[EXIT 0]
-```
+3. À la fermeture, un rappel invite à conserver les consignes durables. Le contrôle du dépôt affiche `OUTCOME NOT VALIDATED` (code 1) pour un résultat incomplet et `RECORDED OUTCOME VALIDATED` (code 0) pour une réussite documentée et cohérente. Un dossier invalide donne le code 2. Vérifiez le reçu externe séparément.
 
 ### Simplification au deuxième échec et indépendance à l'exécution
 
@@ -152,9 +191,15 @@ Remplissez les champs de `PROJECT.md` et `STATE.yaml`, précisez la commande de 
 python3 scripts/projectstate_hooks.py install --root "$project" --host all
 ```
 
+Enregistrez d’abord le résultat dans le projet. Après revue et enregistrement des fichiers testés et des preuves dans un commit, lancez le deuxième bloc depuis le dossier du modèle pour contrôler cette version indépendamment. Avec `--receipt`, le fichier `STATE.yaml` reste inchangé.
+
+```bash
+(cd "$project" && python3 scripts/projectstate_verify.py --run &&
+  python3 scripts/projectstate_gate.py)
+```
+
 ```bash
 python3 scripts/projectstate_verify.py --root "$project" --receipt --run
-(cd "$project" && python3 scripts/projectstate_gate.py)
 ```
 
 Ne confirmez que si le résultat correspond à l’objectif prévu.

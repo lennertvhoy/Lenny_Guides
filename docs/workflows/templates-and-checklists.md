@@ -7,11 +7,57 @@ description: Copy-paste starter files and pre-flight checklists for AGENTS.md, S
 
 A new agent opens your project. Which file tells it what to change? Which command proves the change worked? Start with `AGENTS.md` for project instructions or `SKILL.md` for a repeatable procedure. The checklists below also cover incident reports and public releases.
 
-Use a text editor for the templates. The session summary script needs Git and Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
+For a first coding project use a text editor, Bash and Python 3.11+ on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). The summary also uses Git. Start with the four files below or [repair a small importer in 30 minutes](#first-repair).
 
 For a project with an executable check, use [ProjectState](projectstate.md). To track answers and schedule revision, use [StudyState](studystate.md). For an example of a decision that files alone cannot settle, see [what happens when a paid request is interrupted](https://lennertvhoy.github.io/stateport-recovery/), a design proposal.
 
 ## Config and commands
+
+<a id="compact-files"></a>
+
+### Four files to start with { #6-four-compact-5-line-starter-templates }
+
+Place these four files at the project root. They describe the goal, current task, previous checks and next action. Use `AGENTS.md` separately if you need standing instructions. Adapt the sample export task to your project.
+
+**`PROJECT.md`**
+
+```markdown
+# Project: [Name]
+Goal: [One sentence on what this does]
+Non-goals: [What not to touch]
+Done means: [Exact observable output]
+Verify command: pytest -q
+```
+
+**`STATE.yaml`**
+
+```yaml
+task: "Fix CSV export missing header"
+scope: ["src/export.py", "tests/test_export.py"]
+status: in_progress
+verify: "pytest tests/test_export.py"
+next: "Run blind diff review in a fresh session"
+```
+
+**`LOG.md`** (append-only; search with `rg` or read the tail instead of loading the full file; replace `[square brackets]` with your own values)
+
+```markdown
+## [YYYY-MM-DD]: Initialized plain-file state
+- Scope: src/export.py header fix.
+- Verify: pytest tests/test_export.py (exit 0).
+- Traps: keep legacy delimiter untouched.
+- Commit: [verified-short-sha].
+```
+
+**`HANDOFF.md`** (put the urgent instruction first)
+
+```markdown
+# Handoff ([YYYY-MM-DD])
+Exact next step: [single concrete action + target file paths]
+Verified HEAD: [branch] @ [short-sha] (tests: [command + exit code])
+Authorized external actions: none
+Dead guesses dropped: [disproved theory 1]; [disproved theory 2]
+```
 
 ### 1. Minimal `AGENTS.md`
 
@@ -44,7 +90,7 @@ Use this minimal project contract when adopting a lightweight repository without
 
 ### 2. Minimal `SKILL.md` skeleton
 
-Drop this into `~/.agents/skills/<skill-name>/SKILL.md` and keep `description` quoted and strictly under **1024 characters** so strict YAML loaders (including GitHub Copilot CLI) never drop it silently:
+Use this skeleton for a [tested procedure](reusable-skills.md). Quote the description and keep it under 1,024 characters for compatibility with the example check.
 
 ```markdown
 ---
@@ -121,84 +167,57 @@ Run before every `git push` to a public or shared remote:
 - [ ] **Strict build and tests after final edit:** Run the repository's real verification commands (`pytest`, `ruff check`, `mkdocs build --strict`, or `agent_privacy_check.py` if using [StudyState](studystate.md), a plain-file study workflow) **after** your last edit and inspect the actual exit code.
 - [ ] **No `force-push` to shared branches:** Use normal forward commits unless explicitly rewriting an isolated staging branch you own.
 
-### 6. Four Compact 5-Line Starter Templates
+### A session summary in 6,144 bytes { #7-standalone-diy-6-kb-post-compaction-brief-hook }
 
-If you want plain-file session memory in a small repository without installing full [ProjectState v6](projectstate.md), drop these four compact templates at the repository root (alongside `AGENTS.md` above). Keeping `HANDOFF.md` explicit about external permissions and dropped theories prevents fresh sessions from acting on stale assumptions.
+When a tool summarises a long chat, reload the handoff first. This script reserves one byte for the final newline and keeps complete UTF-8 characters. Later files can be cut off. Read the full instructions before acting.
 
-**`PROJECT.md`**
-
-```markdown
-# Project: [Name]
-Goal: [One sentence on what this does]
-Non-goals: [What not to touch]
-Done means: [Exact observable output]
-Verify command: pytest -q
-```
-
-**`STATE.yaml`**
-
-```yaml
-task: "Fix CSV export missing header"
-scope: ["src/export.py", "tests/test_export.py"]
-status: in_progress
-verify: "pytest tests/test_export.py"
-next: "Run blind diff review in a fresh session"
-```
-
-**`LOG.md`** (append-only; search with `rg` or read the tail instead of loading the full file; replace `[square brackets]` with your own values)
-
-```markdown
-## [YYYY-MM-DD]: Initialized plain-file state
-- Scope: src/export.py header fix.
-- Verify: pytest tests/test_export.py (exit 0).
-- Traps: keep legacy delimiter untouched.
-- Commit: [verified-short-sha].
-```
-
-**`HANDOFF.md`** (write around turn 100 or before opening a fresh session; keep under 6 KB)
-
-```markdown
-# Handoff ([YYYY-MM-DD])
-Verified HEAD: [branch] @ [short-sha] (tests: [command + exit code])
-Authorized external actions: none
-Dead guesses dropped: [disproved theory 1]; [disproved theory 2]
-Exact next step: [single concrete action + target file paths]
-```
-
-### 7. Standalone DIY `<=6 KB` Post-Compaction Brief Hook
-
-Long chats lose rules written 50 turns earlier once the **CLI** (command-line interface) compacts earlier history. Readers who do not install full `ProjectState_Template` (a plain-file governance scaffold) can get the same protection with one small read-only shell script (`scripts/session_brief.sh`) wired into their coding agent's startup and compaction hooks.
-
-Save `scripts/session_brief.sh` (`chmod +x scripts/session_brief.sh`):
+Run `mkdir -p scripts` and save the following as `scripts/session_brief.sh`.
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
+python3 - <<'PY'
+from pathlib import Path
+import subprocess, sys
 
-# Emit a concise, verified <=6 KB project brief for session start or post-compaction
-MAX_BYTES=6144
-out=$(
-  {
-    echo "=== SESSION BRIEF (disk truth) ==="
-    echo "Branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'no-git') @ $(git rev-parse --short HEAD 2>/dev/null || echo 'none')"
-    echo "Dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
-    for f in PROJECT.md STATE.yaml AGENTS.md HANDOFF.md; do
-      if [[ -f "$f" ]]; then
-        echo ""
-        echo "--- $f ---"
-        head -n 30 "$f"
-      fi
-    done
-  } | head -c "$MAX_BYTES"
-)
-printf '%s\n' "$out"
+def git(*args):
+    p = subprocess.run(["git", "--no-optional-locks", *args], capture_output=True)
+    return p.stdout.decode("utf-8", "replace").strip() if p.returncode == 0 else None
+
+branch = git("rev-parse", "--abbrev-ref", "HEAD") or "no-git"
+head = git("rev-parse", "--short", "HEAD") or "none"
+status = git("status", "--porcelain")
+dirty = "unknown" if status is None else len(status.splitlines())
+out = f"Branch: {branch} @ {head}\nDirty entries: {dirty}\n".encode()[:512]
+for name in ("HANDOFF.md", "STATE.yaml", "AGENTS.md", "PROJECT.md", "LOG.md"):
+    path = Path(name)
+    if path.is_file() and not path.is_symlink():
+        with path.open("rb") as stream:
+            out += f"\n--- {name} ---\n".encode() + stream.read(6144)
+text = out[:6143].decode("utf-8", "ignore")
+sys.stdout.buffer.write(text.encode("utf-8") + b"\n")
+PY
 ```
 
-Verify the byte budget from your terminal:
+Run from the project root. A temporary folder holds a 20,001-byte description and a short urgent handoff. Try putting `PROJECT.md` first in a copy of the script. The size check alone would miss the lost instruction.
 
 ```bash
-bytes=$(bash scripts/session_brief.sh | wc -c)
-test "$bytes" -le 6144 && echo "OK: brief is ${bytes} bytes (<= 6144)"
+(
+  set -euo pipefail
+  script="$PWD/scripts/session_brief.sh"
+  tmp=$(mktemp -d)
+  cd "$tmp"
+  python3 -c 'import sys; sys.stdout.buffer.write("é".encode("utf-8") * 10000 + bytes([10]))' > PROJECT.md
+  echo 'URGENT: rerun python3 check.py' > HANDOFF.md
+  bash "$script" > brief.txt
+  python3 - <<'PY'
+from pathlib import Path
+data = Path("brief.txt").read_bytes()
+if len(data) > 6144 or not data.endswith(b"\n") or "URGENT: rerun python3 check.py" not in data.decode("utf-8"):
+    raise SystemExit("Check size, encoding, newline and handoff")
+print("OK", len(data), "bytes")
+PY
+)
 ```
 
 Wire the script into your coding CLI's hook config (example for Claude Code in `.claude/settings.json`; adapt the event names if your CLI uses `onSessionStart` / `onCompact`):
@@ -248,15 +267,44 @@ Use this weekly checklist alongside the 30-minute hands-on starter exercise from
 - [ ] **Before pushing or sending:** Did a fresh session inspect the raw diff, did any public text pass the [cold-reader gate](#cold-reader-gate), and did a secret scan pass with zero work or personal data leaks?
 - [ ] **Before closing:** Are verified facts, explicit external-action permissions, and the exact next step saved to plain files so tomorrow's session starts clean?
 
+<a id="first-repair"></a>
+
 ### 30-Minute First AI-Assisted Project (5-Step Exercise)
 
-Do not overhaul fifty repositories on day one. Pick one real 30-minute bug fix or small utility in a Git repository you already own and run these five steps in order:
+No repository yet? Open an empty folder in Bash. Your importer reads comma-separated values. If a middle field is blank, the last value silently shifts to the wrong column. Give the agent only `importer.py` to edit. Keep `check.py` and `importer.before` unchanged.
+
+```bash
+cat > importer.py <<'PY'
+import csv
+
+def fields(row):
+    return [v for v in next(csv.reader([row])) if v]
+PY
+cp importer.py importer.before
+cat > check.py <<'PY'
+from importer import fields
+
+for row, expected in [('A,,C', ['A', '', 'C']), ('"A,B",C,', ['A,B', 'C', ''])]:
+    actual = fields(row)
+    if actual != expected:
+        raise SystemExit(f"{row}: expected {expected}, got {actual}")
+print("PASS 2")
+PY
+python3 check.py
+```
+
+Expect `A,,C: expected ['A', '', 'C'], got ['A', 'C']` and exit 1. Ask for the smallest repair. Inspect `diff -u importer.before importer.py` (exit 1 means different). Run `python3 check.py` again. Then follow the five steps with this example or a small bug in your own repository.
+
+??? example "Compare your repair and handoff"
+    Use `return next(csv.reader([row]))`. Expect `PASS 2`. Restore the filter `if v` in a disposable copy and confirm the same failure, then repair it again. Leave this note in `HANDOFF.md` with the actual results. “From this folder run `python3 check.py`. Two cases pass. The filter dropped blanks. Next test a leading empty field in `,A,C`. No external actions.”
 
 1. **Scope & Acceptance Test (~5 min):** Write three plain sentences describing the exact input, expected output, and one terminal command that verifies the fix and fails before the fix is applied. List what is explicitly out of scope.
-2. **Plain-File State (~5 min):** Add the four compact root files (`PROJECT.md`, `AGENTS.md`, `STATE.yaml`, and `LOG.md` from section 6 above) and tell the coding agent to read them first instead of pasting long paragraphs into chat.
+2. In five minutes adapt the [four files](#compact-files) (`PROJECT.md`, `STATE.yaml`, `LOG.md`, `HANDOFF.md`) to the repair. Ask the agent to read them first.
 3. **Diff Review (~5 min):** When the agent finishes, run `git diff` and read every changed line yourself. Reject edits outside `STATE.yaml` scope, unrequested `DRY_RUN` switches, bare `|| true` fallbacks, or weakened test assertions. If the agent loops twice on the same bug, close the chat and start fresh with only the raw error and file paths.
 4. **Independent Proof (~10 min):** Run the real build or CLI end to end. Plant one tiny deliberate boundary bug in the changed logic, run your test command to confirm it actually fails, revert the bug, and hand **only** the raw `git diff` (zero chat history) to a fresh model session asked to find ways the change could break.
 5. **Durable Memory (~5 min):** Append a 5-line dated entry to `LOG.md` (commit hash, exact verify command, trap to avoid), update `STATE.yaml` with the next concrete step, drop dead guesses, and close the chat so tomorrow's session starts fresh.
+
+For the folder without Git, use the comparison with `importer.before` instead of `git diff` and record the filenames instead of a commit. Next [turn the conversion into a tested skill](reusable-skills.md) or [check how many records an importer saved](projectstate.md#count-check).
 
 For copy-paste prompts matching each of these five steps, see [Governing AI Agents, Chapter 9](https://lennertvhoy.github.io/governing-ai-agents/#ch9).
 

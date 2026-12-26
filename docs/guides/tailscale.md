@@ -60,7 +60,10 @@ Open Tailscale from Applications, sign in, and skip to step 3.
 
 **WSL (Windows Subsystem for Linux):**
 
-For most setups, install the **Windows Tailscale app** on your Windows host so your machine joins the tailnet directly. If you run WSL2 with `systemd` enabled in `/etc/wsl.conf` and want Tailscale inside the Linux guest, use the Linux install command above.
+
+<span id="course-wsl"></span>
+
+**Course setup.** For [Student Setup](../getting-started/student-setup.md), the phone logs into Ubuntu in WSL 2. Disconnect the Windows client. Run the Linux installation above in Ubuntu with `systemd`, then `sudo systemctl enable --now tailscaled` before step 2. Use Ubuntu’s address, account and SSH server. Keep Ubuntu open. For access to Windows itself, [Tailscale recommends the Windows app alone](https://tailscale.com/docs/install/windows/wsl2).
 
 ### 2. Start Tailscale and log in (Linux / WSL2 with systemd)
 
@@ -102,10 +105,10 @@ Replies on both sides confirm the tailnet is up.
 
 ## Your first real workflow
 
-Open Termux on `student-phone` and SSH into `studybox` (replacing `<your-username>` and `100.x.y.z` with your actual username and Tailscale IP):
+After [Termux setup](termux.md), connect from the phone. Run the remaining commands after login.
 
 ```bash
-ssh <your-username>@100.x.y.z
+ssh studybox
 whoami
 hostname
 tailscale status
@@ -119,7 +122,22 @@ Never bind a local agent UI or dev dashboard to `0.0.0.0` or forward router port
 
 ### 1. Run the service strictly on loopback (Linux / systemd)
 
-Example systemd user unit (`~/.config/systemd/user/local-ui.service`). The `--hostname`, `--port`, and `HTTP/1.1 401 Unauthorized` checks below apply to local web UIs that support loopback binding and HTTP Basic Auth:
+Use a read-only test dashboard with [rclone serve http](https://rclone.org/commands/rclone_serve_http/) on Linux with Bash, systemd, `ss` and `curl`. It reads `RCLONE_USER` and `RCLONE_PASS` for HTTP Basic authentication. A different application needs its own documented settings. In a fresh test directory, save a unique password from a password manager using letters and digits only for this file format. Keep the file private and outside the served directory.
+
+```bash
+(
+set -euC
+umask 077
+mkdir -p ~/.config/systemd/user ~/.config/agent-serve
+mkdir ~/.config/agent-serve/dashboard
+printf 'Ready\n' > ~/.config/agent-serve/dashboard/index.html
+read -rsp 'Dashboard password: ' pass
+[[ $pass =~ ^[A-Za-z0-9]+$ ]] || exit 1
+printf 'RCLONE_USER=reader\nRCLONE_PASS=%s\n' "$pass" > ~/.config/agent-serve/env
+)
+```
+
+Save the following unit as `~/.config/systemd/user/local-ui.service`.
 
 ```ini
 [Unit]
@@ -130,8 +148,7 @@ After=network.target
 Type=simple
 UMask=0077
 EnvironmentFile=%h/.config/agent-serve/env
-ExecStartPre=/bin/sh -c 'mkdir -p "%h/.local/share/agent-ui" && chmod 700 "%h/.local/share/agent-ui"'
-ExecStart=/usr/bin/env <your-server-cmd> --hostname 127.0.0.1 --port 4096
+ExecStart=/usr/bin/rclone serve http %h/.config/agent-serve/dashboard --addr 127.0.0.1:4096
 Restart=on-failure
 RestartSec=5
 
@@ -139,37 +156,37 @@ RestartSec=5
 WantedBy=default.target
 ```
 
-Create `~/.config/agent-serve/env` with standard `KEY=VALUE` entries (never commit it) and restrict permissions to `chmod 600`:
-
-```bash
-mkdir -p ~/.config/agent-serve
-cat <<'EOF' > ~/.config/agent-serve/env
-SERVER_PASSWORD=replace-with-a-strong-password
-EOF
-chmod 600 ~/.config/agent-serve/env
-```
-
-Then enable the service and verify it binds only to loopback and rejects unauthenticated requests:
+Check `command -v rclone` and adjust the binary path if necessary. After starting, wait for the service to listen. Proceed only if the **only** listener is `127.0.0.1:4096`, an anonymous request returns **401** and the password prompt succeeds with **200**. A public response, redirect, refusal or timeout means stop.
 
 ```bash
 systemctl --user daemon-reload
 systemctl --user enable --now local-ui.service
-
-ss -ltn | grep 4096
-# Expected: LISTEN ... 127.0.0.1:4096
-
-curl -i http://127.0.0.1:4096/
-# Expected: HTTP/1.1 401 Unauthorized (for servers with HTTP Basic Auth enabled)
+systemctl --user restart local-ui.service
 ```
 
 ### 2. Proxy only to your tailnet (never Funnel)
 
 ```bash
+(
+set -euo pipefail
+systemctl --user is-active --quiet local-ui.service
+listeners=$(ss -H -ltn 'sport = :4096' | awk '{print $4}')
+[[ $listeners == 127.0.0.1:4096 ]] || exit 1
+probe() {
+  curl -q --noproxy '*' -sS --max-time 5 -o /dev/null -w '%{http_code}' "$@" http://127.0.0.1:4096/
+}
+anon=$(probe)
+echo "Anonymous: $anon"
+[[ $anon == 401 ]] || exit 1
+auth=$(probe --user reader)
+echo "Authenticated: $auth"
+[[ $auth == 200 ]] || exit 1
 tailscale serve --bg 4096
 tailscale serve status
+)
 ```
 
-If HTTPS certificate provisioning is still pending on a new node, you can temporarily proxy HTTP inside the WireGuard tunnel (`tailscale serve --bg --http=80 4096`). Do **not** enable `tailscale funnel` (Tailscale's public-internet exposure feature) unless you intentionally want the service reachable from outside your tailnet.
+Wait for HTTPS before signing in. Check the displayed tailnet URL from a private browser window on the phone. Expect a password prompt, then `Ready`. Keep Funnel off. Review tailnet permissions and stop sharing with `tailscale serve --https=443 off` for this dedicated endpoint.
 
 ## Common problems and fixes
 
@@ -177,8 +194,8 @@ If HTTPS certificate provisioning is still pending on a new node, you can tempor
 |---|---|---|
 | `tailscale up` hangs or says `NeedsLogin` | A captive portal, VPN, or firewall blocks login servers. | Finish authentication in a browser, or run `sudo tailscale up --operator=$USER` and open the printed link on another device. |
 | Devices do not appear in each other's `tailscale status` | Signed into different Tailscale accounts or tailnets. | Sign out on the phone and sign back in with the exact same account. |
-| `ssh` fails with `Connection refused` or `Connection timed out` | SSH daemon stopped, local firewall blocks port 22, or Mullvad VPN lockdown mode drops replies. | Run `sudo systemctl status sshd` (`ssh` on Debian/Ubuntu) and check ACLs. If running Mullvad VPN, apply the table-52 rule (Tailscale's Linux policy-routing table, numbered 52) in [Mullvad VPN and Tailscale](../linux/mullvad-and-tailscale.md). |
-| `tailscale status` shows connected, but `ping` fails | Firewall blocks UDP hole punching (`41641`). | Allow outbound UDP; Tailscale falls back to a DERP relay (Tailscale's encrypted fallback relay server) automatically when direct paths are blocked. |
+| `ssh` fails with `Connection refused` or `Connection timed out` | SSH daemon stopped, local firewall blocks port 22, or Mullvad VPN lockdown mode drops replies. | Check the SSH service and access rules, then [inspect the routes](../linux/mullvad-and-tailscale.md#route-check). |
+| `ping` | A blocked echo reply can hide a working connection. | Test SSH separately. Check policy rules before changing firewall settings. |
 | MagicDNS name does not resolve | MagicDNS is off or DNS cache has not refreshed yet. | Use the `100.x.y.z` IP directly, or enable MagicDNS in the admin console. |
 | Tailscale disconnects when the phone screen locks | Android battery optimization pauses background VPNs. | Disable battery optimization for Tailscale in Android app settings. |
 | Tailscale SSH blocks normal SSH key login | Tailscale SSH takes over auth on the `tailscale0` interface. | Use `tailscale ssh user@host`, or disable Tailscale SSH if you want standard `sshd` key auth. |

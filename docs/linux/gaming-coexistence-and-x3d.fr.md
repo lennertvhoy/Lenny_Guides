@@ -5,7 +5,7 @@ description: Éviter les interblocages par inversion de priorité Btrfs io.max, 
 
 # Cohabitation avec le jeu et isolation par cgroups Linux
 
-Garder des temps de trame stables sur un poste de travail Linux qui exécute aussi des conteneurs, bases de données, builds et services d'IA locaux, grâce au placement dans les cgroups `systemd` et au gel par `cgroup.freeze`, sans provoquer d'interblocages Btrfs `io.max` ni d'arrêts forcés par `systemd-oomd`.
+Sur ce système Linux, limiter les écritures en arrière-plan a ralenti une petite sauvegarde au premier plan. La médiane est passée de **110–136 ms** sans limite à **5,9–10,2 secondes** avec limite. Même sans limite, le pire blocage a duré 17,7 secondes. Mesurez les deux. Un groupe de contrôle (cgroup) permet à Linux de gérer plusieurs processus ensemble.
 
 !!! note "Environnement de test"
     Les mesures ci-dessous ont été relevées sur Arch Linux avec une racine Btrfs sur NVMe, un processeur **dual-CCD** (deux Core Complex Dies sur un même boîtier CPU) AMD Ryzen 7900X3D (CCD0 cœurs 3D V-Cache `0-5,12-17` ; CCD1 cœurs fréquence `6-11,18-23`), une AMD Radeon RX 7800 XT et Hyprland (un gestionnaire de fenêtres Wayland en mosaïque). Les mécanismes de cgroup, `io.max` et `systemd-oomd` s'appliquent à n'importe quel bureau Linux moderne sous systemd.
@@ -14,7 +14,7 @@ Garder des temps de trame stables sur un poste de travail Linux qui exécute aus
 
 Un poste Linux exécutant des builds, conteneurs et scripts de collecte en arrière-plan entre en conflit avec les applications plein écran sensibles à la latence par quatre voies distinctes :
 
-1. **Interblocages Btrfs par inversion de priorité causés par `io.max` :** Limiter des unités en arrière-plan avec `IOReadBandwidthMax` / `IOWriteBandwidthMax` (`io.max`) déclenche des gels complets du système de plusieurs secondes sur Btrfs. Un écrivain bridé conserve malgré tout des verrous partagés de transaction/commit Btrfs et des pages verrouillées, forçant les programmes de premier plan non bridés (y compris les jeux et `systemd-journald`) à attendre derrière lui alors que `iostat` montre le SSD NVMe presque inactif.
+1. **Attente sur Btrfs.** Avec `io.max`, une écriture ralentie peut retenir un verrou nécessaire au premier plan. Cela peut expliquer une longue attente alors que le disque semble inactif. La mesure seule ne prouve pas un interblocage.
 2. **Arrêts forcés inattendus par `systemd-oomd` :** Sur les bureaux utilisant **zram** (swap compressé en RAM), le seuil par défaut `SwapUsedLimit=80%` de `systemd-oomd` se déclenche pendant les longues sessions et ignore `oom_score_adj` (le score de priorité du noyau pour les arrêts OOM) ainsi que `ManagedOOMPreference` dans les cgroups appartenant à l'utilisateur sous `app.slice`.
 3. **Scripts de barre non bridés dans `session.slice` :** Placer des quotas CPU sur `app.slice` et `background.slice` rate les widgets lancés par votre gestionnaire de fenêtres dans `session.slice/wayland-wm@*.service`. Un seul script de barre lourd qui parcourt de grosses bases locales peut saturer des threads et des lectures NVMe en pleine partie.
 4. **Migration de threads entre CCD sur les CPU multi-CCD asymétriques :** Sur les puces X3D asymétriques où un seul CCD dispose du 3D V-Cache, les threads de jeu non épinglés dérivent vers le CCD sans cache à côté des builds d'arrière-plan.
@@ -43,19 +43,15 @@ Mesuré sur une racine Btrfs sur NVMe lors d'écritures identiques de conteneurs
 | Bridé via `io.max` (`40M`) | 5 900–10 200 ms | 9 400–10 200 ms | 5–39% (bloqué sur les verrous Btrfs) |
 | I/O d'arrière-plan non bridées | 110–136 ms | 9,9–17,7 s (une fois par commit) | 93–99% |
 
-Ne configurez jamais `IOReadBandwidthMax` ni `IOWriteBandwidthMax` sur Btrfs pour « protéger » les applications de premier plan. Limitez plutôt le CPU (`CPUQuota` + `AllowedCPUs`) et **gelez** les tâches lourdes d'arrière-plan (builds, suites de tests, scrubs, indexation locale) avec `systemctl --user freeze` (`cgroup.freeze`) pendant qu'un jeu plein écran est actif, puis dégelez-les proprement ensuite.
+Répétez la même écriture synchrone avec les mêmes données et la même tâche de fond. Modifiez un seul réglage à la fois. Comparez la médiane et le maximum à la mesure au repos. Une faible activité disque ne révèle pas à elle seule une attente de verrou.
 
 ### Protection structurelle contre `systemd-oomd` via `game.slice`
 
-`systemd-oomd` ne tue que les cgroups situés sous une slice portant `ManagedOOMSwap=kill` ou `ManagedOOMMemoryPressure=kill` (sur les bureaux systemd, `app.slice`). Lancer les jeux dans une slice sœur `game.slice` les retire complètement de l'arbre des candidats de `oomd` tout en gardant `SwapUsedLimit=95%` comme filet de sécurité contre les vrais processus fous dans `app.slice`.
+Repérez les groupes parents surveillés avec `oomctl`. Une tranche voisine de `app.slice` échappe à la surveillance propre à cette tranche. Un parent commun peut couvrir les deux. Le seuil de 95 % ci-dessous était un choix local.
 
 ### Isoler `session.slice` sans brider le compositeur
 
 Ne mettez jamais de `CPUQuota` sur `wayland-wm@*.service`. Épinglez plutôt les scripts enfants à l'intérieur du cgroup du compositeur (tout sauf le compositeur et `Xwayland`) sur les cœurs d'arrière-plan pour que les processus fils héritent automatiquement de cette affinité.
-
-### Épinglage CPU X3D asymétrique (note spécifique au matériel)
-
-Sur les CPU X3D dual-CCD (comme le Ryzen 7900X3D de l'environnement de test), passer le pilote AMD 3D V-Cache en mode `cache` (`echo cache | sudo tee /sys/bus/platform/drivers/amd_x3d_vcache/AMDI0101:00/amd_x3d_mode`, vérifiez le chemin exact du périphérique sur votre carte mère) et épingler les jeux sur le CCD0 (`0-5,12-17`) plus éventuellement trois cœurs haute fréquence (`7-9,19-21`) pour les moteurs très multithreadés (via `AllowedCPUs=` dans un drop-in de slice ou `taskset -c 0-5,12-17,7-9,19-21`) a réduit le temps d'attente en file sur une charge de jeu à 40 threads de ~10% à ~1–2% tout en laissant `system.slice`, `app.slice` et `background.slice` sur les cœurs restants (`6,10,11,18,22,23`).
 
 ## Configuration et commandes
 
@@ -96,7 +92,7 @@ Définissez `MemoryLow=8G` sur les unités parentes afin que la protection mémo
 Collez ensuite cette ligne dans **Steam -> Propriétés du jeu -> Général -> Options de lancement** (où Steam remplace `%command%` par l'exécutable du jeu ; ne collez pas `%command%` directement dans bash) :
 
 ```text
-systemd-run --user --scope --slice=game.slice -p KillMode=none %command%
+systemd-run --user --scope --slice=game.slice %command%
 ```
 
 Pour épingler les slices utilisateur d'arrière-plan hors de vos cœurs de premier plan, ajoutez `AllowedCPUs=<background-cores>` sous `[Slice]` dans `~/.config/systemd/user/background.slice.d/50-cpus.conf` (et de même pour `app.slice` si nécessaire).
@@ -113,7 +109,7 @@ Si `/proc/pressure/io` (Linux PSI, Pressure Stall Information) affiche `full avg
 
 ### 3. Geler les tâches lourdes d'arrière-plan pendant qu'un jeu tourne (`cgroup.freeze`)
 
-Encapsulez les builds, suites de tests et scrubs dans un petit script `systemd-run` qui gèle l'unité transitoire tant que votre processus de premier plan cible tourne, puis la dégèle automatiquement à la sortie :
+Suspendez uniquement une tâche indépendante qui peut attendre sans bloquer les autres. Choisissez un nom unique comme `demo-build.service` et un nom de processus court. Si la surveillance s’arrête brutalement, lancez `systemctl --user thaw demo-build.service` avec le bon nom. Vérifiez que `systemctl --user show demo-build.service -p FreezerState` indique `running`.
 
 ```bash
 #!/usr/bin/env bash
@@ -127,13 +123,32 @@ systemd-run --user --quiet --collect --unit="$unit" \
   --working-directory="$PWD" "$@" || exit 1
 
 frozen=0
-while systemctl --user is-active -q "$unit"; do
-  if pgrep -x "$fg_proc" >/dev/null; then
-    [ "$frozen" -eq 0 ] && systemctl --user freeze "$unit" && frozen=1
-  elif [ "$frozen" -eq 1 ]; then
-    systemctl --user thaw "$unit" && frozen=0
+cleanup() {
+  if (( frozen )); then
+    systemctl --user thaw "$unit" || {
+      echo "Check manually: systemctl --user thaw $unit" >&2
+      exit 1
+    }
   fi
-  sleep 2
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+while systemctl --user is-active -q "$unit"; do
+  if pgrep -x -- "$fg_proc" >/dev/null; then
+    if (( ! frozen )); then
+      frozen=1
+      systemctl --user freeze "$unit" || exit 1
+    fi
+  else
+    [[ $? == 1 ]] || exit 1
+    if (( frozen )); then
+      systemctl --user thaw "$unit" || exit 1
+      frozen=0
+    fi
+  fi
+  sleep 2 || exit 1
 done
 ```
 
@@ -148,10 +163,14 @@ journalctl _TRANSPORT=kernel --since "7 days ago" | grep -E 'ring .* timeout|GPU
 
 ## Modes d'échec et limites réelles
 
-- **Les commits Btrfs non bridés peuvent encore provoquer un pic ponctuel :** Retirer `io.max` supprime les interblocages sur verrous de plusieurs secondes, mais la création d'instantanés lourds ou l'extraction de conteneurs provoque tout de même une brève pause de commit à moins d'être gelée avec `cgroup.freeze`.
-- **OOM du noyau contre `systemd-oomd` :** `game.slice` protège contre `systemd-oomd`, pas contre l'OOM killer du noyau. Associez-la à `oom_score_adj = -300` sur l'arborescence de processus du jeu si vous exécutez en parallèle des charges mémoire lourdes.
+- Sans limite, le blocage a tout de même atteint 17,7 secondes.
+- Le noyau peut toujours arrêter des processus si la mémoire manque.
 - **Pagination du tas en zram dans les JVM et applications d'arrière-plan :** Les tas paresseux (`-Xms512m -Xmx8196m`) paginent dans zram et déclenchent des défauts de page majeurs dès qu'ils sont sollicités ; vérifiez le champ 12 de `/proc/<pid>/stat` (`majflt`, défauts de page majeurs nécessitant du swap ou des lectures disque) et fixez `-Xms` égal à `-Xmx` lorsque la RAM le permet.
 - **Blocages par vol de focus sous Hyprland :** La valeur par défaut `misc.focus_on_activate = true` peut laisser des fenêtres d'arrière-plan disputer le focus aux jeux Proton en plein écran ; définissez `focus_on_activate = false` dans votre configuration Hyprland.
+
+### Épinglage CPU X3D asymétrique (note spécifique au matériel)
+
+Sur les CPU X3D dual-CCD (comme le Ryzen 7900X3D de l'environnement de test), passer le pilote AMD 3D V-Cache en mode `cache` (`echo cache | sudo tee /sys/bus/platform/drivers/amd_x3d_vcache/AMDI0101:00/amd_x3d_mode`, vérifiez le chemin exact du périphérique sur votre carte mère) et épingler les jeux sur le CCD0 (`0-5,12-17`) plus éventuellement trois cœurs haute fréquence (`7-9,19-21`) pour les moteurs très multithreadés (via `AllowedCPUs=` dans un drop-in de slice ou `taskset -c 0-5,12-17,7-9,19-21`) a réduit le temps d'attente en file sur une charge de jeu à 40 threads de ~10% à ~1–2% tout en laissant `system.slice`, `app.slice` et `background.slice` sur les cœurs restants (`6,10,11,18,22,23`).
 
 ## Pour aller plus loin
 
