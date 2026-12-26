@@ -6,7 +6,9 @@ lang: nl
 
 # Interactief labo: Halen je tests deze fouten eruit?
 
-Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt er één. Kies **Naïeve groene CI** (continue integratie) en vink **#7** aan. De score toont hoeveel van de acht foutieve versies (*mutanten*) je tests herkennen.
+Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt er één. Het labo start met **Gedeeltelijke suite (3/8)**. Kies de basistest **Naïeve groene CI (0/8)** en vink **#7** aan.
+
+**1/8 betekent dat je de ontbrekende rij hebt opgespoord.** De zeven andere fouten blijven onopgemerkt. De teller geeft aan hoeveel fouten je tests vinden.
 
 Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
 

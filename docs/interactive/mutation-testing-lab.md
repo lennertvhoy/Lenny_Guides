@@ -5,7 +5,9 @@ description: Interactive browser mutation-testing lab with 2 valid RFC-4180 CSV 
 
 # Interactive Lab: Would Your Tests Catch This?
 
-Two rows share an identifier. One disappears on export. Pick **Naive Green CI** (continuous integration), then enable check **#7**. The score counts how many of eight faulty exporters (*mutants*) your tests catch.
+Two rows share an identifier. One disappears on export. The lab opens with **Partial Suite (3/8)**. Switch to **Naive Green CI (0/8)**, the basic automated test, then tick **#7**.
+
+**1/8 means you caught the missing row.** Seven other faults still slip through. The counter tracks how many faults your tests catch.
 
 Runs in your browser with JavaScript. No account or installation needed.
 

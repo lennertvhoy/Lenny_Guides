@@ -5,7 +5,9 @@ description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV R
 
 # Laboratoire interactif : Vos tests attraperaient-ils ceci ?
 
-Deux lignes ont le même identifiant. Une ligne disparaît à l’export. Choisissez **IC verte naïve** (intégration continue), puis cochez le contrôle **n° 7**. Le score indique combien des huit versions défectueuses (*mutants*) vos tests détectent.
+Deux lignes ont le même identifiant. Une disparaît à l’export. Le labo démarre avec **Suite partielle (3/8)**. Choisissez le test de base **IC verte naïve (0/8)**, puis cochez le contrôle **n° 7**.
+
+**1/8 signifie que vous avez repéré la ligne manquante.** Les sept autres erreurs passent encore inaperçues. Le compteur indique combien d’erreurs vos tests détectent.
 
 Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
 

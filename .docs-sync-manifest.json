@@ -172,15 +172,15 @@
       }
     },
     "docs/interactive/mutation-testing-lab.md": {
-      "sha256": "6c2071f9ccb7af111dee4c138eea40395e3b6d4cbe4d3542f78486f0059ea12c",
+      "sha256": "66c6854192b71425b5f1112a16caf30eb93f49a1884b5034475283636bfb531c",
       "translations": {
         "fr": {
           "path": "docs/interactive/mutation-testing-lab.fr.md",
-          "sha256": "ef7b254bdecc6fce7373426d4495111629019c34458487ebddf98d19f36ed178"
+          "sha256": "a6775abe172bb2a985ed5df457689fccfa1ac82c15c85068dbb533cf4240eed5"
         },
         "nl": {
           "path": "docs/interactive/mutation-testing-lab.nl.md",
-          "sha256": "944b7b3bcedc701d6397b2d652831c7f050ba754bd5586b44a19f8a888146b67"
+          "sha256": "925fef8f7c35d1de95b49b3391db8837ddd445dd49015569d49cd07a98165a95"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-26T08:36:58Z",
+  "updated_at": "2026-12-26T08:39:21Z",
   "version": 1
 }
