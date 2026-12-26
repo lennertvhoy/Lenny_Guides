@@ -178,6 +178,8 @@ Do not hand-edit the generated output file ([output-path]) directly.
 
 ## Pour aller plus loin
 
+Essayez la même démarche sur un fichier exporté. [Ouvrez le labo](../interactive/mutation-testing-lab.md) et prédisez quel contrôle repérera la ligne absente.
+
 - [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md)
 - [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md)
 - [Limites de sécurité](../safety/boundaries.md)

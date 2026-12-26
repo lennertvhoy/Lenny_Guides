@@ -135,7 +135,8 @@ Abstraction lets you move fast without memorizing gate layouts. Understanding wh
 
 ## Further Reading
 
-- [Conscious Delegation](conscious-delegation.md)
+A model can complete a sentence without knowing who should have access to your network. [Check a router rule before you use it](conscious-delegation.md).
+
 - [ROCm Local TTS & VRAM](../local-ai/rocm-local-tts-and-vram.md)
 - [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md)
 - [Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md)

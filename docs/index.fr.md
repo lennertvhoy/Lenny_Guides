@@ -2,19 +2,132 @@
 title: Lenny Guides
 description: Guides pratiques, listes de vérification pour le dépannage et laboratoires dans le navigateur pour le codage avec agents IA, les systèmes Linux, l'IA locale et l'enseignement informatique.
 lang: fr
+hide: [toc]
 translation_key: home-index
 ---
 
-# Lenny Guides
+# Guides { #lenny-guides }
 
-Tous les tests passent. Pourtant, un client ouvre le fichier exporté et constate qu’il manque une ligne. Quel test aurait détecté cette erreur ? [Essayez huit bugs dans le navigateur](interactive/mutation-testing-lab.md) ou [cherchez votre symptôme](diagnostics/index.md).
+Quand se fier à une IA ? Découvrez comment fonctionne un modèle de langage, puis trouvez une erreur passée inaperçue. Un navigateur suffit.
 
-Pour les développeurs, les enseignants et les étudiants. Un navigateur récent avec JavaScript suffit pour les exercices en ligne, sans compte. Chaque guide précise les prérequis de l’installation.
+[Thèmes](#choisissez-votre-question) · [Dépannage](diagnostics/index.md) · [Écouter](#listen) `[EN]`
 
-<div class="almanac-hub-strip">
-  <span>Fait partie de <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Code source sur GitHub</a> <code>[EN]</code></span>
-  <span><a href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml">Flux Atom</a> <code>[EN]</code> · <a href="https://lennertvhoy.github.io/Lenny_Guides/llms.txt">llms.txt</a> <code>[EN]</code></span>
+## Votre première expérience
+
+<div class="learning-path" markdown="1">
+
+1. [Comment un modèle traite vos mots](essays/turtles-to-silicon.md)
+   Pourquoi « fais plus court » fonctionne-t-il dans une conversation et pas dans une autre ?
+2. [Que vérifier avant de déléguer ?](essays/conscious-delegation.md)
+   Examinez une règle de routeur qui autorise des centaines d’ordinateurs au lieu de deux.
+3. [Essayer le labo de tests](interactive/mutation-testing-lab.md)
+   Activez un contrôle pour détecter la ligne manquante dans un fichier exporté.
+4. [Pourquoi deux contrôles ratent la même erreur](prompts/correlated-verifier-problem.md)
+   Comparez tests visibles et tests cachés dans une étude sur les agents IA.
+
 </div>
+
+## Choisissez votre question
+
+<div class="guide-row" markdown="1">
+
+### Pourquoi mes tests ont-ils raté une erreur ?
+
+- [Ce que les tests cachés ont révélé](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]`
+- [Sept incidents mesurés](prompts/agent-failure-modes.md)
+- [Guide de supervision des agents de programmation](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Que puis-je déléguer à l’IA ?
+
+- [Définir les autorisations](safety/boundaries.md)
+- [Protéger les secrets lors d’un export](safety/secret-hygiene-and-exports.md)
+- [Éviter les doubles envois](safety/data-isolation-and-crash-safe-outbox.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Comment lancer une séance de programmation ?
+
+- [Fichiers de départ](workflows/templates-and-checklists.md)
+- [Consignes initiales](prompts/prompt-patterns.md)
+- [Rectifier en cours de route](prompts/field-prompting-techniques.md)
+- [Réutiliser une procédure](workflows/reusable-skills.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Que faut-il conserver entre deux sessions ?
+
+- [Suivre les modifications du logiciel avec ProjectState](workflows/projectstate.md)
+- [Planifier les révisions avec StudyState](workflows/studystate.md)
+- [Que faire si une demande payante est interrompue ?](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Comment coordonner plusieurs agents ?
+
+- [Classer les priorités](workflows/weighted-dimension-grading.md)
+- [Répartir le travail](workflows/wave-orchestration.md)
+- [Repérer une file bloquée](workflows/queue-scheduling-and-anti-stall.md)
+- [Fusionner les modifications](workflows/parallel-git-merges-and-quarantine.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Puis-je utiliser un modèle sur mon ordinateur ?
+
+- [Choisir entre calcul local et cloud](local-ai/local-vs-cloud-routing.md)
+- [Synthèse vocale sur carte graphique AMD](local-ai/rocm-local-tts-and-vram.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Comment relier un agent à des outils ?
+
+- [Créer un serveur d’outils en Python](local-ai/building-zero-dep-mcp-servers.md)
+- [Partager une base de données consultable](local-ai/shared-sqlite-memory-mcp.md)
+- [Isoler un bureau Linux](safety/headless-agent-desktop.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Comment faire cohabiter des services Linux ?
+
+- [Acheminer le trafic avec Mullvad et Tailscale](linux/mullvad-and-tailscale.md)
+- [Tester un agent sur le réseau anonyme Tor](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]`
+- [Restaurer une sauvegarde](linux/backups-and-disk-survival.md)
+- [Limiter les tâches de fond](linux/gaming-coexistence-and-x3d.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Comment préparer un cours ?
+
+- [Évaluer un travail réalisé avec l’IA](teaching/classroom-ai-toolkit.md)
+- [Préparer des travaux pratiques](teaching/hands-on-labs-and-checklists.md)
+- [Préparer un poste de travail](getting-started/student-setup.md)
+- [Réseau privé avec Tailscale](guides/tailscale.md)
+- [Terminal Android avec Termux](guides/termux.md)
+
+</div>
+
+## Laboratoires interactifs
+
+Comparez deux calendriers de révision, testez un export, estimez le coût d’une conversation ou essayez une courbe d’accélération de souris. [Ouvrez les quatre labos](interactive/index.md) dans votre navigateur avec JavaScript, sans compte.
+
+## Écouter l’introduction { #listen }
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/guides-overview.mp3"
@@ -39,75 +152,6 @@ Pour les développeurs, les enseignants et les étudiants. Un navigateur récent
   <p>Chaque configuration présentée ici, de la mémoire SQLite partagée, des fusions Git parallèles sûres et des files d'envoi résistantes aux plantages jusqu'à la synthèse vocale locale sur GPU, aux tunnels VPN sélectifs et aux grilles d'évaluation IA en classe, documente ce qui casse réellement quand on omet un drapeau ou qu'on suit un raccourci. Les trente-six guides sont tous disponibles en anglais, en néerlandais et en français, et quatre laboratoires locaux dans le navigateur permettent d'injecter des bogues dans une suite de tests verte, de comparer le bachotage à la répétition espacée, de modéliser la consommation quadratique de tokens ou de tester des courbes d'accélération souris sans aucun pistage.</p>
   <p>À retenir : ne croyez aucune règle sur parole. Choisissez une habitude sur laquelle vous comptez aujourd'hui, mettez-la à l'épreuve d'un vrai cas de panne ou d'un laboratoire du navigateur, et ne gardez que ce qui résiste.</p>
 </details>
-
-## Choisissez votre question
-
-**Pourquoi les tests sont-ils passés ?**
-
-[Repérer un angle mort commun](prompts/correlated-verifier-problem.md) · [Sept incidents mesurés](prompts/agent-failure-modes.md) · [Guide de supervision des agents de programmation](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
-
-**Que puis-je déléguer ?**
-
-[Vérifier la configuration d’un routeur](essays/conscious-delegation.md) · [Définir les autorisations](safety/boundaries.md) · [Protéger les secrets lors d’un export](safety/secret-hygiene-and-exports.md) · [Éviter les doubles envois](safety/data-isolation-and-crash-safe-outbox.md)
-
-**Comment démarrer une session ?**
-
-[Fichiers de départ](workflows/templates-and-checklists.md) · [Consignes initiales](prompts/prompt-patterns.md) · [Rectifier en cours de route](prompts/field-prompting-techniques.md) · [Réutiliser une procédure](workflows/reusable-skills.md)
-
-**Que faut-il conserver entre deux sessions ?**
-
-[Suivre les modifications du logiciel avec ProjectState](workflows/projectstate.md) · [Planifier les révisions avec StudyState](workflows/studystate.md) · [Que faire si une demande payante est interrompue ?](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`
-
-**Comment coordonner plusieurs agents ?**
-
-[Classer les priorités](workflows/weighted-dimension-grading.md) · [Répartir le travail](workflows/wave-orchestration.md) · [Repérer une file bloquée](workflows/queue-scheduling-and-anti-stall.md) · [Fusionner les modifications](workflows/parallel-git-merges-and-quarantine.md)
-
-**Comment fonctionne un modèle de langage ?**
-
-[Suivre une requête jusqu’à la puce](essays/turtles-to-silicon.md) · [Choisir entre calcul local et cloud](local-ai/local-vs-cloud-routing.md) · [Synthèse vocale sur carte graphique AMD](local-ai/rocm-local-tts-and-vram.md)
-
-**Comment relier un agent à des outils ?**
-
-[Créer un serveur d’outils en Python](local-ai/building-zero-dep-mcp-servers.md) · [Partager une base de données consultable](local-ai/shared-sqlite-memory-mcp.md) · [Isoler un bureau Linux](safety/headless-agent-desktop.md)
-
-**Comment faire cohabiter des services Linux ?**
-
-[Acheminer le trafic avec Mullvad et Tailscale](linux/mullvad-and-tailscale.md) · [Tester un agent sur le réseau anonyme Tor](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` · [Restaurer une sauvegarde](linux/backups-and-disk-survival.md) · [Limiter les tâches de fond](linux/gaming-coexistence-and-x3d.md)
-
-**Comment préparer un cours ?**
-
-[Évaluer un travail réalisé avec l’IA](teaching/classroom-ai-toolkit.md) · [Préparer des travaux pratiques](teaching/hands-on-labs-and-checklists.md) · [Préparer un poste de travail](getting-started/student-setup.md) · [Réseau privé avec Tailscale](guides/tailscale.md) · [Terminal Android avec Termux](guides/termux.md)
-
----
-
-## Laboratoires interactifs
-
-Quatre outils exécutables directement dans votre navigateur, sans serveur ni pistage (voir [Tous les laboratoires interactifs](interactive/index.md)) :
-
-<div class="almanac-lab-grid">
-  <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
-    <span class="almanac-lab-kicker">Labo 01 · Tests par mutation</span>
-    <span class="almanac-lab-title">Vos tests attraperaient-ils ceci ?</span>
-    <span class="almanac-lab-desc">Vos tests repèrent-ils une ligne manquante sans rejeter un fichier valide ? Essayez dix contrôles sur deux versions correctes et huit versions défectueuses.</span>
-  </a>
-  <a class="almanac-lab-card" href="interactive/fsrs-readiness-visualizer/">
-    <span class="almanac-lab-kicker">Labo 02 · Répétition espacée</span>
-    <span class="almanac-lab-title">Visualiseur de préparation FSRS-5</span>
-    <span class="almanac-lab-desc">Modifiez la date de l’examen et comparez deux programmes de révision avec le modèle de mémoire Free Spaced Repetition Scheduler (FSRS-5).</span>
-  </a>
-  <a class="almanac-lab-card" href="interactive/context-burn-simulator/">
-    <span class="almanac-lab-kicker">Labo 03 · Tokens et quotas</span>
-    <span class="almanac-lab-title">Simulateur de consommation de contexte et de quotas</span>
-    <span class="almanac-lab-desc">Comparez le coût d’un renvoi de tout l’historique avec celui d’une nouvelle discussion qui commence par un résumé.</span>
-  </a>
-  <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/">
-    <span class="almanac-lab-kicker">Labo 04 · Banc de mesure 3D</span>
-    <span class="almanac-lab-title">Banc de courbes de visée 3D [EN]</span>
-    <span class="almanac-lab-desc">Testez des courbes personnalisées d'accélération de souris directement sur un stand de tir WebGL 3D conçu avec wayland-raw-accel (utilitaire d'accélération souris sous Linux Wayland).</span>
-  </a>
-</div>
-
----
 
 ## Comment ces guides sont rédigés
 

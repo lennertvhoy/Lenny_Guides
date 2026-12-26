@@ -178,6 +178,8 @@ Do not hand-edit the generated output file ([output-path]) directly.
 
 ## Further Reading
 
+Try the same approach on a file export. [Open the lab](../interactive/mutation-testing-lab.md) and predict which check will catch a missing row.
+
 - [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md)
 - [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md)
 - [Safety Boundaries](../safety/boundaries.md)

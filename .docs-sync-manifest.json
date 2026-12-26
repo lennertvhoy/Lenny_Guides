@@ -55,28 +55,28 @@
       "sha256": "2f1e7085c6f7bf5b4a9927684c2781a6607df52f1b3728ac3d536a8fe7f2f2aa"
     },
     "docs/essays/conscious-delegation.md": {
-      "sha256": "feb789a0b73bfe806549d5e91b7a188c3426c7f2aa7327e668c319f6dc8600c9",
+      "sha256": "c12ce6d7ab6de7629896d63ece66f9be284dde2d9f5df5bf76af3e9c17d250de",
       "translations": {
         "fr": {
           "path": "docs/essays/conscious-delegation.fr.md",
-          "sha256": "a63587cd04547d3bda042ab32f347a1e1c9b8ff3c4aed6370ee21db3a6a31b4f"
+          "sha256": "da7fee018756c1c84b5ae6eebf2fe97a755ee3ca1f7717f26e55946c991000a5"
         },
         "nl": {
           "path": "docs/essays/conscious-delegation.nl.md",
-          "sha256": "6e2892a13c691902a5e4aabf3bfc367931a5096cce58160e683df3b9ff41643e"
+          "sha256": "7f18b9c7831cf4737aa3ad7ba9260acb5023bf82a8eda9aa6109c6ef6462329a"
         }
       }
     },
     "docs/essays/turtles-to-silicon.md": {
-      "sha256": "94534086fef96a5248c62d236726bc3a3815e3a47a86b4d6d713e1d71bc9a4fd",
+      "sha256": "49e87b4cd99ba298adbfac35dfc07901c5d69459733dc1f1122b4400b44d08c0",
       "translations": {
         "fr": {
           "path": "docs/essays/turtles-to-silicon.fr.md",
-          "sha256": "3825a84b3a9eef064f893b5743921dafea27e210eb486291be25e9a365270577"
+          "sha256": "37150d4276345a059f1f1f9b3d7e13e5c7ae20a33a6917a1f843f610bd027e7d"
         },
         "nl": {
           "path": "docs/essays/turtles-to-silicon.nl.md",
-          "sha256": "14913700d630c4475e969c615864a1bec565541e51ad1ae68693ca373b546238"
+          "sha256": "fc215e1288c0e56d04d72887e3d95e18b93fd321311321fea1b3b9b0a40c871b"
         }
       }
     },
@@ -120,15 +120,15 @@
       }
     },
     "docs/index.md": {
-      "sha256": "16abbd794a89aef2f6ef173d20b65b8036185148d4af9bc67b4cbbf9029c3478",
+      "sha256": "5f13261b507c7851df73cd6fb4c0319cf6825d1a0964d577d76fc8a76394e69f",
       "translations": {
         "fr": {
           "path": "docs/index.fr.md",
-          "sha256": "fea3e4c2d6765104df8654bf6e7d4e5f07fa1a2d9aa95327654639adbeb9b0f3"
+          "sha256": "8e85396fa42f4afc5cb87ac600a64e47c2b470fb6f2ff9ecb197fbfb4de4d7f8"
         },
         "nl": {
           "path": "docs/index.nl.md",
-          "sha256": "ca038840a7110cb5f629a52699b87b4e97bba7714027212bdc6d7339d5467069"
+          "sha256": "de70e81c385bf0d00c84047fb89cd9a606e809c739f04a9a53de767fdbbd67a6"
         }
       }
     },
@@ -159,28 +159,28 @@
       }
     },
     "docs/interactive/index.md": {
-      "sha256": "134e9b272efca7e9a4283590b57feada7cbe253e0ad28e4d12023bf9e1b6861a",
+      "sha256": "60847187d0e85fccc21dd27efeb206a8384ebfbbe8202fc043ea448a8758fe38",
       "translations": {
         "fr": {
           "path": "docs/interactive/index.fr.md",
-          "sha256": "26f66c22a70085218dbda3f987d1ee40c9a1cad3c42001089b4b253a91ac856d"
+          "sha256": "4cbed4ee2e2e356df9d96c9dd784aae26debb505dd62dbb9b692277557152c39"
         },
         "nl": {
           "path": "docs/interactive/index.nl.md",
-          "sha256": "187f2b5f993c59ab13c8ae3989d8fcd95e2e316184bd4b7a50063f7d9ff259b8"
+          "sha256": "8982735aab7abe00a5428f22438bf7f0847893201bd4ef20c00b4fdaf5866eea"
         }
       }
     },
     "docs/interactive/mutation-testing-lab.md": {
-      "sha256": "a9e06f5cdc2b1c057fb86b4651872a67ec5024a6aa72a43f1b16de6eab62edc0",
+      "sha256": "6c2071f9ccb7af111dee4c138eea40395e3b6d4cbe4d3542f78486f0059ea12c",
       "translations": {
         "fr": {
           "path": "docs/interactive/mutation-testing-lab.fr.md",
-          "sha256": "2429fb9f0d507f7199ae43ce17008cb7743a25e7e0e8157dea0243e4978ab2b9"
+          "sha256": "ef7b254bdecc6fce7373426d4495111629019c34458487ebddf98d19f36ed178"
         },
         "nl": {
           "path": "docs/interactive/mutation-testing-lab.nl.md",
-          "sha256": "7049f5c2e31d3e9c54463bd6ab331d3f69f662a180220b261e4e52792c21195d"
+          "sha256": "944b7b3bcedc701d6397b2d652831c7f050ba754bd5586b44a19f8a888146b67"
         }
       }
     },
@@ -289,15 +289,15 @@
       }
     },
     "docs/prompts/correlated-verifier-problem.md": {
-      "sha256": "d5e7ee239673e4bed164c13222e1d1e277a2d9a27d91367b7cc619b7ace75212",
+      "sha256": "a66cd5be74ff77f39b30419b303c7d0498f8266e253634e3aaff8f1a1a0cb962",
       "translations": {
         "fr": {
           "path": "docs/prompts/correlated-verifier-problem.fr.md",
-          "sha256": "36aa72ca7af9afd7ebe00d79f86bd3f2832b4ed913bd02867c976dce11c6211e"
+          "sha256": "4004e67562475ebfe13c97d62785b7e0de089c76670a11cb195e636682626038"
         },
         "nl": {
           "path": "docs/prompts/correlated-verifier-problem.nl.md",
-          "sha256": "97559eebc8da51924ae824a33b720390cc47352794494fc0504355b3b8a01d6d"
+          "sha256": "f2ca814f5322bd1c667fd22d70c681cd8be51d5f632ace60e81c5f92916114f4"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-26T07:56:01Z",
+  "updated_at": "2026-12-26T08:25:13Z",
   "version": 1
 }

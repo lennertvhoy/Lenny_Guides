@@ -2,12 +2,44 @@
 title: Interactive Labs
 description: Four browser-native engineering simulators and benchmarks for mutation testing, spaced-repetition memory decay, token burn, and 3D mouse-curve testing.
 lang: en
+hide: [toc]
 translation_key: labs-and-demos
 ---
 
 # Interactive Labs
 
-Four interactive browser tools built to test concrete engineering trade-offs. All four run locally in your browser with no backend and no tracking.
+Four experiments you can run in a browser with JavaScript. No account, installation or tracking.
+
+<div class="lab-directory">
+  <a class="lab-entry" href="mutation-testing-lab/">
+    <span class="lab-kicker">Lab 01 · Mutation Testing</span>
+    <span class="lab-title">Would Your Tests Catch This?</span>
+    <span class="lab-desc">Can your tests catch a missing row without rejecting a valid file? Try ten checks against two correct exporters and eight faulty ones.</span>
+  </a>
+  <a class="lab-entry" href="fsrs-readiness-visualizer/">
+    <span class="lab-kicker">Lab 02 · Spaced Repetition</span>
+    <span class="lab-title">FSRS-5 Readiness Visualizer</span>
+    <span class="lab-desc">Change the exam date and compare two revision schedules using the Free Spaced Repetition Scheduler (FSRS-5) memory model.</span>
+  </a>
+  <a class="lab-entry" href="context-burn-simulator/">
+    <span class="lab-kicker">Lab 03 · Token &amp; Quota Math</span>
+    <span class="lab-title">Context-Burn &amp; Quota Simulator</span>
+    <span class="lab-desc">Estimate the cost of sending a whole conversation again versus starting a new chat with a summary.</span>
+  </a>
+  <a class="lab-entry" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
+    <span class="lab-kicker">Lab 04 · Mouse control</span>
+    <span class="lab-title">3D Aim Curve Benchmark ↗</span>
+    <span class="lab-desc">Compare two sensitivity settings in a 3D target range. Use a mouse and a WebGL browser. Press Esc to release the pointer.</span>
+  </a>
+</div>
+
+## Companion Guides
+
+- **Verification and failure modes:** [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) · [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) · [Diagnose a Problem](../diagnostics/index.md)
+- **Study and compute routing:** [StudyState](../workflows/studystate.md) · [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md) · [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md)
+- **Standalone handbook:** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/)
+
+## Audio guide { #listen }
 
 **Audio correction.** The memory lab compares schedules with the same number of reviews. It does not measure hours studied. Predicted recall is the chance of remembering an answer on a given day. Readiness is a separate rating based on graded work.
 
@@ -38,36 +70,3 @@ Four interactive browser tools built to test concrete engineering trade-offs. Al
   <p>Built alongside the Wayland raw acceleration daemon, it runs a local 3D WebGL target range with pointer lock so you can compare curves across identical paths and export real scores.</p>
   <p>Takeaway: test any workflow or hardware tweak against a controlled baseline before locking it in.</p>
 </details>
-
----
-
-<div class="almanac-lab-grid">
-  <a class="almanac-lab-card" href="mutation-testing-lab/">
-    <span class="almanac-lab-kicker">Lab 01 · Mutation Testing</span>
-    <span class="almanac-lab-title">Would Your Tests Catch This?</span>
-    <span class="almanac-lab-desc">Can your tests catch a missing row without rejecting a valid file? Try ten checks against two correct exporters and eight faulty ones.</span>
-  </a>
-  <a class="almanac-lab-card" href="fsrs-readiness-visualizer/">
-    <span class="almanac-lab-kicker">Lab 02 · Spaced Repetition</span>
-    <span class="almanac-lab-title">FSRS-5 Readiness Visualizer</span>
-    <span class="almanac-lab-desc">Change the exam date and compare two revision schedules using the Free Spaced Repetition Scheduler (FSRS-5) memory model.</span>
-  </a>
-  <a class="almanac-lab-card" href="context-burn-simulator/">
-    <span class="almanac-lab-kicker">Lab 03 · Token &amp; Quota Math</span>
-    <span class="almanac-lab-title">Context-Burn &amp; Quota Simulator</span>
-    <span class="almanac-lab-desc">Estimate the cost of sending a whole conversation again versus starting a new chat with a summary.</span>
-  </a>
-  <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
-    <span class="almanac-lab-kicker">Lab 04 · 3D WebGL · Pointer Lock (captures cursor; press Esc to release)</span>
-    <span class="almanac-lab-title">3D Aim Curve Benchmark ↗</span>
-    <span class="almanac-lab-desc">Playable 3D tracking benchmark with seeded A/B trial export for comparing mouse sensitivity and custom acceleration curves, built alongside wayland-raw-accel (an open-source Linux Wayland mouse-curve tool).</span>
-  </a>
-</div>
-
----
-
-## Companion Guides
-
-- **Verification and failure modes:** [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md) · [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) · [Diagnose a Problem](../diagnostics/index.md)
-- **Study and compute routing:** [StudyState](../workflows/studystate.md) · [Local vs. Cloud Routing](../local-ai/local-vs-cloud-routing.md) · [Classroom AI Toolkit](../teaching/classroom-ai-toolkit.md)
-- **Standalone handbook:** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/)

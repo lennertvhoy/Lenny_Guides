@@ -135,7 +135,8 @@ L'abstraction vous laisse aller vite sans mémoriser les schémas de portes logi
 
 ## Pour aller plus loin
 
-- [Délégation consciente](conscious-delegation.md)
+Un modèle peut compléter une phrase sans savoir qui doit accéder à votre réseau. [Vérifiez une règle de routeur avant de l’utiliser](conscious-delegation.md).
+
 - [TTS local sous ROCm et VRAM](../local-ai/rocm-local-tts-and-vram.md)
 - [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md)
 - [Simulateur de consommation de contexte et de quotas](../interactive/context-burn-simulator.md)

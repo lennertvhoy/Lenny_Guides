@@ -176,189 +176,55 @@
 {% endblock %}
 
 {% block header %}
-{%- set eco_locale = i18n_page_locale | default('en') -%}
-{%- set eco_raw = (page.url if page and page.url is defined and page.url else '') -%}
-{%- if eco_raw.startswith('nl/') or eco_raw.startswith('fr/') -%}
-  {%- set eco_rel = eco_raw[3:] -%}
-{%- else -%}
-  {%- set eco_rel = eco_raw -%}
-{%- endif -%}
-{%- if eco_rel.startswith('interactive/') or eco_rel == 'interactive' -%}
-  {%- set eco_active = 'labs' -%}
-{%- else -%}
-  {%- set eco_active = 'guides' -%}
-{%- endif -%}
-{%- set eco_is_nl = (eco_locale == 'nl') -%}
-{%- set eco_is_fr = (eco_locale == 'fr') -%}
-{%- if eco_is_nl -%}
-  {%- set eco_sections = [
-    ('guides', 'Gidsen', 'EN · NL · FR', 'AI-agents, Linux, probleemoplossing & onderwijs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/'),
-    ('labs', 'Interactieve labs', '4 tools', '4 interactieve browserlabs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/'),
-    ('tools', 'Tools', 'Open Source', 'Open-source templates, Linux-utilities & lokale tools', 'https://lennertvhoy.github.io/#tools')
-  ] -%}
-  {%- set eco_all_label = 'Alle onderdelen' -%}
-  {%- set eco_panel_title = 'Alles op lennertvhoy.github.io' -%}
-  {%- set eco_home_label = 'Overzicht ->' -%}
-  {%- set eco_here_label = 'Hier' -%}
-  {%- set eco_shortcuts_label = 'Snelkoppelingen:' -%}
-  {%- set eco_diag_url = 'https://lennertvhoy.github.io/Lenny_Guides/nl/diagnostics/' -%}
-  {%- set eco_diag_label = 'Probleem diagnosticeren' -%}
-{%- elif eco_is_fr -%}
-  {%- set eco_sections = [
-    ('guides', 'Guides', 'EN · NL · FR', 'Agents IA, Linux, dépannage & enseignement', 'https://lennertvhoy.github.io/Lenny_Guides/fr/'),
-    ('labs', 'Labs interactifs', '4 outils', '4 simulateurs techniques dans le navigateur', 'https://lennertvhoy.github.io/Lenny_Guides/fr/interactive/'),
-    ('tools', 'Outils', 'Open Source', 'Modèles open source, utilitaires Linux & outils locaux', 'https://lennertvhoy.github.io/#tools')
-  ] -%}
-  {%- set eco_all_label = 'Toutes les sections' -%}
-  {%- set eco_panel_title = 'Tout sur lennertvhoy.github.io' -%}
-  {%- set eco_home_label = 'Accueil ->' -%}
-  {%- set eco_here_label = 'Ici' -%}
-  {%- set eco_shortcuts_label = 'Raccourcis :' -%}
-  {%- set eco_diag_url = 'https://lennertvhoy.github.io/Lenny_Guides/fr/diagnostics/' -%}
-  {%- set eco_diag_label = 'Diagnostiquer un problème' -%}
-{%- else -%}
-  {%- set eco_sections = [
-    ('guides', 'Guides', 'EN · NL · FR', 'AI agents, Linux, troubleshooting & teaching', 'https://lennertvhoy.github.io/Lenny_Guides/'),
-    ('labs', 'Interactive Labs', '4 Tools', '4 browser-native engineering simulators', 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
-    ('tools', 'Tools', 'Open Source', 'Open-source templates, Linux utilities & local tools', 'https://lennertvhoy.github.io/#tools')
-  ] -%}
-  {%- set eco_all_label = 'All sections' -%}
-  {%- set eco_panel_title = 'All of lennertvhoy.github.io' -%}
-  {%- set eco_home_label = 'Home ->' -%}
-  {%- set eco_here_label = 'Here' -%}
-  {%- set eco_shortcuts_label = 'Quick links:' -%}
-  {%- set eco_diag_url = 'https://lennertvhoy.github.io/Lenny_Guides/diagnostics/' -%}
-  {%- set eco_diag_label = 'Diagnose a Problem' -%}
-{%- endif -%}
-{%- set eco_current = eco_sections | selectattr('0', 'equalto', eco_active) | first -%}
+{% set locale = i18n_page_locale | default('en') %}
+{% set origin = 'https://lennertvhoy.github.io/' %}
+{% set guides = origin ~ 'Lenny_Guides/' ~ (locale ~ '/' if locale != 'en' else '') %}
+{% set current = 'labs' if page and page.url and 'interactive/' in page.url else 'guides' %}
+{% set labels = {
+  'en': ['Writing', 'Guides', 'Labs', 'Tools'],
+  'nl': ['Artikels', 'Gidsen', 'Labo’s', 'Tools'],
+  'fr': ['Articles', 'Guides', 'Labos', 'Outils']
+}[locale] %}
 <!-- lvh-ecosystem-bar:start -->
-<nav id="guide-top" class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.2" data-lvh-active="{{ eco_active }}">
-  <div class="lvh-eco-inner">
-    <div class="lvh-eco-left">
-      <a class="lvh-eco-home" href="https://lennertvhoy.github.io/" aria-label="lennertvhoy.github.io Home">
-        <span class="lvh-eco-mark" aria-hidden="true">LV</span>
-        <span class="lvh-eco-home-full">lennertvhoy</span>
-        <span class="lvh-eco-home-short">Home</span>
-      </a>
-      <span class="lvh-eco-sep" aria-hidden="true">/</span>
-      <a class="lvh-eco-crumb" href="{{ eco_current[4] }}">{{ eco_current[1] }}</a>
-    </div>
-    <ul class="lvh-eco-links">
-      {% for sid, slbl, smeta, sdesc, surl in eco_sections %}
-      <li><a class="lvh-eco-link{% if sid == eco_active %} is-active{% endif %}" href="{{ surl }}"{% if sid == eco_active %} aria-current="page"{% endif %}>{{ slbl }}</a></li>
+<header class="md-header" data-md-component="header" id="guide-top">
+  <div class="md-header__inner md-grid">
+    <label class="md-header__button md-icon" for="__drawer" title="{{ config.site_name }}">
+      {% include ".icons/material/menu.svg" %}
+    </label>
+    <a class="guide-author" href="{{ origin }}" data-md-component="logo">Lennert Van Hoyweghen</a>
+    <nav class="lvh-eco-bar" aria-label="{{ lang.t('header') }}" data-lvh-nav-version="2026-12-13.2" data-lvh-active="{{ current }}">
+      {% for section, url in [('writing', origin ~ '#writing'), ('guides', guides), ('labs', guides ~ 'interactive/'), ('tools', origin ~ '#tools')] %}
+        <a href="{{ url }}"{% if section == current %} aria-current="true"{% endif %}>{{ labels[loop.index0] }}</a>
       {% endfor %}
-    </ul>
-    <details class="lvh-eco-menu">
-      <summary class="lvh-eco-trigger"><span>{{ eco_all_label }}</span><span class="lvh-eco-caret" aria-hidden="true">&#9662;</span></summary>
-      <div class="lvh-eco-panel">
-        <div class="lvh-eco-panel-head">
-          <span class="lvh-eco-panel-title">{{ eco_panel_title }}</span>
-          <a class="lvh-eco-panel-home" href="https://lennertvhoy.github.io/">{{ eco_home_label }}</a>
-        </div>
-        <div class="lvh-eco-grid">
-          {% for sid, slbl, smeta, sdesc, surl in eco_sections %}
-          <a class="lvh-eco-card{% if sid == eco_active %} is-active{% endif %}" href="{{ surl }}"{% if sid == eco_active %} aria-current="page"{% endif %}>
-            <span class="lvh-eco-card-top">
-              <span class="lvh-eco-card-title">{{ slbl }}</span>
-              {% if sid == eco_active %}<span class="lvh-eco-here">{{ eco_here_label }}</span>{% else %}<span class="lvh-eco-meta">{{ smeta }}</span>{% endif %}
-            </span>
-            <span class="lvh-eco-card-desc">{{ sdesc }}</span>
-          </a>
-          {% endfor %}
-        </div>
-        <div class="lvh-eco-shortcuts">
-          <span class="lvh-eco-shortcuts-label">{{ eco_shortcuts_label }}</span>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents{% if eco_locale != 'en' %} [EN]{% endif %}</a>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/field-notes/tor-routed-agent/">Tor-Routed Agent{% if eco_locale != 'en' %} [EN]{% endif %}</a>
-          <a class="lvh-eco-shortcut" href="{{ eco_diag_url }}">{{ eco_diag_label }}</a>
-          {% if not (eco_locale == 'en') %}<a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/{{ eco_rel | e }}">English</a>{% endif %}
-          {% if not eco_is_nl %}<a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/nl/{{ eco_rel | e }}">Nederlands</a>{% endif %}
-          {% if not eco_is_fr %}<a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/fr/{{ eco_rel | e }}">Français</a>{% endif %}
-          <a class="lvh-eco-shortcut" href="https://github.com/lennertvhoy">GitHub</a>
-        </div>
-      </div>
-    </details>
+    </nav>
+    {% include "partials/palette.html" %}
+    {% include "partials/javascripts/palette.html" %}
+    {% include "partials/alternate.html" %}
+    <label class="md-header__button md-icon" for="__search" title="{{ lang.t('search.placeholder') }}">
+      {% include ".icons/material/magnify.svg" %}
+    </label>
+    {% include "partials/search.html" %}
   </div>
-</nav>
+</header>
 <!-- lvh-ecosystem-bar:end -->
-{{ super() }}
 {% endblock %}
 
 {% block footer %}
-{%- set eco_locale = i18n_page_locale | default('en') -%}
-{%- set eco_raw = (page.url if page and page.url is defined and page.url else '') -%}
-{%- if eco_raw.startswith('nl/') or eco_raw.startswith('fr/') -%}
-  {%- set eco_rel = eco_raw[3:] -%}
-{%- else -%}
-  {%- set eco_rel = eco_raw -%}
-{%- endif -%}
-{%- if eco_rel.startswith('interactive/') or eco_rel == 'interactive' -%}
-  {%- set eco_active = 'labs' -%}
-{%- else -%}
-  {%- set eco_active = 'guides' -%}
-{%- endif -%}
-{%- set eco_is_nl = (eco_locale == 'nl') -%}
-{%- set eco_is_fr = (eco_locale == 'fr') -%}
-{%- if eco_is_nl -%}
-  {%- set eco_sections = [
-    ('guides', 'Gidsen', 'AI-agents, Linux, probleemoplossing & onderwijs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/'),
-    ('labs', 'Interactieve labs', '4 interactieve browserlabs', 'https://lennertvhoy.github.io/Lenny_Guides/nl/interactive/'),
-    ('tools', 'Tools', 'Open-source templates, Linux-utilities & lokale tools', 'https://lennertvhoy.github.io/#tools')
-  ] -%}
-  {%- set eco_footer_brand = 'Verder op lennertvhoy.github.io' -%}
-  {%- set eco_footer_home = 'Overzicht' -%}
-  {%- set eco_footer_diag_url = 'https://lennertvhoy.github.io/Lenny_Guides/nl/diagnostics/' -%}
-  {%- set eco_footer_diag_label = 'Probleem diagnosticeren' -%}
-  {%- set eco_footer_here = 'Hier' -%}
-{%- elif eco_is_fr -%}
-  {%- set eco_sections = [
-    ('guides', 'Guides', 'Agents IA, Linux, dépannage & enseignement', 'https://lennertvhoy.github.io/Lenny_Guides/fr/'),
-    ('labs', 'Labs interactifs', '4 simulateurs techniques dans le navigateur', 'https://lennertvhoy.github.io/Lenny_Guides/fr/interactive/'),
-    ('tools', 'Outils', 'Modèles open source, utilitaires Linux & outils locaux', 'https://lennertvhoy.github.io/#tools')
-  ] -%}
-  {%- set eco_footer_brand = 'Ailleurs sur lennertvhoy.github.io' -%}
-  {%- set eco_footer_home = 'Accueil' -%}
-  {%- set eco_footer_diag_url = 'https://lennertvhoy.github.io/Lenny_Guides/fr/diagnostics/' -%}
-  {%- set eco_footer_diag_label = 'Diagnostiquer un problème' -%}
-  {%- set eco_footer_here = 'Ici' -%}
-{%- else -%}
-  {%- set eco_sections = [
-    ('guides', 'Guides', 'AI agents, Linux, troubleshooting & teaching', 'https://lennertvhoy.github.io/Lenny_Guides/'),
-    ('labs', 'Interactive Labs', '4 browser-native engineering simulators', 'https://lennertvhoy.github.io/Lenny_Guides/interactive/'),
-    ('tools', 'Tools', 'Open-source templates, Linux utilities & local tools', 'https://lennertvhoy.github.io/#tools')
-  ] -%}
-  {%- set eco_footer_brand = 'Across lennertvhoy.github.io' -%}
-  {%- set eco_footer_home = 'Hub Home' -%}
-  {%- set eco_footer_diag_url = 'https://lennertvhoy.github.io/Lenny_Guides/diagnostics/' -%}
-  {%- set eco_footer_diag_label = 'Diagnose a Problem' -%}
-  {%- set eco_footer_here = 'Here' -%}
-{%- endif -%}
+{% set locale = i18n_page_locale | default('en') %}
+{% set labels = {
+  'en': ['Back to top', 'Source', 'Feed', 'Help with a problem'],
+  'nl': ['Naar boven', 'Broncode [EN]', 'Feed [EN]', 'Probleem oplossen'],
+  'fr': ['Haut de page', 'Code source [EN]', 'Flux [EN]', 'Dépannage']
+}[locale] %}
 <!-- lvh-ecosystem-footer:start -->
-<section class="lvh-eco-footer" aria-label="Site directory" data-lvh-nav-version="2026-12-13.2" data-lvh-active="{{ eco_active }}">
-  <div class="lvh-eco-footer-inner">
-    <div class="lvh-eco-footer-head">
-      <a class="lvh-eco-footer-brand" href="https://lennertvhoy.github.io/">{{ eco_footer_brand }}</a>
-      <div class="lvh-eco-footer-quick">
-        <a href="#guide-top">↑ {{ "Naar boven" if eco_is_nl else "Haut de page" if eco_is_fr else "Back to top" }}</a>
-        <a href="https://lennertvhoy.github.io/">{{ eco_footer_home }}</a>
-        <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents{% if eco_locale != 'en' %} [EN]{% endif %}</a>
-        <a href="https://lennertvhoy.github.io/field-notes/tor-routed-agent/">Tor-Routed Agent{% if eco_locale != 'en' %} [EN]{% endif %}</a>
-        <a href="{{ eco_footer_diag_url }}">{{ eco_footer_diag_label }}</a>
-        <a href="https://github.com/lennertvhoy">GitHub</a>
-      </div>
-    </div>
-    <div class="lvh-eco-footer-grid">
-      {% for sid, slbl, sdesc, surl in eco_sections %}
-      <a class="lvh-eco-fitem{% if sid == eco_active %} is-active{% endif %}" href="{{ surl }}"{% if sid == eco_active %} aria-current="page"{% endif %}>
-        <span class="lvh-eco-ftitle">{{ slbl }}{% if sid == eco_active %} <span class="lvh-eco-fhere">{{ eco_footer_here }}</span>{% endif %}</span>
-        <span class="lvh-eco-fdesc">{{ sdesc }}</span>
-      </a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
+<footer class="lvh-eco-footer md-grid" data-lvh-nav-version="2026-12-13.2">
+  <a href="#guide-top">↑ {{ labels[0] }}</a>
+  <a href="https://lennertvhoy.github.io/Lenny_Guides/{% if locale != 'en' %}{{ locale }}/{% endif %}diagnostics/">{{ labels[3] }}</a>
+  <a href="https://github.com/lennertvhoy/Lenny_Guides">{{ labels[1] }}</a>
+  <a href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml">{{ labels[2] }}</a>
+  <a href="https://lennertvhoy.github.io/Lenny_Guides/llms.txt">llms.txt{% if locale != 'en' %} [EN]{% endif %}</a>
+</footer>
 <!-- lvh-ecosystem-footer:end -->
-{{ super() }}
 {% endblock %}
 
 {% block scripts %}

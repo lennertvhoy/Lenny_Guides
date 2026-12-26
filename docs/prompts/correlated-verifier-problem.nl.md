@@ -258,6 +258,8 @@ Ruwe git diff:
 
 ## Verder lezen
 
+[Wat de verborgen tests aan het licht brachten](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]` beschrijft hoe je van het antwoord van een agent naar een onafhankelijke controle gaat.
+
 - [Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md): browserlabo dat alle 8 CSV-mutanten en controles op te strakke tests nabootst.
 - [Problemen opsporen](../diagnostics/index.md): symptoom-eerst overzicht dat 19 fouten koppelt aan hun eerste controle.
 - [Zeven echte faalwijzen van AI-agents](agent-failure-modes.md): claimlogboek van blinde verifiers en de `0/3 → 3/3`-metingen van host-hooks.

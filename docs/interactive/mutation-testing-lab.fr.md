@@ -185,6 +185,7 @@ En **évaluation pédagogique** comme en **ingénierie assistée par IA**, « to
 
 ## Pour aller plus loin
 
+Le premier test a raté une ligne parce que son exemple contenait un seul identifiant. [Découvrez pourquoi deux contrôles peuvent manquer la même erreur](../prompts/correlated-verifier-problem.md).
+
 - [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) : pourquoi l'auto-vérification corrélée produit de faux verts.
-- [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md) : séparer les angles morts du producteur et du vérificateur.
 - [Simulateur de consommation de contexte et de quotas](context-burn-simulator.md) : mesurer le coût de vérification et de consultation.

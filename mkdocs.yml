@@ -23,8 +23,6 @@ theme:
         name: Switch to dark mode
   font: false
   features:
-    - navigation.tabs
-    - navigation.sections
     - search.suggest
     - search.highlight
     - content.code.copy
@@ -50,12 +48,12 @@ markdown_extensions:
 
 extra_css:
   - assets/css/extra.css
-  - assets/css/ecosystem-nav.css
   - assets/css/lab-instrument.css
   - assets/css/context-burn-simulator.css
   - assets/css/fsrs-readiness-visualizer.css
   - assets/css/mutation-testing-lab.css
   - assets/css/audio-companion.css
+  - assets/css/ecosystem-nav.css
 
 extra_javascript:
   - assets/js/diagram-spotlight.js
@@ -84,7 +82,7 @@ plugins:
           name: Nederlands
           build: true
           nav_translations:
-            Home: Start
+            Start here: Begin hier
             Guides Home: Startpagina
             Conscious Delegation: Bewust delegeren
             Turtles to Silicon: Van prompt tot silicium
@@ -135,7 +133,7 @@ plugins:
           name: Français
           build: true
           nav_translations:
-            Home: Accueil
+            Start here: Pour commencer
             Guides Home: Accueil des guides
             Conscious Delegation: Délégation consciente
             Turtles to Silicon: Du prompt au silicium
@@ -184,7 +182,7 @@ plugins:
             Hands-On Labs & Checklists: Travaux pratiques & checklists
 
 nav:
-  - Home:
+  - Start here:
       - Guides Home: index.md
       - Conscious Delegation: essays/conscious-delegation.md
       - Turtles to Silicon: essays/turtles-to-silicon.md

@@ -185,6 +185,7 @@ In both **classroom grading** and **AI-assisted engineering**, "all tests pass" 
 
 ## Further Reading
 
+Your test missed a row because its example had only one identifier. [See how two checks can share that blind spot](../prompts/correlated-verifier-problem.md).
+
 - [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md): why correlated self-verification produces false greens.
-- [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md): separating producer and verifier blind spots.
 - [Context-Burn & Quota Simulator](context-burn-simulator.md): measuring verification and consultation cost.

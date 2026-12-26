@@ -2,19 +2,132 @@
 title: Lenny Guides
 description: Praktische gidsen, probleemoplossing en browserlabs voor AI-codingworkflows, Linux-systemen, lokale AI en IT-onderwijs.
 lang: nl
+hide: [toc]
 translation_key: home-index
 ---
 
-# Lenny Guides
+# Gidsen { #lenny-guides }
 
-Alle tests slagen. Toch mist een klant een rij in het exportbestand. Welke test had dat kunnen voorkomen? [Spoor acht fouten op in je browser](interactive/mutation-testing-lab.md) of [zoek je eigen probleem op](diagnostics/index.md).
+Wanneer kun je een AI-antwoord vertrouwen? Ontdek hoe een taalmodel werkt en zoek een fout die alle tests doorstond. Een browser volstaat.
 
-Voor ontwikkelaars, leerkrachten en studenten. Voor de labo’s volstaat een moderne browser met JavaScript. Je hebt geen account nodig. In elke installatiegids lees je wat je nodig hebt.
+[Onderwerpen](#kies-je-vraag) · [Hulp](diagnostics/index.md) · [Luister](#listen) `[EN]`
 
-<div class="almanac-hub-strip">
-  <span>Onderdeel van <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Broncode op GitHub</a> <code>[EN]</code></span>
-  <span><a href="https://lennertvhoy.github.io/Lenny_Guides/feed.xml">Atom-feed</a> <code>[EN]</code> · <a href="https://lennertvhoy.github.io/Lenny_Guides/llms.txt">llms.txt</a> <code>[EN]</code></span>
+## Je eerste proef
+
+<div class="learning-path" markdown="1">
+
+1. [Hoe verwerkt een taalmodel je woorden?](essays/turtles-to-silicon.md)
+   Waarom werkt “maak het korter” in het ene gesprek wel en in het andere niet?
+2. [Wat controleer je voor je een taak uitbesteedt?](essays/conscious-delegation.md)
+   Bekijk hoe één regel op een router honderden computers toegang geeft in plaats van twee.
+3. [Probeer het testlabo](interactive/mutation-testing-lab.md)
+   Vink één controle aan en ontdek welke rij ontbreekt in het exportbestand.
+4. [Waarom missen twee controles dezelfde fout?](prompts/correlated-verifier-problem.md)
+   Vergelijk zichtbare en verborgen tests in een onderzoek naar AI-agents.
+
 </div>
+
+## Kies je vraag
+
+<div class="guide-row" markdown="1">
+
+### Waarom zagen mijn tests de fout niet?
+
+- [Wat de verborgen tests aan het licht brachten](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]`
+- [Zeven fouten uit de praktijk](prompts/agent-failure-modes.md)
+- [Handboek voor wie AI-agents aanstuurt](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Wat kan ik aan AI overlaten?
+
+- [Bepaal wat de agent mag](safety/boundaries.md)
+- [Hou wachtwoorden uit je export](safety/secret-hygiene-and-exports.md)
+- [Vermijd dubbele verzendingen](safety/data-isolation-and-crash-safe-outbox.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Hoe start ik een programmeersessie?
+
+- [Startbestanden](workflows/templates-and-checklists.md)
+- [Eerste opdracht](prompts/prompt-patterns.md)
+- [Stuur onderweg bij](prompts/field-prompting-techniques.md)
+- [Herbruik een procedure](workflows/reusable-skills.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Wat moet de volgende sessie onthouden?
+
+- [Volg softwarewijzigingen met ProjectState](workflows/projectstate.md)
+- [Plan herhalingen met StudyState](workflows/studystate.md)
+- [Wat als een betalende aanvraag vastloopt?](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Hoe laat ik agents samenwerken?
+
+- [Bepaal de prioriteiten](workflows/weighted-dimension-grading.md)
+- [Verdeel het werk](workflows/wave-orchestration.md)
+- [Herken een vastgelopen wachtrij](workflows/queue-scheduling-and-anti-stall.md)
+- [Voeg wijzigingen samen](workflows/parallel-git-merges-and-quarantine.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Kan ik een model op mijn eigen computer draaien?
+
+- [Kies tussen lokaal en in de cloud](local-ai/local-vs-cloud-routing.md)
+- [Genereer spraak met een AMD-grafische kaart](local-ai/rocm-local-tts-and-vram.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Hoe geef ik een agent toegang tot tools?
+
+- [Schrijf een toolserver in Python](local-ai/building-zero-dep-mcp-servers.md)
+- [Deel een doorzoekbare databank](local-ai/shared-sqlite-memory-mcp.md)
+- [Isoleer een Linux-desktop](safety/headless-agent-desktop.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Hoe combineer ik Linux-diensten?
+
+- [Stuur verkeer via Mullvad en Tailscale](linux/mullvad-and-tailscale.md)
+- [Test een agent op het anonimiteitsnetwerk Tor](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]`
+- [Zet een back-up terug](linux/backups-and-disk-survival.md)
+- [Beperk achtergrondtaken](linux/gaming-coexistence-and-x3d.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Hoe bereid ik een les voor?
+
+- [Beoordeel werk met AI](teaching/classroom-ai-toolkit.md)
+- [Plan praktijklabo’s](teaching/hands-on-labs-and-checklists.md)
+- [Richt een werkplek in](getting-started/student-setup.md)
+- [Privénetwerk met Tailscale](guides/tailscale.md)
+- [Android-terminal met Termux](guides/termux.md)
+
+</div>
+
+## Interactieve labs
+
+Vergelijk studieschema’s, test een exportbestand, schat de kosten van een chat of probeer muisversnelling uit. [Ontdek de vier labo’s](interactive/index.md) in je browser met JavaScript. Je hebt geen account nodig.
+
+## Beluister de inleiding { #listen }
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/guides-overview.mp3"
@@ -39,75 +152,6 @@ Voor ontwikkelaars, leerkrachten en studenten. Voor de labo’s volstaat een mod
   <p>Elke opstelling hier, van gedeeld SQLite-geheugen, veilige parallelle Git-merges en crashbestendige wachtrijen tot lokale spraaksynthese op je GPU, split-tunnel VPN-configuraties en AI-beoordelingsschema's voor de klas, toont wat er echt stukloopt wanneer je een vlag weglaat of een korte weg kiest. Alle zesendertig gidsen zijn beschikbaar in het Engels, Nederlands en Frans. Daarnaast staan er vier lokale browserlabs klaar waarin je fouten in een groene testsuite stopt, blokken vergelijkt met gespreid herhalen, kwadratisch tokenverbruik doorrekent of muisacceleratiecurves test zonder enige tracking.</p>
   <p>Kernles: neem geen enkele regel zomaar op goed geloof aan. Kies één gewoonte waar je vandaag op rekent, test ze tegen een echt foutgeval of in een van de browserlabs, en houd alleen over wat standhoudt.</p>
 </details>
-
-## Kies je vraag
-
-**Waarom slaagden de tests?**
-
-[Zoek wat beide controles missen](prompts/correlated-verifier-problem.md) · [Zeven fouten uit de praktijk](prompts/agent-failure-modes.md) · [Handboek voor wie AI-agents aanstuurt](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
-
-**Wat kan ik uitbesteden?**
-
-[Controleer een routerconfiguratie](essays/conscious-delegation.md) · [Bepaal wat de agent mag](safety/boundaries.md) · [Hou wachtwoorden uit je export](safety/secret-hygiene-and-exports.md) · [Vermijd dubbele verzendingen](safety/data-isolation-and-crash-safe-outbox.md)
-
-**Hoe start ik een sessie?**
-
-[Startbestanden](workflows/templates-and-checklists.md) · [Eerste opdracht](prompts/prompt-patterns.md) · [Stuur onderweg bij](prompts/field-prompting-techniques.md) · [Herbruik een procedure](workflows/reusable-skills.md)
-
-**Wat moet de volgende sessie onthouden?**
-
-[Volg softwarewijzigingen met ProjectState](workflows/projectstate.md) · [Plan herhalingen met StudyState](workflows/studystate.md) · [Wat als een betalende aanvraag vastloopt?](https://lennertvhoy.github.io/stateport-recovery/) `[EN]`
-
-**Hoe laat ik agents samenwerken?**
-
-[Bepaal de prioriteiten](workflows/weighted-dimension-grading.md) · [Verdeel het werk](workflows/wave-orchestration.md) · [Herken een vastgelopen wachtrij](workflows/queue-scheduling-and-anti-stall.md) · [Voeg wijzigingen samen](workflows/parallel-git-merges-and-quarantine.md)
-
-**Hoe werkt een taalmodel?**
-
-[Volg een prompt tot in de chip](essays/turtles-to-silicon.md) · [Kies tussen lokaal en in de cloud](local-ai/local-vs-cloud-routing.md) · [Genereer spraak met een AMD-grafische kaart](local-ai/rocm-local-tts-and-vram.md)
-
-**Hoe geef ik een agent toegang tot tools?**
-
-[Schrijf een toolserver in Python](local-ai/building-zero-dep-mcp-servers.md) · [Deel een doorzoekbare databank](local-ai/shared-sqlite-memory-mcp.md) · [Isoleer een Linux-desktop](safety/headless-agent-desktop.md)
-
-**Hoe combineer ik Linux-diensten?**
-
-[Stuur verkeer via Mullvad en Tailscale](linux/mullvad-and-tailscale.md) · [Test een agent op het anonimiteitsnetwerk Tor](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) `[EN]` · [Zet een back-up terug](linux/backups-and-disk-survival.md) · [Beperk achtergrondtaken](linux/gaming-coexistence-and-x3d.md)
-
-**Hoe bereid ik een les voor?**
-
-[Beoordeel werk met AI](teaching/classroom-ai-toolkit.md) · [Plan praktijklabo’s](teaching/hands-on-labs-and-checklists.md) · [Richt een werkplek in](getting-started/student-setup.md) · [Privénetwerk met Tailscale](guides/tailscale.md) · [Android-terminal met Termux](guides/termux.md)
-
----
-
-## Interactieve labs
-
-Vier browsertools die lokaal in je browser draaien zonder backend of trackers (zie [Alle interactieve labs](interactive/index.md)):
-
-<div class="almanac-lab-grid">
-  <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
-    <span class="almanac-lab-kicker">Lab 01 · Mutatietesten</span>
-    <span class="almanac-lab-title">Halen je tests deze fouten eruit?</span>
-    <span class="almanac-lab-desc">Vinden je tests een ontbrekende rij zonder een geldig bestand af te keuren? Probeer tien controles uit op twee correcte en acht foutieve versies.</span>
-  </a>
-  <a class="almanac-lab-card" href="interactive/fsrs-readiness-visualizer/">
-    <span class="almanac-lab-kicker">Lab 02 · Gespreid leren</span>
-    <span class="almanac-lab-title">FSRS-5-geheugencurves</span>
-    <span class="almanac-lab-desc">Verschuif de examendatum en vergelijk twee studieschema’s met het geheugenmodel Free Spaced Repetition Scheduler (FSRS-5).</span>
-  </a>
-  <a class="almanac-lab-card" href="interactive/context-burn-simulator/">
-    <span class="almanac-lab-kicker">Lab 03 · Tokens &amp; quotum</span>
-    <span class="almanac-lab-title">Context- en quotasimulator</span>
-    <span class="almanac-lab-desc">Vergelijk de kosten van een lang gesprek met die van een nieuwe chat die met een samenvatting begint.</span>
-  </a>
-  <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
-    <span class="almanac-lab-kicker">Lab 04 · 3D-muisbenchmark [EN]</span>
-    <span class="almanac-lab-title">3D Aim Curve Benchmark ↗</span>
-    <span class="almanac-lab-desc">Test eigen muisacceleratiecurves rechtstreeks in een 3D-WebGL-schietbaan naast wayland-raw-accel (open-source tool voor muisacceleratie onder Linux/Wayland).</span>
-  </a>
-</div>
-
----
 
 ## Hoe deze gidsen geschreven zijn
 

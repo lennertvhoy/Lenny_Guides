@@ -258,6 +258,8 @@ Raw git diff:
 
 ## Further Reading
 
+[What the hidden tests caught](https://lennertvhoy.github.io/field-notes/harness-benchmark/) follows one experiment from the agent’s answer to the independent check.
+
 - [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md): browser lab reproducing all 8 CSV mutants and false-positive detection.
 - [Diagnose a Problem](../diagnostics/index.md): symptom-first index mapping 19 failures to their first check.
 - [Seven Real AI Agent Failure Modes](agent-failure-modes.md): blind-verifier ledger and `0/3 → 3/3` host-hook measurements.

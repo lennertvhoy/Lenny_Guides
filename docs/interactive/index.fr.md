@@ -2,12 +2,44 @@
 title: Laboratoires interactifs
 description: Quatre simulateurs et bancs d'essai natifs dans le navigateur pour les tests par mutation, la courbe d'oubli en répétition espacée, la consommation de tokens et les courbes de souris en 3D.
 lang: fr
+hide: [toc]
 translation_key: labs-and-demos
 ---
 
 # Laboratoires interactifs
 
-Quatre outils interactifs dans le navigateur conçus pour tester des compromis d'ingénierie concrets. Tous quatre s'exécutent localement dans votre navigateur, sans serveur et sans pistage.
+Quatre expériences à réaliser dans un navigateur avec JavaScript, sans compte ni installation. Le quatrième labo est en anglais.
+
+<div class="lab-directory">
+  <a class="lab-entry" href="mutation-testing-lab/">
+    <span class="lab-kicker">Labo 01 · Tests par mutation</span>
+    <span class="lab-title">Vos tests attraperaient-ils ceci ?</span>
+    <span class="lab-desc">Vos tests repèrent-ils une ligne manquante sans rejeter un fichier valide ? Essayez dix contrôles sur deux versions correctes et huit versions défectueuses.</span>
+  </a>
+  <a class="lab-entry" href="fsrs-readiness-visualizer/">
+    <span class="lab-kicker">Labo 02 · Répétition espacée</span>
+    <span class="lab-title">Visualiseur de préparation FSRS-5</span>
+    <span class="lab-desc">Modifiez la date de l’examen et comparez deux programmes de révision avec le modèle de mémoire Free Spaced Repetition Scheduler (FSRS-5).</span>
+  </a>
+  <a class="lab-entry" href="context-burn-simulator/">
+    <span class="lab-kicker">Labo 03 · Tokens et quotas</span>
+    <span class="lab-title">Simulateur de consommation de contexte et de quotas</span>
+    <span class="lab-desc">Comparez le coût d’un renvoi de tout l’historique avec celui d’une nouvelle discussion qui commence par un résumé.</span>
+  </a>
+  <a class="lab-entry" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
+    <span class="lab-kicker">Labo 04 · Réglage de la souris [EN]</span>
+    <span class="lab-title">Banc de courbes de visée 3D ↗</span>
+    <span class="lab-desc">Comparez deux réglages de sensibilité sur un stand de tir en 3D. Utilisez une souris et un navigateur compatible WebGL. Appuyez sur Échap pour libérer le pointeur.</span>
+  </a>
+</div>
+
+## Guides compagnons
+
+- **Vérification et modes de défaillance :** [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md) · [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) · [Diagnostiquer un problème](../diagnostics/index.md)
+- **Étude et routage de calcul :** [StudyState](../workflows/studystate.md) · [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md) · [Boîte à outils IA pour la classe](../teaching/classroom-ai-toolkit.md)
+- **Manuel autonome :** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
+
+## Guide audio { #listen }
 
 **Précision sur l’audio.** Le laboratoire compare des calendriers à nombre de révisions égal. Il ne mesure pas les heures d’étude. La courbe estime la probabilité de retrouver une réponse un jour donné. Le niveau de préparation dépend d’une évaluation distincte du travail réalisé.
 
@@ -38,36 +70,3 @@ Quatre outils interactifs dans le navigateur conçus pour tester des compromis d
   <p>Conçu avec le démon d'accélération brute pour Wayland, il exécute un stand de tir WebGL 3D local avec verrouillage du pointeur pour comparer les courbes sur des trajectoires identiques et exporter des scores réels.</p>
   <p>À retenir : testez tout réglage de workflow ou de matériel face à une référence contrôlée avant de l'adopter.</p>
 </details>
-
----
-
-<div class="almanac-lab-grid">
-  <a class="almanac-lab-card" href="mutation-testing-lab/">
-    <span class="almanac-lab-kicker">Labo 01 · Tests par mutation</span>
-    <span class="almanac-lab-title">Vos tests attraperaient-ils ceci ?</span>
-    <span class="almanac-lab-desc">Vos tests repèrent-ils une ligne manquante sans rejeter un fichier valide ? Essayez dix contrôles sur deux versions correctes et huit versions défectueuses.</span>
-  </a>
-  <a class="almanac-lab-card" href="fsrs-readiness-visualizer/">
-    <span class="almanac-lab-kicker">Labo 02 · Répétition espacée</span>
-    <span class="almanac-lab-title">Visualiseur de préparation FSRS-5</span>
-    <span class="almanac-lab-desc">Modifiez la date de l’examen et comparez deux programmes de révision avec le modèle de mémoire Free Spaced Repetition Scheduler (FSRS-5).</span>
-  </a>
-  <a class="almanac-lab-card" href="context-burn-simulator/">
-    <span class="almanac-lab-kicker">Labo 03 · Tokens et quotas</span>
-    <span class="almanac-lab-title">Simulateur de consommation de contexte et de quotas</span>
-    <span class="almanac-lab-desc">Comparez le coût d’un renvoi de tout l’historique avec celui d’une nouvelle discussion qui commence par un résumé.</span>
-  </a>
-  <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
-    <span class="almanac-lab-kicker">Labo 04 · WebGL 3D · Verrouillage du pointeur (capture le curseur ; Échap pour libérer) [EN]</span>
-    <span class="almanac-lab-title">Banc de courbes de visée 3D ↗</span>
-    <span class="almanac-lab-desc">Banc de suivi 3D jouable avec export d'essais A/B reproductibles pour comparer la sensibilité souris et les courbes d'accélération personnalisées, conçu avec wayland-raw-accel (un outil open source de courbes souris sous Linux Wayland).</span>
-  </a>
-</div>
-
----
-
-## Guides compagnons
-
-- **Vérification et modes de défaillance :** [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md) · [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) · [Diagnostiquer un problème](../diagnostics/index.md)
-- **Étude et routage de calcul :** [StudyState](../workflows/studystate.md) · [Routage local contre cloud](../local-ai/local-vs-cloud-routing.md) · [Boîte à outils IA pour la classe](../teaching/classroom-ai-toolkit.md)
-- **Manuel autonome :** [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`

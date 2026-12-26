@@ -186,6 +186,7 @@ Zowel bij **klassikale beoordelingen** als in **software-ontwikkeling met AI** b
 
 ## Verder lezen
 
+De eerste test miste een rij omdat het voorbeeld maar één nummer bevatte. [Lees hoe twee controles dezelfde fout kunnen missen](../prompts/correlated-verifier-problem.md).
+
 - [Zeven echte faalpatronen bij AI-agents](../prompts/agent-failure-modes.md): waarom gecorreleerde zelfcontrole vals groen oplevert.
-- [Het probleem van de gecorreleerde controleur](../prompts/correlated-verifier-problem.md): blinde vlekken van maker en controleur scheiden.
 - [Context-Burn & Quota Simulator](context-burn-simulator.md): de kostprijs van verificatie en consultatie meten.

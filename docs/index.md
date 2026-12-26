@@ -2,19 +2,132 @@
 title: Lenny Guides
 description: Practical guides, troubleshooting checklists, and browser labs for AI coding workflows, Linux systems, local AI, and IT teaching.
 lang: en
+hide: [toc]
 translation_key: home-index
 ---
 
-# Lenny Guides
+# Guides { #lenny-guides }
 
-Your tests passed. A customer opens the export and finds a missing row. Which test would have caught it? [Try eight bugs in your browser](interactive/mutation-testing-lab.md) or [look up your own symptom](diagnostics/index.md).
+When should you trust an AI answer? See how a language model works, then catch a bug that passed the tests. You only need a browser.
 
-For developers, teachers and students. The labs need a modern browser with JavaScript and no account. Each setup guide lists its own requirements.
+[Topics](#start-with-a-question) · [Troubleshooting](diagnostics/index.md) · [Listen](#listen)
 
-<div class="almanac-hub-strip">
-  <span>Part of <a href="https://lennertvhoy.github.io/">lennertvhoy.github.io</a> · <a href="https://github.com/lennertvhoy/Lenny_Guides">Source on GitHub</a></span>
-  <span><a href="feed.xml">Atom feed</a> · <a href="llms.txt">llms.txt</a></span>
+## Your first experiment
+
+<div class="learning-path" markdown="1">
+
+1. [How a language model uses your words](essays/turtles-to-silicon.md)
+   Why does “make it shorter” work in one chat and fail in another?
+2. [What to check before you delegate](essays/conscious-delegation.md)
+   Read a router rule that grants access to hundreds of computers instead of two.
+3. [Try the testing lab](interactive/mutation-testing-lab.md)
+   Switch on one check to catch the missing row in an export.
+4. [Why two checks can miss the same bug](prompts/correlated-verifier-problem.md)
+   Compare visible and hidden tests in a study of coding agents.
+
 </div>
+
+## Start with a question
+
+<div class="guide-row" markdown="1">
+
+### Why did my tests miss a bug?
+
+- [What the hidden tests caught](https://lennertvhoy.github.io/field-notes/harness-benchmark/)
+- [Seven failures I measured](prompts/agent-failure-modes.md)
+- [Handbook for supervising coding agents](https://lennertvhoy.github.io/governing-ai-agents/)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### What can I delegate to AI?
+
+- [Set permissions](safety/boundaries.md)
+- [Keep secrets out of exports](safety/secret-hygiene-and-exports.md)
+- [Prevent duplicate sends](safety/data-isolation-and-crash-safe-outbox.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### How do I start a coding session?
+
+- [Starter files](workflows/templates-and-checklists.md)
+- [Opening prompts](prompts/prompt-patterns.md)
+- [Correct course mid-task](prompts/field-prompting-techniques.md)
+- [Reuse a procedure](workflows/reusable-skills.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### What should the next session remember?
+
+- [ProjectState tracks software changes](workflows/projectstate.md)
+- [StudyState schedules revision](workflows/studystate.md)
+- [What happens if a paid request is interrupted?](https://lennertvhoy.github.io/stateport-recovery/)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### How do I coordinate several agents?
+
+- [Rank the work](workflows/weighted-dimension-grading.md)
+- [Divide tasks](workflows/wave-orchestration.md)
+- [Spot a stalled queue](workflows/queue-scheduling-and-anti-stall.md)
+- [Merge changes](workflows/parallel-git-merges-and-quarantine.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### Can I run a model on my own computer?
+
+- [Choose local or cloud](local-ai/local-vs-cloud-routing.md)
+- [Generate speech on AMD graphics cards](local-ai/rocm-local-tts-and-vram.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### How can I connect an agent to tools?
+
+- [Build a tool server in Python](local-ai/building-zero-dep-mcp-servers.md)
+- [Share a searchable database](local-ai/shared-sqlite-memory-mcp.md)
+- [Isolate a Linux desktop](safety/headless-agent-desktop.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### How do I run Linux services together?
+
+- [Route traffic with Mullvad and Tailscale](linux/mullvad-and-tailscale.md)
+- [Test an agent on the Tor anonymity network](https://lennertvhoy.github.io/field-notes/tor-routed-agent/)
+- [Restore a backup](linux/backups-and-disk-survival.md)
+- [Limit background jobs](linux/gaming-coexistence-and-x3d.md)
+
+</div>
+
+<div class="guide-row" markdown="1">
+
+### How do I prepare a class?
+
+- [Assess AI-assisted work](teaching/classroom-ai-toolkit.md)
+- [Plan practical exercises](teaching/hands-on-labs-and-checklists.md)
+- [Set up a workstation](getting-started/student-setup.md)
+- [Private network with Tailscale](guides/tailscale.md)
+- [Android terminal with Termux](guides/termux.md)
+
+</div>
+
+## Interactive Labs
+
+Compare revision schedules, test an exporter, estimate chat costs or try a mouse acceleration curve. [Explore the four labs](interactive/index.md) in a browser with JavaScript. No account needed.
+
+## Listen to the introduction { #listen }
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/guides-overview.mp3"
@@ -39,75 +152,6 @@ For developers, teachers and students. The labs need a modern browser with JavaS
   <p>Every setup here, from shared SQLite memory, safe parallel Git merges, and crash-safe outboxes to local GPU text-to-speech, split-tunnel VPN configs, and classroom AI rubrics, documents what actually breaks when you skip a flag or trust a shortcut. All thirty-six guides are available in English, Dutch, and French, and alongside the written guides sit four local browser labs where you can inject bugs into a green test suite, compare cramming against spaced repetition, model quadratic token burn, or test mouse acceleration curves with zero tracking.</p>
   <p>Takeaway: do not take any rule here on faith. Pick one habit you rely on today, test it against a real failure case or one of the browser labs, and keep only what survives.</p>
 </details>
-
-## Start with a question
-
-**Why did the tests pass?**
-
-[Find a shared blind spot](prompts/correlated-verifier-problem.md) · [Seven failures I measured](prompts/agent-failure-modes.md) · [Handbook for supervising coding agents](https://lennertvhoy.github.io/governing-ai-agents/)
-
-**What can I delegate?**
-
-[Check a router configuration](essays/conscious-delegation.md) · [Set permissions](safety/boundaries.md) · [Keep secrets out of exports](safety/secret-hygiene-and-exports.md) · [Prevent duplicate sends](safety/data-isolation-and-crash-safe-outbox.md)
-
-**How do I start a session?**
-
-[Starter files](workflows/templates-and-checklists.md) · [Opening prompts](prompts/prompt-patterns.md) · [Correct course mid-task](prompts/field-prompting-techniques.md) · [Reuse a procedure](workflows/reusable-skills.md)
-
-**What should the next session remember?**
-
-[ProjectState tracks software changes](workflows/projectstate.md) · [StudyState schedules revision](workflows/studystate.md) · [What happens if a paid request is interrupted?](https://lennertvhoy.github.io/stateport-recovery/)
-
-**How do I coordinate several agents?**
-
-[Rank the work](workflows/weighted-dimension-grading.md) · [Divide tasks](workflows/wave-orchestration.md) · [Spot a stalled queue](workflows/queue-scheduling-and-anti-stall.md) · [Merge changes](workflows/parallel-git-merges-and-quarantine.md)
-
-**How does a chat model work?**
-
-[Follow a prompt down to the chip](essays/turtles-to-silicon.md) · [Choose local or cloud](local-ai/local-vs-cloud-routing.md) · [Generate speech on AMD graphics cards](local-ai/rocm-local-tts-and-vram.md)
-
-**How can I connect an agent to tools?**
-
-[Build a tool server in Python](local-ai/building-zero-dep-mcp-servers.md) · [Share a searchable database](local-ai/shared-sqlite-memory-mcp.md) · [Isolate a Linux desktop](safety/headless-agent-desktop.md)
-
-**How do I run Linux services together?**
-
-[Route traffic with Mullvad and Tailscale](linux/mullvad-and-tailscale.md) · [Test an agent on the Tor anonymity network](https://lennertvhoy.github.io/field-notes/tor-routed-agent/) · [Restore a backup](linux/backups-and-disk-survival.md) · [Limit background jobs](linux/gaming-coexistence-and-x3d.md)
-
-**How do I prepare a class?**
-
-[Assess AI-assisted work](teaching/classroom-ai-toolkit.md) · [Plan practical exercises](teaching/hands-on-labs-and-checklists.md) · [Set up a workstation](getting-started/student-setup.md) · [Private network with Tailscale](guides/tailscale.md) · [Android terminal with Termux](guides/termux.md)
-
----
-
-## Interactive Labs
-
-Four runnable browser tools that execute locally with no backend or tracking (see [All Interactive Labs](interactive/index.md)):
-
-<div class="almanac-lab-grid">
-  <a class="almanac-lab-card" href="interactive/mutation-testing-lab/">
-    <span class="almanac-lab-kicker">Lab 01 · Mutation Testing</span>
-    <span class="almanac-lab-title">Would Your Tests Catch This?</span>
-    <span class="almanac-lab-desc">Can your tests catch a missing row without rejecting a valid file? Try ten checks against two correct exporters and eight faulty ones.</span>
-  </a>
-  <a class="almanac-lab-card" href="interactive/fsrs-readiness-visualizer/">
-    <span class="almanac-lab-kicker">Lab 02 · Spaced Repetition</span>
-    <span class="almanac-lab-title">FSRS-5 Readiness Visualizer</span>
-    <span class="almanac-lab-desc">Change the exam date and compare two revision schedules using the Free Spaced Repetition Scheduler (FSRS-5) memory model.</span>
-  </a>
-  <a class="almanac-lab-card" href="interactive/context-burn-simulator/">
-    <span class="almanac-lab-kicker">Lab 03 · Token &amp; Quota Math</span>
-    <span class="almanac-lab-title">Context-Burn &amp; Quota Simulator</span>
-    <span class="almanac-lab-desc">Estimate the cost of sending a whole conversation again versus starting a new chat with a summary.</span>
-  </a>
-  <a class="almanac-lab-card" href="https://lennertvhoy.github.io/wayland-raw-accel/">
-    <span class="almanac-lab-kicker">Lab 04 · 3D Input Benchmark</span>
-    <span class="almanac-lab-title">3D Aim Curve Benchmark</span>
-    <span class="almanac-lab-desc">Test custom mouse acceleration curves directly in a 3D WebGL target range built alongside wayland-raw-accel (a Linux Wayland mouse-acceleration utility).</span>
-  </a>
-</div>
-
----
 
 ## How These Guides Are Written
 

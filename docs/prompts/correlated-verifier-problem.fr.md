@@ -258,6 +258,8 @@ Raw git diff:
 
 ## Pour aller plus loin
 
+[Ce que les tests cachés ont révélé](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]` retrace une expérience, de la réponse de l’agent au contrôle indépendant.
+
 - [Vos tests attraperaient-ils ceci ?](../interactive/mutation-testing-lab.md) : laboratoire navigateur reproduisant les 8 mutants CSV et la détection des faux positifs.
 - [Diagnostiquer un problème](../diagnostics/index.md) : index par symptômes reliant 19 pannes à leur première vérification.
 - [Sept modes de défaillance réels des agents IA](agent-failure-modes.md) : registre de vérificateur aveugle et mesures des hooks hôtes `0/3 → 3/3`.

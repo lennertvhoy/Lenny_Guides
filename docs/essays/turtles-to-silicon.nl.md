@@ -136,7 +136,8 @@ Abstracties laten je snel werken zonder poortschema's uit het hoofd te kennen. B
 
 ## Verder lezen
 
-- [Bewust delegeren](conscious-delegation.md)
+Een taalmodel kan een zin aanvullen zonder te weten wie op je netwerk mag. [Controleer een routerregel voor je die gebruikt](conscious-delegation.md).
+
 - [Lokale TTS op AMD ROCm & VRAM](../local-ai/rocm-local-tts-and-vram.md)
 - [Lokale AI versus frontier-cloudroutering](../local-ai/local-vs-cloud-routing.md)
 - [Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md)

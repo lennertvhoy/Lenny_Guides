@@ -148,6 +148,8 @@ Bewerk het gegenereerde uitvoerbestand ([pad naar uitvoerbestand]) niet rechtstr
 
 ## Verder lezen
 
+Probeer het nu met een exportbestand. [Open het labo](../interactive/mutation-testing-lab.md) en voorspel welke controle een ontbrekende rij zal opmerken.
+
 - [Zeven echte foutpatronen bij AI-agents](../prompts/agent-failure-modes.md)
 - [Het probleem van gekoppelde controles](../prompts/correlated-verifier-problem.md)
 - [Veiligheidsgrenzen](../safety/boundaries.md)
