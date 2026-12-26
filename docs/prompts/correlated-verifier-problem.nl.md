@@ -10,8 +10,8 @@ Twee groene controles verdubbelen je zekerheid niet als beide controles dezelfde
 
 Zodra een testsuite de aannames van de auteur overneemt, een releasescan in de verkeerde map kijkt of een tweede reviewer eerst de uitleg van de bouwer leest voordat hij de diff opent, leveren groene vinkjes schijnzekerheid op.
 
-!!! info "Vereisten en bereik"
-    Werkt met Git, Bash (`sha256sum`, `diff`) en Python 3 op Linux, macOS of Windows via WSL (Windows Subsystem for Linux). Gebruik deze eenvoudige bestandscontroles voor publieke releases, wijzigingen aan parsers of serializers, of elke review tussen meerdere agents waarbij gedeelde blinde vlekken fouten kunnen verbergen.
+!!! info "Lees en experimenteer in je browser"
+    Je kunt de onderzoeksresultaten vergelijken en [het testlabo uitproberen](../interactive/mutation-testing-lab.md) zonder iets te installeren. Alleen voor de optionele commando’s heb je Git, Bash, `diff` en Python 3 nodig op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/correlated-verifier.mp3"
@@ -78,36 +78,59 @@ Beide lokale controles waren alleen maar geslaagd omdat ze allebei dezelfde onvo
 
 ### Vangrail in platte bestanden: `release-manifest.tsv` tegenover een verse clone
 
-Vergelijk een deterministisch SHA-256-manifest (`release-manifest.tsv`) met een **verse clone van de remote-ref**:
+**Optionele oefening.** Begin in de hoofdmap van een Python-project dat je vertrouwt. Je vergelijkt je lokale commit met de branch `main` op `origin` en voert de tests in de nieuwe kopie uit. Dit voorbeeld gaat uit van gewone bestanden, zonder Git-submodules. De tests gebruiken alleen de standaardbibliotheek van Python en `pytest`. Je hebt de Python-module `venv`, pip en internettoegang nodig. Vereist je project nog andere pakketten? Installeer die voor de test in de tijdelijke omgeving.
 
-```tsv
-# release-manifest.tsv (sha256 and path; drop bytes or compute consistently with sha256sum)
-sha256	path
-8e41c7b902f4d1a0b7e63c21f5a8d4e9c01b23a4f5e6d7c8b9a0f1e2d3c4b5a6	README.md
-4b92a1e0c8d7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1	LICENSE
-1f0e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0	src/exporter.py
-```
+De lijst bevat een vingerafdruk van elk bestand dat Git bijhoudt. Zelfs als beide lijsten overeenkomen, kan een lokaal bestand ontbreken. Daarom voer je de tests opnieuw uit in de kopie.
 
 <!-- check-procedure -->
-- **Controle:** Clone de doel-ref op de remote in een lege tijdelijke map (`git clone --single-branch --branch main <remote-url> "$TMP_CLONE"`), controleer of `git rev-parse HEAD` overeenkomt met de verwachte release-SHA, inspecteer `git log --all --format='%an <%ae> | %cn <%ce>'` en vergelijk het verwachte manifest met de verse clone.
-- **Verwacht:** Nul verschil op `origin/main..HEAD`, nul niet-getrackte runtime-afhankelijkheden, enkel goedgekeurde publieke commit-identiteiten in `git log --all` en een exacte match op het manifest.
-- **Indien anders:** Blokkeer de release onmiddellijk, exporteer zuiver naar een nieuwe geschiedenis of branch, push de gecontroleerde boom en draai de controle op de verse clone opnieuw.
+- **Controle:** Voer het blok uit in Bash. Kijk lokaal na welke namen en e-mailadressen in de geschiedenis staan.
+- **Verwacht:** De commits komen overeen, `diff` toont niets, alle tests slagen en de namen en e-mailadressen mogen openbaar zijn.
+- **Indien anders:** Onderzoek de oorzaak voor je publiceert. Een afwijkende commit, een bestandsverschil of een mislukte test levert een foutcode op. Je controleert de persoonsgegevens zelf.
 
 ```bash
-# Direct sha256sum output preserves filenames with spaces safely (unlike awk column splitting)
-REMOTE_URL="$(git remote get-url origin)"
-git ls-files -z | sort -z | xargs -0 sha256sum > /tmp/expected-manifest.sha256
+(
+  set -euo pipefail
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  remote="$(git remote get-url origin)"
+  expected="$(git rev-parse HEAD)"
+  git clone --single-branch --branch main "$remote" "$tmp/release"
+  actual="$(git -C "$tmp/release" rev-parse HEAD)"
 
-TMP_CLONE="$(mktemp -d)"
-trap 'rm -rf "$TMP_CLONE"' EXIT
-git clone --single-branch --branch main "$REMOTE_URL" "$TMP_CLONE"
-(cd "$TMP_CLONE" && git ls-files -z | sort -z | xargs -0 sha256sum) > /tmp/remote-manifest.sha256
+  manifest() {
+    python3 - <<'PYTHON'
+import hashlib, os, subprocess
 
-diff -u /tmp/expected-manifest.sha256 /tmp/remote-manifest.sha256
-git -C "$TMP_CLONE" log --all --format='%H | %an <%ae> | %cn <%ce>'
+print("sha256\tpath")
+paths = subprocess.check_output(["git", "ls-files", "-z"])
+for path in sorted(paths.split(b"\0")):
+    if path:
+        with open(path, "rb") as source:
+            print(hashlib.sha256(source.read()).hexdigest(), os.fsdecode(path), sep="\t")
+PYTHON
+  }
+
+  manifest > "$tmp/release-manifest.tsv"
+  cd "$tmp/release"
+  manifest > "$tmp/clone.tsv"
+  git log --all --format='%H | %an <%ae> | %cn <%ce>'
+
+  result=0
+  if [[ "$expected" != "$actual" ]]; then
+    printf 'HEAD: %s\norigin/main: %s\n' "$expected" "$actual" >&2
+    result=1
+  fi
+  diff -u "$tmp/release-manifest.tsv" "$tmp/clone.tsv" || result=1
+
+  unset PYTHONPATH
+  python3 -m venv "$tmp/env"
+  "$tmp/env/bin/python" -m pip install pytest
+  "$tmp/env/bin/python" -m pytest -q || result=1
+  exit "$result"
+)
 ```
 
-**Foutinjectiecheck** (<span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span>): Eén lokale commit achterhouden en een niet-getrackt bestand `helper_local.py` aanmaken dat door tests geïmporteerd wordt, houdt lokale `pytest` groen, terwijl de controle op de verse clone meteen faalt op zowel de ontbrekende bestandshash als `ModuleNotFoundError`.
+**Twee fouten uitproberen** (<span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span>). Hou een lokale commit met een gewijzigd bestand achter. De commits en de lijsten verschillen, ook als de tests slagen. Probeer daarna een apart geval met identieke commits. Een test die Git bijhoudt importeert `helper_local.py`, een lokaal bestand dat Git niet bijhoudt. Het ontbreekt op beide lijsten. Lokaal slagen de tests, maar in de kopie meldt `pytest` een `ModuleNotFoundError`.
 
 *Wat dit nog steeds niet kan bewijzen:* Caches van een **CDN** (Content Delivery Network) of package-registry verderop, of verschillen in OS-bibliotheken op de machines van eindgebruikers.
 

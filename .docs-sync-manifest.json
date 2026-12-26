@@ -68,15 +68,15 @@
       }
     },
     "docs/essays/turtles-to-silicon.md": {
-      "sha256": "49e87b4cd99ba298adbfac35dfc07901c5d69459733dc1f1122b4400b44d08c0",
+      "sha256": "846baa85946f728dba120cd5f8837c2ea56a554eca5f419a044acdeb8d653edf",
       "translations": {
         "fr": {
           "path": "docs/essays/turtles-to-silicon.fr.md",
-          "sha256": "37150d4276345a059f1f1f9b3d7e13e5c7ae20a33a6917a1f843f610bd027e7d"
+          "sha256": "45c5f6f68265ddc88ebeec8d86be116f5323bc30c0490ddd0b6f7789d9923de7"
         },
         "nl": {
           "path": "docs/essays/turtles-to-silicon.nl.md",
-          "sha256": "fc215e1288c0e56d04d72887e3d95e18b93fd321311321fea1b3b9b0a40c871b"
+          "sha256": "207e593b1763d2076287db3df80c22494b23604970f0a9621de6b92920b0774c"
         }
       }
     },
@@ -289,15 +289,15 @@
       }
     },
     "docs/prompts/correlated-verifier-problem.md": {
-      "sha256": "a66cd5be74ff77f39b30419b303c7d0498f8266e253634e3aaff8f1a1a0cb962",
+      "sha256": "e77c79acff121a190e89edae788a9a214665eedab918bb5fa1b7b8d747efe44e",
       "translations": {
         "fr": {
           "path": "docs/prompts/correlated-verifier-problem.fr.md",
-          "sha256": "4004e67562475ebfe13c97d62785b7e0de089c76670a11cb195e636682626038"
+          "sha256": "763d8dd5bf55687a8765969ab342e78010e2acb4d467a4c1af4ea7c14bd54bc1"
         },
         "nl": {
           "path": "docs/prompts/correlated-verifier-problem.nl.md",
-          "sha256": "f2ca814f5322bd1c667fd22d70c681cd8be51d5f632ace60e81c5f92916114f4"
+          "sha256": "82319f27fe54c84bd18e6f5078f23219ba6c11fc07021ecbe6ce6fe1b5b2ff1c"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-26T08:25:13Z",
+  "updated_at": "2026-12-26T08:36:58Z",
   "version": 1
 }

@@ -10,8 +10,8 @@ Deux contrôles au vert ne doublent pas votre confiance s'ils héritent tous les
 
 Lorsqu'une suite de tests reflète les hypothèses de l'auteur, qu'une analyse avant publication inspecte le mauvais répertoire ou qu'un second relecteur lit l'explication du constructeur avant d'ouvrir le diff, les résultats verts créent une fausse certitude.
 
-!!! info "Prérequis et périmètre"
-    Fonctionne avec Git, Bash (`sha256sum`, `diff`) et Python 3 sous Linux, macOS ou Windows via WSL (Windows Subsystem for Linux). Appliquez ces garde-fous en fichiers plats avant toute publication, modification de parseur ou sérialiseur, ou revue multi-agent où des angles morts corrélés pourraient masquer des défauts.
+!!! info "Lire et expérimenter dans le navigateur"
+    Vous pouvez comparer les résultats de l’étude et [essayer le labo de tests](../interactive/mutation-testing-lab.md) sans rien installer. Seuls les exemples en ligne de commande, facultatifs, nécessitent Git, Bash, `diff` et Python 3 sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/correlated-verifier.mp3"
@@ -78,36 +78,59 @@ Les deux contrôles locaux n'avaient réussi que parce qu'ils inspectaient tous 
 
 ### Garde-fou en fichiers plats : `release-manifest.tsv` face à un clone neuf
 
-Comparez un manifeste déterministe SHA-256 (`release-manifest.tsv`) à un **clone neuf de la référence distante** :
+**Exercice facultatif.** Partez de la racine d’un dépôt Python de confiance. Vous allez comparer votre commit local à la branche `main` sur `origin`, puis exécuter les tests dans le clone. Cet exemple suppose des fichiers ordinaires, sans sous-modules Git, et des tests utilisant uniquement la bibliothèque standard de Python et `pytest`. Il faut le module Python `venv`, pip et une connexion Internet. Si le projet exige d’autres dépendances, installez-les dans l’environnement temporaire avant les tests.
 
-```tsv
-# release-manifest.tsv (sha256 and path; drop bytes or compute consistently with sha256sum)
-sha256	path
-8e41c7b902f4d1a0b7e63c21f5a8d4e9c01b23a4f5e6d7c8b9a0f1e2d3c4b5a6	README.md
-4b92a1e0c8d7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1	LICENSE
-1f0e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0	src/exporter.py
-```
+Le manifeste contient une empreinte par fichier suivi par Git. Deux listes identiques ne garantissent pas la présence des fichiers locaux non suivis. Il faut donc relancer les tests dans le clone.
 
 <!-- check-procedure -->
-- **Vérification :** Clonez la référence distante cible dans un répertoire temporaire vide (`git clone --single-branch --branch main <remote-url> "$TMP_CLONE"`), vérifiez que `git rev-parse HEAD` correspond au SHA de publication attendu, inspectez `git log --all --format='%an <%ae> | %cn <%ce>'`, et comparez le manifeste attendu au clone neuf.
-- **Attendu :** Aucune dérive `origin/main..HEAD`, aucune dépendance d'exécution non suivie, uniquement des identités publiques approuvées dans tout `git log --all`, et correspondance exacte sur le manifeste.
-- **Si différent :** Bloquez la publication immédiatement, exportez proprement dans un historique ou une branche propre, poussez l'arborescence auditée et relancez le contrôle sur clone neuf.
+- **Vérification :** Exécutez le bloc dans Bash. Examinez localement les noms et adresses électroniques de l’historique.
+- **Attendu :** Les identifiants des commits concordent, `diff` ne produit aucune sortie, tous les tests passent et les identités peuvent être publiées.
+- **Si différent :** Cherchez la cause avant de publier. Une différence de commit ou de fichier, ou un échec des tests, renvoie un code de sortie non nul. La vérification des identités reste manuelle.
 
 ```bash
-# Direct sha256sum output preserves filenames with spaces safely (unlike awk column splitting)
-REMOTE_URL="$(git remote get-url origin)"
-git ls-files -z | sort -z | xargs -0 sha256sum > /tmp/expected-manifest.sha256
+(
+  set -euo pipefail
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  remote="$(git remote get-url origin)"
+  expected="$(git rev-parse HEAD)"
+  git clone --single-branch --branch main "$remote" "$tmp/release"
+  actual="$(git -C "$tmp/release" rev-parse HEAD)"
 
-TMP_CLONE="$(mktemp -d)"
-trap 'rm -rf "$TMP_CLONE"' EXIT
-git clone --single-branch --branch main "$REMOTE_URL" "$TMP_CLONE"
-(cd "$TMP_CLONE" && git ls-files -z | sort -z | xargs -0 sha256sum) > /tmp/remote-manifest.sha256
+  manifest() {
+    python3 - <<'PYTHON'
+import hashlib, os, subprocess
 
-diff -u /tmp/expected-manifest.sha256 /tmp/remote-manifest.sha256
-git -C "$TMP_CLONE" log --all --format='%H | %an <%ae> | %cn <%ce>'
+print("sha256\tpath")
+paths = subprocess.check_output(["git", "ls-files", "-z"])
+for path in sorted(paths.split(b"\0")):
+    if path:
+        with open(path, "rb") as source:
+            print(hashlib.sha256(source.read()).hexdigest(), os.fsdecode(path), sep="\t")
+PYTHON
+  }
+
+  manifest > "$tmp/release-manifest.tsv"
+  cd "$tmp/release"
+  manifest > "$tmp/clone.tsv"
+  git log --all --format='%H | %an <%ae> | %cn <%ce>'
+
+  result=0
+  if [[ "$expected" != "$actual" ]]; then
+    printf 'HEAD: %s\norigin/main: %s\n' "$expected" "$actual" >&2
+    result=1
+  fi
+  diff -u "$tmp/release-manifest.tsv" "$tmp/clone.tsv" || result=1
+
+  unset PYTHONPATH
+  python3 -m venv "$tmp/env"
+  "$tmp/env/bin/python" -m pip install pytest
+  "$tmp/env/bin/python" -m pytest -q || result=1
+  exit "$result"
+)
 ```
 
-**Vérification par injection de faute** (<span class="ev-badge ev-reproduced">Reproduit · 2026-12-13</span>) : Retenir un commit local et déposer un fichier non suivi `helper_local.py` importé par les tests laisse `pytest` local au vert, alors que le contrôle sur clone neuf échoue immédiatement à la fois sur l'empreinte manquante et sur `ModuleNotFoundError`.
+**Deux erreurs à reproduire** (<span class="ev-badge ev-reproduced">Reproduit · 2026-12-13</span>). Gardez en local un commit qui modifie un fichier suivi. Les identifiants et les manifestes diffèrent même si les tests passent. Essayez ensuite un cas distinct avec des commits identiques. Un test suivi par Git importe `helper_local.py`, un fichier local non suivi. Il manque dans les deux manifestes. Les tests locaux passent, mais `pytest` dans le clone signale `ModuleNotFoundError`.
 
 *Ce que cela ne peut toujours pas prouver :* Les caches d'un **CDN** (Content Delivery Network) ou d'un registre en aval, ni les différences de bibliothèques système sur les machines des utilisateurs.
 

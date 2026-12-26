@@ -6,9 +6,17 @@ lang: nl
 
 # Van onder tot boven: van ChatGPT naar logische poorten
 
-Typ “Maak het korter” in een nieuwe chat. Wat moet er korter? Halverwege een gesprek volstaan diezelfde drie woorden om een tekst in te korten. Waar haalt het model de ontbrekende informatie vandaan?
+Stel dat de chatbot je deze zin geeft.
 
-We volgen één vraag van het chatvenster tot bij de transistoren op de chip en terug. Onderweg zie je waarom een lang gesprek duurder kan worden, ook als je volgende bericht maar drie woorden telt. Je hoeft er geen wiskunde voor te kennen.
+> De bibliotheek zal maandag de hele dag gesloten zijn.
+
+Je typt **“Maak het korter.”** Een mogelijk antwoord is **“Bibliotheek maandag gesloten.”**
+
+Met “het” bedoel je de zin hierboven. De app kan die zin meegeven wanneer ze het model om een antwoord vraagt. Begin je een nieuwe chat zonder eerdere berichten of opgeslagen informatie, dan ontbreekt de tekst die je wilt inkorten.
+
+We volgen dit voorbeeld van het chatvenster tot bij de chip en terug. Je hoeft geen wiskunde te kennen of te kunnen programmeren.
+
+**Bij de opname.** Je hoort één manier om een gesprek aan een model door te geven. Sommige diensten bewaren eerdere berichten of hergebruiken berekeningen. Een token, een stukje invoer voor het model, kan ook één teken zijn.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"
@@ -47,39 +55,35 @@ We volgen één vraag van het chatvenster tot bij de transistoren op de chip en 
 
 ```mermaid
 flowchart TD
-    L1["1. Chatvenster & Agent-runtime<br/>(HTTP-lus, systeemprompt, tools, herhaalde geschiedenis)"]
-    L2["2. Tokenizer<br/>(Tekst opgesplitst in gehele subword-ID's)"]
-    L3["3. Embeddings & Geometrie<br/>(ID's opgezocht als dichte float-vectoren)"]
-    L4["4. Transformer-lagen & Attention<br/>(Q/K/V-contextweging + feed-forward lagen -> kansverdeling volgend token)"]
-    L5["5. Matrixwiskunde & GPU-kernels<br/>(Matrixvermenigvuldiging die gewichten uit GPU-geheugen streamt)"]
-    L6["6. Logische poorten & Silicium<br/>(Hardware-instructies, MAC-eenheden, transistoren, watt & warmte)"]
-    L7["7. De terugweg omhoog<br/>(Gekozen token -> gedecodeerde tekst -> menselijk oordeel)"]
+    L1["1. De app geeft de zin en je vraag door"]
+    L2["2. De tekst wordt in stukjes verdeeld"]
+    L3["3. Elk stukje krijgt een reeks getallen"]
+    L4["4. Het model legt het verband met de vorige zin"]
+    L5["5. Een processor rekent met die getallen"]
+    L6["6. Transistoren schakelen om de berekeningen uit te voeren"]
+    L7["7. De app toont de kortere zin"]
 
     L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
-    L7 -.->|"Volgend token / volgende beurt"| L1
+    L7 -.->|"Volgend bericht"| L1
 ```
 
 ---
 
-## Laag 1: Het chatvenster en "goudvissen met een doctoraat"
+## Laag 1 · Waar komt de zin vandaan? { #laag-1-het-chatvenster-en-goudvissen-met-een-doctoraat }
 
-Begin bij het browsertabblad of je terminal-CLI. Wanneer je een bericht stuurt en de assistent lijkt te onthouden wat je tien minuten geleden zei, zit er niets in de modelgewichten zelf dat een gesprek vasthoudt in een werkgeheugen.
+De **gewichten** van een model zijn getallen die het tijdens de training heeft geleerd. Bij een gewoon antwoord veranderen die getallen niet om de zin over de bibliotheek op te slaan. Het model gebruikt de informatie die voor dat antwoord beschikbaar is. Dat noemen we de **context**.
 
-Een LLM API-endpoint is **stateless** (toestandsloos). Tussen je tweede en derde bericht is het model alweer vergeten dat je bestond. Elk schijnbaar geheugen wordt gebouwd door de **omkadering** errond:
+De app kan de eerdere zin opnieuw meesturen. De dienst kan ook zelf het gesprek bewaren en het relevante stukje ophalen. Via een **API** (application programming interface) vraagt de app een antwoord aan de dienst. Bij sommige diensten moet de app de voorgeschiedenis meegeven. Bij andere volstaat een verwijzing naar het opgeslagen gesprek.
 
-- Je client bundelt de systeemprompt, tooldefinities, opgevraagde bestanden en de chatgeschiedenis tot nu toe, en verstuurt dat alles samen in één nieuw HTTP-verzoek.
-- Omdat contextvensters eindig zijn, vallen oudere beurten na verloop van tijd weg of vat een aparte prompt ze samen.
-- Op zichzelf gedragen modelgewichten zich als **goudvissen met een doctoraat**: enorme statische kennis die tijdens de training werd bevroren, en nul continuïteit tenzij platte bestanden, databanken of agent-omkadering de toestand telkens weer in het volgende verzoek injecteren.
+Het **contextvenster** bepaalt hoeveel informatie het model tegelijk kan gebruiken. Valt de zin weg of ontbreekt hij in een samenvatting, dan is het weer onduidelijk waar “het” naar verwijst.
 
-## Laag 2: Tokens, geen woorden
+## Laag 2 · Van tekst naar tokens { #laag-2-tokens-geen-woorden }
 
-Voordat het neurale netwerk ook maar één byte van je prompt aanraakt, snijdt een **tokenizer** (meestal Byte-Pair Encoding) de tekst in woordstukjes (*subword chunks*) en vervangt elk stukje door een geheel getal uit een vaste woordenschat (typisch 32.000 tot 128.000 items).
+Een **tokenizer** verdeelt tekst in stukjes die we **tokens** noemen. Elk stukje krijgt een nummer. Een token kan een heel woord zijn, een deel van een woord, één teken of zelfs een deel van de code waarmee de computer dat teken opslaat.
 
-Gewone Engelse woorden krijgen meestal één ID; zeldzame woorden, codesymbolen, inspringing en Nederlandse of andere niet-Engelse woorden worden opgesplitst in fragmenten. Het model **ziet nooit afzonderlijke tekens**. Dat verklaart meteen een paar eigenaardigheden die mensen ten onrechte aanzien voor domheid:
+Zo kan “gesloten” één token zijn of bijvoorbeeld uiteenvallen in “ge” en “sloten”. Dat hangt af van de tokenizer. Tokens tellen is dus iets anders dan letters tellen. Ook spaties en leestekens kunnen de verdeling veranderen.
 
-- Letters tellen in een woord loopt makkelijk mis omdat het model één ondoorzichtig geheel getal binnenkrijgt, geen vijf losse letters.
-- Spaties op het einde van een regel, gekrulde Unicode-aanhalingstekens of gecomprimeerde JSON verschuiven de tokengrenzen volledig en veranderen hoe het model patronen herkent.
-- Elk token kost rekentijd en KV-cachegeheugen, waardoor navigatieruis uit HTML strippen voordat je een webpagina aan een model voert meteen rendeert.
+Tijdens het schrijven van een antwoord bewaren veel modellen tussenresultaten voor eerdere tokens in een tijdelijk geheugen, de **key-valuecache (KV-cache)**. Dat bespaart rekenwerk maar kost geheugen.
 
 ## Laag 3: Embeddings: woorden omzetten naar coördinaten
 
@@ -124,11 +128,11 @@ Dat merk je meteen bij lokale foutopsporing. Wanneer een GPU thermisch afknijpt 
 
 ## Laag 7: Terug naar de oppervlakte
 
-Volg de stapel weer omhoog: schakelende transistoren draaien matrixkernels, kernels werken residual-vectoren bij, vectoren kiezen één subword-token, een stateless API streamt JSON-blokjes, een runner past een bestand aan of draait een test en een mens kijkt de diff na.
+Het model kiest telkens een volgend token. De app zet de gekozen tokens om in tekst. Nu kun je nagaan of “Bibliotheek maandag gesloten” de belangrijkste informatie uit de oorspronkelijke zin behoudt.
 
 De zes lagen onder het chatvenster volgen (vóór de terugkeer naar menselijk oordeel) loont op drie concrete manieren:
 
-1. **Je verwacht geen magie meer van prompts.** Weten dat het model een toestandsloze next-token-sampler is met een eindig contextvenster verklaart waarom pure promptregels wegslijten en waarom externe controles, platte tekstbestanden voor toestand en harde checks zo belangrijk zijn ([Bewust delegeren](conscious-delegation.md)).
+1. **Controleer de context.** Ontbreekt de oorspronkelijke zin? Geef hem dan opnieuw mee voor je om een kortere versie vraagt.
 2. **Je mystificeert fouten niet meer.** Hallucinaties zijn geen "liegende persoonlijkheden", maar waarschijnlijke vervolgstappen wanneer feitelijk bewijs ontbreekt in de context.
 3. **Je behandelt hardware en quota als concrete variabelen.** Lokale inferentiesnelheid, VRAM-budgetten, thermische marge en verschuivende quotavensters worden meetbare engineeringgrenzen in plaats van vage cloudmysteries.
 

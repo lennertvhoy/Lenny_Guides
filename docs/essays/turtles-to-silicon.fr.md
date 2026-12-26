@@ -5,9 +5,17 @@ description: Un modèle mental en langage simple suivant un seul prompt depuis l
 
 # Des tortues jusqu'au silicium : de ChatGPT aux portes logiques
 
-Tapez « Fais plus court » dans une nouvelle conversation. Que faut-il raccourcir ? Au milieu d’un échange, ces trois mots peuvent suffire pour obtenir un résumé. D’où vient l’information manquante ?
+Imaginez que l’assistant vous propose cette phrase.
 
-Suivons une requête de la fenêtre de discussion jusqu’aux transistors d’une puce, puis en sens inverse. Vous verrez pourquoi un échange qui s’allonge peut coûter plus cher, même si votre message reste très court. Aucune notion de calcul avancé n’est nécessaire.
+> La bibliothèque sera fermée pendant toute la journée de lundi.
+
+Vous tapez **« Raccourcis-la. »** Il pourrait répondre **« Bibliothèque fermée lundi. »**
+
+« La » désigne la phrase précédente. L’application peut joindre cette phrase à votre demande. Dans une nouvelle discussion sans historique ni contexte enregistré, il manque le texte à raccourcir.
+
+Suivons cet exemple de la fenêtre de discussion jusqu’à la puce, puis en sens inverse. Aucune connaissance en programmation ou en mathématiques n’est nécessaire.
+
+**Précision sur l’enregistrement.** Il décrit une façon de transmettre une conversation au modèle. Certains services conservent les messages ou réutilisent des calculs. Un jeton, un fragment de texte traité par le modèle, peut être un seul caractère.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"
@@ -46,39 +54,35 @@ Suivons une requête de la fenêtre de discussion jusqu’aux transistors d’un
 
 ```mermaid
 flowchart TD
-    L1["1. Interface de chat & moteur d'agent<br/>(boucle HTTP, prompt système, outils, relecture d'historique)"]
-    L2["2. Tokenizeur<br/>(texte découpé en identifiants entiers de sous-mots)"]
-    L3["3. Plongements & géométrie<br/>(identifiants convertis en vecteurs denses de flottants)"]
-    L4["4. Couches Transformer & attention<br/>(pondération Q/K/V + couches feed-forward -> probas du token suivant)"]
-    L5["5. Calcul matriciel & noyaux GPU<br/>(multiplications matricielles lisant les poids depuis la mémoire GPU)"]
-    L6["6. Portes logiques & silicium<br/>(instructions matérielles, unités MAC, transistors, watts et chaleur)"]
-    L7["7. Le trajet retour<br/>(token échantillonné -> texte décodé -> jugement humain)"]
+    L1["1. L’application transmet la phrase et la demande"]
+    L2["2. Le texte est découpé en fragments"]
+    L3["3. Chaque fragment devient une liste de nombres"]
+    L4["4. Le modèle relie la demande à la phrase précédente"]
+    L5["5. Un processeur combine les nombres"]
+    L6["6. Des transistors commutent pour effectuer les calculs"]
+    L7["7. L’application affiche la phrase raccourcie"]
 
     L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
-    L7 -.->|"Token suivant / tour suivant"| L1
+    L7 -.->|"Message suivant"| L1
 ```
 
 ---
 
-## Couche 1 : La boîte de dialogue et les « poissons rouges docteurs »
+## Couche 1 · D’où vient la phrase ? { #couche-1-la-boite-de-dialogue-et-les-poissons-rouges-docteurs }
 
-Partez de l'onglet du navigateur ou du CLI dans votre terminal. Quand vous envoyez un message et que l'assistant semble se rappeler ce que vous avez dit dix minutes plus tôt, rien dans les poids du modèle ne garde une conversation en mémoire de travail.
+Les **poids** du modèle sont des nombres appris pendant l’entraînement. Une réponse ordinaire ne modifie pas ces nombres pour mémoriser la phrase sur la bibliothèque. Le modèle utilise les informations disponibles au moment de répondre. C’est son **contexte**.
 
-Un point de terminaison d'API LLM est **sans état**. Entre votre deuxième et votre troisième message, le modèle oublie votre existence. Toute mémoire apparente est construite par l'**échafaudage** qui l'entoure :
+L’application peut renvoyer la phrase précédente. Le service peut aussi conserver la conversation sur ses serveurs et en retrouver le passage utile. Une **interface de programmation (API)** permet à l’application de demander une réponse au service. Certaines interfaces exigent l’historique, d’autres acceptent une référence à une conversation enregistrée.
 
-- Votre client rassemble le prompt système, les définitions d'outils, les fichiers récupérés et la transcription du chat jusque-là, puis envoie le tout dans une nouvelle requête HTTP.
-- Comme les fenêtres de contexte sont finies, les tours anciens finissent par être écartés ou résumés par un autre prompt.
-- Pris seuls, les poids du modèle se comportent comme des **poissons rouges titulaires d'un doctorat** : un immense savoir statique figé à l'entraînement, aucune continuité à moins que des fichiers simples, des bases de données ou des harnais ne réinjectent l'état dans la requête suivante.
+La **fenêtre de contexte** limite la quantité d’informations que le modèle peut traiter à la fois. Si la phrase disparaît ou si un résumé l’omet, « la » peut redevenir ambigu.
 
-## Couche 2 : Des tokens, pas des mots
+## Couche 2 · Du texte aux jetons { #couche-2-des-tokens-pas-des-mots }
 
-Avant que le réseau de neurones ne touche un seul octet de votre prompt, un **tokenizeur** (généralement par encodage par paires d'octets, BPE) découpe le texte en segments de sous-mots et remplace chaque segment par un identifiant entier issu d'un vocabulaire fixe (généralement de 32 000 à 128 000 entrées).
+Un **segmenteur** découpe le texte en fragments appelés **jetons** (*tokens*) et attribue un numéro à chacun. Un jeton peut représenter un mot entier, une partie de mot, un seul caractère ou même une partie de son encodage.
 
-Les mots anglais courants reçoivent un identifiant ; les mots rares, symboles de code, indentations et mots non anglais se fragmentent. Le modèle **ne voit jamais les caractères individuels**. Cela explique plusieurs bizarreries souvent prises pour des lacunes d'intelligence :
+Selon le segmenteur, « fermée » pourrait former un seul jeton ou se diviser en « ferm » et « ée ». Compter les jetons et compter les lettres sont donc deux opérations différentes. Les espaces et la ponctuation peuvent aussi modifier la découpe.
 
-- Compter les lettres d'un mot échoue parce que le modèle a reçu un seul entier opaque, pas cinq caractères.
-- Des espaces en fin de ligne, des guillemets typographiques Unicode ou du JSON minifié déplacent complètement les frontières de tokens et changent la façon dont le modèle associe les motifs.
-- Chaque token coûte du calcul et de la mémoire du cache KV, c'est pourquoi retirer le bruit de navigation HTML avant d'envoyer des pages web à un modèle rapporte immédiatement.
+Pendant la génération, de nombreux modèles conservent des résultats intermédiaires pour les jetons précédents. Cette mémoire temporaire, le **cache clé-valeur (KV)**, évite de refaire certains calculs mais occupe de la mémoire.
 
 ## Couche 3 : Plongements : transformer des mots en coordonnées
 
@@ -123,11 +127,11 @@ Cela apparaît directement lors des diagnostics locaux. Quand un GPU subit un br
 
 ## Couche 7 : Retour à la surface
 
-Remontez la pile : des transistors basculent pour exécuter des noyaux matriciels, les noyaux mettent à jour des vecteurs résiduels, les vecteurs échantillonnent un sous-mot, une API sans état diffuse des fragments JSON, un exécutant modifie un fichier ou lance un test, et un humain inspecte le diff.
+Le modèle choisit un jeton à la fois. L’application reconvertit les jetons en texte. Vous pouvez alors vérifier si « Bibliothèque fermée lundi » conserve l’information essentielle.
 
 Suivre les six couches sous la boîte de chat (avant le trajet retour vers le jugement humain) rapporte trois bénéfices pratiques :
 
-1. **Vous cessez d'attendre de la magie des prompts.** Savoir que le modèle est un échantillonneur sans état à fenêtre de contexte finie explique pourquoi les règles purement textuelles s'érodent et pourquoi les vérificateurs externes, les fichiers d'état bruts et les contrôles stricts comptent ([Délégation consciente](conscious-delegation.md)).
+1. **Vérifiez le contexte.** Si la phrase d’origine manque, joignez-la de nouveau avant de demander une version plus courte.
 2. **Vous cessez de mystifier les pannes.** Les hallucinations ne sont pas des « personnalités menteuses » ; ce sont des suites à forte probabilité lorsqu'aucune preuve factuelle ne figure dans le contexte.
 3. **Vous traitez le matériel et le quota comme des variables concrètes.** La vitesse d'inférence locale, les budgets VRAM, la marge thermique et les fenêtres de quota glissantes deviennent des limites d'ingénierie mesurables plutôt que de vagues mystères du cloud.
 

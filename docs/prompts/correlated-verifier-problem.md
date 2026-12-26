@@ -10,8 +10,8 @@ Two green checks do not double your confidence if both checks inherit the same b
 
 When a test suite mirrors the author's assumptions, a release scan checks the wrong directory, or a second reviewer reads the builder's explanation before opening the diff, green results create false certainty.
 
-!!! info "Prerequisites & Scope"
-    Works with Git, Bash (`sha256sum`, `diff`), and Python 3 on Linux, macOS, or Windows via WSL (Windows Subsystem for Linux). Use these plain-file guardrails before public releases, parser/serializer changes, or any multi-agent review where correlated blind spots could hide defects.
+!!! info "Read and experiment in your browser"
+    You can compare the study results and [try the testing lab](../interactive/mutation-testing-lab.md) without installing anything. Only the optional command examples use Git, Bash, `diff` and Python 3 on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/correlated-verifier.mp3"
@@ -78,36 +78,59 @@ Both local checks had passed only because both inspected the same incomplete bou
 
 ### Plain-File Guardrail: `release-manifest.tsv` Against a Fresh Clone
 
-Compare a deterministic SHA-256 manifest (`release-manifest.tsv`) against a **fresh clone of the remote ref**:
+**Optional exercise.** Start in the root of a trusted Python repository. This example compares your local commit with the `main` branch on `origin` and runs the clone’s tests. It assumes ordinary files, no submodules and a test suite that needs only the Python standard library and `pytest`. Python’s `venv` module, pip and internet access are required. If the project has other dependencies, install them in the temporary environment before running the tests.
 
-```tsv
-# release-manifest.tsv (sha256 and path; drop bytes or compute consistently with sha256sum)
-sha256	path
-8e41c7b902f4d1a0b7e63c21f5a8d4e9c01b23a4f5e6d7c8b9a0f1e2d3c4b5a6	README.md
-4b92a1e0c8d7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1	LICENSE
-1f0e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0	src/exporter.py
-```
+The manifest lists a fingerprint for each file Git tracks. A matching list says nothing about files Git ignores. That is why the last step runs the tests again in the clone.
 
 <!-- check-procedure -->
-- **Check:** Clone the target remote ref into an empty temp directory (`git clone --single-branch --branch main <remote-url> "$TMP_CLONE"`), verify `git rev-parse HEAD` matches the expected release SHA, inspect `git log --all --format='%an <%ae> | %cn <%ce>'`, and diff the expected manifest against the fresh clone.
-- **Expected:** Zero `origin/main..HEAD` drift, zero untracked runtime dependencies, only approved public commit identities across `git log --all`, and an exact match on the manifest.
-- **If different:** Block the release immediately, export cleanly into a clean history or branch, push the audited tree, and rerun the fresh-clone check.
+- **Check:** Run the block in Bash. Review the author and committer names and email addresses locally.
+- **Expected:** The commit IDs match, `diff` prints nothing, all tests pass, and the identities are approved for publication.
+- **If different:** Investigate before releasing. A commit mismatch, file difference or test failure returns a nonzero exit status. Reviewing the identities is a separate manual check.
 
 ```bash
-# Direct sha256sum output preserves filenames with spaces safely (unlike awk column splitting)
-REMOTE_URL="$(git remote get-url origin)"
-git ls-files -z | sort -z | xargs -0 sha256sum > /tmp/expected-manifest.sha256
+(
+  set -euo pipefail
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  remote="$(git remote get-url origin)"
+  expected="$(git rev-parse HEAD)"
+  git clone --single-branch --branch main "$remote" "$tmp/release"
+  actual="$(git -C "$tmp/release" rev-parse HEAD)"
 
-TMP_CLONE="$(mktemp -d)"
-trap 'rm -rf "$TMP_CLONE"' EXIT
-git clone --single-branch --branch main "$REMOTE_URL" "$TMP_CLONE"
-(cd "$TMP_CLONE" && git ls-files -z | sort -z | xargs -0 sha256sum) > /tmp/remote-manifest.sha256
+  manifest() {
+    python3 - <<'PYTHON'
+import hashlib, os, subprocess
 
-diff -u /tmp/expected-manifest.sha256 /tmp/remote-manifest.sha256
-git -C "$TMP_CLONE" log --all --format='%H | %an <%ae> | %cn <%ce>'
+print("sha256\tpath")
+paths = subprocess.check_output(["git", "ls-files", "-z"])
+for path in sorted(paths.split(b"\0")):
+    if path:
+        with open(path, "rb") as source:
+            print(hashlib.sha256(source.read()).hexdigest(), os.fsdecode(path), sep="\t")
+PYTHON
+  }
+
+  manifest > "$tmp/release-manifest.tsv"
+  cd "$tmp/release"
+  manifest > "$tmp/clone.tsv"
+  git log --all --format='%H | %an <%ae> | %cn <%ce>'
+
+  result=0
+  if [[ "$expected" != "$actual" ]]; then
+    printf 'HEAD: %s\norigin/main: %s\n' "$expected" "$actual" >&2
+    result=1
+  fi
+  diff -u "$tmp/release-manifest.tsv" "$tmp/clone.tsv" || result=1
+
+  unset PYTHONPATH
+  python3 -m venv "$tmp/env"
+  "$tmp/env/bin/python" -m pip install pytest
+  "$tmp/env/bin/python" -m pytest -q || result=1
+  exit "$result"
+)
 ```
 
-**Fault-injection check** (<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span>): Withholding one local commit and dropping an untracked `helper_local.py` imported by tests leaves local `pytest` green, while the fresh-clone check fails immediately on both the missing file hash and `ModuleNotFoundError`.
+**Fault injection** (<span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span>). Keep a local commit that changes a tracked file off the remote. The commit IDs and manifests differ even if the tests pass. Now try a separate case with matching commits. A tracked test imports `helper_local.py`, which exists only as an untracked local file. Both manifests omit it. Local tests pass, but running `pytest` inside the clone raises `ModuleNotFoundError`.
 
 *What it still cannot prove:* Downstream **CDN** (Content Delivery Network) or registry caches, or OS library differences on consumer machines.
 
