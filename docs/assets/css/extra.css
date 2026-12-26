@@ -1433,3 +1433,8 @@ article:has(.lesson-index) table:not([class]) { font-size: .75rem; line-height: 
 .md-typeset:has(.lab-directory) > p:has(+ .lab-directory) { font-size: .79rem; margin-block: .45rem; }
 .md-typeset:has(.lab-directory) > p:has(+ .lab-directory) a { display: inline-block; padding-block: .24rem; }
 .md-typeset:has(.lab-directory) > h1 + p + p { margin-bottom: .35rem; }
+
+/* Keep the Dutch compound intact and searchable at phone widths. */
+@media screen and (max-width: 560px) {
+  .md-typeset h1#kopieerklare-promptpatronen { font-size: min(1.75rem, 8.35vw); }
+}
