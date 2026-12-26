@@ -341,7 +341,8 @@
     var active = hasUserGuards ? guarded : monolith;
 
     // Minute-by-minute 5h rolling window & telemetry-lag simulation
-    var duration = state.windowMin || (state.lagMin >= 12 && state.forks >= 6 ? 20 : 70);
+    // The preset fixes elapsed time. Only the displayed reading is delayed.
+    var duration = state.windowMin || PRESETS.monolith.windowMin;
     var startQ = state.startFiveH || 11;
     var activeSeries = [];
     var laggedSeries = [];
@@ -1400,6 +1401,9 @@
           state[nk] = restored[nk];
         }
       }
+      // Preserve the time scale and starting point when sharing a custom view.
+      if (restored.windowMin === 20 || restored.windowMin === 70) state.windowMin = restored.windowMin;
+      if (restored.startFiveH === 11 || restored.startFiveH === 12) state.startFiveH = restored.startFiveH;
       if (typeof restored.checkpoint === "string") state.checkpoint = restored.checkpoint;
       if (restored.view === "cumulative" || restored.view === "fiveh" || restored.view === "head2head") {
         state.view = restored.view;
@@ -1696,11 +1700,6 @@
             animFrame = null;
           }
           state[key] = Number(input.value);
-          if (key === "lagMin" && state.lagMin >= 10 && state.forks >= 4) {
-            state.windowMin = 20;
-          } else if (key === "forks" && state.forks <= 3) {
-            state.windowMin = 70;
-          }
           activePresetKey = null;
           render();
         });
@@ -1743,9 +1742,6 @@
           animFrame = null;
         }
         state.lagMin = Number(el.inLagInline.value);
-        if (state.lagMin >= 10 && state.forks >= 4) {
-          state.windowMin = 20;
-        }
         activePresetKey = null;
         render();
       });
@@ -1787,6 +1783,8 @@
         checkpoint: state.checkpoint,
         cheapOffload: Math.round(state.cheapOffload),
         lagMin: Math.round(state.lagMin),
+        windowMin: state.windowMin,
+        startFiveH: state.startFiveH,
         cacheHitPct: Math.round(state.cacheHitPct),
         consultCalls: Math.round(state.consultCalls || 2),
         consultBrief: Math.round(state.consultBrief || 10000),
