@@ -194,6 +194,11 @@
   border-bottom: 2px solid var(--lvh-rose);
 }
 
+/* The full-screen search dialog shares its header’s stacking context. */
+#__search:checked ~ .md-header {
+  z-index: 80;
+}
+
 .md-search__form {
   background-color: var(--editorial-surface);
   border: 1px solid var(--editorial-border);
