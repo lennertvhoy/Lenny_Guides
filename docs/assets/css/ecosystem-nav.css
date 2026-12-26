@@ -126,3 +126,22 @@
     transform-origin: top right;
   }
 }
+
+/* Deep links land below the two-row mobile header and the desktop reading bar. */
+@media screen {
+  .md-content .md-typeset :target { scroll-margin-top: 5rem; }
+}
+@media screen and (max-width: 59.984em) {
+  .md-content .md-typeset :target { scroll-margin-top: 6rem; }
+}
+@media screen and (min-width: 76.25em) {
+  .md-header__inner { position: relative; max-width: 1120px; min-height: 80px; padding-inline: 0; }
+  .md-header .guide-author { font: 600 24px/1.1 "Times New Roman",serif; letter-spacing: -.037em; }
+  .md-header .lvh-eco-bar {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: clamp(24px, 3vw, 46px);
+    font: 500 15px/1.4 Inter,system-ui,sans-serif;
+  }
+}
