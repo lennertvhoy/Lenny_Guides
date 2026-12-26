@@ -1,10 +1,10 @@
 ---
-title: Startsjablonen en checklists
-description: Kopieerklare startbestanden en checklists vooraf voor AGENTS.md, SKILL.md, incidentanalyses, nieuwe publieke repository's en privacycontroles voor een push.
+title: Sjablonen en checklists voor je project
+description: Geef een agent duidelijke instructies, schrijf een incidentverslag of controleer je project voor je het publiceert.
 lang: nl
 ---
 
-# Startsjablonen en checklists
+# Sjablonen en checklists voor je project { #startsjablonen-en-checklists }
 
 Een nieuwe agent opent je project. In welk bestand staat wat er moet veranderen? Met welk commando ga je na of de aanpassing werkt? Begin met `AGENTS.md` voor de projectafspraken of `SKILL.md` voor een taak die vaak terugkomt. Verderop vind je checklists voor incidentverslagen en publicaties.
 

@@ -1,10 +1,10 @@
 ---
-title: Kopieerklare promptpatronen
-description: Kopieerklare prompttemplates en concrete diffs voor en na voor codingagents tegen jaknikkerij, uitwaaierende scope en ongecontroleerde "klaar"-meldingen.
+title: Voorbeeldopdrachten voor je AI-assistent
+description: Gebruik deze prompts om af te spreken wat de programmeerassistent mag wijzigen, wanneer hij je moet tegenspreken en hoe hij aantoont dat de opdracht gelukt is.
 lang: nl
 ---
 
-# Kopieerklare promptpatronen
+# Voorbeeldopdrachten voor je AI-assistent { #kopieerklare-promptpatronen }
 
 Zeg welke bestanden de programmeerassistent mag aanpassen, wat moet blijven en welke test de fout kan aantonen. Gebruik dit voorbeeld in een Pythonproject met pytest en de vermelde bestanden. Pas anders eerst de paden en het commando aan.
 
@@ -663,7 +663,7 @@ rg -n '(opencode run|claude -p|codex exec)' scripts/
 ## Verder lezen
 
 - [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`: opgeschoonde index van 38 templates over alle tien hoofdstukken.
-- [Bijsturen vanuit de praktijk](field-prompting-techniques.md): 16 korte stuurbewegingen tijdens een sessie uit 129 echte sessies plus een vervolgonderzoek op 966 prompts over vier CLI's.
+- [Bijsturen vanuit de praktijk](field-prompting-techniques.md): 16 manieren om je assistent bij te sturen, uit 129 sessies en een vervolgonderzoek met 966 prompts in vier terminalprogramma’s.
 - [Zeven echte faalwijzen van AI-agents](agent-failure-modes.md): bronanalyses en incidentrapporten achter elke vangrail.
 - [Lokale vs. cloud-routing](../local-ai/local-vs-cloud-routing.md): delegatietabel met 6 rijen en modelbanen.
 - [ProjectState](../workflows/projectstate.md): repo-first beheerbestanden (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `evidence/`).

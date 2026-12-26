@@ -1,24 +1,30 @@
 ---
-title: Python MCP-bridge zonder externe pakketten (krita-mcp praktijkcase)
-description: Praktijkcase en Python-standaardbibliotheek JSON-RPC 2.0-skelet om desktop-GUI-apps te koppelen via 0600 Unix-domain-sockets met SHA-1-herstelbeveiliging en bubblewrap + Xvfb-tests.
+title: Koppel Krita aan AI met Python
+description: Test een kleine Pythonserver en ontdek hoe je je eigen penseelstreken behoudt als je een bewerking van een AI-assistent ongedaan maakt.
 lang: nl
 ---
 
-# Gereedschapsbouw: Python MCP-bridge zonder externe pakketten (`krita-mcp`-praktijkcase)
+# Koppel Krita aan AI met Python { #gereedschapsbouw-python-mcp-bridge-zonder-externe-pakketten-krita-mcp-praktijkcase }
 
-Deze gids is een praktijkcase van [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp) `[EN]`, een Python-koppeling zonder externe pakketten voor het **Model Context Protocol (MCP)** voor Krita 6 (Qt6/PyQt6), gecombineerd met een minimaal JSON-RPC 2.0 `stdio`-skelet uit de standaardbibliotheek dat je voor elke desktop-app kan hergebruiken. Het gebruikt gebruikersgebonden (`0600`, alleen lezen/schrijven door de eigenaar) Unix-domain-sockets, een eigen ongedaan-maaklogboek aan de bridge-kant met SHA-1-pixelcontroles, geïsoleerde integratietests met `Xvfb` (X Virtual Framebuffer, een virtueel scherm zonder monitor) + `bubblewrap` (een Linux-namespace-sandbox zonder rootrechten) en slanke toolschema's.
+Je schildert in het tekenprogramma Krita over een aanpassing van je AI-assistent. Wat gebeurt er als je de assistent vraagt die aanpassing ongedaan te maken? [De koppeling met Krita](https://github.com/lennertvhoy/krita-mcp) [EN] controleert eerst of je intussen zelf iets hebt getekend.
 
-## Probleem
+**Probeer eerst het Pythonvoorbeeld.** Stuur `ping` en je krijgt `pong` terug. Python 3 en een terminal met Bash volstaan. Je hebt geen extra pakketten, account of tekenprogramma nodig. Je kan de server ook voor andere programma’s gebruiken.
 
-De meeste tutorials rond het Model Context Protocol (MCP) verpakken Node- of Python-SDK's met tientallen onderliggende pakketten en openen lokale TCP-poorten (`127.0.0.1` of `0.0.0.0`). Op een echt werkstation levert dat drie terugkerende problemen op:
+**Voor de koppeling** heb je Linux, Git en Krita 6 met ondersteuning voor Pythonplug-ins (Qt6/PyQt6) nodig. Sluit Krita voor je `krita-mcp` installeert. Open Krita opnieuw en schakel `agent_bridge` in.
 
-1. **Kwetsbare pakketbomen en opstartraces:** Zware virtualenvs breken bij Python-upgrades van het systeem, en gedeelde tijdelijke bestanden (zoals twee MCP-servers die tegelijk op één vaste `state.tmp` -> `state.json`-hernoeming racen) halen servers stilzwijgend neer.
-2. **Gebroken ongedaan maken in de app en onveilige standaardwaarden:** Plugin-API's van GUI-apps slaan vaak de eigen ongedaan-maakgeschiedenis over (Krita's Python-methoden `Node.setPixelData`, `setOpacity` en `Filter.apply` registreren niet bij `Ctrl+Z`), terwijl onbeperkte scripts of TCP-poorten het risico onnodig vergroten.
-3. **De belasting van 20% contextverlies:** Dikke globale MCP-schema's aan elke werker hangen stopt bij elke LLM-beurt duizenden ongebruikte schematokens in de context (zie [Faalpatroon #7](../prompts/agent-failure-modes.md#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue)).
+## Waar loopt het mis? { #probleem }
 
-## Wat in de praktijk werkt
+Met het **Model Context Protocol (MCP)** kan een AI-assistent functies van andere programma’s aanroepen. Veel voorbeelden gebruiken een ontwikkelpakket (SDK) voor Node.js of Python dat tientallen extra pakketten installeert. Sommige openen ook een netwerkpoort (TCP) op de eigen computer (`127.0.0.1`) of op alle netwerkinterfaces (`0.0.0.0`).
 
-Bouw de MCP-server als één controleerbaar Python-standaardbibliotheekproces dat JSON-RPC 2.0 spreekt over `stdio`, en koppel het met een plugin in de app zelf (`agent_bridge`) via een gebruikersgebonden (`0600`) Unix-domain-socket.
+1. **De server start niet meer.** Na een Pythonupdate kan een virtuele omgeving dienst weigeren. Als twee servers tegelijk `state.tmp` hernoemen naar `state.json`, kan er ongemerkt een uitvallen.
+2. **Ongedaan maken lukt niet.** Krita houdt de bewerkingen van `Node.setPixelData`, `setOpacity` en `Filter.apply` in Python niet bij voor `Ctrl+Z`. Scripts zonder beperkingen of open poorten kunnen meer toegang geven dan bedoeld.
+3. **Overbodige uitleg.** In [faalpatroon 7](../prompts/agent-failure-modes.md#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) kreeg de assistent telkens de beschrijving van alle functies mee. Duizenden stukjes tekst (tokens) bleven ongebruikt, goed voor 20% van de invoer.
+
+## Hoe praat Python met Krita? { #wat-in-de-praktijk-werkt }
+
+Eén Pythonproces gebruikt alleen de standaardbibliotheek. Het leest verzoeken via de standaardinvoer en schrijft antwoorden naar de standaarduitvoer (samen `stdio`). **JSON-RPC 2.0** legt vast hoe je met een nummer of naam in gestructureerde tekst (JSON) elk antwoord aan het juiste verzoek koppelt.
+
+De plug-in ontvangt opdrachten via een Unix-socket, een lokale verbinding waar alleen de eigenaar mag lezen en schrijven (`0600`). Hij houdt de bewerkingen bij en vergelijkt vóór het herstel controlewaarden van de pixels (SHA-1). De tests draaien apart met `Xvfb` (X Virtual Framebuffer, een virtueel scherm) en `bubblewrap` (een afgeschermde Linux-omgeving zonder beheerdersrechten).
 
 ```mermaid
 flowchart LR
@@ -30,14 +36,14 @@ flowchart LR
 Vijf technische grenzen houden `krita-mcp` voorspelbaar:
 
 1. **Privé-Unix-socket met controle op actieve luisteraar:** `agent_bridge` bindt `$XDG_RUNTIME_DIR/krita-mcp.sock` (of `$KRITA_MCP_SOCKET`) met `QLocalServer.SocketOption.UserAccessOption` (`chmod 0600`). Voordat `bridge.py` een bestaand socketpad weghaalt, test het dat met `connect()`; bedient een levende instantie dat socket al, dan schakelt het nieuwe venster zijn bridge uit in plaats van het socket te kapen.
-2. **Ongedaan-maaklogboek aan de bridge-kant met SHA-1-controle:** Omdat pixelbewerkingen in Krita 6 via Python `Ctrl+Z` omzeilen, maakt `agent_bridge` een momentopname van vervangen pixelgebieden (begrensd op **48 MB per bewerking**, **192 MB per document**) en eerdere eigenschappen. Bij `krita_undo` hasht hij het huidige gebied eerst met **SHA-1** voordat pixels worden teruggezet, zodat handmatige penseelstreken tussendoor nooit stilzwijgend worden overschreven.
+2. **Bewerkingen bijhouden en pixels controleren met SHA-1:** Omdat pixelbewerkingen in Krita 6 via Python `Ctrl+Z` omzeilen, maakt `agent_bridge` een momentopname van vervangen pixelgebieden (begrensd op **48 MB per bewerking**, **192 MB per document**) en eerdere eigenschappen. Bij `krita_undo` hasht hij het huidige gebied eerst met **SHA-1** voordat pixels worden teruggezet, zodat handmatige penseelstreken tussendoor nooit stilzwijgend worden overschreven.
 3. **Vaste limieten en optionele scripting:** `rules.py` controleert regels langs beide kanten identiek: via symlinks opgeloste bestandspaden beperkt tot `$HOME` en `/tmp`, maximaal 16.384 px per zijde en 100 MP per document, 500 vormen / 20.000 punten per tekenaanroep, maximaal 1 MB JSON-lading, maximaal 2048 px bij `krita_view`-exports, een toegelaten lijst acties zonder afsluiten/sluiten/modale dialoogvensters en `krita_run_script` uitgeschakeld tenzij Krita start met `KRITA_MCP_ALLOW_SCRIPT=1`.
 4. **`kritarc` niet aanpassen zolang Krita openstaat:** Krita overschrijft `~/.config/kritarc` bij afsluiten, dus `install.sh` controleert of Krita draait en laat `kritarc` met rust in plaats van wijzigingen weg te schrijven die bij sluiten weer verdwijnen.
 5. **Slanke, afgebakende toolcatalogi:** Houd elke MCP-server op één domein (`26` `krita_*`-tools), kap te grote antwoorden af aan de bridge-grens en koppel desktop- en GUI-MCP's alleen aan sessies die effectief GUI-werk uitvoeren.
 
-## Configuratie en commando's
+## De voorbeelden uitvoeren { #configuratie-en-commandos }
 
-### Minimaal JSON-RPC 2.0 `stdio`-skelet uit de standaardbibliotheek
+### Test de Pythonserver met ping { #minimaal-json-rpc-20-stdio-skelet-uit-de-standaardbibliotheek }
 
 Bewaar dit Python 3-voorbeeld als `ping_server.py`. Het toont hoe je geldige JSON-verzoeken via de standaardinvoer verwerkt en via de standaarduitvoer beantwoordt. Je hebt geen tekenprogramma nodig.
 
@@ -84,7 +90,7 @@ JSON
 
 Alleen verzoek 1 geeft `pong`. Verzoek 2 behoudt zijn nummer en geeft `-32602` wegens ongeldige parameters. De methode is dezelfde. In `krita_mcp.py` zoekt `handle_call` de functie op en voert de bijbehorende controles uit vóór het contact met Krita. Bij een onbekende naam bevat het resultaat `isError`. Ook de plug-in controleert bewerkingen met `rules.py`.
 
-### `krita-mcp` installeren en controleren
+### Installeer en test de koppeling met Krita { #krita-mcp-installeren-en-controleren }
 
 Controleer de socket-bridge zonder ook maar één extern Python-pakket:
 
@@ -111,7 +117,7 @@ Minimale registratie in een MCP-client (`mcpServers` JSON):
 }
 ```
 
-### Omgeving en `PATH`-gelijkheid in de starter { #environment }
+### Waar zoekt de starter naar programma’s? { #environment }
 
 Niet-interactieve MCP-hosts (IDE-sidecars, grafische starters of systemd-services) laden zelden `~/.bashrc` of `~/.zshrc`, waardoor een server die in je eigen terminal werkt toch stilzwijgend kan falen bij het starten door een uitgeklede `PATH` of een ontbrekende `XDG_RUNTIME_DIR`.
 
@@ -120,7 +126,7 @@ Niet-interactieve MCP-hosts (IDE-sidecars, grafische starters of systemd-service
 - **Verwacht:** Beide opdrachten slagen en tonen de versie van Krita, de socket en de status.
 - **Indien anders:** Vervang losse commandonamen (`python3`, `uvx`, `node`) in `mcpServers`-JSON door absolute paden, geef expliciete `env`-sleutels (`XDG_RUNTIME_DIR`, `KRITA_MCP_SOCKET`) mee in de clientregistratie en controleer of de eigenaar rechten `chmod 0600` op het socketpad heeft.
 
-### Concreet JSON-RPC 2.0-berichtenverkeer & SHA-1-herstelbewaking
+### Wat als je intussen zelf hebt getekend? { #concreet-json-rpc-20-berichtenverkeer-sha-1-herstelbewaking }
 
 De berichten hieronder illustreren het conflict. De velden en waarden van het antwoord zijn fictief.
 
@@ -135,7 +141,7 @@ De berichten hieronder illustreren het conflict. De velden en waarden van het an
 {"jsonrpc":"2.0","id":15,"result":{"isError":true,"content":[{"type":"text","text":"UNDO_CONFLICT: region SHA-1 changed since u-0014 (expected 9f2c8e1a4b7d, found 41a0bc93e211). Refusing to overwrite manual edits."}]}}
 ```
 
-### Headless CI-integratietests met `Xvfb` + `bubblewrap`
+### Test Krita op een virtueel scherm { #headless-ci-integratietests-met-xvfb-bubblewrap }
 
 Krita 6.0.4 crasht met een segfault onder `QT_QPA_PLATFORM=offscreen` omdat het klembordobject van Qt tijdens het opstarten null is. Om echte end-to-end-tests in CI te draaien zonder de lopende Krita-sessie of `~/.config` op de host aan te raken, isoleert `tests/private_krita.py` een headless Krita in `bubblewrap` (`bwrap`) en `Xvfb`:
 
@@ -151,7 +157,7 @@ python3 -B -m py_compile krita_mcp.py kritarc_switch.py mcp_json_entry.py pykrit
 python3 -B -m unittest -v tests.test_integration
 ```
 
-## Faalwijzen en eerlijke grenzen
+## Beperkingen en oplossingen { #faalwijzen-en-eerlijke-grenzen }
 
 - **Alleen voor Linux en Krita 6:** `krita-mcp` leunt op Unix-domain-sockets en de Qt6/PyQt6-API's van Krita 6.
 - **Sequentiële uitvoering op de GUI-thread:** `agent_bridge` draait elke aanroep na elkaar op de hoofd-Qt-event-loop van Krita om thread-crashes te vermijden; zware filters blokkeren volgende aanroepen tot ze klaar zijn.
@@ -162,6 +168,6 @@ python3 -B -m unittest -v tests.test_integration
 ## Verder lezen
 
 - [lennertvhoy/krita-mcp](https://github.com/lennertvhoy/krita-mcp) `[EN]`
-- [Headless Hyprland Desktop voor GUI-agents](../safety/headless-agent-desktop.md) (Hyprland is een Wayland-vensterbeheerder)
+- [Laat een assistent op een apart bureaublad werken met Hyprland](../safety/headless-agent-desktop.md) (Hyprland is een Wayland-vensterbeheerder)
 - [Veiligheidsgrenzen](../safety/boundaries.md)
-- [Lokale AI versus frontier-cloudroutering](local-vs-cloud-routing.md)
+- [Kiezen tussen een script, lokale AI en de cloud](local-vs-cloud-routing.md)

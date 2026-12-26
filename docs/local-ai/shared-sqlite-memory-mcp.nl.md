@@ -1,30 +1,37 @@
 ---
-title: Gedeelde SQLite-geheugen-MCP-server
-description: Bouw een Python 3.11+ SQLite FTS5-indexer en stdio MCP-server zonder externe pakketten, gedeeld tussen Claude Code, Codex CLI, Gemini CLI en OpenCode, met veilige verwijdering en probleemoplossing.
+title: Je notities doorzoeken met AI
+description: Maak met Python en SQLite een lokale zoekindex zodat verschillende programmeerassistenten dezelfde projectnotities kunnen doorzoeken.
 lang: nl
 ---
 
-# Gedeelde SQLite-geheugen-MCP-server
+# Je notities doorzoeken met AI { #gedeelde-sqlite-geheugen-mcp-server }
 
-Geef elke AI-codingtool op je machine één lokaal, alleen-lezen doorzoekbaar geheugen op basis van SQLite FTS5 (Full-Text Search versie 5) via MCP (Model Context Protocol, een standaard JSON-RPC-protocol om AI-tools te koppelen aan lokale data en functies).
+Stap je over naar een andere programmeerassistent? Laat die opzoeken wat je gisteren hebt beslist. Een Pythonscript maakt een index van de projectbestanden die je kiest. De index staat in SQLite, een lokale databank in één bestand. Assistenten kunnen de index doorzoeken en een korte samenvatting opvragen. Ze hebben alleen leesrechten.
 
-!!! info "Bereik en vereisten"
-    - **Besturingssystemen:** Linux, macOS en Windows via WSL (Windows Subsystem for Linux).
-    - **Runtime en tools:** Python 3.11+ met alleen de standaardbibliotheek (nul `pip`-installaties, geen externe servers), gebouwd met SQLite FTS5-ondersteuning (`python3 -c "import sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(x)')"`), plus `git`, de `sqlite3`-CLI (Command-Line Interface) en `strings` (GNU `binutils` op Linux of Xcode Command Line Tools op macOS) om na verwijdering te controleren.
-    - **Opmerking over Python-pad op macOS:** macOS levert `/usr/bin/python3` als Python 3.9, dat geen 3.11+-typesyntax draait. Zoek eerst je Python 3.11+-binary (`PY3="$(command -v python3)" && "$PY3" --version`) en vul dat absolute pad in bij de vier MCP-clientconfiguraties hieronder.
-    - **Ondersteunde clients:** Claude Code, OpenAI Codex CLI, Gemini CLI, OpenCode of elke MCP-client die `stdio`-transport (standaardinvoer/-uitvoer) ondersteunt.
-    - **Opslag:** Eén lokaal `0600`-SQLite-bestand (alleen lezen/schrijven door de eigenaar) per vertrouwensdomein.
+**Probeer het lokaal** met Bash, Git en Python 3.11 of hoger op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). Voor de test in de terminal heb je geen AI-account, extra Pythonpakketten of externe server nodig.
 
-## Probleem
+!!! info "Controleer je installatie"
+    SQLite moet volledige teksten kunnen doorzoeken met FTS5 (Full-Text Search versie 5). Voer beide opdrachten uit. De eerste moet minstens versie 3.11 tonen. De tweede moet zonder foutmelding eindigen.
 
-Elke AI-coding-CLI (Command-Line Interface) houdt zijn eigen geïsoleerde sessiegeschiedenis bij. Zodra je wisselt van Claude Code naar Codex CLI, of morgen een nieuwe sessie opent, begint de nieuwe agent zonder enige kennis van de architectuurbeslissingen, projectstatus of opgeloste bugs van gisteren.
+    1. `PY3="$(command -v python3)" && "$PY3" --version`
+    2. `python3 -c "import sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(x)')"`
+
+    Verwijst `/usr/bin/python3` naar een oudere versie, zoals Python 3.9 op sommige Macs? Kies eerst Python 3.11 of hoger en voer de controles opnieuw uit. Gebruik het volledige pad dat `echo "$PY3"` toont in de vier configuratievoorbeelden en de test in de terminal. Om te controleren of gegevens weg zijn, gebruik je `sqlite3` en `strings` (GNU `binutils` op Linux of Xcode Command Line Tools op macOS).
+
+Via het **Model Context Protocol (MCP)** kunnen assistenten lokale functies aanroepen. Dat kan met Claude Code, OpenAI Codex CLI, Gemini CLI en OpenCode. Andere programma’s kunnen dat ook als ze verzoeken en antwoorden uitwisselen via de standaardinvoer en standaarduitvoer (`stdio`). JSON-RPC legt vast hoe je elk antwoord aan het juiste verzoek koppelt in gestructureerde tekst (JSON).
+
+Zet alleen bestanden die je met dezelfde mensen mag delen in één databank. Geef alleen de eigenaar lees- en schrijfrechten (`0600`).
+
+## Wat gaat verloren als je van assistent wisselt? { #probleem }
+
+Elke programmeerassistent in de terminal (CLI, Command-Line Interface) bewaart zijn eigen gesprekken. Zodra je wisselt van Claude Code naar Codex CLI, of morgen een nieuwe sessie opent, begint de nieuwe agent zonder enige kennis van de architectuurbeslissingen, projectstatus of opgeloste bugs van gisteren.
 
 Zonder een gedeelde lokale index ontstaan twee voorspelbare fouten:
 
 1. **Herhaald opnieuw uitzoeken:** Elke agent draait `grep` en leest tien Markdown-bestanden van nul opnieuw, wat prompttokens verspilt en oude fouten herhaalt.
 2. **Te grote contextladingen:** Volledige draaiboeken of chatlogs in systeemprompts plakken blaast elke beurt op en verdringt de code die je echt wil bewerken.
 
-## Wat in de praktijk werkt
+## Zoeken en samenvatten { #wat-in-de-praktijk-werkt }
 
 Indexeer alleen de compacte, informatieve platte tekstbestanden die je toch al bijhoudt (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `README.md`, `SKILL.md`, draaiboeken, afgesloten beslissingslogs en Git-commits gemarkeerd met een ADR, oftewel Architecture Decision Record) in één lokale SQLite FTS5-databank, en stel twee slanke alleen-lezen tools beschikbaar via een `stdio` JSON-RPC 2.0 MCP-server:
 
@@ -40,9 +47,9 @@ flowchart LR
     MCP -->|"search() & brief() <= 5 KB"| CLIENTS["Claude Code / Codex CLI /<br/>Gemini CLI / OpenCode"]
 ```
 
-## Configuratie en commando's
+## De index maken en testen { #configuratie-en-commandos }
 
-### 1. Minimaal SQLite FTS5-schema en indexer
+### 1. Indexeer de projectbestanden { #1-minimaal-sqlite-fts5-schema-en-indexer }
 
 Voer `mkdir -p ~/.local/bin` uit en bewaar het script als `~/.local/bin/index_memory.py`. Kijk de bronmap eerst na. Ook geselecteerde bestanden en titels van Git-commits kunnen vertrouwelijke tekst bevatten. De bestandsnaam en grootte zeggen daar weinig over.
 
@@ -276,7 +283,7 @@ chmod +x ~/.local/bin/index_memory.py
 !!! note "Geef altijd alle mappen mee die je in die databank wil bewaren"
     `index_memory.py` verwijdert elk geïndexeerd document dat tijdens de huidige run niet werd aangetroffen. Als je normaal zowel `~/Projects` als `~/Notes` in `personal.db` indexeert en later alleen `~/Projects` meegeeft, verdwijnen de rijen van `~/Notes` uit de index.
 
-### 2. `stdio` MCP-server zonder externe pakketten (`search` en `brief`)
+### 2. Voeg de functies search en brief toe { #2-stdio-mcp-server-zonder-externe-pakketten-search-en-brief }
 
 Bewaar dit als `~/.local/bin/memory_mcp.py` (`chmod +x ~/.local/bin/memory_mcp.py`). Het opent de databank in alleen-lezen URI-modus (`mode=ro`), zet `busy_timeout = 5000`, schermt ruwe FTS5-zoekopdrachten af zodat koppeltekens of dubbele punten SQLite niet laten crashen en begrenst `brief(project)` strikt op `5.120` bytes (`5 KB`).
 
@@ -463,7 +470,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-### 3. Eén keer registreren in alle vier de AI-coding-CLI's
+### 3. Koppel je programmeerassistent { #3-een-keer-registreren-in-alle-vier-de-ai-coding-clis }
 
 Gebruik altijd absolute paden voor zowel `python3` als `memory_mcp.py`, zodat GUI-starters en niet-interactieve sessies nooit vastlopen op een uitgeklede `PATH`. Vervang `/path/to/home` door je echte thuismap (`echo "$HOME"`). Op macOS (of overal waar `/usr/bin/python3` ouder is dan 3.11) zoek je eerst je Python 3.11+-binary op met `PY3="$(command -v python3)" && "$PY3" --version` en vul je dat pad in in plaats van `/usr/bin/python3`.
 
@@ -518,7 +525,7 @@ MEMORY_DB_PATH = "/path/to/home/.local/share/agent-memory/personal.db"
 }
 ```
 
-### 4. Controleer de MCP-server van begin tot eind
+### 4. Test een zoekopdracht in de terminal { #4-controleer-de-mcp-server-van-begin-tot-eind }
 
 Test het `stdio`-berichtenverkeer rechtstreeks vanuit een schone shell voordat je een AI-CLI opent:
 
@@ -535,9 +542,9 @@ printf '%s\n%s\n%s\n' \
 - **Verwacht:** De rechten melden `600`, en de test geeft drie geldige JSON-regels terug met `"serverInfo"`, zowel `search` als `brief` in `tools/list`, en gerangschikte tekstfragmenten (of `"No matches"` als de databank leeg is) zonder Python-tracebacks.
 - **Indien anders:** Controleer of de DB bestaat door eerst `index_memory.py` te draaien, draai `chmod 0600 ~/.local/share/agent-memory/personal.db` en check je Python-pad met `command -v python3` (`>= 3.11`).
 
-## Opschonen en probleemoplossing { #sqlite-vacuum }
+## Gegevens wissen en problemen oplossen { #sqlite-vacuum }
 
-### Waarom een bronbestand wissen het NIET uit SQLite verwijdert
+### Waarom gewiste tekst in SQLite kan achterblijven { #waarom-een-bronbestand-wissen-het-niet-uit-sqlite-verwijdert }
 
 Als je een bronbestand wist, blijft de rij staan tot de volgende geslaagde opruiming. Ook daarna kunnen de zoekindex, vrije pagina’s of het schrijflogboek (WAL) nog tekst bevatten. Zet een kopie van `index_memory.py` in een lege map. Bewaar dit voorbeeld ernaast als `check_removal.py` en voer `python3 check_removal.py` uit. Het wist alleen zijn eigen testbestand.
 
@@ -612,9 +619,9 @@ Verwacht eerst `FOUND` en dan `ABSENT`. Bij een ontbrekende databank, een leesfo
 
 ### Houd persoonlijke en werkdatabanken fysiek gescheiden
 
-Indexeer nooit bedrijfsdocumentatie, leerlinggegevens of klantendossiers in je persoonlijke `memory.db`. Draai twee aparte databanken met aparte omgevingsvariabelen (`personal.db` tegenover `work.db`, allebei `0600`) en koppel in elke werkruimte alleen de bijbehorende MCP-server. Zie [Gegevensisolatie en crashbestendige outbox](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) voor geautomatiseerde controles tussen domeinen.
+Indexeer nooit bedrijfsdocumentatie, leerlinggegevens of klantendossiers in je persoonlijke `memory.db`. Draai twee aparte databanken met aparte omgevingsvariabelen (`personal.db` tegenover `work.db`, allebei `0600`) en koppel in elke werkruimte alleen de bijbehorende MCP-server. Zie [Gegevens apart houden en berichten bewaren bij een crash](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) voor geautomatiseerde controles tussen domeinen.
 
-### Probleemoplossingstabel
+### Veelvoorkomende fouten { #probleemoplossingstabel }
 
 | Symptoom | Waarschijnlijke oorzaak | Oplossing |
 | :--- | :--- | :--- |
@@ -628,9 +635,9 @@ Indexeer nooit bedrijfsdocumentatie, leerlinggegevens of klantendossiers in je p
 
 Voor de architectuurregels achter het klein en in platte tekst houden van gedeeld geheugen tussen tools, zie Hoofdstuk 2 (*Files & Shared Memory*) van [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch2) `[EN]`.
 
-## Kopieerbare prompt-sjablonen
+## Voorbeeldvragen om aan te passen { #kopieerbare-prompt-sjablonen }
 
-### 1. Bouw de indexer of breid hem uit voor je werkruimte
+### 1. Maak een index van je bestanden of breid die uit { #1-bouw-de-indexer-of-breid-hem-uit-voor-je-werkruimte }
 
 ```text
 Inspecteer mijn lokale projectmappen onder <PAD_1> en <PAD_2>.
@@ -642,7 +649,7 @@ Voeg een unittest toe die bewijst dat het verwijderen van een bestand, het herbo
 een teststring uit de ruwe databankbytes wist.
 ```
 
-### 2. Voorzie een bestaande repository van de 4 platte toestandsbestanden
+### 2. Voeg vier tekstbestanden toe aan een bestaand project { #2-voorzie-een-bestaande-repository-van-de-4-platte-toestandsbestanden }
 
 ```text
 Inspecteer deze repository zonder productcode aan te passen.
@@ -654,7 +661,7 @@ Maak vier beknopte platte tekstbestanden in de hoofdmap van de repo:
 Houd alle vier de bestanden strikt feitelijk en gegrond in wat vandaag in de repository bestaat.
 ```
 
-### 3. Bouw een samenvattingshook van maximaal `6 KB` na contextcompressie
+### 3. Vat het gesprek na inkorting automatisch samen in maximaal 6 KB { #3-bouw-een-samenvattingshook-van-maximaal-6-kb-na-contextcompressie }
 
 Contextcompressie (*compaction*) gebeurt wanneer een AI-sessie oudere beurten samenvat of inkort om binnen het contextvenster te blijven. Een beknopte herstelhook injecteert meteen na compressie weer geverifieerde repotoestand.
 
@@ -669,7 +676,7 @@ van strikt <= 6.144 bytes afdrukt met:
 Voeg een test toe die bewijst dat de uitvoer nooit boven 6.144 bytes uitkomt, zelfs bij een STATE.yaml van 50 KB.
 ```
 
-### 4. Audit en wis gelekte tekst uit SQLite FTS5- en WAL-bestanden
+### 4. Zoek en wis gelekte tekst in de zoekindex en het logboek { #4-audit-en-wis-gelekte-tekst-uit-sqlite-fts5-en-wal-bestanden }
 
 Plak dit nadat je een geheim, privénotitie of onbedoeld geplakte tekst uit bronbestanden hebt gewist om te controleren of alles uit de ruwe databankbytes verdwenen is; vervang `[databankpad]`, `[bronmappen]` en `[kanarie- of verwijderde string]`.
 
@@ -680,7 +687,7 @@ Audit onze lokale SQLite-geheugenindex op [databankpad] gevoed door [bronmappen]
 3. Zoek de fictieve markering vóór het opruimen. Controleer nadien of ze weg is. Stop bij ontbrekende opslag of leesfouten.
 ```
 
-### 5. Draai een MCP-koppelings- en latentietest over alle CLI's heen
+### 5. Test de verbinding en meet de wachttijd per assistent { #5-draai-een-mcp-koppelings-en-latentietest-over-alle-clis-heen }
 
 Plak dit na het registreren van een lokale geheugen-MCP-server in meerdere coding-CLI's om te controleren of elke client vlot verbindt zonder op `stdin` (standaardinvoer) te blijven hangen; vervang `[MCP-servercommando]`, `[lijst van ingestelde CLI's, bv. Claude Code, Codex, Gemini CLI, OpenCode]` en `[testzoekopdracht]`.
 
@@ -691,7 +698,7 @@ Alleen koppelingstest (bewerk geen productcode): verifieer dat onze lokale SQLit
 3. Geef een compacte tabel terug (CLI, configpad, status PASS/FAIL, latentie in ms, pad van eerste resultaat) en herstel alleen kapotte registratiepaden als er iets faalt.
 ```
 
-### 6. Reconstrueer eerdere projectgeschiedenis uit lokale bestanden en Git voor een herstart
+### 6. Haal de projectgeschiedenis uit lokale bestanden en Git { #6-reconstrueer-eerdere-projectgeschiedenis-uit-lokale-bestanden-en-git-voor-een-herstart }
 
 Plak dit wanneer je een ouder project of vergeten repostructuur over meerdere sessies heen weer oppikt, zodat de agent eerst de schijfgeschiedenis doorzoekt in plaats van te gokken; vervang `[project- of onderwerptrefwoord]`, `[databankpad]`, `[werkruimtepad]` en `[pad naar overdrachtsbestand]`.
 
@@ -705,6 +712,6 @@ Reconstrueer voordat je code aanpast de geverifieerde geschiedenis van [project-
 ## Verder lezen
 
 - [Governing AI Agents, Hoofdstuk 2: Shared Memory](https://lennertvhoy.github.io/governing-ai-agents/#ch2) `[EN]` (begeleidende gids over het aansturen van autonome codingagents)
-- [Python MCP-bridge zonder externe pakketten (krita-mcp praktijkcase)](building-zero-dep-mcp-servers.md) (`krita-mcp` is een open-source MCP-server die AI-tools koppelt aan het digitale tekenprogramma Krita)
-- [Gegevensisolatie en crashbestendige outbox](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation)
-- [ProjectState: Repo-eigen toestandsbeheer](../workflows/projectstate.md)
+- [Koppel Krita aan AI met Python](building-zero-dep-mcp-servers.md) (`krita-mcp` is een open-source MCP-server die AI-tools koppelt aan het digitale tekenprogramma Krita)
+- [Gegevens apart houden en berichten bewaren bij een crash](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation)
+- [Projectbeslissingen bijhouden in Git met ProjectState](../workflows/projectstate.md)

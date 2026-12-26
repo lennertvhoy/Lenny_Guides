@@ -1,11 +1,13 @@
 ---
-title: Gaming Coexistence & Linux cgroup Isolation
-description: Prevent Btrfs io.max priority-inversion deadlocks, systemd-oomd kills, and background CPU contention on a Linux workstation running builds, containers, and latency-sensitive games.
+title: Why does my game stutter on Linux?
+description: Measure delays when other programs write to disk and learn how to pause background tasks while you play.
 ---
 
-# Gaming Coexistence & Linux cgroup Isolation
+# Why does my game stutter on Linux? { #gaming-coexistence-linux-cgroup-isolation }
 
-On this Linux system, limiting background writes made a small foreground save much slower. The median rose from **110–136 ms** under unrestricted load to **5.9–10.2 seconds** with the limit. Even without the limit the worst stall reached 17.7 seconds. Measure both before choosing a policy. A control group (cgroup) lets Linux manage a set of processes together.
+If your game stutters while another program writes to disk, should you slow down those writes? On this Linux system, that limit made a small foreground save much slower. The median rose from **110–136 ms** under unrestricted load to **5.9–10.2 seconds** with the limit.
+
+Even without the limit the worst stall reached 17.7 seconds. Measure both the median and the longest delay. A control group (cgroup) lets you pause several background tasks together.
 
 !!! note "Test Environment"
     Measurements below were collected on Arch Linux with an NVMe Btrfs root, a **dual-CCD** (two Core Complex Dies on one CPU package) AMD Ryzen 7900X3D (CCD0 3D V-Cache cores `0-5,12-17`; CCD1 frequency cores `6-11,18-23`), an AMD Radeon RX 7800 XT, and Hyprland (a Wayland tiling window manager). The cgroup, `io.max`, and `systemd-oomd` mechanisms apply to any modern Linux systemd desktop.

@@ -1,12 +1,14 @@
 ---
-title: Gaming-samenleven & Linux cgroup-isolatie
-description: Voorkom Btrfs io.max-deadlocks door prioriteitsomkering, onverwachte systemd-oomd-kills en CPU-concurrentie op een Linux-werkstation met builds, containers en games.
+title: Waarom hapert je game op Linux?
+description: Meet hoelang je moet wachten als andere taken naar de schijf schrijven. Leer hoe je die taken tijdens het gamen kunt pauzeren.
 lang: nl
 ---
 
-# Gaming-samenleven & Linux cgroup-isolatie
+# Waarom hapert je game op Linux? { #gaming-samenleven-linux-cgroup-isolatie }
 
-Op dit Linux-systeem duurde een kleine schrijfactie op de voorgrond veel langer als we het schrijfverkeer op de achtergrond beperkten. De mediaan steeg van **110–136 ms** zonder limiet naar **5,9–10,2 seconden** met limiet. Ook zonder limiet liep de langste wachttijd op tot 17,7 seconden. Meet beide. Met een controlegroep (cgroup) beheert Linux meerdere processen samen.
+Helpt het als je tijdens het gamen de schrijfsnelheid van andere programma’s beperkt? Op dit Linux-systeem duurde een kleine schrijfactie op de voorgrond dan net langer. De mediaan steeg van **110–136 ms** zonder limiet naar **5,9–10,2 seconden** met limiet.
+
+Ook zonder limiet liep de wachttijd op tot 17,7 seconden. Meet dus zowel de mediaan als de langste wachttijd. Met een controlegroep (cgroup) kun je in Linux meerdere achtergrondtaken tegelijk pauzeren.
 
 !!! note "Testomgeving"
     De metingen hieronder zijn verzameld op Arch Linux met een NVMe Btrfs-rootpartitie, een **dual-CCD** AMD Ryzen 7900X3D (twee Core Complex Dies op één CPU-pakket: CCD0 met 3D V-Cache op kernen `0-5,12-17`; CCD1 met frequentiekernen `6-11,18-23`), een AMD Radeon RX 7800 XT en Hyprland (een Wayland-vensterbeheerder met tegels). De mechanismen rond cgroups, `io.max` en `systemd-oomd` gelden voor elke moderne Linux-desktop met systemd.

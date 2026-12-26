@@ -1,12 +1,12 @@
 ---
-title: Headless Hyprland-desktop voor GUI-agents
-description: Draai AI-agents met grafische interface in een onzichtbare geneste Hyprland-compositor op een virtuele HEADLESS-uitvoer zodat automatische kliks en screenshots nooit je live bureaublad kapen.
+title: Een apart bureaublad voor je agent
+description: Laat een agent op Linux een browser bedienen terwijl je zelf verder werkt zonder dat je muis verspringt.
 lang: nl
 ---
 
-# Headless Hyprland-desktop voor GUI-agents
+# Een apart bureaublad voor je agent { #headless-hyprland-desktop-voor-gui-agents }
 
-AI-agents met een grafische interface (**GUI**) draaien binnen een onzichtbare, geneste **Hyprland**-compositor (een tegelende Wayland-vensterbeheerder) op een virtuele `HEADLESS`-uitvoer, zodat geautomatiseerde browsers, screenshots en kliks nooit focus stelen of je echte fysieke bureaublad aanraken.
+Hoe zorg je dat je cursor blijft staan als een agent in je browser klikt? Met **Hyprland**, een programma dat vensters beheert op Linux, geef je de agent een eigen bureaublad op een onzichtbaar virtueel scherm (`HEADLESS`). Daar kan hij de grafische interface (GUI) bedienen en schermafbeeldingen maken.
 
 !!! info "Vereisten (Linux / Hyprland)"
     Vereist Linux met **Hyprland** (`hyprctl`) op **Wayland** (het moderne Linux-schermprotocol) en geïnstalleerde pakketten **`grim`** (een Wayland-screenshot-CLI), **`jq`** (een JSON-verwerker voor de commandoregel) en **`flock`** (bestandsvergrendeling uit `util-linux`). Voor X11, andere Wayland-compositors, **CI** (Continuous Integration), macOS of Windows, zie [Alternatieven buiten Hyprland](#non-hyprland-alternatives).

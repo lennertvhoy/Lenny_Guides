@@ -1,15 +1,15 @@
 ---
-title: Data-isolatie, deurcontroles en crashbestendige outbox
-description: Scheid persoonlijke, werk- en publieke agentdata met 0600 SQLite-domeinen en ATTACH-weigering, trieer onbetrouwbare invoer zonder tools en voorkom dubbele externe verzendingen via een TTL-bewuste SQLite-outbox.
+title: Hou werk en privé gescheiden
+description: Bewaar werkgegevens en privégegevens in aparte databanken en controleer na een storing of een bericht al verstuurd is.
 lang: nl
 ---
 
-# Data-isolatie, deurcontroles en crashbestendige outbox
+# Hou werk en privé gescheiden { #data-isolatie-deurcontroles-en-crashbestendige-outbox }
 
-Oefen met fictieve gegevens. [Test wat je in elke databank mag opslaan](#domain-isolation) of [onderzoek een onderbroken verzending](#crash-safe-outbox). Voor beide oefeningen volstaat je eigen computer.
+Hoe voorkom je dat je agent gegevens van je werk in een privéproject bewaart? [Test wat je in elke databank mag opslaan](#domain-isolation) of [onderzoek een onderbroken verzending](#crash-safe-outbox) om te vermijden dat je een bericht twee keer verstuurt. Je oefent op je eigen computer met fictieve gegevens.
 
 !!! info "Bereik en vereisten"
-    - **Doelgroep en wat je bouwt:** Ontwikkelaars die AI-agents draaien over privé- en werkcontexten heen en fysiek gescheiden SQLite-opslag (met `ATTACH`-weigering), een triagepoort zonder tools tegen prompt-injectie en een crashbestendige SQLite-outbox willen.
+    - **Voor ontwikkelaars die agents gebruiken voor hun werk en privé.** Je blokkeert `ATTACH` zodat de agent de twee SQLite-databanken niet kan koppelen. Je laat hem berichten beoordelen zonder tools en bewaart uitgaande berichten in een wachtrij die een crash overleeft.
     - **Kern voor isolatie en outbox:** Python 3.11+ standaardbibliotheek met SQLite (`sqlite3`). Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux).
     - **Optionele sandbox op OS-niveau:** Linux met `bubblewrap` (`bwrap`, een niet-geprivilegieerde Linux-namespace-sandbox) om de zichtbaarheid van het bestandssysteem per domein in te perken; het voorbeeld hieronder verpakt `memory_mcp.py` uit [Gedeeld SQLite-geheugen als MCP-server (Model Context Protocol)](../local-ai/shared-sqlite-memory-mcp.md) (of elk lokaal worker-programma).
     - **Optionele browserisolatie voor werkgeversdata:** Een apart alleen-lezen of alleen-concepten browserprofiel met handmatige menselijke aanmelding (nul opgeslagen **MFA**-, oftewel multifactorauthenticatie-, of **SSO**-, oftewel single sign-on-, gegevens).

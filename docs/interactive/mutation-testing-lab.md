@@ -1,6 +1,6 @@
 ---
-title: "Mutation Testing Lab: Would Your Tests Catch This?"
-description: Interactive browser mutation-testing lab with 2 valid RFC-4180 CSV reference exporters, 8 realistic single-defect mutants, 10 selectable assertions, prediction mode, and false-positive brittleness detection.
+title: "Would your tests catch a missing order?"
+description: "Two orders share a customer number. In this mutation testing lab, choose the basic test (0/8) and add check #7. Does the export keep both orders?"
 ---
 
 # Would your tests catch a missing order? { #interactive-lab-would-your-tests-catch-this }
@@ -23,7 +23,7 @@ Runs in your browser with JavaScript. No account or installation needed.
 
     Every assertion runs against **both valid references first**. Any check that rejects either Reference A or Reference B is flagged as a **brittle false positive** and excluded from your mutation score.
 
-<div class="mt-wrap" id="mt-app" role="region" aria-label="Mutation Testing Lab: Would Your Tests Catch This?">
+<div class="mt-wrap" id="mt-app" role="region" aria-label="Would your tests catch a missing order?">
 
   <p class="mt-lesson" id="mt-restore" hidden></p>
   <div class="mt-presets-bar" role="group" aria-label="Test suite presets">
@@ -119,7 +119,7 @@ Runs in your browser with JavaScript. No account or installation needed.
 
     <div class="mt-matrix-card">
       <div class="mt-panel-head">
-        <span class="mt-panel-title">Live Kill-Matrix (Click any row or cell to inspect)</span>
+        <span class="mt-panel-title">Results by check (select a row or cell)</span>
         <span class="mt-panel-sub">Independent strict RFC-4180 parser</span>
       </div>
       <div class="mt-matrix-nav">
@@ -128,7 +128,7 @@ Runs in your browser with JavaScript. No account or installation needed.
         <button type="button" class="mt-preset-btn" data-matrix-shift="1" aria-controls="mt-matrix-svg">Next →</button>
       </div>
       <div class="mt-svg-scroll" tabindex="0" role="region" aria-label="Scroll for checks 1 to 10">
-        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="group" aria-label="Mutation testing kill matrix"></svg>
+        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="group" aria-label="Results by check"></svg>
       </div>
       <div class="mt-matrix-legend" aria-hidden="true">
         <span><span class="mt-pill mt-pill--good">OK</span> Valid reference passed check</span>

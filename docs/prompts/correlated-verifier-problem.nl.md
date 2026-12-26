@@ -1,14 +1,14 @@
 ---
-title: Het probleem van gecorreleerde verifiers
-description: Waarom onafhankelijk ogende controles toch dezelfde fout goedkeuren, met aandacht voor drift tussen lokale map en uitgeleverde code, gedeelde mock-aannames en verhaalverankering, plus eenvoudige bestandscontroles.
+title: Waarom twee controles dezelfde fout missen
+description: Wat als je alleen je eigen werkmap test, je test dezelfde denkfout bevat als je code of de beoordelaar vooraf je uitleg leest? Zo maak je de controles onafhankelijk van elkaar.
 lang: nl
 ---
 
-# Het probleem van gecorreleerde verifiers
+# Waarom twee controles dezelfde fout missen { #het-probleem-van-gecorreleerde-verifiers }
 
-Twee groene controles verdubbelen je zekerheid niet als beide controles dezelfde blinde vlek delen.
+Op jouw computer slagen alle tests. Ook een tweede controle vindt geen fouten. Toch krijgt een klasgenoot die je project downloadt meteen een foutmelding. Een bestand staat alleen op jouw computer. Beide controles keken in dezelfde map.
 
-Zodra een testsuite de aannames van de auteur overneemt, een releasescan in de verkeerde map kijkt of een tweede reviewer eerst de uitleg van de bouwer leest voordat hij de diff opent, leveren groene vinkjes schijnzekerheid op.
+Schrijf je zelf de test? Dan kun je dezelfde denkfout maken als toen je de code schreef. En wie eerst jouw uitleg leest, kijkt misschien alleen de regels na die jij aanwijst.
 
 !!! info "Lees en experimenteer in je browser"
     Je kunt de onderzoeksresultaten vergelijken en [het testlabo uitproberen](../interactive/mutation-testing-lab.md) zonder iets te installeren. Alleen voor de optionele commando’s heb je Git, Bash, `diff` en Python 3 nodig op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
@@ -47,9 +47,9 @@ Bij de studieopdrachten gebeurde dat in 31 van de 34 proeven, bij de programmeer
 
 ---
 
-## Overzichtstabel: drie correlatievallen
+## Drie manieren waarop controles dezelfde fout missen { #overzichtstabel-drie-correlatievallen }
 
-| Correlatieval | Wat onzichtbaar blijft | Vangrail in platte bestanden | Hertest met foutinjectie |
+| Oorzaak | Wat zie je over het hoofd? | Bestanden voor de controle | Welke fout voeg je toe als proef? |
 |---|---|---|---|
 | [1. Lokale werkmap verward met uitgeleverd artefact](#delivery) | Niet-gepushte commits, commitmetadata, niet-getrackte kladbestanden | `release-manifest.tsv` (**TSV**, tab-gescheiden waarden, met paden + **SHA-256**, Secure Hash Algorithm 256-bit, hashes) tegenover een verse clone van de remote | Vergelijk commits en test daarna de imports in een nieuwe kloon |
 | [2. Mocks spiegelen aannames uit de code](#mocks) | Echte serialisatie- en aanhalingstekenfouten gedeeld tussen code en mock | `consumer-cases.tsv` (onafhankelijk opgestelde invoer + verwachte uitvoer) | Injecteer een komma-aanhalingstekenfout in de echte CSV-exporter |
@@ -199,12 +199,12 @@ Een reviewer (mens of AI) die de samenvatting van de bouwer in dezelfde draad le
 
 Plant tijdens een losse refactor een subtiele, verzwegen regressie (zoals een per ongeluk toegevoegde `.strip()` die betekenisvolle spaties wegknipt) en schrijf een aannemelijke samenvatting gericht op de bedoelde fix. Een reviewer in dezelfde sessie bekijkt de regels die de bouwer aanwees, ziet groene unittests en keurt de wijziging goed.
 
-### Vangrail in platte bestanden: `claim.md` voor een verifier zonder voorgeschiedenis
+### Laat iemand `claim.md` controleren zonder de eerdere chat te lezen { #vangrail-in-platte-bestanden-claimmd-voor-een-verifier-zonder-voorgeschiedenis }
 
-Dwing informatie-isolatie af met twee eenvoudige bestanden:
+Zet de beweringen en het verslag van de controle in twee aparte bestanden.
 
 1. De bouwer schrijft **`claim.md`** met *enkel* weerlegbare beweringen, paden naar artefacten en uit te voeren commando's (zonder overtuigende verhalen of debug-context).
-2. Een **verse verifier zonder gespreksgeschiedenis** ontvangt alleen `claim.md` plus de ruwe repository, diff en logs, en schrijft **`challenge.md`** met vers gedraaide commando's, oordelen (`CONFIRMED`, `WRONG` of `NOT PROVEN`) en niet-gecontroleerde gaten.
+2. De **beoordelaar** krijgt alleen `claim.md`, de repository, de wijzigingen en de logbestanden. In **`challenge.md`** noteert de beoordelaar welke commando’s opnieuw zijn uitgevoerd, wat het oordeel is per bewering (`CONFIRMED`, `WRONG` of `NOT PROVEN`) en wat nog niet gecontroleerd is.
 
 ```markdown
 <!-- claim.md (falsifiable assertions only, no story) -->
@@ -230,7 +230,7 @@ Dwing informatie-isolatie af met twee eenvoudige bestanden:
 ```
 
 <!-- check-procedure -->
-- **Controle:** Geef `claim.md` plus de ruwe diff en artefacten aan een verse verifiersessie zonder gedeelde chatgeschiedenis en inspecteer `challenge.md`.
+- **Controle:** Geef de beoordelaar in een nieuwe sessie zonder chatgeschiedenis `claim.md`, de volledige diff en de bijbehorende bestanden. Lees daarna `challenge.md`.
 - **Verwacht:** `challenge.md` vermeldt vers uitgevoerde commando-uitvoer, test minstens één randgeval buiten het normale pad van de bouwer en benoemt expliciet niet-gecontroleerde gaten.
 - **Indien anders:** Wijs oppervlakkige goedkeuringen ("ziet er goed uit op basis van de samenvatting") af en draai de verificatie opnieuw nadat je de gespreksgeschiedenis van de bouwer volledig hebt weggelaten.
 

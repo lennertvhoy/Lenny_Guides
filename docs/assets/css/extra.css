@@ -309,6 +309,25 @@ article.md-typeset > blockquote {
   text-decoration-color: var(--md-accent-fg-color);
 }
 
+.guide-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.2rem;
+  margin-block: 1.2rem;
+}
+
+.md-typeset .guide-recovery h2 {
+  width: 100%;
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.guide-recovery a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* --- Code & preformatted blocks --- */
 .md-typeset code {
   background-color: var(--md-code-bg-color);
@@ -347,6 +366,26 @@ article.md-typeset > blockquote {
 
 .md-typeset pre {
   box-shadow: none;
+}
+
+@media screen {
+  .md-typeset pre > .md-clipboard + code {
+    padding-inline-end: 2.25rem;
+  }
+
+  .md-typeset pre > .md-clipboard {
+    color: var(--md-default-fg-color--light);
+  }
+
+  .md-typeset pre > .md-clipboard:is(:hover, :focus) {
+    color: var(--lvh-rose);
+    background: var(--lvh-rose-soft);
+  }
+
+  .md-typeset pre > .md-clipboard:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
 }
 
 /* --- Tables & horizontal scroll cues on narrow viewports --- */

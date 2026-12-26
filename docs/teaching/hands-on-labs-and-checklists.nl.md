@@ -1,14 +1,14 @@
 ---
-title: Praktijklabo's & leschecklists
-description: Ontwerp offline-first IT-klaslabo's, VM-snapshots als vangnet, studielussen met gespreid herhalen en inzichtbestendige opdrachten die echt begrip toetsen.
+title: Praktijklessen informatica en checklists
+description: Bereid een les voor die ook zonder internet lukt. Leer hoe je een virtuele machine terugzet, herhaling inplant en nagaat of leerlingen hun oplossing begrijpen.
 lang: nl
 ---
 
-# Praktijklabo's & leschecklists
+# Praktijklessen informatica en checklists { #praktijklabos-leschecklists }
 
 Bereid je een praktijkles informatica voor? [Test eerst alles zonder netwerk](#preflight). Gebruik een kopie van de leerlingomgeving of een virtuele machine (VM) die je kunt terugzetten. Vermeld op het werkblad alle programma’s en bestanden die de leerlingen nodig hebben.
 
-FSRS-5 (Free Spaced Repetition Scheduler) berekent wanneer je de leerstof het best herhaalt.
+Wil je de leerstof later opnieuw inoefenen? FSRS-5 (Free Spaced Repetition Scheduler) berekent wanneer je die het best herhaalt.
 
 ## Probleem
 
@@ -25,13 +25,13 @@ AI gewoon verbieden verandert lesgeven in een politieronde die nog steeds alleen
 
 Begin met intuïtie voordat je notaties of snelrekentabellen geeft: volg wat een shell, pakketheader of subnetgrens fysiek scheidt voordat je bitmaskers uitrekent. Zodra een leerling kan schetsen waarom een host binnen of buiten een broadcastdomein valt, wordt binair rekenen een controle-instrument in plaats van stampwerk.
 
-### 2. Draai labo's offline-first met veilig herstel
+### 2. Laat leerlingen offline werken en hun oefenomgeving herstellen { #2-draai-labos-offline-first-met-veilig-herstel }
 
 - **Lokale deterministische oefentools:** Subnetting- en **VLSM**-oefeningen (Variable Length Subnet Masking, netwerken opdelen in subnetten van verschillende grootte) werken het best wanneer leerlingen randgevallen lokaal uittesten zonder cloudafhankelijkheid. Combineer **CIDR**-splitsingen op papier (Classless Inter-Domain Routing, IP-subnetnotatie zoals `/24`) met een lokale CLI-tool zoals [`LenniesAmazingCIDRConverter`](https://github.com/lennertvhoy/LenniesAmazingCIDRConverter) `[EN]` (een PowerShell 7-CLI met een Nederlandse interface), zodat leerlingen netwerk-, broadcast- en hostbereiken offline uitrekenen en hun eigen rekenwerk meteen controleren.
 - **Lokale AI-demo's als terugval:** Houd bij het demonstreren van AI-werkwijzen in de les altijd een lokaal model of een vooraf opgenomen deterministische trace klaar, zodat de les gewoon doorgaat als externe API's afknijpen of de schoolwifi uitvalt.
 - **VM-snapshots als vangnet:** Maak een propere snapshot vóór elk labo met firewallregels, partities of daemonaanpassingen. Moedig leerlingen aan om configuraties kapot te maken, logs uit te lezen en binnen enkele seconden schoon terug te rollen in plaats van een lesuur te verliezen aan herinstallatie.
 
-### 3. Koppel labo's aan `StudyState` en FSRS-5 gespreid herhalen
+### 3. Plan herhalingen met `StudyState` en FSRS-5 { #3-koppel-labos-aan-studystate-en-fsrs-5-gespreid-herhalen }
 
 Bewaar lesdoelen, bewijslogs en herhalingswachtrijen in gewone, door Git gevolgde Markdown en YAML met [StudyState](../workflows/studystate.md). StudyState koppelt FSRS-5 gespreid herhalen aan een strenge drempelcontrole zodat één juist antwoord een onderwerp alleen naar `practiced` tilt, nooit meteen naar `confirmed`, en achterstallige herhalingen altijd vóór nieuwe leerstof komen (verken het schema-duel live in de [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)).
 

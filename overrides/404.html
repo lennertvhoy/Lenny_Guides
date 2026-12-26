@@ -1,0 +1,35 @@
+{% extends "main.html" %}
+
+{# The shared language menu otherwise inherits the last article's links. #}
+{% set homes = [
+  dict(lang="en", name="English", link="/Lenny_Guides/"),
+  dict(lang="nl", name="Nederlands", link="/Lenny_Guides/nl/"),
+  dict(lang="fr", name="Français", link="/Lenny_Guides/fr/")
+] %}
+{% set i18n_page_locale = config.theme.language %}
+{# Keep the original storage scope when main.html appends the search locale. #}
+{% set config = dict(config, extra=dict(config.extra, alternate=homes, scope=base_url)) %}
+{% if i18n_page_locale in ["nl", "fr"] %}
+  {% set base_url = base_url.rstrip("/") %}
+{% endif %}
+
+{% block htmltitle %}
+  <title>404 · Page not found · Pagina niet gevonden · Page introuvable | {{ config.site_name }}</title>
+{% endblock %}
+
+{% block content %}
+  <h1>404</h1>
+  {% set labels = {
+    "en": ["Page not found", "Guides home", "Diagnose a problem"],
+    "nl": ["Pagina niet gevonden", "Alle gidsen", "Een probleem oplossen"],
+    "fr": ["Page introuvable", "Accueil des guides", "Dépannage"]
+  } %}
+  {% for home in homes %}
+    {% set heading, start, help = labels[home.lang] %}
+    <section class="guide-recovery" lang="{{ home.lang }}">
+      <h2>{{ heading }}</h2>
+      <a href="{{ home.link }}">{{ start }}</a>
+      <a href="{{ home.link }}diagnostics/">{{ help }}</a>
+    </section>
+  {% endfor %}
+{% endblock %}

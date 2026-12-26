@@ -1,12 +1,11 @@
 ---
-title: Wachtrijplanning, quotabanden en anti-stilstandbewaking
-description: Vervang misleidende groene servicedashboards door twee eerlijke anti-stilstandmetrieken, routeer werk over echte 0-70% / 70-90% / 90%+ quotabanden en dwing rustige meldingen af die bestand zijn tegen de wet van Goodhart.
+title: Zit je wachtrij vast?
 description: Spoor verouderde controles, te lang lopende taken en vastgelopen wachtrijen op met Python en SQLite. Plan werk op basis van het beschikbare quotum.
 ---
 
-# Wachtrijplanning, quotabanden en anti-stilstandbewaking
+# Zit je wachtrij vast? { #wachtrijplanning-quotabanden-en-anti-stilstandbewaking }
 
-Spoor vastgelopen agentwachtrijen op zelfs wanneer elke daemon-healthcheck op groen staat, routeer geautomatiseerd werk op basis van echte quotavensters van de provider in plaats van verzonnen daglimieten en houd meldingen rustig zodat waarschuwingen echt gelezen worden.
+Alles staat op groen. Waarom blijft het werk dan liggen? Kijk hoelang de oudste goedgekeurde taak al wacht en tel hoeveel taken vandaag klaar én gecontroleerd zijn. Plan het volgende werk op basis van het quotum dat je nog over hebt.
 
 !!! info "Bereik en vereisten"
     - Bouw een controleprogramma voor de terminal. De quotagrenzen en meldingslimieten zijn voorbeelden van beleid. De SQL-query toont welke categorieën je best nakijkt.

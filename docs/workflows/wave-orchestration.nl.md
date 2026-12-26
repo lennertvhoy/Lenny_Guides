@@ -1,12 +1,12 @@
 ---
-title: Meerdere AI-agents laten samenwerken
+title: Samen aan code werken met agents
 description: Laat AI-agents tegelijk aan code werken in aparte werkmappen en controleer het gezamenlijke resultaat.
 lang: nl
 ---
 
-# Meerdere AI-agents laten samenwerken
+# Samen aan code werken met agents { #meerdere-ai-agents-laten-samenwerken }
 
-Twee agents verbeteren elk een andere fout in hetzelfde bestand. Welke wijziging blijft behouden? Ik verdeel het werk in vier rondes. Elke agent die code schrijft, krijgt een eigen werkmap van Git (een *worktree*). Een andere agent controleert het samengevoegde resultaat.
+Twee agents verbeteren elk een andere fout in hetzelfde bestand. Hoe zorg je dat beide wijzigingen bewaard blijven? Ik verdeel het werk in vier rondes. Elke agent die code schrijft, krijgt een eigen werkmap van Git (een *worktree*). Een andere agent controleert het samengevoegde resultaat.
 
 Voor ontwikkelaars die twee of meer AI-agents via de commandoregel aansturen. Gebruik Git 2.38+ op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 

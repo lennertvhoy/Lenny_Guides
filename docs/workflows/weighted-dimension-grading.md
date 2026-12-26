@@ -1,9 +1,9 @@
 ---
-title: Weighted Dimension Grading & Alignment Optimization
-description: Define measurable quality dimensions, derive 0.00-1.00 importance weights from real project context, measure weight-grade alignment, and optimize only high-leverage gaps.
+title: What should you fix first?
+description: Weight each criterion before scoring your site. A Python script ranks fixes by how much they matter to readers.
 ---
 
-# Weighted Dimension Grading & Alignment Optimization
+# What should you fix first? { #weighted-dimension-grading-alignment-optimization }
 
 You have an hour. Should you trim ten kilobytes from a fast page or fix an example that fails when a reader pastes it? I needed a way to make that choice across fifty criteria.
 

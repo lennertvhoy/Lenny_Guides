@@ -1,10 +1,10 @@
 ---
-title: Gewogen kwaliteitsbeoordeling en prioriteitsafstemming
-description: Definieer meetbare kwaliteitsdimensies, leid onafhankelijke belangrijkheidsgewichten van 0,00-1,00 af uit echte projectcontext, meet de afstemming tussen gewicht en score en verbeter enkel de grootste hefbomen.
+title: Wat verbeter je eerst?
+description: Bepaal hoe zwaar elk criterium meetelt en laat een Python-script berekenen welke verbeteringen je lezers het meest opleveren.
 lang: nl
 ---
 
-# Gewogen kwaliteitsbeoordeling en prioriteitsafstemming
+# Wat verbeter je eerst? { #gewogen-kwaliteitsbeoordeling-en-prioriteitsafstemming }
 
 Je hebt een uur. Maak je een snelle pagina tien kilobyte lichter of verbeter je een voorbeeld dat vastloopt zodra iemand het uitprobeert? Ik moest die keuze maken voor vijftig criteria.
 

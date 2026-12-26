@@ -1,29 +1,31 @@
 ---
-title: Lokale AI versus frontier-cloudroutering
-description: Een praktische rekenroutering in vier lagen die deterministische scripts, lokale GPU-inferentie, goedkope bulkwerkers en frontiermodellen combineert met echte quotabewaking.
+title: Een script, lokale AI of de cloud?
+description: Kies per programmeertaak wat je lokaal doet, wat je uitbesteedt en hoe je het resultaat controleert.
 lang: nl
 ---
 
-# Lokale AI versus frontier-cloud: praktische routering
+# Een script, lokale AI of de cloud? { #lokale-ai-versus-frontier-cloud-praktische-routering }
 
-Een rekenroutering in vier lagen opgebouwd uit echte verschuivende quotatelemetrie, gemeten token-verbruiksverhoudingen en heldere grenzen tussen deterministische scripts, lokale GPU-inferentie, goedkope bulkwerkers en frontiermodellen.
+Twee projecten hebben elk een bestand met de naam `README.md`. Hoe tel je beide bestanden zonder dat het ene het andere overschrijft? Probeer het met **Python 3 en Bash** op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). Voor de oefeningen heb je geen extra pakketten, grafische kaart of AI-account nodig.
 
-!!! info "Vaste abonnementen versus API's per token"
-    De verschuivende 5-uurs- en weekpercentages hieronder gelden voor vaste coding-abonnementen. Betaal je per API-token, dan vertalen exact dezelfde invoer-uitvoer-verhoudingen en beurtvermenigvuldigers rechtstreeks naar je dollaruitgaven.
+Kies met de tabel een script voor vaste regels, een lokaal model voor privégegevens, een goedkoper model voor routinewerk of een krachtiger model voor ingewikkelde vragen. Wil je een model op je grafische kaart (GPU) draaien, dan moet de kaart dat ondersteunen. Voor de cloud heb je toegang tot een aanbieder nodig.
 
-## Probleem
+!!! info "Hoe lees je de verbruikscijfers?"
+    Een token is een stukje tekst dat een model leest of schrijft. De percentages tonen hoeveel van je abonnementslimiet (quotum) je in de voorbije vijf uur of week hebt gebruikt. Betaal je per token via een programmeerinterface (API), dan betaal je ook voor tekst die je opnieuw meestuurt.
 
-Elke taak naar een frontier-chatmodel sturen, of subagents standaard het topmodel van het oudersysteem laten overerven, leidt tot drie voorspelbare storingen (uitgebreid gedocumenteerd in [Zeven echte faalpatronen bij AI-agents](../prompts/agent-failure-modes.md)):
+## Waar ging het quotum naartoe? { #probleem }
 
-1. **Quotacrash door subagents:** Elf parallelle subagent-forks die een topmodel overerfden joegen een verschuivend 5-uursquotum in **70 minuten van 11% naar 89%**. In een tweede run verbrandden negen werkers in **20 minuten van 12% naar 98%** omdat de quotatelemetrie van de aanbieder ~15 minuten achterliep en de starter maar één keer controleerde.
-2. **Opgeblazen context door herhaald doorsturen:** Een audit van een langlopende coördinatorsessie van 623 beurten toonde **153,1M verse (niet-gecachete) invoertokens** (`408:1` invoer-uitvoer-verhouding; **~246k verse invoertokens per beurt** tijdens die marathonsessie, naast een weekgemiddelde van **102.817 per beurt**). Telkens een gesprek van 100k+ tokens opnieuw meesturen kostte ~1% weekquotum per **~600.000 verse invoertokens**, terwijl redeneertokens slechts **6% tot 25%** van het totaal uitmaakten.
+Als alle assistenten automatisch hetzelfde topmodel gebruiken, duiken drie problemen op. Je vindt ze ook in [Zeven echte faalpatronen bij AI-agents](../prompts/agent-failure-modes.md).
+
+1. **Gelijktijdige opdrachten.** Elf assistenten gebruikten tegelijk hetzelfde topmodel. In **70 minuten** steeg het verbruik **van 11% naar 89%** van het quotum voor vijf uur. Bij een tweede proef ging het met negen assistenten in **20 minuten van 12% naar 98%**. De cijfers van de aanbieder liepen ongeveer 15 minuten achter en het programma controleerde ze alleen bij de start.
+2. **Het hele gesprek opnieuw meesturen.** Een audit van een langlopende coördinatorsessie van 623 beurten toonde **153,1M verse (niet-gecachete) invoertokens** (`408:1` invoer-uitvoer-verhouding; **~246k verse invoertokens per beurt** tijdens die marathonsessie, naast een weekgemiddelde van **102.817 per beurt**). Telkens een gesprek van 100k+ tokens opnieuw meesturen kostte ~1% weekquotum per **~600.000 verse invoertokens**, terwijl redeneertokens slechts **6% tot 25%** van het totaal uitmaakten.
 3. **Telfouten.** Laat een model labels kiezen en tel ze met code. Het [voorbeeld met 31 bestanden](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total) toont waarom. Kleinere modellen misten met vaste instructies ook in alle drie de proeven verborgen controles.
 
-## Snelle routeringstabel (Delegeren + 4 rekenlagen)
+## Wie voert de taak uit? { #snelle-routeringstabel-delegeren-4-rekenlagen }
 
 Kies de eerste rij waarvan de voorwaarde past bij je taak:
 
-| Prioriteit | Voorwaarde | Delegeerbesluit | Rekenlaag |
+| Prioriteit | Voorwaarde | Wie doet het werk? | Aanpak |
 | ---: | :--- | :--- | :--- |
 | 1 | Onomkeerbare externe actie (mail sturen, publiceren, betalen, unieke data wissen) | **Weiger autonome uitvoering** | Alleen mens (hoogstens een opgeschoond lokaal concept) |
 | 2 | Beschermde data (geheimen, tokens, **PII** [persoonlijk identificeerbare informatie], werkdossiers onder geheimhouding) | **Weiger clouddistributie** | **Laag 1** (Deterministische scripts) of **Laag 2** (Lokale GPU-inferentie) |
@@ -32,7 +34,7 @@ Kies de eerste rij waarvan de voorwaarde past bij je taak:
 | 5 | Hoge inzet, dure rollback, nieuw oorzaakonderzoek of trage verificatie | **Werk samen (mens stuurt)** | **Laag 4: Frontiermodel** + onafhankelijke controleur |
 | 6 | Omkeerbaar, herhaalbaar, snel te controleren via tests of `git diff` | **Delegeer en controleer** | **Laag 3: Goedkope bulkwerker** + onafhankelijke controleur |
 
-### De 4 rekenlagen (plus onafhankelijke verificatie)
+### Vier manieren om te werken en het resultaat te controleren { #de-4-rekenlagen-plus-onafhankelijke-verificatie }
 
 | Laag | Gebruik voor | Beschermingsregels |
 | :--- | :--- | :--- |
@@ -57,19 +59,19 @@ flowchart TD
     FRON --> VER
 ```
 
-## Wanneer lokale GPU-inferentie cloud-API's verslaat
+## Wanneer gebruik je een lokaal model? { #wanneer-lokale-gpu-inferentie-cloud-apis-verslaat }
 
 - **Lokale spraak.** Met het model in het geheugen klonk na 0,1 tot 0,35 seconde de eerste audio. [Stel de volgorde in](rocm-local-tts-and-vram.md) voordat je privétekst gebruikt. Standaard staat er ook een onlinedienst in de lijst.
 - **Privacygevoelig en offline schetswerk:** Actuele gekwantiseerde lokale modellen draaien via Ollama of `llama.cpp` (zoals Qwen2.5-Coder- of Llama 3.x-modellen, afgestemd op je VRAM) plus lokale OCR houdt gevoelige bestanden weg van externe API's en laat kladwerk doorlopen zodra cloudquota op een 90%-stopgrens stuiten.
 - **Zoeken en schermcontroles zonder tokens:** Lokale SQLite **FTS5** (de ingebouwde full-text-zoekmachine van SQLite) doorzoekt duizenden documentatieblokken in **~60 ms**, en perceptuele of MD5-beeldhashes slaan overbodige vision-aanroepen over zolang een scherm niet veranderd is.
 
-## Wanneer frontier-cloudmodellen onvervangbaar zijn
+## Wanneer loont een krachtiger model in de cloud? { #wanneer-frontier-cloudmodellen-onvervangbaar-zijn }
 
 - **Oorzaakgericht debuggen en architectuur:** Race conditions tussen meerdere processen, **`cgroup`**-deadlocks (Linux control group) of ontwerpafwegingen over modules heen uitzoeken, waar goedkope modellen aannemelijke pleisters gokken in plaats van de echte oorzaak te vinden.
 - **Verzorgde UI, presentaties en didactiek:** Werk dat sterke visuele hiërarchie, heldere opbouw of doordachte leerstappen vraagt.
 - **Onafhankelijke artefactcontrole:** Een aparte controleur met hoog redeneerniveau draaien die **uitsluitend** diffs, bestanden en commando-uitvoer leest in plaats van de samenvatting van de maker te geloven.
 
-## Het patroon van de toolloze frontier-consultant { #the-zero-tool-frontier-consultant-pattern }
+## Advies vragen zonder bestanden te delen { #the-zero-tool-frontier-consultant-pattern }
 
 Wanneer je architectuuradvies op topniveau nodig hebt zonder de meerkost van meerbeurtige tool-lussen en MCP-schema's te betalen, splits je de beoordeling op in drie stappen (**Voorverteren -> Isoleren -> Controleren**):
 
@@ -79,7 +81,7 @@ Wanneer je architectuuradvies op topniveau nodig hebt zonder de meerkost van mee
 
 In gemeten runs kostten **3 volledige architectuuradviezen samen ~1% van een 5-uursvenster en ~1% van een weekvenster (~8,5k tot 9k tokens per aanroep)** zonder enige repo- of MCP-blootstelling, vergeleken met **15% tot 30%** van een verschuivend venster wanneer een model op maximale redeneerkracht live tool-lussen in een repository draait. Zie [Praktijktechnieken voor prompts (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) voor de kant-en-klare aanpak.
 
-### Controle op het voorverteren: wanneer een consultant om repotoegang vraagt { #zero-tool }
+### Wat voeg je toe als de assistent je code wil zien? { #zero-tool }
 
 **Eerste vraag.** “Kunnen we rijen samenvoegen op bestandsnaam?” Je ziet een risico, maar je weet nog niet wat een rij uniek maakt.
 
@@ -90,7 +92,7 @@ In gemeten runs kostten **3 volledige architectuuradviezen samen ~1% van een 5-u
 - **Verwacht:** De geïsoleerde consultant levert in één ronde concrete, toetsbare ontwerpafwegingen op zonder te vragen om door je bestandssysteem te bladeren of tools aan te roepen.
 - **Indien anders:** Geef geen live repotoegang of MCP-tools. Maak de voorverteerde samenvatting lokaal scherper door het ontbrekende schema, de diff of de meting met een script op te halen, en draai de geïsoleerde aanroep opnieuw.
 
-## Controles die de router eerlijk houden
+## Het verbruik onder controle houden { #controles-die-de-router-eerlijk-houden }
 
 | Controle | Gemeten storing voorkomen |
 | :--- | :--- |
@@ -102,7 +104,7 @@ In gemeten runs kostten **3 volledige architectuuradviezen samen ~1% van een 5-u
 | **Deterministisch tellen in code** | Werkers kennen semantische labels toe; Python of Bash berekent elke som, sortering en telling. |
 | **Toolloos geïsoleerd frontieradvies** | Brengt architectuurbeoordelingen terug van **15–30%** van een verschuivend venster naar **~8,5–9k tokens per aanroep**. |
 
-## Configuratie en commando's
+## Instellingen en voorbeelden in Python { #configuratie-en-commandos }
 
 Patroon voor een centraal modelmanifest (`models.yaml`):
 
@@ -158,18 +160,18 @@ codex exec --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR" \
 )
 ```
 
-## Faalwijzen en eerlijke grenzen
+## Problemen en beperkingen { #faalwijzen-en-eerlijke-grenzen }
 
 - **Telemetrievertraging:** Quotatellers bij aanbieders kunnen **~15 minuten** achterlopen op het echte verbruik. Eén keer quotum checken vóór een grote reeks kan nog altijd doorschieten van 12% naar 98%. Beperk parallelle golven tot `<= 3` werkers en check opnieuw tussen elke golf.
 - **Herstartregels in pure tekst falen:** Een lange sessie in proza vragen om "opnieuw te starten zodra de context groot wordt" faalt betrouwbaar; enkel een mechanische bewaker op beurtaantal (`120`) en verse invoertokens (`6M`) dwingt de reset echt af.
 - **Slijtage van statische regels:** Over `n=3` gecontroleerde meerbeurtige reeksen (30 afleidende prompts) behielden statische `AGENTS.md`-instructies **0/3** pure chatregels op kleinere modellen, terwijl lichte host-hooks het behoud opvoerden naar **3/3**.
 - **Lokaal VRAM-plafond:** Op een GPU van 16 GB kunnen een 2B neuraal TTS-model (`~8,2–10 GiB` VRAM) en een groot gekwantiseerd lokaal taalmodel niet samen geladen blijven zonder uitladen; dwing onderlinge uitsluiting af met een VRAM-toelatingsbewaker.
 
-## Kopieerbare prompt-sjablonen
+## Voorbeeldvragen om aan te passen { #kopieerbare-prompt-sjablonen }
 
 Vervang de tekst tussen `[vierkante haken]` door je eigen repositorypad, manifestpad of ontwerpvraag voordat je plakt (zie ook [Wachtrijplanning & anti-vastloopbewaking](../workflows/queue-scheduling-and-anti-stall.md) om werkgolven netjes in te plannen).
 
-### Modelconfiguratie en quota centraliseren
+### Modelinstellingen en quota op één plek bijhouden { #modelconfiguratie-en-quota-centraliseren }
 
 ```text
 Inspecteer [repositorypad] op hardgecodeerde LLM-model-ID's en onbegrensde opsplitslussen.
@@ -179,7 +181,7 @@ Inspecteer [repositorypad] op hardgecodeerde LLM-model-ID's en onbegrensde opspl
 Toon de diff en draai een syntax- en rooktest op de bijgewerkte scripts.
 ```
 
-### Een toolloze tweede mening voorbereiden
+### Een tweede mening vragen zonder toegang tot je bestanden { #een-toolloze-tweede-mening-voorbereiden }
 
 ```text
 Vat onze huidige architectuurvraag ([architectuurvraag of beslissing]) samen in één opgeschoond overzicht onder 400 woorden zodat we een toolloze, alleen-lezen consultatie op maximale redeneerkracht kunnen draaien in een lege tijdelijke map:
@@ -191,9 +193,9 @@ Vat onze huidige architectuurvraag ([architectuurvraag of beslissing]) samen in 
 
 ## Verder lezen
 
-- [Lokale TTS op AMD ROCm & VRAM](rocm-local-tts-and-vram.md): socket-activatie en `/sys/class/drm` VRAM-bewaking.
-- [Python MCP-bridge zonder externe pakketten](building-zero-dep-mcp-servers.md): de meerkost van 20% aan MCP-schema's vermijden.
-- [Werkgolven aansturen](../workflows/wave-orchestration.md): begrensde parallelle werkgolven en onafhankelijke controleurs.
-- [Wachtrijplanning & anti-vastloopbewaking](../workflows/queue-scheduling-and-anti-stall.md): geautomatiseerde wachtrijen begrensd en vlot houden.
-- [Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md): herhaalde gespreksverbranding interactief doorrekenen.
-- [Praktijktechnieken voor prompts (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant): oefening rond toolloos advies.
+- [Tekst voorlezen met een AMD-kaart](rocm-local-tts-and-vram.md). Start de dienst op aanvraag en controleer het vrije videogeheugen via `/sys/class/drm`.
+- [Koppel Krita aan AI met Python](building-zero-dep-mcp-servers.md). Vermijd de 20% extra invoer door overbodige beschrijvingen van tools.
+- [Taken tegelijk laten uitvoeren](../workflows/wave-orchestration.md). Beperk het aantal taken per ronde en laat het resultaat onafhankelijk controleren.
+- [Voorkomen dat een wachtrij vastloopt](../workflows/queue-scheduling-and-anti-stall.md). Beperk het aantal taken en volg de voortgang op.
+- [Verbruik en quota simuleren](../interactive/context-burn-simulator.md). Bereken wat het kost om een gesprek telkens opnieuw mee te sturen.
+- [Advies vragen zonder bestanden te delen](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) (oefening 13).

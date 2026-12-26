@@ -1,20 +1,27 @@
 ---
-title: Serveur MCP de mémoire partagée sur SQLite
-description: Construire un indexeur SQLite FTS5 et un serveur MCP stdio en Python 3.11+ sans dépendances, partagé entre Claude Code, Codex CLI, Gemini CLI et OpenCode, avec suppression sécurisée et dépannage.
+title: Retrouver ses notes avec l’IA
+description: Créez un index local avec Python et SQLite pour que vos assistants de programmation retrouvent les mêmes décisions.
 ---
 
-# Serveur MCP de mémoire partagée sur SQLite
+# Retrouver ses notes avec l’IA { #serveur-mcp-de-memoire-partagee-sur-sqlite }
 
-Donnez à chaque outil de codage IA de votre machine une unique mémoire locale consultable en lecture seule, adossée à SQLite FTS5 (Full-Text Search version 5) et exposée via **MCP** (Model Context Protocol, un protocole standard basé sur JSON-RPC, JavaScript Object Notation Remote Procedure Call, pour relier les outils d'IA aux données et fonctions locales).
+Vous changez d’assistant de programmation ? Donnez-lui accès aux décisions de la veille. Un script Python indexe les fichiers de votre choix dans SQLite, une base de données stockée dans un fichier local. Les assistants peuvent y faire une recherche et demander un résumé du projet. Les deux fonctions sont en lecture seule.
 
-!!! info "Périmètre et prérequis"
-    - **Systèmes d'exploitation :** Linux, macOS et Windows via WSL (Windows Subsystem for Linux).
-    - **Exécution et outils :** Python 3.11+ avec la bibliothèque standard uniquement (zéro installation `pip`, zéro serveur externe), compilé avec le support SQLite FTS5 (`python3 -c "import sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(x)')"`), plus `git`, l'outil en ligne de commande `sqlite3` et `strings` (GNU `binutils` sous Linux ou Xcode Command Line Tools sous macOS) pour vérifier la suppression définitive.
-    - **Note sur le chemin Python sous macOS :** macOS fournit `/usr/bin/python3` en version 3.9, incapable d'exécuter la syntaxe de typage 3.11+. Résolvez d'abord votre binaire Python 3.11+ (`PY3="$(command -v python3)" && "$PY3" --version`) et remplacez `/usr/bin/python3` par ce chemin absolu dans les quatre configurations de clients MCP ci-dessous.
-    - **Clients pris en charge :** Claude Code, OpenAI Codex CLI, Gemini CLI, OpenCode, ou tout client MCP prenant en charge le transport `stdio` (entrée/sortie standard).
-    - **Stockage :** Un fichier SQLite local en mode `0600` (lecture/écriture pour le propriétaire uniquement) par domaine de confiance.
+**Faites le test en local** avec Bash, Git et Python 3.11 ou plus récent sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL). La bibliothèque standard suffit. Le test dans le terminal ne nécessite ni compte IA, ni paquet Python supplémentaire, ni serveur externe.
 
-## Problème
+!!! info "Vérifier votre installation"
+    SQLite doit prendre en charge la recherche en texte intégral (FTS5, Full-Text Search version 5). La première commande doit indiquer une version au moins égale à 3.11 et la seconde se terminer sans erreur.
+
+    1. `PY3="$(command -v python3)" && "$PY3" --version`
+    2. `python3 -c "import sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(x)')"`
+
+    Si `/usr/bin/python3` désigne une version plus ancienne, comme Python 3.9 sur certains Mac, sélectionnez Python 3.11 ou plus récent et refaites les vérifications. Utilisez le chemin absolu indiqué par `echo "$PY3"` dans les quatre configurations et le test en terminal. Pour vérifier la suppression des données, installez `sqlite3` et `strings` (GNU `binutils` sous Linux ou Xcode Command Line Tools sous macOS).
+
+Le **Model Context Protocol (MCP)** permet à un assistant d’appeler des outils locaux. Claude Code, OpenAI Codex CLI, Gemini CLI et OpenCode le prennent en charge. Tout autre client peut convenir s’il échange les requêtes et les réponses via l’entrée et la sortie standard (`stdio`). JSON-RPC (JavaScript Object Notation Remote Procedure Call) définit comment associer chaque réponse à sa requête dans un texte structuré.
+
+Regroupez dans une même base uniquement les fichiers qui peuvent être partagés avec les mêmes personnes. Réservez la lecture et l’écriture au propriétaire (`0600`).
+
+## Que perd-on en changeant d’assistant ? { #probleme }
 
 Chaque CLI (interface en ligne de commande) de codage IA conserve son propre historique de session isolé. Quand vous passez de Claude Code à Codex CLI, ou que vous ouvrez une nouvelle session le lendemain, le nouvel agent démarre sans aucune mémoire des décisions d'architecture, de l'état du projet ou des bogues résolus la veille.
 
@@ -23,7 +30,7 @@ Sans index local partagé, deux défauts prévisibles surviennent :
 1. **Redécouvertes répétées :** Chaque agent lance `grep` et relit dix fichiers Markdown depuis zéro, brûlant des jetons de contexte et répétant d'anciennes erreurs.
 2. **Dumps de contexte obèses :** Coller des manuels complets ou des journaux de discussion dans les prompts système gonfle chaque tour et chasse le vrai code que vous voulez modifier.
 
-## Ce qui fonctionne vraiment
+## Comment fonctionnent la recherche et les résumés ? { #ce-qui-fonctionne-vraiment }
 
 Indexez uniquement les fichiers texte compacts et riches en signal que vous maintenez déjà (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `README.md`, `SKILL.md`, runbooks, journaux de décisions closes et commits Git marqués d'un ADR, Architecture Decision Record) dans une unique base locale SQLite FTS5, puis exposez deux outils sobres en lecture seule via un serveur MCP JSON-RPC 2.0 sur `stdio` :
 
@@ -39,9 +46,9 @@ flowchart LR
     MCP -->|"search() et brief() <= 5 Ko"| CLIENTS["Claude Code / Codex CLI /<br/>Gemini CLI / OpenCode"]
 ```
 
-## Configuration et commandes
+## Créer et tester l’index { #configuration-et-commandes }
 
-### 1. Schéma SQLite FTS5 minimal et indexeur
+### 1. Indexer les fichiers du projet { #1-schema-sqlite-fts5-minimal-et-indexeur }
 
 Exécutez `mkdir -p ~/.local/bin`, puis enregistrez le script sous `~/.local/bin/index_memory.py`. Examinez les répertoires choisis. Les fichiers retenus et les titres des commits Git peuvent contenir du texte privé. Le nom et la taille ne suffisent pas à repérer les secrets.
 
@@ -275,7 +282,7 @@ chmod +x ~/.local/bin/index_memory.py
 !!! note "Passez toujours toutes les racines à conserver dans cette base"
     `index_memory.py` élague tout document indexé absent lors de l'exécution courante. Si vous indexez habituellement `~/Projects` et `~/Notes` dans `personal.db`, ne passer que `~/Projects` lors d'un appel ultérieur supprimera les lignes de `~/Notes` de l'index.
 
-### 2. Serveur MCP `stdio` sans dépendances (`search` et `brief`)
+### 2. Ajouter les fonctions search et brief { #2-serveur-mcp-stdio-sans-dependances-search-et-brief }
 
 Enregistrez ceci sous `~/.local/bin/memory_mcp.py` (`chmod +x ~/.local/bin/memory_mcp.py`). Il ouvre la base en mode URI lecture seule (`mode=ro`), fixe `busy_timeout = 5000`, assainit les requêtes FTS5 brutes afin que les tirets ou deux-points ne fassent pas planter SQLite, et plafonne `brief(project)` strictement à `5 120` octets (`5 Ko`).
 
@@ -462,7 +469,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-### 3. Enregistrer une fois sur les quatre CLI de codage IA
+### 3. Connecter son assistant de programmation { #3-enregistrer-une-fois-sur-les-quatre-cli-de-codage-ia }
 
 Utilisez toujours des chemins absolus pour `python3` et pour `memory_mcp.py` afin que les lanceurs graphiques et les sessions non interactives n'échouent jamais sur un `PATH` tronqué. Remplacez `/path/to/home` par votre vrai répertoire personnel (`echo "$HOME"`). Sous macOS (ou partout où `/usr/bin/python3` est antérieur à 3.11), résolvez d'abord votre binaire Python 3.11+ avec `PY3="$(command -v python3)" && "$PY3" --version` et utilisez ce chemin au lieu de `/usr/bin/python3`.
 
@@ -517,7 +524,7 @@ MEMORY_DB_PATH = "/path/to/home/.local/share/agent-memory/personal.db"
 }
 ```
 
-### 4. Vérifier le serveur MCP de bout en bout
+### 4. Tester une recherche dans le terminal { #4-verifier-le-serveur-mcp-de-bout-en-bout }
 
 Testez le protocole filaire `stdio` directement depuis un shell propre avant d'ouvrir n'importe quel CLI d'IA :
 
@@ -534,9 +541,9 @@ printf '%s\n%s\n%s\n' \
 - **Attendu:** Les permissions indiquent `600`, et la sonde renvoie trois lignes JSON valides contenant `"serverInfo"`, à la fois `search` et `brief` dans `tools/list`, ainsi que des extraits classés (ou `"No matches"` si la base est vide) sans tracebacks Python.
 - **Si différent:** Confirmez l'existence de la base en lançant d'abord `index_memory.py`, exécutez `chmod 0600 ~/.local/share/agent-memory/personal.db`, et vérifiez votre chemin Python avec `command -v python3` (`>= 3.11`).
 
-## Assainissement et dépannage { #sqlite-vacuum }
+## Effacer les données et résoudre les problèmes { #sqlite-vacuum }
 
-### Pourquoi supprimer un fichier source ne l'efface PAS de SQLite
+### Pourquoi un texte supprimé peut rester dans SQLite { #pourquoi-supprimer-un-fichier-source-ne-lefface-pas-de-sqlite }
 
 Supprimer un fichier laisse sa ligne en base jusqu’au prochain nettoyage réussi. Même ensuite, l’index de recherche, les pages libres ou le journal d’écriture anticipée (WAL) peuvent garder des traces. Copiez `index_memory.py` dans un répertoire vide, enregistrez ce script à côté sous `check_removal.py` et lancez `python3 check_removal.py`. Il ne supprime que son propre fichier fictif.
 
@@ -613,7 +620,7 @@ Attendez `FOUND` puis `ABSENT`. Une base absente, une erreur de lecture ou un po
 
 N'indexez jamais de documentation employeur, de données étudiantes ou de dossiers clients dans votre `memory.db` personnelle. Maintenez deux bases distinctes avec des variables d'environnement séparées (`personal.db` contre `work.db`, toutes deux en `0600`) et ne rattachez que le serveur MCP correspondant dans chaque espace de travail. Voir [Isolation des données et boîte d'envoi sûre en cas de plantage](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) pour les garde-fous automatisés entre domaines.
 
-### Tableau de dépannage
+### Erreurs fréquentes { #tableau-de-depannage }
 
 | Symptôme | Cause probable | Solution |
 | :--- | :--- | :--- |
@@ -627,7 +634,7 @@ N'indexez jamais de documentation employeur, de données étudiantes ou de dossi
 
 Pour les règles d'architecture permettant de garder une mémoire partagée compacte et en texte brut entre outils, voir le chapitre 2 (*Files & Shared Memory*) de [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch2) [EN].
 
-## Modèles de prompts prêts à copier
+## Exemples de consignes à adapter { #modeles-de-prompts-prets-a-copier }
 
 ### 1. Construire ou étendre l'indexeur pour votre espace de travail
 
@@ -704,6 +711,6 @@ Before making any code edits, reconstruct the verified history of [project or to
 ## Pour aller plus loin
 
 - [Governing AI Agents, Chapitre 2 : Shared Memory](https://lennertvhoy.github.io/governing-ai-agents/#ch2) [EN] (guide compagnon sur la gouvernance d'agents de codage autonomes)
-- [Pont MCP Python sans dépendances (étude de cas krita-mcp)](building-zero-dep-mcp-servers.md) (`krita-mcp` est un serveur MCP open source reliant les outils d'IA à l'application de peinture numérique Krita)
+- [Relier Krita à une IA avec Python](building-zero-dep-mcp-servers.md) (`krita-mcp` est un serveur MCP open source reliant les outils d'IA à l'application de peinture numérique Krita)
 - [Isolation des données et boîte d'envoi sûre en cas de plantage](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation)
-- [ProjectState : gestion d'état native au dépôt](../workflows/projectstate.md)
+- [Suivre les décisions du projet dans Git avec ProjectState](../workflows/projectstate.md)

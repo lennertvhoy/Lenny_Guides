@@ -1,12 +1,12 @@
 ---
-title: Mullvad VPN en Tailscale zonder gebroken antwoorden
-description: Draai Mullvad VPN in lockdown-modus naast een Tailscale-mesh op Linux zonder asymmetrische pakketdrops, opstartraces in cgroups, IPv6-vertragingen of DNS-overschrijvingen.
+title: Mullvad en Tailscale samen gebruiken
+description: Controleer op Linux langs welke weg je computer antwoordt als een verbinding via Tailscale vastloopt terwijl Mullvad aanstaat.
 lang: nl
 ---
 
-# Mullvad VPN en Tailscale zonder gebroken antwoorden
+# Mullvad en Tailscale samen gebruiken { #mullvad-vpn-en-tailscale-zonder-gebroken-antwoorden }
 
-Mullvad VPN met lockdown-modus ingeschakeld naast een Tailscale-mesh draaien op Linux zonder asymmetrisch verloren retourpakketten, opstartraces in cgroups, dual-stack IPv6-vertragingen, torrent-lekken of centrale storingspunten via MagicDNS.
+Je computer reageert op `tailscale ping`, maar je krijgt via Tailscale geen verbinding met de webserver. Staat Mullvad aan? Controleer dan of je computer het antwoord via Mullvad terugstuurt in plaats van via Tailscale.
 
 Begin aan de computer zelf met de [routecontrole](#route-check). Die wijzigt niets. Je hebt Linux, beheerdersrechten, twee ingestelde virtuele privénetwerken (VPN’s) en toestemming voor wijzigingen nodig. Een wijziging kan je verbinding op afstand verbreken.
 

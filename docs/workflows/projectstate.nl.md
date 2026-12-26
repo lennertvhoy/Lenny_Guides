@@ -1,13 +1,13 @@
 ---
-title: ProjectState v6
-description: Een repo-first workflow in vier platte bestanden met host-hooks, extern testbewijs gekoppeld aan je commit en concrete STATE.yaml-voorbeelden.
+title: ProjectState v6 in vier bestanden
+description: Leg vast wat je wilt veranderen, wie eraan werkt en hoe je controleert of het gelukt is.
 lang: nl
 translation_key: workflow-projectstate
 ---
 
-# ProjectState v6
+# ProjectState v6 in vier bestanden { #projectstate-v6 }
 
-Alle tests slagen. Kan een gebruiker ook een beschadigd bestand importeren? ProjectState bewaart het doel, de huidige deeltaak (de *slice*), de instructies voor de agent en de testresultaten in vier bestanden. De belangrijkste controle voert de import uit en telt hoeveel records er bewaard zijn.
+Alle tests slagen. Kan een gebruiker ook een beschadigd bestand importeren? Met ProjectState hou je in vier bestanden bij wat je wilt bereiken, aan welke deeltaak (*slice*) je werkt, welke instructies de agent krijgt en wat de tests aantonen. De belangrijkste controle voert de import uit en telt hoeveel records er bewaard zijn.
 
 Voor ontwikkelaars die met AI-agents werken. De voorbeelden gebruiken Git, Python 3.11+ en Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 

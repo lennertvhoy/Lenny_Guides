@@ -1,13 +1,13 @@
 ---
-title: StudyState
-description: Studieplanning in gewone Markdown- en YAML-bestanden met FSRS-5 gespreid herhalen, strenge beheersingschecks en REVIEW_STATE.yaml-voorbeelden.
+title: Wanneer herhaal je de leerstof?
+description: Met StudyState hou je bij wat je al kent, hoe zeker je was van je antwoord en wanneer je het best opnieuw oefent.
 lang: nl
 translation_key: workflow-studystate
 ---
 
-# StudyState
+# Wanneer herhaal je de leerstof? { #studystate }
 
-Je gokte juist. Mag je tutor de vraag morgen overslaan? StudyState bewaart je antwoorden en hoe zeker je ervan was in tekstbestanden. **FSRS-5** (Free Spaced Repetition Scheduler) schat wanneer je elk onderwerp het best herhaalt. Een aparte regel bepaalt dat één juist antwoord nog geen bewijs is dat je de leerstof beheerst.
+Je gokte juist. Mag je tutor de vraag morgen overslaan? StudyState bewaart je antwoorden en hoe zeker je ervan was in tekstbestanden. Het algoritme **FSRS-5** (Free Spaced Repetition Scheduler) schat wanneer je elk onderwerp het best herhaalt. Een aparte regel bepaalt dat één juist antwoord nog geen bewijs is dat je de leerstof beheerst.
 
 Voor je eigen notities heb je een AI-agent die code kan uitvoeren, Git en Python 3.10+ met PyYAML nodig. De voorbeelden gebruiken Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). Voor de demo in je browser hoef je niets te installeren.
 

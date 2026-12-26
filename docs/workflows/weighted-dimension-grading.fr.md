@@ -1,9 +1,9 @@
 ---
-title: Évaluation par dimensions pondérées et optimisation de l'alignement
-description: Définir des dimensions qualité mesurables, dériver des poids d'importance de 0,00 à 1,00 depuis le contexte réel du projet, mesurer l'alignement poids-note et n'optimiser que les écarts à fort levier.
+title: Que corriger en premier ?
+description: Donnez un poids à chaque critère avant de noter votre site. Un script Python classe les corrections selon leur utilité pour vos lecteurs.
 ---
 
-# Évaluation par dimensions pondérées et optimisation de l'alignement
+# Que corriger en premier ? { #evaluation-par-dimensions-ponderees-et-optimisation-de-lalignement }
 
 Vous avez une heure. Faut-il alléger de dix kilo-octets une page déjà rapide ou corriger un exemple qui échoue dès qu’un lecteur le copie ? Je devais faire ce choix pour cinquante critères.
 

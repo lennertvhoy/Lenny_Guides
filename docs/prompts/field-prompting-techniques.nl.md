@@ -1,12 +1,12 @@
 ---
-title: Bijsturen vanuit de praktijk
-description: Zestien korte bijstuuracties tijdens een sessie uit 129 echte codingagent-sessies (566 menselijke beurten, mediaan 17 woorden) en een vervolganalyse van 966 prompts over vier CLI's (mediaan 16 woorden), elk met valkuil, kopieerklare actie en een oefening van 5 minuten.
+title: Je AI-assistent bijsturen met 16 voorbeelden
+description: Bij elk voorbeeld krijg je een opdracht en een oefening van vijf minuten. De voorbeelden komen uit 129 sessies (566 berichten, mediaan 17 woorden) en een vervolgonderzoek met 966 prompts in vier terminalprogramma’s (mediaan 16 woorden).
 lang: nl
 ---
 
-# Bijsturen vanuit de praktijk: 16 directe stuurbewegingen
+# Je AI-assistent bijsturen met 16 voorbeelden { #bijsturen-vanuit-de-praktijk-16-directe-stuurbewegingen }
 
-Een agent wil alle wachttijden verhogen voor één trage test. [Beperk de ingreep tot die test](#9-blast-radius-snapback). Mislukt de volgende poging ook? [Geef de waarnemingen door](#15-unbiased-raw-observations-dump). Oefen op papier of met een agent die de betrokken bestanden kan lezen.
+Eén test duurt te lang. Je AI-assistent stelt voor om alle tests meer tijd te geven. [Beperk de ingreep tot die test](#9-blast-radius-snapback). Mislukt de volgende poging ook? [Geef de waarnemingen door](#15-unbiased-raw-observations-dump). Je kunt op papier oefenen of met een AI-assistent die de betrokken bestanden kan lezen.
 
 **Tijdens het luisteren `[EN]`** kun je bij elk probleem pauzeren en zelf een opdracht formuleren. De medianen van 17 en 16 woorden komen uit twee steekproeven. Geen van beide onderzoeken ging na of kortere opdrachten beter werken.
 
@@ -40,9 +40,9 @@ Een agent wil alle wachttijden verhogen voor één trage test. [Beperk de ingree
   <p>Voeg relevante foutmeldingen toe nadat je privégegevens hebt verwijderd. Laat je vermoeden over de cache uit die eerste vraag. De volgende persoon kan de waarneming nu controleren en zelf een verklaring zoeken.</p>
 </details>
 
-Over **1.600 lokale sessielogs** uit het werk van één ontwikkelaar over drie codingagent-**CLI's** (command-line interfaces) blijft na het wegfilteren van automatische worker-briefings en tool-uitvoer een reeks van **129 interactieve menselijke sessies (566 menselijke beurten)** over met een opvallende lengteverdeling:
+Ik bekeek de logbestanden van **1.600 lokale sessies** van één ontwikkelaar met drie terminalprogramma’s voor AI-assistenten (CLI’s, van het Engelse *command-line interfaces*). Na het wegfilteren van automatisch aangemaakte opdrachten en de uitvoer van programma’s bleven **129 interactieve sessies** over. Daarin schreef de ontwikkelaar **566 berichten**.
 
-- **Mediaan van menselijke bijstuurbeurten:** **17 woorden** (gemiddelde 135,3 woorden, omhooggetrokken door geplakte specificaties en foutlogs).
+- De **mediaan was 17 woorden** per bericht. Meegekopieerde specificaties en foutmeldingen trokken het gemiddelde op tot 135,3 woorden.
 - **48,1%** van de beurten telt **15 woorden of minder**; **77,4%** blijft bij **60 woorden of minder**.
 - **36 sessies** telden 3+ menselijke beurten; **19 diepgaande sessies** haalden 10+ beurten (max 41).
 
@@ -52,7 +52,7 @@ Kies voor een nieuwe taak een [startopdracht](prompt-patterns.md). Wil je bijstu
 
 ## Sneloverzicht voor in de terminal
 
-Kies wat er nu misloopt in je terminal en gebruik de bijpassende beweging.
+Zoek je situatie in de tabel en kies de bijbehorende opdracht.
 
 | Situatie | Opdracht |
 |---|---|

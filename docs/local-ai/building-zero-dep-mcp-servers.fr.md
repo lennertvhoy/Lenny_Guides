@@ -1,23 +1,29 @@
 ---
-title: Pont MCP Python sans dépendances (étude de cas krita-mcp)
-description: Étude de cas et squelette JSON-RPC 2.0 en bibliothèque standard pour relier des applications de bureau via des sockets Unix en mode 0600 avec garde-fous d'annulation SHA-1 et tests bubblewrap + Xvfb.
+title: Relier Krita à une IA avec Python
+description: Testez un petit serveur Python et découvrez comment préserver vos coups de pinceau quand vous annulez une retouche de l’assistant.
 ---
 
-# Outils sur mesure : pont MCP Python sans dépendances (étude de cas `krita-mcp`)
+# Relier Krita à une IA avec Python { #outils-sur-mesure-pont-mcp-python-sans-dependances-etude-de-cas-krita-mcp }
 
-Ce guide présente une étude de cas sur [`krita-mcp`](https://github.com/lennertvhoy/krita-mcp) [EN], un pont Python sans dépendances pour le **Model Context Protocol (MCP)** destiné à Krita 6 (Qt6/PyQt6), accompagné d'un squelette minimal JSON-RPC 2.0 sur `stdio` utilisant uniquement la bibliothèque standard et réutilisable pour n'importe quelle application de bureau. Il s'appuie sur des sockets de domaine Unix privés à l'utilisateur (`0600`, lecture/écriture pour le propriétaire uniquement), des journaux d'annulation côté pont avec contrôle de diff de pixels par SHA-1, des tests d'intégration isolés sous `Xvfb` (affichage virtuel sans tête X Virtual Framebuffer) + `bubblewrap` (bac à sable Linux non privilégié par espaces de noms), et des schémas d'outils allégés.
+Vous peignez dans Krita, un logiciel de dessin, sur une zone que votre assistant IA vient de modifier. Si vous lui demandez d’annuler sa retouche, [le module de liaison avec Krita](https://github.com/lennertvhoy/krita-mcp) [EN] vérifie d’abord si vous avez ajouté des coups de pinceau.
 
-## Problème
+**Essayez d’abord l’exemple en Python.** Envoyez `ping` pour recevoir `pong`. Python 3 et un terminal Bash suffisent, sans paquet supplémentaire, compte ni logiciel de dessin. Vous pouvez réutiliser ce serveur avec d’autres applications.
 
-La plupart des tutoriels sur le **MCP** (Model Context Protocol, un protocole standard pour relier les modèles d'IA à des outils et données locaux) enveloppent des SDK Node ou Python comptant des dizaines de dépendances transitives et écoutent sur des ports TCP locaux (`127.0.0.1` ou `0.0.0.0`). Sur un vrai poste de bureau, cela provoque trois pannes récurrentes :
+**Pour la liaison complète**, il vous faut Linux, Git et Krita 6 avec prise en charge des extensions Python (Qt6/PyQt6). Fermez Krita avant d’installer `krita-mcp`, puis relancez Krita et activez `agent_bridge`.
 
-1. **Arborescences d'exécution fragiles et courses au démarrage :** Les environnements virtuels lourds cassent lors des mises à jour Python de l'hôte, et des fichiers temporaires partagés (comme deux serveurs MCP entrant en course sur un renommage fixe `state.tmp` -> `state.json`) mettent silencieusement les serveurs hors ligne.
-2. **Annulation applicative cassée et valeurs par défaut dangereuses :** Les API de greffons graphiques contournent souvent la pile d'annulation native de l'application (en Python sous Krita, `Node.setPixelData`, `setOpacity` et `Filter.apply` ne s'enregistrent pas dans `Ctrl+Z`), tandis que des scripts non restreints ou des ports TCP en écoute élargissent le rayon d'impact.
-3. **Le piège des 20% de taxe de contexte :** Attacher des schémas MCP globaux obèses à chaque agent gonfle chaque tour de LLM avec des milliers de jetons de schéma inutilisés (voir [Mode d'échec n°7](../prompts/agent-failure-modes.md#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue)).
+## Pourquoi la liaison peut échouer { #probleme }
 
-## Ce qui fonctionne vraiment
+Le **Model Context Protocol (MCP)** permet à un assistant IA d’appeler des outils. De nombreux exemples utilisent un kit de développement (SDK) pour Node.js ou Python qui installe des dizaines de paquets. Certains ouvrent aussi un port réseau (TCP) sur la machine locale (`127.0.0.1`) ou sur toutes les interfaces (`0.0.0.0`).
 
-Construisez le serveur MCP comme un unique processus Python en bibliothèque standard, facile à auditer, parlant JSON-RPC 2.0 sur `stdio`, et reliez-le à un greffon interne à l'application (`agent_bridge`) via un socket de domaine Unix privé à l'utilisateur (`0600`).
+1. **Échec au démarrage.** Une mise à jour de Python peut rendre un environnement virtuel inutilisable. Si deux serveurs renomment en même temps `state.tmp` en `state.json`, l’un peut s’arrêter sans avertissement.
+2. **Annulation impossible.** Dans Krita, `Ctrl+Z` ignore les opérations Python `Node.setPixelData`, `setOpacity` et `Filter.apply`. Des scripts sans restrictions ou des ports ouverts peuvent donner plus d’accès que prévu.
+3. **Descriptions inutiles.** Dans [le cas n° 7](../prompts/agent-failure-modes.md#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue), chaque requête incluait la description de tous les outils. Des milliers de fragments de texte (jetons) restaient inutilisés, soit 20 % de l’entrée.
+
+## Comment Python communique avec Krita { #ce-qui-fonctionne-vraiment }
+
+Un seul processus Python utilise la bibliothèque standard. Il lit les requêtes sur l’entrée standard et écrit les réponses sur la sortie standard (ensemble, `stdio`). **JSON-RPC 2.0** définit comment associer chaque réponse à sa requête grâce à un identifiant dans du texte structuré (JSON).
+
+L’extension reçoit les commandes par un socket Unix, une connexion locale que seul le propriétaire peut lire et modifier (`0600`). Elle conserve un historique et compare les empreintes des pixels (SHA-1) avant chaque annulation. Les tests isolés utilisent `Xvfb` (X Virtual Framebuffer, un écran virtuel) et `bubblewrap` (un environnement Linux isolé sans droits d’administration).
 
 ```mermaid
 flowchart LR
@@ -34,9 +40,9 @@ Cinq garde-fous techniques rendent `krita-mcp` prévisible :
 4. **Refus de modifier `kritarc` tant que Krita est ouvert :** Krita réécrit `~/.config/kritarc` à la fermeture ; `install.sh` vérifie donc si Krita tourne et laisse `kritarc` intact plutôt que d'écrire des réglages qui disparaîtraient à la sortie.
 5. **Catalogues d'outils sobres et ciblés :** Gardez chaque serveur MCP concentré sur un seul domaine (`26` outils `krita_*`), tronquez les charges utiles trop volumineuses à la frontière du broker, et ne rattachez les MCP de bureau/GUI qu'aux sessions qui font explicitement du travail graphique.
 
-## Configuration et commandes
+## Exécuter les exemples { #configuration-et-commandes }
 
-### Squelette minimal `stdio` JSON-RPC 2.0 en bibliothèque standard
+### Tester le serveur Python avec ping { #squelette-minimal-stdio-json-rpc-20-en-bibliotheque-standard }
 
 Enregistrez cet exemple Python 3 sous `ping_server.py`. Il traite des requêtes JSON valides sur l’entrée standard et répond sur la sortie standard. Aucun logiciel de dessin n’est nécessaire.
 
@@ -83,7 +89,7 @@ JSON
 
 Seule la requête 1 renvoie `pong`. La requête 2 conserve son numéro et signale des paramètres invalides par `-32602`. La méthode reste identique. Dans `krita_mcp.py`, `handle_call` recherche l’outil et exécute ses contrôles avant de contacter Krita. Un nom inconnu produit un résultat avec `isError`. L’extension vérifie aussi les opérations avec `rules.py`.
 
-### Installer et vérifier `krita-mcp`
+### Installer et vérifier la liaison avec Krita { #installer-et-verifier-krita-mcp }
 
 Vérifiez le pont sur socket avec zéro dépendance Python tierce :
 
@@ -110,7 +116,7 @@ Enregistrement minimal côté client MCP (`mcpServers` JSON) :
 }
 ```
 
-### Environnement du lanceur et parité du `PATH` { #environment }
+### Vérifier où le lanceur cherche les programmes { #environment }
 
 Les hôtes MCP non interactifs (processus compagnons d'IDE, lanceurs graphiques de bureau ou services systemd) chargent rarement `~/.bashrc` ou `~/.zshrc`, si bien qu'un serveur qui fonctionne dans votre terminal interactif peut échouer silencieusement au démarrage à cause d'un `PATH` tronqué ou d'un `XDG_RUNTIME_DIR` absent.
 
@@ -119,7 +125,7 @@ Les hôtes MCP non interactifs (processus compagnons d'IDE, lanceurs graphiques 
 - **Attendu:** Les deux commandes réussissent et affichent la version de Krita, le socket et l’état.
 - **Si différent:** Remplacez les noms de commandes nus (`python3`, `uvx`, `node`) dans le JSON `mcpServers` par des chemins absolus, passez explicitement les variables `env` (`XDG_RUNTIME_DIR`, `KRITA_MCP_SOCKET`) dans l'enregistrement client et vérifiez les permissions `chmod 0600` sur le chemin du socket.
 
-### Échange JSON-RPC 2.0 concret et garde d'annulation SHA-1
+### Que se passe-t-il si les pixels ont changé ? { #echange-json-rpc-20-concret-et-garde-dannulation-sha-1 }
 
 Les messages suivants illustrent le conflit. Les champs et valeurs des réponses sont fictifs.
 
@@ -134,7 +140,7 @@ Les messages suivants illustrent le conflit. Les champs et valeurs des réponses
 {"jsonrpc":"2.0","id":15,"result":{"isError":true,"content":[{"type":"text","text":"UNDO_CONFLICT: region SHA-1 changed since u-0014 (expected 9f2c8e1a4b7d, found 41a0bc93e211). Refusing to overwrite manual edits."}]}}
 ```
 
-### Tests d'intégration CI sans tête sous `Xvfb` + `bubblewrap`
+### Tester Krita sur un écran virtuel { #tests-dintegration-ci-sans-tete-sous-xvfb-bubblewrap }
 
 Krita 6.0.4 produit une erreur de segmentation sous `QT_QPA_PLATFORM=offscreen` parce que l'objet presse-papiers de Qt est nul au démarrage. Pour exécuter de vrais tests bout en bout en intégration continue (CI) sans toucher à l'instance Krita active de l'hôte ni à `~/.config`, `tests/private_krita.py` isole une instance Krita sans tête à l'intérieur de `bubblewrap` (`bwrap`) et `Xvfb` :
 
@@ -150,7 +156,7 @@ python3 -B -m py_compile krita_mcp.py kritarc_switch.py mcp_json_entry.py pykrit
 python3 -B -m unittest -v tests.test_integration
 ```
 
-## Modes d'échec et limites réelles
+## Limites et dépannage { #modes-dechec-et-limites-reelles }
 
 - **Linux et Krita 6 uniquement :** `krita-mcp` dépend des sockets de domaine Unix et des API Qt6/PyQt6 de Krita 6.
 - **Exécution séquentielle sur le thread GUI :** `agent_bridge` exécute tous les appels séquentiellement sur la boucle d'événements principale Qt de Krita pour éviter les plantages liés à la concurrence des threads ; les filtres lourds bloquent les appels suivants jusqu'à leur fin.
@@ -161,6 +167,6 @@ python3 -B -m unittest -v tests.test_integration
 ## Pour aller plus loin
 
 - [lennertvhoy/krita-mcp](https://github.com/lennertvhoy/krita-mcp) [EN]
-- [Bureau Hyprland sans tête pour agents GUI](../safety/headless-agent-desktop.md) (Hyprland est un gestionnaire de fenêtres Wayland)
+- [Isoler le bureau de l’assistant avec Hyprland](../safety/headless-agent-desktop.md) (Hyprland est un gestionnaire de fenêtres Wayland)
 - [Limites de sécurité](../safety/boundaries.md)
-- [Routage IA locale contre cloud](local-vs-cloud-routing.md)
+- [Choisir entre un script, une IA locale et le cloud](local-vs-cloud-routing.md)

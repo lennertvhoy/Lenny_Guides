@@ -1,20 +1,27 @@
 ---
-title: Shared SQLite Memory MCP Server
-description: Build a zero-dependency Python 3.11+ SQLite FTS5 indexer and stdio MCP server shared across Claude Code, Codex CLI, Gemini CLI, and OpenCode, with secure deletion and troubleshooting.
+title: Search project notes across AI tools
+description: Build a local search index with Python and SQLite so different coding assistants can find the same decisions and project notes.
 ---
 
-# Shared SQLite Memory MCP Server
+# Search project notes across AI tools { #shared-sqlite-memory-mcp-server }
 
-Give every AI coding tool on your machine one local, read-only searchable memory backed by SQLite FTS5 (Full-Text Search version 5) and exposed over MCP (Model Context Protocol, a standard JSON-RPC, or JavaScript Object Notation Remote Procedure Call, protocol for connecting AI tools to local data and functions).
+Switching coding assistants? Give each one a way to find yesterday’s decisions. A Python script indexes selected project files in SQLite, a database stored in one local file. Assistants can search it and request a short project summary. Both tools have read-only access.
 
-!!! info "Scope and prerequisites"
-    - **Operating systems:** Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
-    - **Runtime and tools:** Python 3.11+ using the standard library only (zero `pip` installs, zero external servers), built with SQLite FTS5 support (`python3 -c "import sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(x)')"`), plus `git`, the `sqlite3` CLI (Command-Line Interface), and `strings` (GNU `binutils` on Linux or Xcode Command Line Tools on macOS) for post-delete verification.
-    - **macOS Python path note:** macOS ships `/usr/bin/python3` as Python 3.9, which cannot run 3.11+ type syntax. Resolve your Python 3.11+ binary first (`PY3="$(command -v python3)" && "$PY3" --version`) and substitute that absolute path in the four MCP client configs below.
-    - **Supported clients:** Claude Code, OpenAI Codex CLI, Gemini CLI, OpenCode, or any MCP client supporting `stdio` (standard input/output) transport.
-    - **Storage:** One local `0600` (owner read/write only) SQLite file per trust domain.
+**Try it locally** with Bash, Git and Python 3.11 or later on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). The scripts use the standard library. The terminal test needs no AI account, extra Python packages or external server.
 
-## Problem
+!!! info "Check your setup"
+    SQLite needs its full-text search feature (FTS5, Full-Text Search version 5). Run these commands. Check that the version is at least 3.11 and the second command finishes without an error.
+
+    1. `PY3="$(command -v python3)" && "$PY3" --version`
+    2. `python3 -c "import sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(x)')"`
+
+    If `/usr/bin/python3` is older, as on Macs with Python 3.9, select Python 3.11 or later and rerun the checks. Use the absolute path from `echo "$PY3"` in the four client examples and the terminal test. For deletion checks, install `sqlite3` and `strings` (GNU `binutils` on Linux or Xcode Command Line Tools on macOS).
+
+The **Model Context Protocol (MCP)** lets assistants call local tools. Claude Code, OpenAI Codex CLI, Gemini CLI and OpenCode support it. Other clients work if they can exchange requests and replies through standard input and output (`stdio`). JSON-RPC (JavaScript Object Notation Remote Procedure Call) defines how to match each request to its reply in structured text.
+
+Use a separate database for each group of files that can be shared together. Set permissions to `0600` so only the owner can read and write it.
+
+## What gets lost when you switch tools? { #problem }
 
 Every AI coding CLI (Command-Line Interface) keeps its own isolated session history. When you switch from Claude Code to Codex CLI, or open a fresh session tomorrow, the new agent starts with zero memory of yesterday's architecture decisions, project status, or solved bugs.
 
@@ -23,7 +30,7 @@ Without a shared local index, two predictable failures happen:
 1. **Repeated rediscovery:** Each agent runs `grep` and reads ten Markdown files from scratch, burning prompt tokens and repeating old mistakes.
 2. **Oversized context dumps:** Pasting entire runbooks or chat logs into system prompts inflates every turn and crowds out the actual code you want to edit.
 
-## What actually works
+## How search and summaries work { #what-actually-works }
 
 Index only the compact, high-signal plain-text files you already maintain (`PROJECT.md`, `STATE.yaml`, `AGENTS.md`, `README.md`, `SKILL.md`, runbooks, closed decision logs, and Git commits tagged with an ADR, or Architecture Decision Record) into a single local SQLite FTS5 database, then expose two lean read-only tools over a `stdio` JSON-RPC 2.0 MCP server:
 
@@ -39,9 +46,9 @@ flowchart LR
     MCP -->|"search() & brief() <= 5 KB"| CLIENTS["Claude Code / Codex CLI /<br/>Gemini CLI / OpenCode"]
 ```
 
-## Config and commands
+## Build and test the index { #config-and-commands }
 
-### 1. Minimal SQLite FTS5 schema and indexer
+### 1. Index the project files { #1-minimal-sqlite-fts5-schema-and-indexer }
 
 Save the script as `~/.local/bin/index_memory.py` after running `mkdir -p ~/.local/bin`. Choose a reviewed root. Selected files can still contain private text, including Git subjects. Names and size limits alone cannot detect secrets.
 
@@ -275,7 +282,7 @@ chmod +x ~/.local/bin/index_memory.py
 !!! note "Always pass all roots you want kept in that database"
     `index_memory.py` prunes any indexed document not seen during the current run. If you normally index both `~/Projects` and `~/Notes` into `personal.db`, passing only `~/Projects` on a later run will remove the `~/Notes` rows from the index.
 
-### 2. Zero-dependency `stdio` MCP server (`search` and `brief`)
+### 2. Add the search and brief tools { #2-zero-dependency-stdio-mcp-server-search-and-brief }
 
 Save this as `~/.local/bin/memory_mcp.py` (`chmod +x ~/.local/bin/memory_mcp.py`). It opens the database in read-only URI mode (`mode=ro`), sets `busy_timeout = 5000`, sanitizes raw FTS5 queries so hyphens or colons do not crash SQLite, and caps `brief(project)` strictly at `5,120` bytes (`5 KB`).
 
@@ -462,7 +469,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-### 3. Register once across all four AI coding CLIs
+### 3. Connect your coding assistant { #3-register-once-across-all-four-ai-coding-clis }
 
 Always use absolute paths for both `python3` and `memory_mcp.py` so GUI launchers and non-interactive sessions never fail on a stripped `PATH`. Replace `/path/to/home` with your actual home directory (`echo "$HOME"`). On macOS (or anywhere `/usr/bin/python3` is older than 3.11), resolve your Python 3.11+ binary first with `PY3="$(command -v python3)" && "$PY3" --version` and use that path instead of `/usr/bin/python3`.
 
@@ -517,7 +524,7 @@ MEMORY_DB_PATH = "/path/to/home/.local/share/agent-memory/personal.db"
 }
 ```
 
-### 4. Verify the MCP server end to end
+### 4. Test a search from the terminal { #4-verify-the-mcp-server-end-to-end }
 
 Test the `stdio` wire protocol directly from a clean shell before opening any AI CLI:
 
@@ -534,9 +541,9 @@ printf '%s\n%s\n%s\n' \
 - **Expected:** Permissions report `600`, and the probe returns three valid JSON lines containing `"serverInfo"`, both `search` and `brief` in `tools/list`, and ranked snippets (or `"No matches"` if empty) without Python tracebacks.
 - **If different:** Confirm the DB exists by running `index_memory.py` first, run `chmod 0600 ~/.local/share/agent-memory/personal.db`, and verify your Python path with `command -v python3` (`>= 3.11`).
 
-## Sanitization and troubleshooting { #sqlite-vacuum }
+## Remove indexed data and troubleshoot { #sqlite-vacuum }
 
-### Why deleting a source file does NOT erase it from SQLite
+### Why deleted text can remain in SQLite { #why-deleting-a-source-file-does-not-erase-it-from-sqlite }
 
 Deleting a source leaves its database row until the next successful prune. Even then the full-text index, free pages or the write-ahead log (WAL) can retain bytes. Try this in an empty directory beside a copy of `index_memory.py`. Save as `check_removal.py` and run `python3 check_removal.py`. It only removes its own synthetic input.
 
@@ -613,7 +620,7 @@ Expect `FOUND` then `ABSENT`. A missing database, a failed read or a busy checkp
 
 Never index employer documentation, student data, or client records into your personal `memory.db`. Run two separate databases with separate environment variables (`personal.db` vs. `work.db`, both `0600`) and attach only the matching MCP server inside each workspace. See [Data Isolation and Crash-Safe Outbox](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation) for automated cross-domain guards.
 
-### Troubleshooting table
+### Common errors { #troubleshooting-table }
 
 | Symptom | Likely cause | Fix |
 | :--- | :--- | :--- |
@@ -627,7 +634,7 @@ Never index employer documentation, student data, or client records into your pe
 
 For the architecture rules behind keeping shared memory small and plain-text across tools, see Chapter 2 (*Files & Shared Memory*) of [Governing AI Agents](https://lennertvhoy.github.io/governing-ai-agents/#ch2).
 
-## Copy-paste prompt templates
+## Prompts to adapt { #copy-paste-prompt-templates }
 
 ### 1. Build or extend the indexer for your workspace
 
@@ -704,6 +711,6 @@ Before making any code edits, reconstruct the verified history of [project or to
 ## Further reading
 
 - [Governing AI Agents, Chapter 2: Shared Memory](https://lennertvhoy.github.io/governing-ai-agents/#ch2) (companion guide on governing autonomous coding agents)
-- [Zero-Dependency Python MCP Bridge (krita-mcp Case Study)](building-zero-dep-mcp-servers.md) (`krita-mcp` is an open-source MCP server bridging AI tools to the Krita digital painting app)
+- [Connect Krita to AI with Python](building-zero-dep-mcp-servers.md) (`krita-mcp` is an open-source MCP server bridging AI tools to the Krita digital painting app)
 - [Data Isolation and Crash-Safe Outbox](../safety/data-isolation-and-crash-safe-outbox.md#domain-isolation)
-- [ProjectState: Repo-Native State Management](../workflows/projectstate.md)
+- [Track project decisions in a repository with ProjectState](../workflows/projectstate.md)

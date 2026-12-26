@@ -1,28 +1,34 @@
 ---
-title: Lokale neurale TTS op AMD ROCm (nul idle-VRAM)
-description: Socket-geactiveerde lokale tekst-naar-spraak op Linux via systemd-socketactivatie, /sys/class/drm VRAM-toelatingsbewaking en VoxCPM2 KV-cache-afstemming.
+title: Tekst voorlezen met een AMD-kaart
+description: Laat Linux tekst voorlezen en maak het geheugen van je grafische kaart na 20 minuten weer vrij voor andere taken.
 lang: nl
 ---
 
-# Lokale neurale TTS op AMD ROCm (nul idle-VRAM)
+# Tekst voorlezen met een AMD-kaart { #lokale-neurale-tts-op-amd-rocm-nul-idle-vram }
 
-Plan voor een spraakdemo op Linux **36 tot 62 seconden** in om het model opnieuw te laden. De gemeten **0,12 tot 0,17 seconde** gold voor een onderbreking van een lopende taak terwijl het model al geladen was. De client zelf start in ongeveer 20 ms. Het grafisch geheugen komt pas vrij zodra het model uit het geheugen verdwijnt.
+Deze voorleesdienst voor Linux (text-to-speech of TTS) houdt het stemmodel klaar voor de volgende zin. Na **20 minuten** zonder opdrachten stopt de dienst en komt al het gebruikte videogeheugen (VRAM) weer vrij.
 
-!!! note "Testomgeving"
-    Alle tijden en metingen hieronder zijn vastgelegd met [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) `[EN]` op Arch Linux met een AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2 (AMD's GPU-rekenstack), PyTorch 2.14.1+rocm7.2 en OpenBMB VoxCPM2 (2B parameters, `bf16`).
+**Geef je een demo?** Reken op **36 tot 62 seconden** om het model opnieuw te laden. Was het model al geladen? Dan duurde het na het onderbreken van een lopende taak **0,12 tot 0,17 seconde** tot het eerste geluid. Het programma dat de opdracht verstuurt, start in ongeveer 20 milliseconden.
 
-## Probleem
+**Wat heb je nodig?** Gebruik Linux met systemd om de dienst te beheren. Je grafische kaart (GPU) moet werken met ROCm, de rekensoftware van AMD. Het voorbeeld controleert of er nog 10 GiB videogeheugen en 3 GiB werkgeheugen vrij zijn.
 
-Neurale TTS lokaal draaien op een werkstation voor dagelijks gebruik gaat meestal op een van twee manieren mis:
+!!! note "Benodigdheden en testopstelling"
+    Gebruik Bash, Git, Python 3.11 of hoger, `ffmpeg`, `paplay` en een korte opname die je mag gebruiken. Voor de installatie heb je internet nodig. Standaard kan de dienst uitwijken naar Edge en je tekst online versturen. Test lokaal met `--engine gpu`.
 
-1. **Koude CLI-imports bij elke aanroep:** PyTorch importeren en een 2B-parametermodel laden bij elk `say`-commando kost tientallen seconden voordat er één woord klinkt.
-2. **Altijd ingeladen VRAM-bezetting:** De TTS-server permanent geladen houden houdt in ruststand ~8,2 tot 10 GiB GPU-VRAM en ~3,6 GiB RAM bezet, waardoor games, lokale LLM's of GPU-rekenwerk vastlopen.
+    Alle metingen met [de voorleesdienst](https://github.com/lennertvhoy/rocm-gpu-tts) [EN] gebeurden op Arch Linux met een AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2, PyTorch 2.14.1+rocm7.2 en het stemmodel OpenBMB VoxCPM2 (2 miljard parameters in `bf16`, een formaat van 16 bits).
 
-Met standaardinstellingen op ROCm draait VoxCPM2 bovendien rond realtime (**RTF**, Real-Time Factor = synthesetijd gedeeld door audiolengte, rond `0.96–1.03`, waarbij `< 1.0` sneller is dan realtime) omdat de statische KV-cache van 8192 posities elke stap een fp32 gebatchte matrixvermenigvuldiging over de volledige buffer afdwingt. Zonder cacheverplaatsing en cgroup-afstemming lopen koude starts ook tegen `/tmp`-vol-fouten op kleine `tmpfs`-aankoppelingen en verdubbelt de laadtijd onder te strakke `MemoryHigh`-limieten.
+## Waarom het stemmodel uit het geheugen halen? { #probleem }
 
-## Wat in de praktijk werkt
+1. **Telkens opnieuw laden kost tijd.** Als je bij elke opdracht met `say` PyTorch en twee miljard parameters laadt, wacht je tientallen seconden op het eerste woord.
+2. **Het model klaarhouden kost geheugen.** Het neemt ongeveer 8,2 tot 10 GiB videogeheugen en 3,6 GiB werkgeheugen (RAM) in. Daardoor kunnen games, lokale taalmodellen of andere taken de kaart soms niet meer gebruiken.
 
-Splits de opzet in een ~20 ms standaardbibliotheek-client zonder zware imports (`say`, `gpu-tts`, `tts-render`) en een `systemd`-socket-geactiveerde daemon (`rocm-gpu-tts.socket` -> `rocm-gpu-tts.service`) die het model pas laadt bij het eerste verzoek en stopt na 20 minuten inactiviteit.
+Met de standaardinstellingen van ROCm heeft VoxCPM2 ongeveer een seconde nodig voor één seconde spraak. Deel de rekentijd door de duur van het geluid en je krijgt de **RTF** (Real-Time Factor), hier `0.96–1.03`. Onder `1.0` gaat de aanmaak sneller dan het afspelen.
+
+Het model bewaart eerdere resultaten als sleutels en waarden in een buffer (KV-cache). Bij elke stap voert het een reeks matrixberekeningen met 32 bits (`fp32`) uit over alle 8192 plaatsen. Tijdelijke compilatiebestanden kunnen `/tmp` vullen als het bestandssysteem in het werkgeheugen (`tmpfs`) klein is. Een te lage geheugenlimiet (`MemoryHigh`) voor de groep Linux-processen (cgroup) kan de laadtijd verdubbelen.
+
+## De dienst starten bij de eerste opdracht { #wat-in-de-praktijk-werkt }
+
+Het programma dat de tekst doorstuurt (`say`, `gpu-tts` of `tts-render`) gebruikt de standaardbibliotheek van Python en start in ongeveer 20 ms zonder het model te laden. Bij de eerste opdracht start `systemd` via de lokale verbinding `rocm-gpu-tts.socket` de dienst `rocm-gpu-tts.service`. Die laadt het model en stopt na 20 minuten zonder opdrachten.
 
 ```mermaid
 flowchart LR
@@ -41,7 +47,7 @@ Vier ontwerpkeuzes houden dit betrouwbaar op een gedeelde desktop-GPU:
 3. **Interactieve voorrang:** Terwijl `tts-render` een lang batchdocument omzet (met live `s16le PCM`, 16-bits ongecomprimeerde audio met little-endian bytevolgorde, naast batchgewijze `ffmpeg loudnorm` volgens EBU R128-luidheidsnormalisatie), onderbreken live `say`-aanvragen op fragmentgrenzen met een **TTFA** (tijd tot eerste geluid) van **`0.12–0.17 s`**, waarna de batchtaak netjes hervat.
 4. **Tekstnormalisatie in zuivere Python:** Markdown-opschoning, Nederlandse en Engelse getal- en valuta-uitbreiding, een **SSML**-subset (Speech Synthesis Markup Language: `<speak>`, `<break>`, `<sub>`, `<say-as>`, `<lang>`, `<prosody>`), platte afkortingen (`[pause 800ms]`, `[chapter Title]`) en een live herladen `lexicon.tsv` (tabgescheiden uitspraakwoordenboek) draaien voordat tekst naar het model gaat.
 
-### VRAM-budgetstatussen (16 GiB test-GPU)
+### Geheugengebruik op een kaart van 16 GiB { #vram-budgetstatussen-16-gib-test-gpu }
 
 | Daemonstatus | Gebruikt VRAM (`mem_info_vram_used`) | Systeem-RAM (RSS) | Opmerkingen |
 |---|---:|---:|---|
@@ -50,9 +56,9 @@ Vier ontwerpkeuzes houden dit betrouwbaar op een gedeelde desktop-GPU:
 | Geladen VoxCPM2 (`bf16`, `kv_cache=1024`) | **~8,2 GiB** | **~3,6 GiB** | `MemoryHigh=infinity`, harde `MemoryMax=12G` |
 | Piek actieve synthese (`6` stappen, 48 kHz WAV) | **~9,4–10,0 GiB** | **~4,1 GiB** | Live `say` onderbreekt batchtaken met `0.12–0.17 s` TTFA |
 
-### Samenvatting Whisper WER-benchmark
+### Hoe vaak verstond Whisper een woord verkeerd? { #samenvatting-whisper-wer-benchmark }
 
-Verstaanbaarheid werd reproduceerbaar getoetst door vaste Nederlandse en Engelse tekstsets te genereren, te transcriberen met Whisper `large-v3-turbo`, getallen en vaktermen gelijk te trekken en de Word Error Rate (WER) te berekenen:
+Verstaanbaarheid werd reproduceerbaar getoetst door vaste Nederlandse en Engelse tekstsets te genereren, te transcriberen met Whisper `large-v3-turbo`, getallen en vaktermen gelijk te trekken en het percentage fout herkende woorden (WER, Word Error Rate) te berekenen:
 
 | Tekstset en engine | Nederlandse WER | Engelse WER | RTF |
 |---|---|---|---|
@@ -66,7 +72,7 @@ Verstaanbaarheid werd reproduceerbaar getoetst door vaste Nederlandse en Engelse
 
 Lokale VoxCPM2 evenaart neurale Edge-cloudstemmen op Nederlandse en Engelse verstaanbaarheid met nul API-aanroepen.
 
-## Configuratie en commando's
+## De voorleesdienst installeren en testen { #configuratie-en-commandos }
 
 Gebruik voor de geteste opstelling met ROCm 7.2 Python 3.11 of hoger, `ffmpeg` en `paplay`. Voor de installatie heb je internet nodig. Zet een korte opname die je mag gebruiken als `english-clip.wav` in de projectmap. Hou de virtuele omgeving actief. Zie de [installatiegids](https://github.com/lennertvhoy/rocm-gpu-tts) [EN] voor andere stuurprogramma’s.
 
@@ -181,7 +187,7 @@ printf "%s\n" "Workshop notes." > script.txt
 tts-render script.txt -o talk.mp3 --title "Workshop Notes"
 ```
 
-### GPU-herkenning & controle van toelatingsbewaking { #discovery }
+### Herkent Linux de kaart en is er genoeg geheugen vrij? { #discovery }
 
 Wanneer spraaksynthese terugvalt op CPU/cloud of de GPU op `0%` gebruik blijft staan, controleer dan eerst ROCm-apparaatzichtbaarheid en `/sys/class/drm` VRAM-marge voordat je PyTorch gaat debuggen:
 
@@ -190,7 +196,7 @@ Wanneer spraaksynthese terugvalt op CPU/cloud of de GPU op `0%` gebruik blijft s
 - **Verwacht:** `rocminfo` toont je losse GPU naast CPU-agents, en het vrije VRAM ligt boven `min_free_vram_gib` zonder actief pauzebestand.
 - **Indien anders:** Toont `rocminfo` alleen CPU-agents of rechtenfouten, controleer dan groepslidmaatschap op `/dev/kfd` en `/dev/dri/renderD*` (`id -nG`). Ziet `rocminfo` de GPU wel maar blijft synthese van de GPU af, controleer dan of er een actieve `gpu-tts hold` staat, of `busy_command` faalt, of een ander proces VRAM inneemt.
 
-## Faalwijzen en eerlijke grenzen
+## Problemen en beperkingen { #faalwijzen-en-eerlijke-grenzen }
 
 - **Vertraging bij koude start:** De eerste activatie na het automatisch uitladen duurt `36–62 s` terwijl gewichten laden en MIOpen initialiseert. Laat de client tijdens het opwarmen terugvallen op `edge`/`piper` of draai `gpu-tts warm` vóór een live demo.
 - **Afknijpen door cgroup `MemoryHigh`:** `MemoryHigh` onder de piek-RSS bij het laden zetten remt page-cache-lezingen af en verdubbelt de laadtijd. Houd `MemoryHigh=infinity` aan en begrens alleen met harde `MemoryMax=12G`.
@@ -200,5 +206,5 @@ Wanneer spraaksynthese terugvalt op CPU/cloud of de GPU op `0%` gebruik blijft s
 ## Verder lezen
 
 - [lennertvhoy/rocm-gpu-tts](https://github.com/lennertvhoy/rocm-gpu-tts) `[EN]` (broncode, documentatie voor lichte SpeechML-opmaak en unittests)
-- [Gaming-samenleven & cgroup-isolatie](../linux/gaming-coexistence-and-x3d.md)
-- [Lokale AI versus frontier-cloudroutering](local-vs-cloud-routing.md)
+- [Achtergrondtaken beperken tijdens het gamen](../linux/gaming-coexistence-and-x3d.md)
+- [Kiezen tussen een script, lokale AI en de cloud](local-vs-cloud-routing.md)

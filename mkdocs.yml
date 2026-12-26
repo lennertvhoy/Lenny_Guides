@@ -98,36 +98,36 @@ plugins:
             Workflows: Werkwijzen
             ProjectState: ProjectState
             StudyState: StudyState
-            Wave Orchestration: Meerdere AI-agents laten samenwerken
-            Safe Parallel Merges & Quarantine: Veilige parallelle merges & quarantaine
-            Queue Scheduling & Anti-Stall Health: Wachtrijbeheer & vastlopers opsporen
-            Weighted Dimension Grading: Gewogen kwaliteitsbeoordeling
+            Coordinate AI agents: AI-agents laten samenwerken
+            Merge Git branches safely: Git-takken veilig samenvoegen
+            Schedule jobs and spot stalls: Taken plannen en vastlopers opsporen
+            Which fixes come first?: Wat verbeter je eerst?
             Reusable Skills: Herbruikbare skills
             Starter Templates & Checklists: Startsjablonen & checklists
             Prompts: Prompts
-            Seven Real AI Agent Failure Modes: Zeven echte foutpatronen bij AI-agents
+            Seven mistakes AI agents make: Zeven fouten die AI-agents maken
             Copy-Paste Prompt Patterns: Kopieerbare promptpatronen
-            Field Prompting Techniques: Korte bijstuurprompts uit de praktijk
-            The Correlated Verifier Problem: Het probleem van gekoppelde controles
+            Steer an AI agent mid-task: Een AI-agent bijsturen
+            When two checks miss the same bug: Als twee controles dezelfde fout missen
             Safety: Veiligheid
             Safety Boundaries: Veiligheidsgrenzen
-            Secret Hygiene & Exports: Geheimen beheren & schone exports
-            Data Isolation & Crash-Safe Outboxes: Gegevens scheiden & crashbestendige outbox
-            Headless Hyprland Desktop: Headless Hyprland-bureaublad
+            Keep secrets out of exports: Gevoelige gegevens uit exports houden
+            Separate data and avoid repeat sends: Data scheiden en dubbel versturen vermijden
+            A separate desktop for AI agents: Een apart bureaublad voor AI-agents
             Linux & Local AI: Linux & Lokale AI
             Local AI: Lokale AI
-            Local vs. Cloud Routing: Lokaal vs. cloud kiezen
-            ROCm Local TTS & VRAM: Lokale TTS op AMD ROCm & VRAM
-            Zero-Dep MCP Servers: MCP-servers in standaard-Python
-            Shared SQLite Memory & Session Brief MCP: Gedeeld SQLite-geheugen via MCP
+            Run AI locally or in the cloud?: AI lokaal of in de cloud?
+            Text to speech on Radeon: Tekst voorlezen met Radeon
+            Link AI to apps with Python: AI aan apps koppelen met Python
+            Shared memory for AI tools: Gedeeld geheugen voor AI-tools
             Linux & Networking: Linux & Netwerken
             Mullvad & Tailscale: Mullvad & Tailscale
-            Backups & Disk Survival: Back-ups & schijfbeheer
-            Gaming Coexistence & cgroup Isolation: Gamen & cgroup-isolatie
+            Check backups and disk space: Back-ups en schijfruimte controleren
+            Give games priority on Linux: Games voorrang geven in Linux
             Tailscale: Tailscale
             Termux: Termux
             Teaching & Setup: Onderwijs & Opstelling
-            Student Setup: Studentenopstelling
+            Set up your computer for class: Je pc instellen voor de les
             Classroom AI Toolkit: AI-toolkit voor de klas
             Hands-On Labs & Checklists: Praktijklabo's & checklists
         - locale: fr
@@ -149,36 +149,36 @@ plugins:
             Workflows: Workflows
             ProjectState: ProjectState
             StudyState: StudyState
-            Wave Orchestration: Orchestration par vagues
-            Safe Parallel Merges & Quarantine: Fusions parallèles sûres & quarantaine
-            Queue Scheduling & Anti-Stall Health: Files d'attente & détection des blocages
-            Weighted Dimension Grading: Évaluation pondérée par critères
+            Coordinate AI agents: Coordonner des agents IA
+            Merge Git branches safely: Fusionner des branches Git
+            Schedule jobs and spot stalls: Planifier les tâches et repérer les blocages
+            Which fixes come first?: Que corriger en priorité ?
             Reusable Skills: Compétences réutilisables
             Starter Templates & Checklists: Modèles de départ & checklists
             Prompts: Prompts
-            Seven Real AI Agent Failure Modes: Sept pannes réelles d'agents IA
+            Seven mistakes AI agents make: Sept erreurs des agents IA
             Copy-Paste Prompt Patterns: Modèles de prompts prêts à l'emploi
-            Field Prompting Techniques: Techniques de pilotage en cours de session
-            The Correlated Verifier Problem: Le problème des vérificateurs corrélés
+            Steer an AI agent mid-task: Guider un agent IA en cours de tâche
+            When two checks miss the same bug: Quand deux contrôles ratent la même erreur
             Safety: Sécurité
             Safety Boundaries: Limites de sécurité
-            Secret Hygiene & Exports: Gestion des secrets & exports propres
-            Data Isolation & Crash-Safe Outboxes: Isolation des données & file d'envoi fiable
-            Headless Hyprland Desktop: Bureau Hyprland sans écran
+            Keep secrets out of exports: Exclure les secrets des exports
+            Separate data and avoid repeat sends: Séparer les données et éviter les doubles envois
+            A separate desktop for AI agents: Un bureau distinct pour les agents IA
             Linux & Local AI: Linux & IA locale
             Local AI: IA locale
-            Local vs. Cloud Routing: Routage local vs cloud
-            ROCm Local TTS & VRAM: Synthèse vocale locale ROCm & VRAM
-            Zero-Dep MCP Servers: Serveurs MCP sans dépendances
-            Shared SQLite Memory & Session Brief MCP: Mémoire SQLite partagée via MCP
+            Run AI locally or in the cloud?: IA en local ou dans le cloud ?
+            Text to speech on Radeon: Synthèse vocale sur Radeon
+            Link AI to apps with Python: Relier une IA à des applis en Python
+            Shared memory for AI tools: Mémoire partagée entre outils IA
             Linux & Networking: Linux & Réseau
             Mullvad & Tailscale: Mullvad & Tailscale
-            Backups & Disk Survival: Sauvegardes & survie du disque
-            Gaming Coexistence & cgroup Isolation: Jeu & isolation cgroup
+            Check backups and disk space: Vérifier les sauvegardes et l’espace disque
+            Give games priority on Linux: Donner la priorité aux jeux sous Linux
             Tailscale: Tailscale
             Termux: Termux
             Teaching & Setup: Enseignement & Installation
-            Student Setup: Configuration étudiant
+            Set up your computer for class: Préparer son ordinateur pour le cours
             Classroom AI Toolkit: Boîte à outils IA pour la classe
             Hands-On Labs & Checklists: Travaux pratiques & checklists
 
@@ -198,36 +198,36 @@ nav:
       - Workflows:
           - ProjectState: workflows/projectstate.md
           - StudyState: workflows/studystate.md
-          - Wave Orchestration: workflows/wave-orchestration.md
-          - Safe Parallel Merges & Quarantine: workflows/parallel-git-merges-and-quarantine.md
-          - Queue Scheduling & Anti-Stall Health: workflows/queue-scheduling-and-anti-stall.md
-          - Weighted Dimension Grading: workflows/weighted-dimension-grading.md
+          - Coordinate AI agents: workflows/wave-orchestration.md
+          - Merge Git branches safely: workflows/parallel-git-merges-and-quarantine.md
+          - Schedule jobs and spot stalls: workflows/queue-scheduling-and-anti-stall.md
+          - Which fixes come first?: workflows/weighted-dimension-grading.md
           - Reusable Skills: workflows/reusable-skills.md
           - Starter Templates & Checklists: workflows/templates-and-checklists.md
       - Prompts:
-          - Seven Real AI Agent Failure Modes: prompts/agent-failure-modes.md
+          - Seven mistakes AI agents make: prompts/agent-failure-modes.md
           - Copy-Paste Prompt Patterns: prompts/prompt-patterns.md
-          - Field Prompting Techniques: prompts/field-prompting-techniques.md
-          - The Correlated Verifier Problem: prompts/correlated-verifier-problem.md
+          - Steer an AI agent mid-task: prompts/field-prompting-techniques.md
+          - When two checks miss the same bug: prompts/correlated-verifier-problem.md
       - Safety:
           - Safety Boundaries: safety/boundaries.md
-          - Secret Hygiene & Exports: safety/secret-hygiene-and-exports.md
-          - Data Isolation & Crash-Safe Outboxes: safety/data-isolation-and-crash-safe-outbox.md
-          - Headless Hyprland Desktop: safety/headless-agent-desktop.md
+          - Keep secrets out of exports: safety/secret-hygiene-and-exports.md
+          - Separate data and avoid repeat sends: safety/data-isolation-and-crash-safe-outbox.md
+          - A separate desktop for AI agents: safety/headless-agent-desktop.md
   - Linux & Local AI:
       - Local AI:
-          - Local vs. Cloud Routing: local-ai/local-vs-cloud-routing.md
-          - ROCm Local TTS & VRAM: local-ai/rocm-local-tts-and-vram.md
-          - Zero-Dep MCP Servers: local-ai/building-zero-dep-mcp-servers.md
-          - Shared SQLite Memory & Session Brief MCP: local-ai/shared-sqlite-memory-mcp.md
+          - Run AI locally or in the cloud?: local-ai/local-vs-cloud-routing.md
+          - Text to speech on Radeon: local-ai/rocm-local-tts-and-vram.md
+          - Link AI to apps with Python: local-ai/building-zero-dep-mcp-servers.md
+          - Shared memory for AI tools: local-ai/shared-sqlite-memory-mcp.md
       - Linux & Networking:
           - Mullvad & Tailscale: linux/mullvad-and-tailscale.md
-          - Backups & Disk Survival: linux/backups-and-disk-survival.md
-          - Gaming Coexistence & cgroup Isolation: linux/gaming-coexistence-and-x3d.md
+          - Check backups and disk space: linux/backups-and-disk-survival.md
+          - Give games priority on Linux: linux/gaming-coexistence-and-x3d.md
           - Tailscale: guides/tailscale.md
           - Termux: guides/termux.md
   - Teaching & Setup:
-      - Student Setup: getting-started/student-setup.md
+      - Set up your computer for class: getting-started/student-setup.md
       - Classroom AI Toolkit: teaching/classroom-ai-toolkit.md
       - Hands-On Labs & Checklists: teaching/hands-on-labs-and-checklists.md
 

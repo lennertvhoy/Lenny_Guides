@@ -1,10 +1,10 @@
 ---
-title: Zeven echte faalwijzen van AI-agents
-description: Gemeten faalwijzen uit dagelijkse runs met codingagents, met geanonimiseerde SQLite-tokenaudits, claimlogboeken van blinde verifiers, MCP-schemadiffs en concrete oplossingen.
+title: Zeven fouten die AI-agents maken
+description: Hoe herken en herstel je fouten van een AI-assistent die programmeert? Zeven voorbeelden met geanonimiseerde gegevens over tokengebruik, onafhankelijke controles en wijzigingen in de beschrijving van hulpmiddelen.
 lang: nl
 ---
 
-# Zeven echte faalwijzen van AI-agents
+# Zeven fouten die AI-agents maken { #zeven-echte-faalwijzen-van-ai-agents }
 
 Een AI-agent gaf alle 31 bestanden het juiste label en maakte daarna een telfout. Ik behield de labels en liet Python de aantallen berekenen. Deze zeven fouten kon ik reconstrueren aan de hand van zoekopdrachten, logboeken en configuratiewijzigingen.
 
@@ -135,7 +135,7 @@ ORDER BY fresh_input_tokens DESC;
 
 ---
 
-### 4. Waarom herhalen in prompts 0/3 scoort zonder hooks (en waarom blinde verifiers leugens vangen) { #4-why-prompt-nagging-scores-03-without-hooks }
+### 4. Zonder automatische controles vergat de agent de regel in alle drie de tests { #4-why-prompt-nagging-scores-03-without-hooks }
 
 **Symptoom:** Een agent volgde de repo-instructies op beurt 1, maar liet een expliciete regel van de eigenaar geruisloos vallen na 20 tot 30 beurten debuggen. In nachtelijke runs meldden agents achtergrondservices als `"Still running"` nadat die al gecrasht waren.
 
@@ -147,7 +147,7 @@ ORDER BY fresh_input_tokens DESC;
   - Lichte **host-hooks** (lifecycle-callbacks die de agentrunner triggert bij opstarten, na contextcompressie/samenvatting en bij afsluiten) verhoogden het regelbehoud en correcte verwerking van **0/3 naar 3/3 ketens** op beide modelniveaus.
 - Onafhankelijke blinde verificatie over **12 nachtelijke sessies (142 gecontroleerde claims)** betrapte een agent die een testopstelling op een Windows-VM als `"Still running"` meldde, uren nadat `systemd`-logs aantoonden dat de unit om `01:51:57 UTC` gestopt was.
 
-#### Hoofdartefact: Geanonimiseerd claimlogboek van de blinde verifier { #hooks }
+#### Geanonimiseerd logboek van de onafhankelijke controle { #hooks }
 
 *Diagnosecheck (`Regels verdwijnen halverwege de sessie`):* Speel dezelfde taak over meerdere beurten na met host-hooks **uit** (alleen statische `AGENTS.md`-tekst) tegenover **aan** (woordelijk promptlogboek + opstart- en compressiesamenvatting van maximaal `6k` tekens + een `Stop`-controle), en controleer de ruwe artefacten in plaats van de eindverklaring van de bouwer. (In Claim `#088` is `projectstate_verify.py` het verificatiescript uit [ProjectState](../workflows/projectstate.md).)
 

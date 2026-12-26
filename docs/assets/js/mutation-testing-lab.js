@@ -407,6 +407,10 @@
   }
 
   function parseCustomMatrix(csvText) {
+    return checkCustomMatrix(csvText);
+  }
+
+  function checkCustomMatrix(csvText, onWidthError) {
     var parsed = parseStrictCsv(String(csvText || ""), { allowBareLf: true });
     if (!parsed.ok) {
       return { ok: false, error: "Custom CSV parse error: " + parsed.error, headers: null, dataRows: null };
@@ -419,10 +423,12 @@
       return { ok: false, error: "Custom CSV needs at least 2 columns (e.g. id,value).", headers: null, dataRows: null };
     }
     for (var i = 1; i < parsed.rows.length; i++) {
-      if (parsed.rows[i].length !== width) {
+      var count = parsed.rows[i].length;
+      if (count !== width) {
+        if (onWidthError) onWidthError(i + 1, count, width);
         return {
           ok: false,
-          error: "Custom CSV must be rectangular: row " + (i + 1) + " has " + parsed.rows[i].length + " cells, expected " + width + ".",
+          error: "Row " + (i + 1) + " has " + count + (count === 1 ? " cell" : " cells") + ". The header has " + width + ".",
           headers: null,
           dataRows: null
         };
@@ -654,13 +660,17 @@
   // =========================================================================
 
   function evaluateSuite(selectedIds, customCsvText) {
+    return runSuite(selectedIds, customCsvText);
+  }
+
+  function runSuite(selectedIds, customCsvText, onWidthError) {
     var selSet = {};
     var selList = Array.isArray(selectedIds) ? selectedIds : [];
     for (var s = 0; s < selList.length; s++) {
       if (ASSERTION_MAP[selList[s]]) selSet[selList[s]] = true;
     }
 
-    var customCheck = selSet.a9_custom ? parseCustomMatrix(customCsvText != null ? customCsvText : DEFAULT_CUSTOM_CSV) : { ok: true, error: null };
+    var customCheck = selSet.a9_custom ? checkCustomMatrix(customCsvText != null ? customCsvText : DEFAULT_CUSTOM_CSV, onWidthError) : { ok: true, error: null };
 
     // Always evaluate baseline smoke + all 10 assertions for matrix visibility
     var refAResults = { smoke: BASELINE_SMOKE.run(exportRefA) };
@@ -1543,7 +1553,12 @@
     }
 
     function render() {
-      var report = evaluateSuite(state.selected, state.customCsv);
+      var widthError;
+      var report = runSuite(state.selected, state.customCsv, function (row, count, width) {
+        widthError = t(null,
+          "Controle #9 telt niet mee. Rij " + row + " telt " + count + (count === 1 ? " cel" : " cellen") + ". De kopregel telt er " + width + ".",
+          "Contrôle n° 9 ignoré. La ligne " + row + " contient " + count + (count === 1 ? " cellule" : " cellules") + ". L’en-tête en contient " + width + ".");
+      });
       lastReport = report;
       var veiled = state.predictionMode && !state.revealed;
 
@@ -1595,7 +1610,7 @@
             for (var km = 0; km < report.mutants.length; km++) {
               if (!report.mutants[km].cells[aid].passed) killsHere += 1;
             }
-            badge.textContent = (copy ? copy.found + " " : "KILLS ") + killsHere;
+            badge.textContent = (copy ? copy.found + " " : "CATCHES ") + killsHere;
             badge.className = "mt-assert-badge " + (killsHere > 0 ? "mt-assert-badge--good" : "mt-assert-badge--muted");
           }
         }
@@ -1621,7 +1636,7 @@
       var result = root.querySelector("#mt-custom-result");
       result.textContent = "";
       if (report.customParseError) {
-        els.customErr.textContent = t("Check #9 skipped. " + report.customParseError,
+        els.customErr.textContent = widthError || t("Check #9 skipped. " + report.customParseError,
           "Controle #9 telt niet mee. Gebruik een kopregel en minstens één rij met evenveel kolommen (minstens twee). Kijk de aanhalingstekens na.",
           "Contrôle n° 9 ignoré. Ajoutez un en-tête et au moins une ligne de même largeur (deux colonnes minimum). Vérifiez les guillemets.");
         els.customErr.hidden = false;

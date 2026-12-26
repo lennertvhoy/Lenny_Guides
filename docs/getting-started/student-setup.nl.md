@@ -1,21 +1,21 @@
 ---
-title: Studentenopstelling
-description: Bouw een veilige, mobielvriendelijke werkplek met SSH, Tailscale, tmux, Termux, ProjectState en StudyState.
+title: Je computer instellen voor de les
+description: Stel je computer in om met een AI-assistent te programmeren. Met Tailscale en Termux kun je ook vanaf je Android-gsm verder werken.
 lang: nl
 translation_key: student-setup
 ---
 
-# Studentenopstelling
+# Je computer instellen voor de les { #studentenopstelling }
 
-Bouw een veilige, mobielvriendelijke werkplek om te leren en te ontwikkelen met AI-codingagents.
+Je stelt je computer in om met een AI-assistent te programmeren. Met een Android-gsm kun je ook onderweg veilig inloggen om te zien of je opdracht klaar is.
 
-## Wat je gaat opzetten
+## Wat stel je in? { #wat-je-gaat-opzetten }
 
-- Een Linux-, macOS- of WSL-host met SSH en Git.
-- Een privé Tailscale-netwerk (een versleutelde WireGuard mesh-VPN) zodat je gsm je computer bereikt zonder open routerpoorten.
-- Standaard `tmux` voor blijvende terminalsessies die SSH-onderbrekingen en slaapstand overleven.
-- Termux op Android als lichte mobiele SSH-client.
-- `ProjectState` en `StudyState` om project- en studiestatus rechtstreeks in je Git-repository bij te houden.
+- Op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL) gebruik je Git om wijzigingen bij te houden en SSH (Secure Shell) om op afstand in te loggen.
+- Tailscale verbindt je gsm en je computer via een versleuteld privénetwerk (een mesh-VPN op basis van WireGuard). Je hoeft geen poorten op je router open te zetten.
+- Met `tmux` kun je dezelfde terminalsessie hervatten als de verbinding wegvalt of je computer uit de slaapstand komt.
+- Met de Android-app Termux log je via SSH in op je computer.
+- Met `ProjectState` hou je in je Git-repository bij hoe ver je staat met je project. Met `StudyState` doe je dat voor je studie.
 
 ## Voordat je begint
 
@@ -24,10 +24,10 @@ Je hebt nodig:
 - Een computer met Linux, macOS of WSL (verderop in deze gids gebruiken we `studybox` als voorbeeldnaam voor die machine).
 - Een Android-gsm (optioneel als je enkel op een laptop werkt).
 - Een GitHub- of GitLab-account, een gratis Tailscale-account en (voor stap 4) een API-sleutel of abonnement bij een AI-aanbieder naar keuze (of een lokaal model).
-- Ongeveer 45 minuten voor de eerste opstelling.
+- Ongeveer 45 minuten voor de eerste installatie.
 
 !!! warning "Zet SSH nooit open op het publieke internet"
-    Gebruik Tailscale of je eigen lokale netwerk. Forward nooit poort 22 op je router voor deze opstelling.
+    Gebruik Tailscale of je eigen lokale netwerk. Stel op je router geen poortdoorschakeling in voor poort 22.
 
 ## 1. Installeer Git, SSH en `tmux` op je host
 

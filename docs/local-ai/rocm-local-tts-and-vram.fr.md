@@ -1,27 +1,33 @@
 ---
-title: Synthèse vocale neuronale locale sur AMD ROCm (zéro VRAM au repos)
-description: Synthèse vocale neuronale locale activée par socket sous Linux avec activation de socket systemd, gardes d'admission VRAM /sys/class/drm et réglage du cache KV de VoxCPM2.
+title: Lire un texte à voix haute sur une carte AMD
+description: Configurez la synthèse vocale sous Linux et libérez la mémoire de la carte graphique après 20 minutes d’inactivité.
 ---
 
-# Synthèse vocale neuronale locale sur AMD ROCm (zéro VRAM au repos)
+# Lire un texte à voix haute sur une carte AMD { #synthese-vocale-neuronale-locale-sur-amd-rocm-zero-vram-au-repos }
 
-Pour une démonstration de synthèse vocale sous Linux, prévoyez **36 à 62 secondes** pour recharger le modèle. Les **0,12 à 0,17 seconde** mesurées concernent une interruption de traitement avec le modèle déjà chargé. Le lancement du client seul prend environ 20 ms. Le service libère la mémoire graphique au déchargement du modèle.
+Sous Linux, ce service de synthèse vocale (TTS, de l’anglais text-to-speech) garde le modèle en mémoire entre deux demandes. Après **20 minutes** d’inactivité, il s’arrête et libère toute la mémoire vidéo (VRAM) qu’il occupait.
 
-!!! note "Environnement de test"
-    Tous les temps et benchmarks ci-dessous ont été mesurés avec [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) [EN] sur Arch Linux avec une AMD Radeon RX 7800 XT (`gfx1101`, 16 Gio de VRAM), ROCm 7.2 (la pile de calcul GPU d'AMD), PyTorch 2.14.1+rocm7.2 et OpenBMB VoxCPM2 (2 milliards de paramètres, `bf16`).
+**Pour une démonstration**, prévoyez **36 à 62 secondes** pour recharger le modèle. Avec le modèle déjà chargé, le premier son est arrivé **0,12 à 0,17 seconde** après l’interruption d’un traitement par lots. Le programme qui envoie la demande démarre en 20 millisecondes environ.
 
-## Problème
+**Pour suivre ce guide**, utilisez Linux avec le gestionnaire de services systemd et une carte graphique (GPU) compatible avec ROCm, le logiciel de calcul d’AMD. L’exemple vérifie que 10 Gio de mémoire vidéo et 3 Gio de mémoire vive sont disponibles.
 
-Exécuter une synthèse vocale (TTS) neuronale localement sur un poste de travail quotidien échoue généralement de l'une de ces deux manières :
+!!! note "Prérequis et matériel de test"
+    Prévoyez Bash, Git, Python 3.11 ou plus récent, `ffmpeg`, `paplay` et un court enregistrement que vous avez le droit d’utiliser. L’installation nécessite Internet. Par défaut, le service de secours peut envoyer le texte à Edge en ligne. Pour un essai local, utilisez `--engine gpu`.
 
-1. **Imports CLI à froid à chaque appel :** Importer PyTorch et charger un modèle de 2 milliards de paramètres à chaque appel `say` prend des dizaines de secondes avant de prononcer un seul mot.
-2. **Occupation permanente de la VRAM :** Laisser le serveur TTS chargé en continu bloque ~8,2 à 10 Gio de VRAM GPU et ~3,6 Gio de RAM au repos, empêchant les jeux, les LLM locaux ou d'autres tâches GPU de démarrer.
+    Toutes les mesures du [service de synthèse vocale](https://github.com/lennertvhoy/rocm-gpu-tts) [EN] ont été réalisées sous Arch Linux avec une AMD Radeon RX 7800 XT (`gfx1101`, 16 Gio de VRAM), ROCm 7.2, PyTorch 2.14.1+rocm7.2 et le modèle vocal OpenBMB VoxCPM2 (2 milliards de paramètres en `bf16`, un format sur 16 bits).
 
-Avec les réglages par défaut sous ROCm, VoxCPM2 tourne également près du temps réel (**RTF**, Real-Time Factor = temps de synthèse divisé par la durée audio, autour de `0,96–1,03`, où `< 1,0` signifie plus rapide que le temps réel) parce que son cache KV statique de 8192 positions force une multiplication matricielle par lots en fp32 sur tout le tampon à chaque pas. Sans déplacement des caches et réglage des cgroups, les démarrages à froid saturent aussi `/tmp` sur les petits montages `tmpfs` et voient leur temps de chargement doubler sous des limites `MemoryHigh` trop basses.
+## Pourquoi décharger le modèle vocal ? { #probleme }
 
-## Ce qui fonctionne vraiment
+1. **Le rechargement prend du temps.** Importer PyTorch et charger deux milliards de paramètres à chaque appel de `say` fait attendre des dizaines de secondes avant le premier mot.
+2. **Le modèle occupe de la mémoire.** Il réserve environ 8,2 à 10 Gio de mémoire vidéo et 3,6 Gio de mémoire vive (RAM), ce qui peut empêcher un jeu, un modèle de langage local ou un autre programme d’utiliser la carte.
 
-Séparez la pile en un client en bibliothèque standard sans import lourd de ~20 ms (`say`, `gpu-tts`, `tts-render`) et un démon activé par socket `systemd` (`rocm-gpu-tts.socket` -> `rocm-gpu-tts.service`) qui charge le modèle à la première requête et s'arrête après 20 minutes d'inactivité.
+Avec les réglages par défaut de ROCm, VoxCPM2 met environ une seconde à produire une seconde de parole. Le facteur temps réel (**RTF**, Real-Time Factor) divise le temps de synthèse par la durée du son. Il vaut ici `0,96–1,03`. En dessous de `1,0`, la synthèse est plus rapide que la lecture.
+
+Le modèle conserve les résultats précédents dans une mémoire de clés et de valeurs (cache KV). À chaque étape, il effectue un lot de calculs matriciels sur 32 bits (`fp32`) sur les 8192 positions du cache. Les fichiers de compilation peuvent saturer `/tmp` si le système de fichiers en mémoire (`tmpfs`) est petit. Une limite `MemoryHigh` trop basse pour le groupe de processus Linux (cgroup) peut doubler le temps de chargement.
+
+## Démarrer le service à la demande { #ce-qui-fonctionne-vraiment }
+
+Le programme qui envoie le texte (`say`, `gpu-tts` ou `tts-render`) utilise la bibliothèque standard de Python et démarre en 20 ms environ sans charger le modèle. À la première demande, `systemd` lance `rocm-gpu-tts.service` via la connexion locale `rocm-gpu-tts.socket`. Le service charge le modèle et s’arrête après 20 minutes d’inactivité.
 
 ```mermaid
 flowchart LR
@@ -40,7 +46,7 @@ Quatre choix d'architecture garantissent la fiabilité sur un GPU de bureau part
 3. **Préemption interactive :** Pendant que `tts-render` génère un long document par lots (en combinant du `s16le PCM` en direct, flux audio non compressé 16 bits signé little-endian, avec du traitement par lots `ffmpeg loudnorm`, normalisation de sonie EBU R128), les requêtes interactives `say` préemptent aux frontières de segments avec un **TTFA** (temps jusqu'au premier son, time-to-first-audio) de **`0,12–0,17 s`**, et le traitement par lots reprend proprement ensuite.
 4. **Normalisation de texte en pur Python :** Nettoyage Markdown, développement des nombres et devises en néerlandais/anglais, un sous-ensemble **SSML** (Speech Synthesis Markup Language : `<speak>`, `<break>`, `<sub>`, `<say-as>`, `<lang>`, `<prosody>`), des raccourcis texte (`[pause 800ms]`, `[chapter Title]`) et un `lexicon.tsv` rechargé à chaud (dictionnaire de prononciation séparé par tabulations) s'exécutent avant que le texte n'atteigne le modèle.
 
-### États du budget VRAM (GPU de test 16 Gio)
+### Mémoire utilisée sur une carte de 16 Gio { #etats-du-budget-vram-gpu-de-test-16-gio }
 
 | État du démon | VRAM utilisée (`mem_info_vram_used`) | RAM système (RSS) | Notes |
 |---|---:|---:|---|
@@ -49,7 +55,7 @@ Quatre choix d'architecture garantissent la fiabilité sur un GPU de bureau part
 | VoxCPM2 chargé (`bf16`, `kv_cache=1024`) | **~8,2 Gio** | **~3,6 Gio** | `MemoryHigh=infinity`, plafond dur `MemoryMax=12G` |
 | Pic de synthèse active (`6` pas, WAV 48 kHz) | **~9,4–10,0 Gio** | **~4,1 Gio** | `say` en direct préempte les lots en `0,12–0,17 s` TTFA |
 
-### Résumé du benchmark WER Whisper
+### À quelle fréquence Whisper se trompe-t-il de mot ? { #resume-du-benchmark-wer-whisper }
 
 L'intelligibilité a été vérifiée de manière reproductible en synthétisant des corpus fixes néerlandais/anglais, en les transcrivant avec Whisper `large-v3-turbo`, en normalisant les nombres et réécritures phonétiques du domaine et en calculant le taux d'erreur sur les mots (WER, Word Error Rate) :
 
@@ -65,7 +71,7 @@ L'intelligibilité a été vérifiée de manière reproductible en synthétisant
 
 VoxCPM2 en local égale les voix neuronales cloud Edge en intelligibilité néerlandaise et anglaise sans aucun appel API.
 
-## Configuration et commandes
+## Installer et tester le service vocal { #configuration-et-commandes }
 
 Pour la configuration testée avec ROCm 7.2, utilisez Python 3.11 ou supérieur, `ffmpeg` et `paplay`. Installez en ligne. Placez un court enregistrement autorisé dans le dépôt sous le nom `english-clip.wav`. Gardez l’environnement virtuel actif. Consultez le [guide du projet](https://github.com/lennertvhoy/rocm-gpu-tts) [EN] pour les autres pilotes.
 
@@ -180,7 +186,7 @@ printf "%s\n" "Workshop notes." > script.txt
 tts-render script.txt -o talk.mp3 --title "Workshop Notes"
 ```
 
-### Découverte du GPU et contrôle de la garde d'admission { #discovery }
+### Vérifier la détection de la carte et la mémoire libre { #discovery }
 
 Lorsque la synthèse vocale bascule sur le CPU ou le cloud ou que le GPU reste à `0%` d'utilisation, inspectez la visibilité des périphériques ROCm et la marge VRAM `/sys/class/drm` avant de déboguer PyTorch :
 
@@ -189,7 +195,7 @@ Lorsque la synthèse vocale bascule sur le CPU ou le cloud ou que le GPU reste �
 - **Attendu:** `rocminfo` liste votre GPU dédié à côté des agents CPU, et la VRAM libre se situe au-dessus de `min_free_vram_gib` sans aucun fichier de blocage actif.
 - **Si différent:** Si `rocminfo` n'affiche que des agents CPU ou des erreurs de permission, vérifiez l'appartenance aux groupes de `/dev/kfd` et `/dev/dri/renderD*` (`id -nG`). Si `rocminfo` voit le GPU mais que la synthèse reste hors GPU, vérifiez la présence d'un `gpu-tts hold` actif, d'un `busy_command` en échec ou d'un autre processus occupant la VRAM.
 
-## Modes d'échec et limites réelles
+## Limites et dépannage { #modes-dechec-et-limites-reelles }
 
 - **Latence de démarrage à froid :** La première activation après déchargement au repos prend `36–62 s` pendant le chargement des poids et l'initialisation de MIOpen. Laissez le client basculer sur `edge`/`piper` pendant la chauffe ou lancez `gpu-tts warm` avant une démonstration en direct.
 - **Bridage par cgroup `MemoryHigh` :** Fixer `MemoryHigh` sous la RSS maximale de chargement ralentit les lectures du cache de pages et double le temps de chargement. Gardez `MemoryHigh=infinity` et ne bornez qu'avec un plafond dur `MemoryMax=12G`.
@@ -199,5 +205,5 @@ Lorsque la synthèse vocale bascule sur le CPU ou le cloud ou que le GPU reste �
 ## Pour aller plus loin
 
 - [lennertvhoy/rocm-gpu-tts](https://github.com/lennertvhoy/rocm-gpu-tts) [EN] (code source, documentation du balisage vocal léger SpeechML et tests unitaires)
-- [Cohabitation avec le jeu et isolation par cgroups](../linux/gaming-coexistence-and-x3d.md)
-- [Routage IA locale contre cloud](local-vs-cloud-routing.md)
+- [Limiter les tâches en arrière-plan pendant un jeu](../linux/gaming-coexistence-and-x3d.md)
+- [Choisir entre un script, une IA locale et le cloud](local-vs-cloud-routing.md)

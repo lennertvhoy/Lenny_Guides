@@ -1,12 +1,12 @@
 ---
-title: Versleutelde backups, Btrfs-valkuilen & schijfruimte onder controle
-description: Praktische Linux-backuppatronen voor Btrfs-subvolumegrenzen, gerichte gitleaks-uitsluitingen, incrementele rclone cryptcheck-verificatie en veilig opschonen van Git en caches.
+title: Je back-up controleren
+description: Controleer of je versleutelde back-up alle mappen bevat, zet een testbestand terug en volg de vrije schijfruimte op.
 lang: nl
 ---
 
-# Versleutelde backups, Btrfs-valkuilen & schijfruimte onder controle
+# Je back-up controleren { #versleutelde-backups-btrfs-valkuilen-schijfruimte-onder-controle }
 
-Geheimgescande, versleutelde cloudbackups draaien vanuit Btrfs-snapshots zonder stille lege mappen te synchroniseren, uploads verifiëren zonder urenlange herlezingen, Git-repositories veiligstellen vóór een opruimactie en sluipend schijfverbruik tijdig stoppen.
+Een map die vol bestanden zat, blijkt leeg in je back-up. Dat kan op Linux gebeuren als je een momentopname maakt van het bestandssysteem Btrfs. Controleer wat er in je versleutelde back-up zit en probeer een bestand terug te zetten.
 
 !!! info "Vereisten"
     Linux op een **Btrfs**-partitie (een copy-on-write-bestandssysteem voor Linux) met `btrfs-progs`, **Snapper** (voor snapshotbeheer), **`rclone`** (geconfigureerd met een `crypt`-remote), **`gitleaks`** (een CLI-scanner voor gelekte geheimen) en **`docker`** of **`podman`** voor de hersteloefening in een lege container. De onderdelen over Git-mirroring, de hersteloefening en schijfverloop werken op elk Linux-bestandssysteem.

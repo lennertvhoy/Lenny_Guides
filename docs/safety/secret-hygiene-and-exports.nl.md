@@ -1,15 +1,15 @@
 ---
-title: Publieke exports die falen bij twijfel en omgaan met geheimen
-description: Schoon een privérepo op tot een propere publieke GitHub-release door goedgekeurde bestanden te verzamelen in een losse rootcommit, geheimen en beeldmetadata te strippen en een strikt blokkerende audit te draaien.
+title: Code delen zonder wachtwoorden
+description: Maak een publieke kopie van je Git-project zonder de voorgeschiedenis en controleer de bestanden op wachtwoorden, sleutels en verborgen gegevens.
 lang: nl
 ---
 
-# Publieke exports die falen bij twijfel en omgaan met geheimen
+# Code delen zonder wachtwoorden { #publieke-exports-die-falen-bij-twijfel-en-omgaan-met-geheimen }
 
-Een privé-werkrepository opschonen tot een schone publieke GitHub-release door goedgekeurde bestanden te verzamelen in een **wees-rootcommit** (een verse commit zonder voorgeschiedenis), geheimen en binaire metadata te strippen en voor elke push een audit te draaien die bij twijfel meteen blokkeert.
+Je wilt code op GitHub zetten, maar in een oude versie staat nog een wachtwoord. Neem alleen de goedgekeurde bestanden over in een nieuwe Git-commit zonder voorgeschiedenis. Controleer ook de verborgen gegevens in afbeeldingen. Bij twijfel blokkeert de controle de publicatie.
 
-!!! info "Benodigde CLI-tools"
-    - **Kern voor export en audit:** `git`, `rsync`, **`gitleaks`** (een snelle CLI-scanner voor geheimen), `python3` en Bash 4+ (op macOS installeer je Bash 4+ via `brew install bash`, want Apple levert Bash 3.2 mee en die mist `shopt -s globstar` uit sectie 2).
+!!! info "Wat je nodig hebt in de terminal"
+    - **Kern voor export en audit:** `git`, `rsync`, **`gitleaks`** (een programma dat naar wachtwoorden en sleutels zoekt), `python3` en Bash 4+ (op macOS installeer je Bash 4+ via `brew install bash`, want Apple levert Bash 3.2 mee en die mist `shopt -s globstar` uit sectie 2).
     - **Optioneel voor afbeeldingen en screenshots:** **`exiftool`** (een lezer en verwijderaar van metadata) of ImageMagick `mogrify`, plus **`tesseract`** (een open-source OCR-engine voor optische tekenherkenning) als je repo screenshots of afbeeldingen bevat.
 
 ## Probleem

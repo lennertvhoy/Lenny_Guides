@@ -1,11 +1,13 @@
 ---
-title: Cohabitation avec le jeu et isolation par cgroups Linux
-description: Éviter les interblocages par inversion de priorité Btrfs io.max, les arrêts forcés de systemd-oomd et la contention CPU en arrière-plan sur un poste Linux qui exécute builds, conteneurs et jeux sensibles à la latence.
+title: Pourquoi mon jeu saccade sous Linux ?
+description: Mesurez les délais quand d’autres programmes écrivent sur le disque et apprenez à les suspendre pendant une partie.
 ---
 
-# Cohabitation avec le jeu et isolation par cgroups Linux
+# Pourquoi mon jeu saccade sous Linux ? { #cohabitation-avec-le-jeu-et-isolation-par-cgroups-linux }
 
-Sur ce système Linux, limiter les écritures en arrière-plan a ralenti une petite sauvegarde au premier plan. La médiane est passée de **110–136 ms** sans limite à **5,9–10,2 secondes** avec limite. Même sans limite, le pire blocage a duré 17,7 secondes. Mesurez les deux. Un groupe de contrôle (cgroup) permet à Linux de gérer plusieurs processus ensemble.
+Votre jeu saccade quand un autre programme écrit sur le disque. Faut-il limiter son débit ? Sur ce système Linux, cette limite a ralenti l’enregistrement d’un petit fichier au premier plan. La médiane est passée de **110–136 ms** sans limite à **5,9–10,2 secondes** avec limite.
+
+Même sans limite, l’attente a atteint 17,7 secondes. Mesurez la médiane et le délai maximal. Un groupe de contrôle (cgroup) permet de suspendre plusieurs tâches de fond à la fois.
 
 !!! note "Environnement de test"
     Les mesures ci-dessous ont été relevées sur Arch Linux avec une racine Btrfs sur NVMe, un processeur **dual-CCD** (deux Core Complex Dies sur un même boîtier CPU) AMD Ryzen 7900X3D (CCD0 cœurs 3D V-Cache `0-5,12-17` ; CCD1 cœurs fréquence `6-11,18-23`), une AMD Radeon RX 7800 XT et Hyprland (un gestionnaire de fenêtres Wayland en mosaïque). Les mécanismes de cgroup, `io.max` et `systemd-oomd` s'appliquent à n'importe quel bureau Linux moderne sous systemd.

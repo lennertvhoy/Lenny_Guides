@@ -1,24 +1,26 @@
 ---
-title: IA locale contre routage cloud vers des modèles de pointe
-description: Une architecture pratique de routage à 4 voies combinant scripts déterministes, inférence GPU locale, ouvriers en masse peu coûteux et modèles de pointe avec des garde-fous réels de quota.
+title: Un script, une IA locale ou le cloud ?
+description: Choisissez comment traiter une tâche de programmation selon la confidentialité, le coût et la facilité de vérification.
 ---
 
-# IA locale contre modèles de pointe : routage pratique
+# Un script, une IA locale ou le cloud ? { #ia-locale-contre-modeles-de-pointe-routage-pratique }
 
-Une configuration de routage de calcul à 4 voies bâtie sur la télémétrie réelle de quotas glissants, des ratios mesurés de consommation de jetons et des frontières claires entre scripts déterministes, inférence GPU locale, ouvriers en masse peu coûteux et modèles de pointe.
+Deux projets contiennent chacun un fichier `README.md`. Comment compter les deux sans écraser une entrée ? Essayez avec **Python 3 et Bash** sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL). Les exercices ne nécessitent ni paquet supplémentaire, ni carte graphique, ni compte IA.
 
-!!! info "Forfaits illimités à quota contre API facturées au jeton"
-    Les pourcentages de quota glissant sur 5 heures et hebdomadaire ci-dessous s'appliquent aux abonnements de codage à tarif fixe. Si vous payez à l'API par jeton, exactement les mêmes ratios entrée/sortie et multiplicateurs de tours se traduisent directement en dépenses en dollars.
+Le tableau vous aide à choisir un script pour une règle fixe, un modèle local pour les données privées, un modèle économique pour les tâches répétitives ou un modèle plus puissant pour un problème complexe. Pour exécuter un modèle sur votre carte graphique (GPU), il faut une carte compatible. Le cloud nécessite un accès à un fournisseur.
 
-## Problème
+!!! info "Comment lire les chiffres de consommation"
+    Un jeton est un fragment de texte que le modèle lit ou écrit. Les pourcentages indiquent la part du quota de votre abonnement consommée sur les cinq dernières heures ou la semaine écoulée. Avec une interface de programmation (API) facturée au jeton, vous payez aussi pour le texte renvoyé à chaque échange.
 
-Envoyer chaque tâche vers un modèle conversationnel de pointe, ou laisser des sous-agents hériter par défaut du modèle phare du parent, provoque trois pannes prévisibles (documentées en détail dans [Sept modes d'échec réels d'agents IA](../prompts/agent-failure-modes.md)) :
+## Où passe le quota ? { #probleme }
 
-1. **Fonte des quotas par les sous-agents :** Onze sous-agents lancés en parallèle en héritant d'un modèle phare ont fait passer une fenêtre de quota glissante de 5 heures de **11% à 89% en 70 minutes**. Lors d'un second essai, neuf ouvriers ont brûlé **12% à 98% en 20 minutes** parce que la télémétrie de quota amont avait environ 15 minutes de retard et que le lanceur ne l'avait vérifiée qu'une seule fois.
-2. **Gonflement par ré-envoi du contexte :** L'audit d'une longue session de coordination de 623 tours a révélé **153,1 M de jetons d'entrée frais (non mis en cache)** (ratio entrée/sortie de `408:1` ; **~246 k jetons d'entrée frais par tour** sur cette session marathon, pour une moyenne hebdomadaire du coordinateur de **102 817/tour**). Ré-envoyer une transcription de plus de 100 k jetons à chaque tour consommait ~1% d'un quota hebdomadaire tous les **~600 000 jetons d'entrée frais**, alors que les jetons de raisonnement ne représentaient que **6% à 25%** de la dépense totale.
+Attribuer par défaut le même modèle haut de gamme à tous les assistants a causé trois problèmes décrits dans [Sept modes d'échec réels d'agents IA](../prompts/agent-failure-modes.md).
+
+1. **Requêtes simultanées.** Onze assistants utilisant le même modèle ont fait passer la consommation du quota de cinq heures de **11% à 89% en 70 minutes**. Lors du second essai, neuf assistants l’ont fait passer de **12% à 98% en 20 minutes**. Les chiffres du fournisseur avaient environ 15 minutes de retard et le lanceur ne les avait vérifiés qu’une fois.
+2. **Renvoi de toute la conversation.** L'audit d'une longue session de coordination de 623 tours a révélé **153,1 M de jetons d'entrée frais (non mis en cache)** (ratio entrée/sortie de `408:1` ; **~246 k jetons d'entrée frais par tour** sur cette session marathon, pour une moyenne hebdomadaire du coordinateur de **102 817/tour**). Ré-envoyer une transcription de plus de 100 k jetons à chaque tour consommait ~1% d'un quota hebdomadaire tous les **~600 000 jetons d'entrée frais**, alors que les jetons de raisonnement ne représentaient que **6% à 25%** de la dépense totale.
 3. **Erreurs de comptage.** Confiez les étiquettes au modèle et le calcul au programme. Voyez [le cas des 31 fichiers](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total). Avec des consignes statiques, les petits modèles ont aussi échoué aux contrôles cachés des trois essais.
 
-## Tableau de routage rapide (délégation + 4 voies de calcul)
+## À qui confier la tâche ? { #tableau-de-routage-rapide-delegation-4-voies-de-calcul }
 
 Choisissez la première ligne dont la condition de déclenchement correspond à votre tâche :
 
@@ -31,7 +33,7 @@ Choisissez la première ligne dont la condition de déclenchement correspond à 
 | 5 | Enjeux élevés, retour arrière coûteux, débogage causal inédit ou vérification lente | **Co-réaliser (L'humain pilote)** | **Voie 4 : Modèle de pointe** + Vérificateur indépendant |
 | 6 | Réversible, répétable, rapide à vérifier par des tests ou `git diff` | **Déléguer et superviser** | **Voie 3 : Ouvrier en masse peu coûteux** + Vérificateur indépendant |
 
-### Les 4 voies de calcul (plus la vérification indépendante)
+### Quatre approches et une vérification indépendante { #les-4-voies-de-calcul-plus-la-verification-independante }
 
 | Voie | Usage | Garde-fous |
 | :--- | :--- | :--- |
@@ -56,19 +58,19 @@ flowchart TD
     FRON --> VER
 ```
 
-## Quand l'inférence GPU locale bat les API cloud
+## Quand utiliser un modèle local ? { #quand-linference-gpu-locale-bat-les-api-cloud }
 
 - **Synthèse locale.** Le modèle déjà chargé a produit les premiers sons en 0,1 à 0,35 seconde. [Réglez les moteurs de secours](rocm-local-tts-and-vram.md) avant de traiter du texte privé. La liste par défaut inclut un service en ligne.
 - **Rédaction sensible à la confidentialité et hors ligne :** Exécuter des modèles locaux quantifiés via Ollama ou `llama.cpp` (comme les familles Qwen2.5-Coder ou Llama 3.x, dimensionnés selon votre VRAM) avec de l'OCR locale garde les fichiers sensibles hors des API tierces et maintient l'activité quand les quotas cloud atteignent le blocage à 90%.
 - **Recherche sans jeton et filtrage d'images :** Le moteur **FTS5** (recherche plein texte intégrée de SQLite) recherche dans des milliers de blocs de documentation en **~60 ms**, et le hachage perceptuel ou MD5 des images évite les appels vision redondants quand l'écran n'a pas changé.
 
-## Quand les modèles cloud de pointe sont irremplaçables
+## Quand choisir un modèle plus puissant dans le cloud ? { #quand-les-modeles-cloud-de-pointe-sont-irremplacables }
 
 - **Débogage causal et architecture :** Suivre des conditions de course multi-processus, des interblocages **`cgroup`** (groupe de contrôle Linux) ou des compromis de conception transversaux là où des modèles peu coûteux bricolent des correctifs plausibles au lieu de trouver la cause racine.
 - **UI, supports de présentation et pédagogie soignés :** Tout travail exigeant une hiérarchie visuelle forte, un fil narratif net ou une progression pédagogique maîtrisée.
 - **Vérification indépendante des artefacts :** Exécuter un vérificateur séparé à haut raisonnement qui ne lit **que** les diffs, fichiers et sorties de commandes plutôt que de croire le résumé du producteur.
 
-## Le modèle du consultant de pointe sans outils { #the-zero-tool-frontier-consultant-pattern }
+## Demander conseil sans partager ses fichiers { #the-zero-tool-frontier-consultant-pattern }
 
 Quand vous avez besoin d'un avis d'architecture de haut niveau sans payer la boucle d'outils multi-tours ni la taxe des schémas MCP, découpez la revue en trois étapes (**Pré-condenser -> Isoler -> Vérifier**) :
 
@@ -78,7 +80,7 @@ Quand vous avez besoin d'un avis d'architecture de haut niveau sans payer la bou
 
 Lors d'exécutions mesurées, **3 consultations d'architecture complètes ont coûté ~1% d'une fenêtre de 5 heures et ~1% d'une fenêtre hebdomadaire combinées (~8,5 k à 9 k jetons par appel)** avec zéro exposition du dépôt ou de MCP, contre **15% à 30%** d'une fenêtre glissante lorsqu'un modèle à raisonnement maximal enchaîne des boucles d'outils en direct dans un dépôt. Voir [Techniques de prompt de terrain (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) pour le modèle prêt à copier.
 
-### Vérification du pré-condensé : quand le consultant demande l'accès au dépôt { #zero-tool }
+### Que préciser si le modèle demande à voir le code ? { #zero-tool }
 
 **Première question.** « Peut-on fusionner les lignes par nom de fichier ? » On repère un risque, mais on ignore ce qui rend une ligne unique.
 
@@ -89,7 +91,7 @@ Lors d'exécutions mesurées, **3 consultations d'architecture complètes ont co
 - **Attendu:** Le consultant isolé produit des arbitrages de conception concrets et réfutables en une seule passe sans demander à parcourir votre système de fichiers ni à appeler d'outils.
 - **Si différent:** Ne lui donnez jamais d'accès en direct au dépôt ni aux outils MCP. Resserrez le pré-condensé localement en extrayant le schéma, le diff ou la mesure manquante par script, puis relancez l'appel isolé.
 
-## Contrôles qui maintiennent le routeur honnête
+## Comment maîtriser la consommation { #controles-qui-maintiennent-le-routeur-honnete }
 
 | Contrôle | Panne mesurée évitée |
 |---|---|
@@ -101,7 +103,7 @@ Lors d'exécutions mesurées, **3 consultations d'architecture complètes ont co
 | **Comptage déterministe en code** | Les ouvriers attribuent des étiquettes sémantiques ; Python ou Bash calcule chaque somme, tri et total. |
 | **Consultation de pointe isolée sans outils** | Ramène les revues d'architecture de **15–30%** d'une fenêtre glissante à **~8,5–9 k jetons/appel**. |
 
-## Configuration et commandes
+## Réglages et exemples en Python { #configuration-et-commandes }
 
 Modèle de manifeste de modèles à source unique (`models.yaml`) :
 
@@ -157,18 +159,18 @@ codex exec --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR" \
 )
 ```
 
-## Modes d'échec et limites réelles
+## Limites et dépannage { #modes-dechec-et-limites-reelles }
 
 - **Retard de télémétrie :** Les compteurs de quota des fournisseurs peuvent avoir **~15 minutes** de retard sur la dépense réelle. Vérifier le quota une seule fois avant de lancer un gros lot risque encore de déraper de 12% à 98%. Plafonnez les vagues parallèles à `<= 3` ouvriers et revérifiez entre chaque vague.
 - **Les règles de redémarrage uniquement en prompt échouent :** Dire en prose à une longue session de « redémarrer quand le contexte grossit » échoue systématiquement ; seul un garde-fou mécanique contrôlant le nombre de tours (`120`) et les jetons d'entrée frais (`6 M`) impose la réinitialisation.
 - **Dégradation des contrats statiques :** Sur `n=3` chaînes multi-tours contrôlées (30 prompts de distraction), les instructions statiques `AGENTS.md` n'ont conservé **0/3** contraintes purement conversationnelles sur les plus petits modèles, tandis que de légers hooks hôtes ont remonté la rétention à **3/3**.
 - **Plafond de VRAM locale :** Sur un GPU de 16 Go, un modèle TTS neuronal 2B (`~8,2–10 Gio` de VRAM) et un grand LLM local quantifié ne peuvent pas rester résidents ensemble sans déchargement ; imposez l'exclusion mutuelle via une vérification d'admission VRAM.
 
-## Modèles de prompts prêts à copier
+## Exemples de consignes à adapter { #modeles-de-prompts-prets-a-copier }
 
 Remplacez le texte entre `[crochets]` par votre propre chemin de dépôt, chemin de manifeste ou question de conception avant de coller (voir aussi [Planification de file et garde-fous anti-blocage](../workflows/queue-scheduling-and-anti-stall.md) pour ordonnancer proprement les vagues multi-ouvriers).
 
-### Centraliser la configuration des modèles et des quotas
+### Regrouper les réglages et les quotas { #centraliser-la-configuration-des-modeles-et-des-quotas }
 
 ```text
 Audit [repository path] for hardcoded LLM model IDs and unguarded fan-out loops.
@@ -178,7 +180,7 @@ Audit [repository path] for hardcoded LLM model IDs and unguarded fan-out loops.
 Show the diff and run a syntax and smoke test on the updated scripts.
 ```
 
-### Préparer un second avis sans outils
+### Demander un second avis sans accès aux fichiers { #preparer-un-second-avis-sans-outils }
 
 ```text
 Compress our current architectural question ([architectural question or decision]) into a single sanitized brief under 400 words so we can run a zero-tool, read-only max-reasoning consultation in an empty temporary directory:
@@ -190,8 +192,8 @@ Compress our current architectural question ([architectural question or decision
 
 ## Pour aller plus loin
 
-- [TTS local ROCm et VRAM](rocm-local-tts-and-vram.md) : activation par socket et garde-fous VRAM `/sys/class/drm`.
-- [Serveurs MCP Python sans dépendances](building-zero-dep-mcp-servers.md) : éviter la taxe de 20% des schémas MCP.
+- [Lire un texte à voix haute sur une carte AMD](rocm-local-tts-and-vram.md) : activation par socket et garde-fous VRAM `/sys/class/drm`.
+- [Relier Krita à une IA avec Python](building-zero-dep-mcp-servers.md) : éviter la taxe de 20% des schémas MCP.
 - [Orchestration par vagues](../workflows/wave-orchestration.md) : vagues parallèles plafonnées et vérificateurs indépendants.
 - [Planification de file et garde-fous anti-blocage](../workflows/queue-scheduling-and-anti-stall.md) : garder les files automatisées bornées et réactives.
 - [Simulateur de consommation de contexte et quota](../interactive/context-burn-simulator.md) : modéliser interactivement la dépense liée au ré-envoi des transcriptions.

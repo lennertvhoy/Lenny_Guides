@@ -1,12 +1,12 @@
 ---
-title: Parallelle Git-merges, veilige quarantaine en crashlogs
+title: Code samenvoegen en fouten opsporen
 description: Test samengevoegde wijzigingen in Git, herstel een script uit quarantaine en onderzoek problemen met Linux.
 lang: nl
 ---
 
-# Parallelle Git-merges, veilige quarantaine en crashlogs
+# Code samenvoegen en fouten opsporen { #parallelle-git-merges-veilige-quarantaine-en-crashlogs }
 
-Voeg je branches samen? Begin met [de controle op wijzigingen](#object-store-merge). Gebruikt een geplande taak misschien nog een oud script? Lees hoe je [het script herstelt](#quarantine-cleanup). Verdween een proces vannacht? Bekijk de [logboeken van Linux](#system-event-logs).
+Wil je in Git wijzigingen uit verschillende takken samenvoegen? Begin met [de controle op wijzigingen](#object-store-merge). Gebruikt een geplande taak nog een oud script? Lees hoe je [het script herstelt](#quarantine-cleanup). Is een programma vannacht gestopt? Bekijk de [logboeken van Linux](#system-event-logs).
 
 !!! info "Bereik en vereisten"
     - **Git-merge- en quarantainescripts:** Git 2.38+ (vereist voor `git merge-tree --write-tree`), Bash 4+ en Python 3.11+ met SQLite. Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux).

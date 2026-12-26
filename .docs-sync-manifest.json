@@ -89,7 +89,7 @@
         },
         "nl": {
           "path": "docs/getting-started/student-setup.nl.md",
-          "sha256": "7399b7b6776832fc41e41e76b9806b0ce1c99e77d142f9171a5a6376d8705629"
+          "sha256": "af847ad9508da66b98c4d31cea73dc232748422dadb0fcaba06933569812c186"
         }
       }
     },
@@ -172,7 +172,7 @@
       }
     },
     "docs/interactive/mutation-testing-lab.md": {
-      "sha256": "34f7154fafceb1734ba4cb24736e4631005f78484d37e95490b7b946a42e5690",
+      "sha256": "681b23a8cf8dc0f7aa98239c353cf3764ec69ebb0d903c9100ef491a335c4f9c",
       "translations": {
         "fr": {
           "path": "docs/interactive/mutation-testing-lab.fr.md",
@@ -193,20 +193,20 @@
         },
         "nl": {
           "path": "docs/linux/backups-and-disk-survival.nl.md",
-          "sha256": "6dc520ff3b06954c98a3bdf948c11b98391b8ce6049c65f1ca69b1389307077c"
+          "sha256": "a0e2e8f909bc2af629481c14a452fb5fa87b27b8950c2cb39cbc4947af3bb799"
         }
       }
     },
     "docs/linux/gaming-coexistence-and-x3d.md": {
-      "sha256": "83d7403e64f7c743be3879c49626d4e8b611060bc760304e4b1cd8ec6be6436b",
+      "sha256": "18ae61b7782eb3e7961d6cc78f238f24d700e3d84b7c5fbd2566e4a20ca7cdf6",
       "translations": {
         "fr": {
           "path": "docs/linux/gaming-coexistence-and-x3d.fr.md",
-          "sha256": "3659725ab88d294191255bacd26a68a3ed7c388cd5844e25272121a9bf1c5b31"
+          "sha256": "9f1c6dd05445646858c5d336750a5a1a90e72e816c9720261f2927ecd50e3f9e"
         },
         "nl": {
           "path": "docs/linux/gaming-coexistence-and-x3d.nl.md",
-          "sha256": "64b751fe5536a7bb7753f928d72bce92e7ec4f917bf6cab46f9e9e173f0b579e"
+          "sha256": "f47f73d82ca6a9164ce0fbdbf9c82a0f03608a7f093628617f1cda49a9d87ecd"
         }
       }
     },
@@ -219,59 +219,59 @@
         },
         "nl": {
           "path": "docs/linux/mullvad-and-tailscale.nl.md",
-          "sha256": "05f517bc850a3a0a78899623481925031b0b38fdd043c171e97e3aba5dae196b"
+          "sha256": "ab87b2c761c949979c41d20fac6c2408fa60169b993192563e873a140bedb5ad"
         }
       }
     },
     "docs/local-ai/building-zero-dep-mcp-servers.md": {
-      "sha256": "81a13055fd5b027c8befbd5e9ef8bc41f56bebf1a905f7869797530783127107",
+      "sha256": "10e1e6266b0d651fe283383816c7619f24bf3513994e4f8f098d93b851bb8a93",
       "translations": {
         "fr": {
           "path": "docs/local-ai/building-zero-dep-mcp-servers.fr.md",
-          "sha256": "3fcd17a398b01ae0e62007f644544839bcc56ea08166ddba3ca1882ab58045d1"
+          "sha256": "684930517d2104a044cc105e7382bedca2e9f4f91583330b82f6f00daf5428ff"
         },
         "nl": {
           "path": "docs/local-ai/building-zero-dep-mcp-servers.nl.md",
-          "sha256": "d3b5dd5eb03606218a86d6c7c52815e7d396dc67dd7b68c1466b183cb134f53d"
+          "sha256": "0458bfe6a9b5d94f8d3d606c10d4b6139b26cdcdd31c1247e153294443d5a674"
         }
       }
     },
     "docs/local-ai/local-vs-cloud-routing.md": {
-      "sha256": "4728f9a35cc02a92208d7205fc9619eb95e672e94c9f7d1f09d380bfd46cf66e",
+      "sha256": "b24ca65b8d84915c237978a178ea25968d124f4f4a83aaf6e0ccf93abfd1a70d",
       "translations": {
         "fr": {
           "path": "docs/local-ai/local-vs-cloud-routing.fr.md",
-          "sha256": "a13cdaf98b6d79db25a7fdf15ea4371d5ea80955e01926c066f8b44578cc808f"
+          "sha256": "c565e04ea36c4682d81536f7c3f71e15877ac50e7c974945b9d9462cec8e566e"
         },
         "nl": {
           "path": "docs/local-ai/local-vs-cloud-routing.nl.md",
-          "sha256": "2832f7960c85d5696346f4cbcc3be4d4aa9abbc0b97bb7983288d12fd133884d"
+          "sha256": "8e22eb74ebd3a5400315e926b7213a673759ec8dc66a18a37896d1ade2952e29"
         }
       }
     },
     "docs/local-ai/rocm-local-tts-and-vram.md": {
-      "sha256": "13e59048e33a75c3111e5fc50d6d6699ecaa0167974f914e558f934bb8a5ced2",
+      "sha256": "01b44cf4e720de141f5def09d9c75a412d0ee0f10746b1f70e5ad1a53b7645fe",
       "translations": {
         "fr": {
           "path": "docs/local-ai/rocm-local-tts-and-vram.fr.md",
-          "sha256": "d1d6e2242b613aba641eaab8a3c1e53702a4f499f71d40784ba247d87579d0fa"
+          "sha256": "6dac9adc7b01d4816b3c2c331eae00cb4213bb451511b6b3cfe54eaeb3dd1c94"
         },
         "nl": {
           "path": "docs/local-ai/rocm-local-tts-and-vram.nl.md",
-          "sha256": "17d3effd5e032eb7d75555d7745090bc41dbc60eac65e32265edee450aff6916"
+          "sha256": "5da1bb691634766cb53dfc6f3fcb388c6f57a7fd80a773019f931918c6114a5f"
         }
       }
     },
     "docs/local-ai/shared-sqlite-memory-mcp.md": {
-      "sha256": "07d72e3669aa421587e7e51a5d4478e494dcbf18af69ae8f94f6a7e21637352d",
+      "sha256": "e101a73ba352feb9f39fc169616a211ef33698a92b65ffb84f2d9b24960d9a9d",
       "translations": {
         "fr": {
           "path": "docs/local-ai/shared-sqlite-memory-mcp.fr.md",
-          "sha256": "636ed9ab03038f68d23b9cc0a48658c45d56329e5300cc115040a4ad9de91f10"
+          "sha256": "69ffc9acd124a9aa82e12f60fdbb717d10fa0867b0e5f99f4b0e59b11f2eeb6e"
         },
         "nl": {
           "path": "docs/local-ai/shared-sqlite-memory-mcp.nl.md",
-          "sha256": "84cb9dbd4bf4840fa1affadeb13746ca7f3a32daabfcedafcf0ed0514c4be01f"
+          "sha256": "5cc2be7fc54a06c5b397ef60f56f38def635a00ff468cb1d288e3cf27edf72ce"
         }
       }
     },
@@ -284,7 +284,7 @@
         },
         "nl": {
           "path": "docs/prompts/agent-failure-modes.nl.md",
-          "sha256": "c4bc8f53176ce9231249607fa50225cc15a9165bad9f497434a9831dd327d74d"
+          "sha256": "b2487b1805f39d865280fd305390fea99505363b6c3aa31169e99ad9b21fca41"
         }
       }
     },
@@ -297,7 +297,7 @@
         },
         "nl": {
           "path": "docs/prompts/correlated-verifier-problem.nl.md",
-          "sha256": "1fab4ebdf6d89d7f4ad0479c0f0dd0c81f9b3212b9cf5dd545016581526c7681"
+          "sha256": "27ac07776897af0a880391a348d27b6dbbbd0c5624dd1368bae629b1a06906f7"
         }
       }
     },
@@ -310,7 +310,7 @@
         },
         "nl": {
           "path": "docs/prompts/field-prompting-techniques.nl.md",
-          "sha256": "b651fe766cb7ee46af3b31f577d79b52df3ee6e3be5a384fbe39fdfe52bcbf93"
+          "sha256": "5b0f9c72d5391272569bb1dad765105c8d34420aa50da002f50cf829163766a4"
         }
       }
     },
@@ -323,7 +323,7 @@
         },
         "nl": {
           "path": "docs/prompts/prompt-patterns.nl.md",
-          "sha256": "06c4a134696e94ade3d8713c4f48b7154789e2205c6b895c3f71627840828ee9"
+          "sha256": "056ec5743a33d2fcb610e6cb3d0cb9687c55dfab47a5b68cf089eb5ff49a4eec"
         }
       }
     },
@@ -336,7 +336,7 @@
         },
         "nl": {
           "path": "docs/safety/boundaries.nl.md",
-          "sha256": "7478facebc95b49e02f7d785200d420a61c5eaaf745eae26f65f3280ade69f30"
+          "sha256": "9501e5a62ac7498ad77493da6ed9050b97cb99ad2b4af5b3f7eabb1b653e0da5"
         }
       }
     },
@@ -349,7 +349,7 @@
         },
         "nl": {
           "path": "docs/safety/data-isolation-and-crash-safe-outbox.nl.md",
-          "sha256": "cd58268d6b66f0de8121a4797dec81fe88b0408a8dc250142ddd3c0e6db454c9"
+          "sha256": "61dd121f38ec39a140885e9185b4a41fbff8b36707f8c3d4716a1c9ca6b463e3"
         }
       }
     },
@@ -362,7 +362,7 @@
         },
         "nl": {
           "path": "docs/safety/headless-agent-desktop.nl.md",
-          "sha256": "33a4c905e5e8db8f3038960bedb3824a37eed4dbd6e798a744b79d0931b48716"
+          "sha256": "a11d89d67f8d7b495ab5e8f5c52967d45c6c74479419de29507c28ef4b1184be"
         }
       }
     },
@@ -375,7 +375,7 @@
         },
         "nl": {
           "path": "docs/safety/secret-hygiene-and-exports.nl.md",
-          "sha256": "1b5a3868a471b7f2a89318ed107e63619dceb680d4cd21a26b65144ce562ac46"
+          "sha256": "1ff3a99cdabb1e55b35b55b8fd17d1110ad008c88b4a5477281ebf5cf87b0abf"
         }
       }
     },
@@ -401,7 +401,7 @@
         },
         "nl": {
           "path": "docs/teaching/hands-on-labs-and-checklists.nl.md",
-          "sha256": "285a009b3f8dd5bab8ee3a4a3199712d1fcd1b3ab6ab8c68c48f003c135fe469"
+          "sha256": "de6175aa557dd0478df3d45944d33da2f73266ee82c399b0c3310429ca472050"
         }
       }
     },
@@ -414,7 +414,7 @@
         },
         "nl": {
           "path": "docs/workflows/parallel-git-merges-and-quarantine.nl.md",
-          "sha256": "342dc63097d850b3d1aeb0f6c8478c3f55de76380056f866166479eac3b7681d"
+          "sha256": "a3119e7751d6bb8f6ebb51a75fd08508831d4049acceaed26460c15f7d3e4a51"
         }
       }
     },
@@ -427,7 +427,7 @@
         },
         "nl": {
           "path": "docs/workflows/projectstate.nl.md",
-          "sha256": "c059e3df9b63d66ba6d8d970be1d550a0d580ca9f294bf8698fdf60ada84b4a6"
+          "sha256": "b1fe9bf40f109c76e0530c1c57900f77bae94a4abe669f966bbc7a8c939acef5"
         }
       }
     },
@@ -440,7 +440,7 @@
         },
         "nl": {
           "path": "docs/workflows/queue-scheduling-and-anti-stall.nl.md",
-          "sha256": "69a3294871d5b70ae004943b45cb0f0cddffa5820e2be6deec37c7899c931950"
+          "sha256": "cbb70f25d18c432c64d2f4292b7a5680f3fdebe7678de84fc39b7944665de272"
         }
       }
     },
@@ -453,7 +453,7 @@
         },
         "nl": {
           "path": "docs/workflows/reusable-skills.nl.md",
-          "sha256": "aaa9f796b9e70eab511766b4afe113f6796ed9519637bd4fed1dc2f81f9771e9"
+          "sha256": "7b4cb6638214fff131dcf8f4583954e365383675bf02197d0aba0efd8e67a7fd"
         }
       }
     },
@@ -466,7 +466,7 @@
         },
         "nl": {
           "path": "docs/workflows/studystate.nl.md",
-          "sha256": "67cf29a9c985a18573e40a93f8dd7aa39e5f3d05c5c0ec119cb4d0b36178a55f"
+          "sha256": "0db08cc085199a6aa85d9343db449b086244ed44626704ef7c181b53faf9459b"
         }
       }
     },
@@ -479,7 +479,7 @@
         },
         "nl": {
           "path": "docs/workflows/templates-and-checklists.nl.md",
-          "sha256": "e1bbcd0efba7032518f56b5d517d57e00fb715a6bfae4f1873f576706eff94c7"
+          "sha256": "616cdf8c34477f617768be0befbf9aa151d4f077678d8e3c80595163f19faf44"
         }
       }
     },
@@ -492,20 +492,20 @@
         },
         "nl": {
           "path": "docs/workflows/wave-orchestration.nl.md",
-          "sha256": "00c82f2e4909e6d099218c674831c4f4cdc19a0579765e01def42cbc1b950f8e"
+          "sha256": "f9760a124c6bee58dd43072f29cd4f11978d0e6a8860154e1a2856681e9a4bd4"
         }
       }
     },
     "docs/workflows/weighted-dimension-grading.md": {
-      "sha256": "1a2b2487ceae5c0838e1212296738dcd527dfa69a47719a6edfb950c79b95af8",
+      "sha256": "e10494ac18b17b255644f6120aa1a2a9823729e62a42f1fd928d115a683483af",
       "translations": {
         "fr": {
           "path": "docs/workflows/weighted-dimension-grading.fr.md",
-          "sha256": "d500b5edbdb7905aa32c50e891e1de839cdc100b721aae754324845a522e5668"
+          "sha256": "afc2adceee0fe7c85fbd35258ac988bbd166d38b7d0de34743ab330f14fe2dc0"
         },
         "nl": {
           "path": "docs/workflows/weighted-dimension-grading.nl.md",
-          "sha256": "b0884922d5321068ba27c3e35c2270e07d3068e00fe7a9dd0779f6196a756bb5"
+          "sha256": "884d74f7323849d08fd051449b89c4206b6cfa7d8c90ee1164a88a3e08d56064"
         }
       }
     }
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-26T10:54:33Z",
+  "updated_at": "2026-12-26T11:15:24Z",
   "version": 1
 }

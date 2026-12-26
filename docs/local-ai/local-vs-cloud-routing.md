@@ -1,24 +1,26 @@
 ---
-title: Local AI vs. Frontier Cloud Routing
-description: A practical 4-lane routing architecture combining deterministic scripts, local GPU inference, cheap bulk workers, and frontier models with real quota guards.
+title: A script, local AI or cloud AI?
+description: Choose how to handle a coding task based on privacy, cost and how easily you can check the result.
 ---
 
-# Local AI vs. Frontier Cloud: Practical Routing
+# A script, local AI or cloud AI? { #local-ai-vs-frontier-cloud-practical-routing }
 
-A 4-lane compute routing setup built from real rolling quota telemetry, measured token-burn ratios, and clear boundaries between deterministic scripts, local GPU inference, cheap bulk workers, and frontier models.
+Two projects both have a file called `README.md`. Can your script count both without overwriting one? Try the example with **Python 3 and Bash** on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). No extra packages, graphics card or AI account are needed for the checks.
 
-!!! info "Flat-rate plans vs. pay-per-token APIs"
-    The rolling 5-hour and weekly quota percentages below apply to flat-rate coding subscriptions. If you pay per API token instead, the exact same input-to-output ratios and turn multipliers translate straight to dollar spend.
+Use the table to choose a script for fixed rules, a local model for private work, a cheaper model for repetitive tasks or a more capable model for complex problems. Running a model on your graphics processor (GPU) requires compatible hardware. Cloud models require access to a provider.
 
-## Problem
+!!! info "How to read the usage figures"
+    A token is a piece of text a model reads or writes. The percentages show how much of a coding subscription’s allowance (quota) was used over a rolling five hours or a week. If you pay per token through an application programming interface (API), sending the same text again adds to your bill at the applicable rate.
 
-Sending every task to a frontier chat model, or letting sub-agents inherit the parent's flagship model by default, produces three predictable failures (documented in full in [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md)):
+## Where the quota went { #problem }
 
-1. **Sub-agent quota meltdowns:** Eleven parallel sub-agent forks inheriting a flagship model pushed a rolling 5-hour quota window from **11% to 89% in 70 minutes**. In a second run, nine workers burned **12% to 98% in 20 minutes** because upstream quota telemetry lagged ~15 minutes and the launcher only checked once.
-2. **Context-resending bloat:** Auditing a long-lived 623-turn coordinator session revealed **153.1M fresh (uncached) input tokens** (`408:1` input-to-output ratio; **~246k fresh input tokens per turn** on that marathon session, alongside a **102,817/turn** weekly coordinator average). Re-sending a 100k+ token transcript every turn burned ~1% of a weekly quota per **~600,000 fresh input tokens**, while reasoning tokens accounted for only **6% to 25%** of total burn.
+Giving every assistant the same high-end model by default caused three problems documented in [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md).
+
+1. **Parallel requests.** Eleven assistants using the same top model pushed usage of the five-hour allowance from **11% to 89% in 70 minutes**. In a second run, nine assistants took it from **12% to 98% in 20 minutes**. The provider’s figures lagged by about 15 minutes and the launcher checked only once.
+2. **Resending the conversation.** Auditing a long-lived 623-turn coordinator session revealed **153.1M fresh (uncached) input tokens** (`408:1` input-to-output ratio; **~246k fresh input tokens per turn** on that marathon session, alongside a **102,817/turn** weekly coordinator average). Re-sending a 100k+ token transcript every turn burned ~1% of a weekly quota per **~600,000 fresh input tokens**, while reasoning tokens accounted for only **6% to 25%** of total burn.
 3. **Counting errors.** Let a model assign labels, then count them in code. The [31-file example](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total) shows why. Smaller models also missed hidden checks in all three trials with static instructions.
 
-## Quick Routing Table (Delegation + 4 Compute Lanes)
+## Who should handle this task? { #quick-routing-table-delegation-4-compute-lanes }
 
 Pick the first row whose trigger condition matches your task:
 
@@ -31,7 +33,7 @@ Pick the first row whose trigger condition matches your task:
 | 5 | High stakes, costly rollback, novel causal debugging, or slow verification | **Co-Do (Human drives)** | **Lane 4: Frontier Model** + Independent Verifier |
 | 6 | Reversible, repeatable, fast to verify via tests or `git diff` | **Delegate and Supervise** | **Lane 3: Cheap Bulk Worker** + Independent Verifier |
 
-### The 4 compute lanes (plus independent verification)
+### Four ways to do the work and how to check it { #the-4-compute-lanes-plus-independent-verification }
 
 | Lane | Use for | Safeguards |
 | :--- | :--- | :--- |
@@ -56,19 +58,19 @@ flowchart TD
     FRON --> VER
 ```
 
-## When local GPU inference beats cloud APIs
+## When to run a model locally { #when-local-gpu-inference-beats-cloud-apis }
 
 - **Local speech.** The loaded model produced first audio in 0.1–0.35 seconds. [Set the fallback order](rocm-local-tts-and-vram.md) before using private text. The default includes an online service.
 - **Privacy-sensitive and offline drafting:** Running current quantized local models through Ollama or `llama.cpp` (such as Qwen2.5-Coder or Llama 3.x families, sized to your VRAM) plus local OCR keeps sensitive files off third-party APIs and keeps drafts moving when cloud quotas hit a 90% hold.
 - **Zero-token search and frame gating:** Local SQLite **FTS5** (SQLite's built-in full-text search engine) searches thousands of documentation chunks in **~60 ms**, and perceptual or MD5 image hashing skips redundant vision calls when a screen has not changed.
 
-## When frontier cloud models are irreplaceable
+## When to use a more capable cloud model { #when-frontier-cloud-models-are-irreplaceable }
 
 - **Causal debugging and architecture:** Tracing multi-process race conditions, **`cgroup`** (Linux control group) deadlocks, or cross-module design trade-offs where cheap models guess plausible patches instead of finding root causes.
 - **High-craft UI, slides, and pedagogy:** Work requiring strong visual hierarchy, clean narrative flow, or careful learner progression.
 - **Independent artifact verification:** Running a separate high-reasoning verifier that reads **only** diffs, files, and command outputs rather than trusting the producer's summary.
 
-## The Zero-Tool Frontier Consultant Pattern { #the-zero-tool-frontier-consultant-pattern }
+## Ask for advice without sharing your files { #the-zero-tool-frontier-consultant-pattern }
 
 When you need top-tier architectural judgment without paying the multi-turn tool-loop and MCP schema tax, split the review into three steps (**Pre-Digest -> Isolate -> Verify**):
 
@@ -78,7 +80,7 @@ When you need top-tier architectural judgment without paying the multi-turn tool
 
 In measured runs, **3 full architectural consultations cost ~1% of a 5-hour window and ~1% of a weekly window combined (~8.5k to 9k tokens per call)** with zero repo or MCP exposure, compared to burning **15% to 30%** of a rolling window when a max-reasoning model runs live tool loops inside a repository. See [Field Prompting Techniques (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) for the copy-paste move.
 
-### Pre-Digest Check: When a Consultant Asks for Repo Access { #zero-tool }
+### What to add if the reviewer asks for your code { #zero-tool }
 
 **First brief.** “Can we merge rows by filename?” You can identify a risk, but the question leaves out what makes a row unique.
 
@@ -89,7 +91,7 @@ In measured runs, **3 full architectural consultations cost ~1% of a 5-hour wind
 - **Expected:** The isolated consultant produces concrete, falsifiable design trade-offs in a single pass without asking to browse your filesystem or invoke tools.
 - **If different:** Do not hand it live repo access or MCP tools. Tighten the pre-digest locally by extracting the missing schema, diff, or measurement with a script, then re-run the isolated call.
 
-## Controls that keep the router honest
+## How to keep usage in check { #controls-that-keep-the-router-honest }
 
 | Control | Measured failure prevented |
 |---|---|
@@ -101,7 +103,7 @@ In measured runs, **3 full architectural consultations cost ~1% of a 5-hour wind
 | **Deterministic counting in code** | Workers assign semantic labels; Python or Bash computes every sum, sort, and total. |
 | **Zero-tool isolated frontier consult** | Cuts architectural reviews from **15–30%** of a rolling window down to **~8.5–9k tokens/call**. |
 
-## Config and commands
+## Settings and Python examples { #config-and-commands }
 
 Single-source model manifest pattern (`models.yaml`):
 
@@ -157,18 +159,18 @@ codex exec --ephemeral --skip-git-repo-check -s read-only -C "$EMPTY_DIR" \
 )
 ```
 
-## Failure modes and honest limits
+## Limits and troubleshooting { #failure-modes-and-honest-limits }
 
 - **Telemetry lag:** Provider quota counters can lag **~15 minutes** behind actual spend. Checking quota once before spawning a large batch still risks overshooting from 12% to 98%. Cap parallel waves at `<= 3` workers and re-check between waves.
 - **Prompt-only restart rules fail:** Telling a long session in prose to "restart when context grows large" fails reliably; only a mechanical guard checking turn count (`120`) and fresh input tokens (`6M`) enforces the reset.
 - **Static contract decay:** Across `n=3` controlled multi-turn chains (30 distracting prompts), static `AGENTS.md` instructions retained **0/3** chat-only constraints on smaller models, while lightweight host hooks raised retention to **3/3**.
 - **Local VRAM ceiling:** On a 16 GB GPU, a 2B neural TTS model (`~8.2–10 GiB` VRAM) and a large quantized local LLM cannot stay resident together without unloading; enforce mutual exclusion via a VRAM admission check.
 
-## Copy-Paste Prompt Templates
+## Prompts to adapt { #copy-paste-prompt-templates }
 
 Replace the text inside `[square brackets]` with your own repository path, manifest path, or design question before pasting (see also [Queue Scheduling & Anti-Stall Guards](../workflows/queue-scheduling-and-anti-stall.md) for scheduling multi-worker waves cleanly).
 
-### Centralize Model Config & Quotas
+### Keep model settings and quotas in one place { #centralize-model-config-quotas }
 
 ```text
 Audit [repository path] for hardcoded LLM model IDs and unguarded fan-out loops.
@@ -178,7 +180,7 @@ Audit [repository path] for hardcoded LLM model IDs and unguarded fan-out loops.
 Show the diff and run a syntax and smoke test on the updated scripts.
 ```
 
-### Prep a Zero-Tool Second Opinion
+### Ask for a second opinion without tools { #prep-a-zero-tool-second-opinion }
 
 ```text
 Compress our current architectural question ([architectural question or decision]) into a single sanitized brief under 400 words so we can run a zero-tool, read-only max-reasoning consultation in an empty temporary directory:
@@ -190,8 +192,8 @@ Compress our current architectural question ([architectural question or decision
 
 ## Further reading
 
-- [ROCm Local TTS & VRAM](rocm-local-tts-and-vram.md): socket activation and `/sys/class/drm` VRAM guards.
-- [Zero-Dependency Python MCP Servers](building-zero-dep-mcp-servers.md): avoiding the 20% MCP schema tax.
+- [Read text aloud on an AMD graphics card](rocm-local-tts-and-vram.md): socket activation and `/sys/class/drm` VRAM guards.
+- [Connect Krita to AI with Python](building-zero-dep-mcp-servers.md): avoiding the 20% MCP schema tax.
 - [Wave Orchestration](../workflows/wave-orchestration.md): capped parallel waves and independent verifiers.
 - [Queue Scheduling & Anti-Stall Guards](../workflows/queue-scheduling-and-anti-stall.md): keeping automated queues bounded and responsive.
 - [Context-Burn & Quota Simulator](../interactive/context-burn-simulator.md): model transcript-resending burn interactively.

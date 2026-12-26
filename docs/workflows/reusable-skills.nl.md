@@ -1,15 +1,15 @@
 ---
-title: Herbruikbare skills (SKILL.md-engineering)
-description: Verpak herhaalbare workflows in één canonieke SKILL.md-map gedeeld over Claude Code, OpenCode, Codex, Gemini en GitHub Copilot CLI met deterministische hulpscripts en rooktests.
+title: Instructies voor agents hergebruiken
+description: Bewaar de stappen voor een terugkerende taak in één bestand en test of verschillende programmeerhulpen ermee aan de slag kunnen.
 lang: nl
 ---
 
-# Herbruikbare skills (`SKILL.md`-engineering)
+# Instructies voor agents hergebruiken { #herbruikbare-skills-skillmd-engineering }
 
-Verpak herhaalbare workflows in één canonieke `SKILL.md`-map die gedeeld wordt tussen Claude Code, OpenCode, Codex, Gemini en GitHub Copilot CLI, ondersteund door deterministische hulpscripts en snelle rooktests.
+Leg je telkens opnieuw uit hoe je een taak aanpakt? Zet de stappen één keer in `SKILL.md`. Zo’n herbruikbare instructie heet een *skill*. Je kunt dezelfde map met instructies, scripts en tests gebruiken in Claude Code, OpenCode, Codex, Gemini en GitHub Copilot CLI (de versie voor de commandoregel).
 
 !!! info "Vereisten en bereik"
-    Vereist Bash en Python 3 met `PyYAML` (`pip install pyyaml`) op Linux, macOS of Windows via WSL (Windows Subsystem for Linux). Bedoeld voor ontwikkelaars die één gedeelde bibliotheek met herbruikbare codingagent-workflows beheren over meerdere CLI's heen.
+    Vereist Bash en Python 3 met `PyYAML` (`pip install pyyaml`) op Linux, macOS of Windows via WSL (Windows Subsystem for Linux). Voor ontwikkelaars die verschillende agents via de commandoregel aansturen.
 
 ## Probleem
 

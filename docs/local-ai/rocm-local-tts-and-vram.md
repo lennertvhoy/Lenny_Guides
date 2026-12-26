@@ -1,27 +1,33 @@
 ---
-title: Local Neural TTS on AMD ROCm (Zero Idle VRAM)
-description: Socket-activated local neural text-to-speech on Linux using systemd socket activation, /sys/class/drm VRAM admission guards, and VoxCPM2 KV-cache tuning.
+title: Read text aloud on an AMD graphics card
+description: Run speech synthesis on Linux, measure startup time and free graphics memory for other tasks after 20 minutes of inactivity.
 ---
 
-# Local Neural TTS on AMD ROCm (Zero Idle VRAM)
+# Read text aloud on an AMD graphics card { #local-neural-tts-on-amd-rocm-zero-idle-vram }
 
-Planning a Linux speech demo? Allow **36–62 seconds** for the first load after the model unloads. The **0.12–0.17 seconds** measured here were for interrupting a batch with the model already loaded. A client launch of about 20 ms measures neither. Only after unloading does the daemon release its graphics memory.
+On Linux, this text-to-speech service (TTS) keeps the voice model ready between requests. After **20 minutes** without a request it stops and releases all the graphics memory (VRAM) it used.
 
-!!! note "Test Environment"
-    All timings and benchmarks below were measured with [`lennertvhoy/rocm-gpu-tts`](https://github.com/lennertvhoy/rocm-gpu-tts) on Arch Linux with an AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2 (AMD's GPU compute stack), PyTorch 2.14.1+rocm7.2, and OpenBMB VoxCPM2 (2B parameters, `bf16`).
+**Before a demo**, allow **36–62 seconds** to reload the model. With it already loaded, interrupting a batch took **0.12–0.17 seconds** to produce the first sound. The client itself starts in about 20 milliseconds.
 
-## Problem
+**To follow along**, use Linux with the systemd service manager and an AMD graphics card (GPU) supported by ROCm, AMD’s software for computing on that card. The example checks for 10 GiB of free graphics memory and 3 GiB of available system memory.
 
-Running neural TTS locally on a daily-driver workstation usually fails in one of two ways:
+!!! note "Setup and test hardware"
+    Use Bash, Git, Python 3.11+, `ffmpeg`, `paplay` and a short recording you have permission to use. Installation needs internet access. The default fallback can send text to Edge online. For a local test, use `--engine gpu`.
 
-1. **Cold CLI imports on every call:** Importing PyTorch and loading a 2B-parameter model on every `say` call takes tens of seconds before a single word plays.
-2. **Always-on VRAM squatting:** Leaving the TTS server loaded permanently pins ~8.2 to 10 GiB of GPU VRAM and ~3.6 GiB of RAM while idle, blocking games, local LLMs, or GPU compute jobs.
+    All measurements for [the speech service](https://github.com/lennertvhoy/rocm-gpu-tts) used Arch Linux, an AMD Radeon RX 7800 XT (`gfx1101`, 16 GiB VRAM), ROCm 7.2, PyTorch 2.14.1+rocm7.2 and the OpenBMB VoxCPM2 voice model (2 billion parameters in `bf16`, a 16-bit format).
 
-At default settings on ROCm, VoxCPM2 also runs near real time (**RTF**, Real-Time Factor = synthesis time divided by audio length, around `0.96–1.03`, where `< 1.0` means faster than real time) because its static 8192-position KV cache forces an fp32 batched matrix multiply over the full buffer every step. Without cache relocation and cgroup tuning, cold starts also hit `/tmp` out-of-space errors on small `tmpfs` mounts and double in load time under tight `MemoryHigh` limits.
+## Why unload the voice model? { #problem }
 
-## What actually works
+1. **Reloading for every sentence is slow.** Importing PyTorch and loading two billion parameters on every `say` call takes tens of seconds before the first word.
+2. **Keeping the model ready takes memory.** It holds about 8.2 to 10 GiB of graphics memory and 3.6 GiB of system memory (RAM), which can prevent games, local language models or other tasks from using the card.
 
-Split the stack into a zero-import ~20 ms stdlib client (`say`, `gpu-tts`, `tts-render`) and a `systemd` socket-activated daemon (`rocm-gpu-tts.socket` -> `rocm-gpu-tts.service`) that loads the model on first request and exits after 20 minutes of inactivity.
+By default, VoxCPM2 takes about a second to generate one second of speech on ROCm. Its real-time factor (**RTF**, generation time divided by audio duration) is `0.96–1.03`. Below `1.0`, it generates audio faster than it plays.
+
+At each step, the model runs a batch of 32-bit (`fp32`) matrix calculations across all 8192 slots of its key and value (KV) cache, which stores earlier results. Compilation files can fill `/tmp` on a small memory-backed filesystem (`tmpfs`). A low `MemoryHigh` limit in the Linux resource group (cgroup) can double load time.
+
+## Start the service on demand { #what-actually-works }
+
+The client (`say`, `gpu-tts` or `tts-render`) uses the Python standard library and starts in about 20 ms without loading the model. On the first request, `systemd` starts `rocm-gpu-tts.service` through its local connection, `rocm-gpu-tts.socket`. The service loads the model and exits after 20 minutes of inactivity.
 
 ```mermaid
 flowchart LR
@@ -40,7 +46,7 @@ Four design choices keep this reliable on a shared desktop GPU:
 3. **Interactive pre-emption:** While `tts-render` renders a long batch document (mixing live `s16le PCM` — signed 16-bit little-endian uncompressed audio — with batch `ffmpeg loudnorm`, EBU R128 loudness normalization), live `say` requests pre-empt at chunk boundaries with **TTFA** (time-to-first-audio) of **`0.12–0.17 s`**, and the batch job resumes cleanly afterward.
 4. **Pure-Python text normalization:** Markdown cleanup, Dutch/English number and currency expansion, an **SSML** (Speech Synthesis Markup Language) subset (`<speak>`, `<break>`, `<sub>`, `<say-as>`, `<lang>`, `<prosody>`), plain-text shorthands (`[pause 800ms]`, `[chapter Title]`), and a hot-reloaded `lexicon.tsv` (tab-separated pronunciation dictionary) run before text hits the model.
 
-### VRAM Budget States (16 GiB Test GPU)
+### Memory use on a 16 GiB card { #vram-budget-states-16-gib-test-gpu }
 
 | Daemon state | VRAM used (`mem_info_vram_used`) | System RAM (RSS) | Notes |
 |---|---:|---:|---|
@@ -49,7 +55,7 @@ Four design choices keep this reliable on a shared desktop GPU:
 | Loaded VoxCPM2 (`bf16`, `kv_cache=1024`) | **~8.2 GiB** | **~3.6 GiB** | `MemoryHigh=infinity`, hard `MemoryMax=12G` |
 | Active synthesis peak (`6` steps, 48 kHz WAV) | **~9.4–10.0 GiB** | **~4.1 GiB** | Live `say` pre-empts batch jobs in `0.12–0.17 s` TTFA |
 
-### Whisper WER Benchmark Summary
+### How often did Whisper mishear a word? { #whisper-wer-benchmark-summary }
 
 Intelligibility was checked reproducibly by synthesizing fixed Dutch/English corpora, transcribing with Whisper `large-v3-turbo`, normalizing numbers and domain respellings, and computing Word Error Rate (WER):
 
@@ -65,7 +71,7 @@ Intelligibility was checked reproducibly by synthesizing fixed Dutch/English cor
 
 Local VoxCPM2 matches cloud Edge neural voices on Dutch and English intelligibility with zero API calls.
 
-## Config and commands
+## Install and test the speech service { #config-and-commands }
 
 For the tested ROCm 7.2 setup use Python 3.11+, `ffmpeg` and `paplay`. Install online first. Put a short recording you have permission to use in the clone as `english-clip.wav`. Keep the virtual environment active. See the [project setup](https://github.com/lennertvhoy/rocm-gpu-tts) for other graphics drivers.
 
@@ -180,7 +186,7 @@ printf "%s\n" "Workshop notes." > script.txt
 tts-render script.txt -o talk.mp3 --title "Workshop Notes"
 ```
 
-### GPU Discovery & Admission Guard Check { #discovery }
+### Check the card and its free memory { #discovery }
 
 When speech synthesis falls back to CPU/cloud or the GPU stays at `0%` utilization, inspect ROCm device visibility and `/sys/class/drm` VRAM headroom before debugging PyTorch:
 
@@ -189,7 +195,7 @@ When speech synthesis falls back to CPU/cloud or the GPU stays at `0%` utilizati
 - **Expected:** `rocminfo` lists your discrete GPU alongside CPU agents, and free VRAM sits above `min_free_vram_gib` with no active hold file.
 - **If different:** If `rocminfo` prints only CPU agents or permission errors, check `/dev/kfd` and `/dev/dri/renderD*` group membership (`id -nG`). If `rocminfo` sees the GPU but synthesis stays off-GPU, check for an active `gpu-tts hold`, a failing `busy_command`, or another process occupying VRAM.
 
-## Failure modes and honest limits
+## Troubleshooting and limits { #failure-modes-and-honest-limits }
 
 - **Cold-start latency:** First activation after idle unload takes `36–62 s` while weights load and MIOpen initializes. Let the client fall back to `edge`/`piper` during warm-up or run `gpu-tts warm` before a live demo.
 - **Cgroup `MemoryHigh` throttling:** Setting `MemoryHigh` below peak model-load RSS stalls page-cache reads and doubles load time. Keep `MemoryHigh=infinity` and cap only with hard `MemoryMax=12G`.
@@ -199,5 +205,5 @@ When speech synthesis falls back to CPU/cloud or the GPU stays at `0%` utilizati
 ## Further reading
 
 - [lennertvhoy/rocm-gpu-tts](https://github.com/lennertvhoy/rocm-gpu-tts) (source code, SpeechML lightweight speech-markup docs, and unit tests)
-- [Gaming Coexistence & cgroup Isolation](../linux/gaming-coexistence-and-x3d.md)
-- [Local vs. Cloud Routing](local-vs-cloud-routing.md)
+- [Limit background tasks while gaming](../linux/gaming-coexistence-and-x3d.md)
+- [Choose between a script, local AI and cloud AI](local-vs-cloud-routing.md)

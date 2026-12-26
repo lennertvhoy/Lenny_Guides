@@ -1,13 +1,13 @@
 ---
-title: "Veiligheidsgrenzen: echte limieten vs. schijnveiligheid"
-description: Onderscheid de zes echte veiligheidsgrenzen voor elke AI-codingagent van ongevraagde dry-run-schakelaars, verzonnen daglimieten en ongevraagde toestemmingsvragen.
+title: Wat mag je agent zelf doen?
+description: Leg vast wat een programmeeragent zelf mag doen, wanneer hij toestemming moet vragen en welke gegevens hij nooit mag delen.
 lang: nl
 translation_key: safety-boundaries
 ---
 
-# Veiligheidsgrenzen: echte limieten vs. schijnveiligheid
+# Wat mag je agent zelf doen? { #veiligheidsgrenzen-echte-limieten-vs-schijnveiligheid }
 
-Heldere veiligheidsgrenzen houden een AI-codingagent snel en nuttig, zonder dat je terminal verzandt in bureaucratie of dat roekeloze commando's geheimen of echte data raken.
+Je vraagt een agent om een fout in je code te herstellen. Mag hij de wijziging ook publiceren? Met zes afspraken bepaal je wanneer de agent mag doorwerken, wanneer hij je toestemming nodig heeft en wat hij nooit mag doen.
 
 ## Probleem
 
