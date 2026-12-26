@@ -1,6 +1,4 @@
-/* Lenny Guides — Shared Chaptered Audio Companion
- * Matches Warm Catppuccin Mocha (slate) & Warm Uncoated Paper (default) tokens.
- */
+/* Lenny Guides — Shared Chaptered Audio Companion */
 
 .lvh-audio-guide {
   position: relative;
@@ -53,7 +51,7 @@
   gap: 0.55rem;
   font-family: var(--md-text-font);
   font-size: 0.68rem;
-  color: var(--md-default-fg-color--light);
+  color: var(--lvh-gold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -90,7 +88,7 @@
   line-height: 1;
   color: var(--md-default-fg-color);
   background-color: var(--md-default-bg-color);
-  border: 1px solid var(--editorial-border);
+  border: 1px solid var(--guide-control, var(--editorial-border));
   border-radius: 4px;
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
@@ -148,7 +146,7 @@
   background: linear-gradient(
     to right,
     var(--md-accent-fg-color) var(--lvh-progress, 0%),
-    var(--editorial-border) var(--lvh-progress, 0%)
+    var(--guide-control, var(--editorial-border)) var(--lvh-progress, 0%)
   ) center / 100% 5px no-repeat;
   cursor: pointer;
 }
@@ -182,7 +180,7 @@
   font-family: var(--md-text-font);
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
-  color: var(--md-default-fg-color--light);
+  color: var(--lvh-gold);
   white-space: nowrap;
 }
 
@@ -220,7 +218,7 @@
   font-family: var(--md-text-font);
   font-size: 0.64rem;
   font-variant-numeric: tabular-nums;
-  color: var(--lvh-foam, var(--md-accent-fg-color));
+  color: var(--lvh-gold);
 }
 
 .lvh-audio-status {

@@ -242,6 +242,69 @@
   --fs-gold-strong: var(--li-accent);
 }
 
+/* Keep chart series and matrix verdicts independent of control colors. */
+@media screen {
+  [data-md-color-scheme] {
+    --li-measured-fg: var(--lvh-iris);
+    --li-measured-bg: var(--lvh-iris-soft);
+    --li-measured-bd: var(--lvh-iris-border);
+    --li-reproduced-fg: var(--lvh-foam);
+    --li-reproduced-bg: var(--lvh-foam-soft);
+    --li-reproduced-bd: var(--lvh-foam-border);
+    --li-heuristic-fg: var(--lvh-gold);
+    --li-heuristic-bg: var(--lvh-gold-soft);
+    --li-heuristic-bd: var(--lvh-gold-border);
+  }
+
+  :is(#cb-app, #fs-app, #mt-app) {
+    --li-accent-tint: var(--lvh-rose-soft);
+    --cb-fg-muted: var(--md-default-fg-color--lighter);
+    --mt-muted: var(--md-default-fg-color--lighter);
+    --fs-ink-muted: var(--md-default-fg-color--lighter);
+    --fs-ink-soft: var(--md-default-fg-color--light);
+    --fs-elevated: var(--editorial-surface);
+    --cb-surface-elevated: var(--editorial-surface);
+  }
+
+  :is(#cb-app, #fs-app, #mt-app) :is(button, input, select, .cb-tabs, .fs-mode-tabs) {
+    --li-accent: var(--lvh-rose);
+    --mt-accent: var(--li-accent);
+    --cb-accent: var(--li-accent);
+    --fs-gold-strong: var(--li-accent);
+    --li-border: var(--guide-control);
+    --cb-border: var(--guide-control);
+    --mt-border: var(--guide-control);
+    --fs-border: var(--guide-control);
+    --fs-gold: var(--li-accent);
+    --fs-gold-bg: var(--li-accent-tint);
+  }
+
+  #fs-app .fs-switch[aria-checked="false"] { --fs-red: var(--lvh-rose); }
+  #fs-app .fs-btn-subtle:disabled, #mt-app .mt-matrix-nav button:disabled {
+    opacity: 1;
+    color: var(--md-default-fg-color--lighter);
+    border-color: var(--editorial-border);
+  }
+
+  #fs-app :is(.fs-preset-btn, .fs-gap-btn)[aria-pressed="true"],
+  #fs-app .fs-yaml-tab[aria-selected="true"] { color: var(--li-accent); }
+
+  #cb-app .cb-preset-btn[aria-pressed="false"]:hover,
+  #cb-app .cb-tab-btn[aria-selected="false"]:hover,
+  #fs-app .fs-yaml-tab[aria-selected="false"]:hover {
+    background-color: var(--lvh-foam-soft);
+    border-color: var(--lvh-foam);
+    color: var(--lvh-foam);
+  }
+
+  #mt-app .mt-assert-item:has(:checked) :is(.mt-assert-badge--accent, .mt-assert-badge--danger) { background-color: transparent; }
+  #mt-app .mt-assert-item:has(:checked):hover { background-color: var(--mt-accent-bg); }
+  #mt-app .mt-assert-preview, #mt-app .mt-insp-pre, #cb-app .cb-config-pre,
+  #fs-app .fs-yaml-pre, #cb-app .cb-ctrl-val, #fs-app .fs-slider-val {
+    color: var(--lvh-foam);
+  }
+}
+
 :is(#cb-app, #fs-app, #mt-app) :is(.li-toolbar, .cb-chart-card, .fs-chart-card,
     .fs-panel, .fs-duel-panel, .fs-duel-ctrl, .cb-ctrl, .mt-panel,
     .mt-matrix-card, .mt-inspector-card, .mt-pred-panel) {

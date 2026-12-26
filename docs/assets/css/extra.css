@@ -1,4 +1,4 @@
-/* Warm paper and navy reading themes. */
+/* Warm paper and dark reading themes. */
 :root {
   --guide-serif: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --md-text-font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -24,9 +24,9 @@
   --lvh-sage: #a6e3a1;
   --lvh-sage-soft: rgba(166, 227, 161, 0.13);
   --lvh-sage-border: rgba(166, 227, 161, 0.40);
-  --lvh-sky: var(--lvh-rose);
-  --lvh-sky-soft: var(--lvh-rose-soft);
-  --lvh-sky-border: var(--lvh-rose-border);
+  --lvh-sky: var(--lvh-foam);
+  --lvh-sky-soft: var(--lvh-foam-soft);
+  --lvh-sky-border: var(--lvh-foam-border);
 
   --md-default-bg-color: #151d2b;
   --md-default-fg-color: #e9e9ef;
@@ -37,30 +37,30 @@
   --md-primary-fg-color: #101725;
   --md-primary-fg-color--light: #1d2737;
   --md-primary-fg-color--dark: #11111b;
-  --md-primary-bg-color: #e9e9ef;
-  --md-primary-bg-color--light: #bec8d8;
+  --md-primary-bg-color: var(--md-default-fg-color);
+  --md-primary-bg-color--light: var(--md-default-fg-color--light);
 
   --md-accent-fg-color: var(--lvh-rose);
   --md-accent-fg-color--transparent: var(--lvh-rose-soft);
   --md-accent-bg-color: #11111b;
 
-  --md-typeset-color: #e9e9ef;
+  --md-typeset-color: var(--md-default-fg-color);
   --md-typeset-a-color: var(--lvh-sky);
 
-  --md-code-bg-color: #101725;
-  --md-code-fg-color: #e9e9ef;
+  --md-code-bg-color: var(--md-primary-fg-color);
+  --md-code-fg-color: var(--md-default-fg-color);
 
-  --md-typeset-table-color: #354052;
-  --md-typeset-table-head-color: #bec8d8;
+  --md-typeset-table-color: var(--md-default-fg-color--lightest);
+  --md-typeset-table-head-color: var(--md-default-fg-color--light);
 
-  --md-admonition-bg-color: #1d2737;
-  --md-admonition-fg-color: #e9e9ef;
+  --md-admonition-bg-color: var(--md-primary-fg-color--light);
+  --md-admonition-fg-color: var(--md-default-fg-color);
 
-  --md-footer-bg-color: #101725;
-  --md-footer-bg-color--dark: #11111b;
-  --md-footer-fg-color: #e9e9ef;
-  --md-footer-fg-color--light: #bec8d8;
-  --md-footer-fg-color--lighter: #9399b2;
+  --md-footer-bg-color: var(--md-primary-fg-color);
+  --md-footer-bg-color--dark: var(--md-primary-fg-color--dark);
+  --md-footer-fg-color: var(--md-default-fg-color);
+  --md-footer-fg-color--light: var(--md-default-fg-color--light);
+  --md-footer-fg-color--lighter: var(--md-default-fg-color--lighter);
 
   --editorial-surface: #1d2737;
   --editorial-border: #354052;
@@ -87,9 +87,9 @@
   --lvh-sage: #24683b;
   --lvh-sage-soft: rgba(36, 104, 59, 0.10);
   --lvh-sage-border: rgba(36, 104, 59, 0.36);
-  --lvh-sky: var(--lvh-rose);
-  --lvh-sky-soft: var(--lvh-rose-soft);
-  --lvh-sky-border: var(--lvh-rose-border);
+  --lvh-sky: var(--lvh-foam);
+  --lvh-sky-soft: var(--lvh-foam-soft);
+  --lvh-sky-border: var(--lvh-foam-border);
 
   --md-default-bg-color: #fbf9f3;
   --md-default-fg-color: #1e202b;
@@ -132,6 +132,74 @@
   --scroll-shadow-edge: rgba(37, 36, 51, 0.2);
 }
 
+/* Keep the print palette above. Screen accents follow the terminal theme. */
+@media screen {
+  [data-md-color-scheme="slate"] {
+    --md-default-bg-color: #191724;
+    --md-default-fg-color: #e0def4;
+    --md-default-fg-color--light: #bbb7d1;
+    --md-default-fg-color--lighter: #aba6c4;
+    --md-default-fg-color--lightest: #403d52;
+    --md-primary-fg-color: #211f32;
+    --md-primary-fg-color--light: #26233a;
+    --md-primary-fg-color--dark: #191724;
+    --editorial-surface: #211f32;
+    --editorial-border: #403d52;
+    --editorial-rule: #403d52;
+    --guide-heading: #f1edfc;
+    --guide-control: #827d99;
+    --guide-prompt: #ebbcba;
+    --lvh-rose: #eba0ac;
+    --lvh-foam: #9ccfd8;
+    --lvh-foam-soft: rgba(156, 207, 216, .10);
+    --lvh-foam-border: rgba(156, 207, 216, .55);
+    --lvh-iris: #c4a7e7;
+    --lvh-iris-soft: rgba(196, 167, 231, .12);
+    --lvh-iris-border: rgba(196, 167, 231, .42);
+    --lvh-gold: #f6c177;
+    --lvh-gold-soft: rgba(246, 193, 119, .12);
+    --lvh-gold-border: rgba(246, 193, 119, .42);
+  }
+
+  [data-md-color-scheme="default"] {
+    --guide-heading: var(--md-default-fg-color);
+    --guide-control: #898073;
+    --guide-prompt: var(--lvh-rose);
+    --lvh-rose: #922f50;
+    --lvh-foam: #17636c;
+    --lvh-foam-soft: rgba(23, 99, 108, .065);
+    --lvh-foam-border: rgba(23, 99, 108, .52);
+    --lvh-iris: #694494;
+    --lvh-iris-soft: rgba(105, 68, 148, .08);
+    --lvh-iris-border: rgba(105, 68, 148, .36);
+    --lvh-gold: #884c0c;
+    --lvh-gold-soft: rgba(136, 76, 12, .08);
+    --lvh-gold-border: rgba(136, 76, 12, .36);
+  }
+
+  [data-md-color-scheme] {
+    --md-typeset-mark-color: var(--lvh-gold-soft);
+    --md-code-hl-name-color: var(--md-code-fg-color);
+    --md-code-hl-keyword-color: var(--lvh-iris);
+    --md-code-hl-function-color: var(--guide-prompt);
+    --md-code-hl-string-color: var(--lvh-foam);
+    --md-code-hl-variable-color: var(--lvh-foam);
+    --md-code-hl-number-color: var(--lvh-gold);
+    --md-code-hl-constant-color: var(--lvh-gold);
+    --md-code-hl-special-color: var(--lvh-rose);
+    --md-code-hl-operator-color: var(--guide-prompt);
+    --md-code-hl-punctuation-color: var(--md-default-fg-color--light);
+    --md-code-hl-comment-color: var(--md-default-fg-color--lighter);
+    --md-code-hl-generic-color: var(--lvh-iris);
+    --md-code-hl-color: var(--lvh-iris);
+    --md-code-hl-color--light: var(--lvh-iris-soft);
+    --md-typeset-ins-color: var(--lvh-sage-soft);
+    --md-typeset-del-color: var(--lvh-rose-soft);
+  }
+
+  ::selection { background-color: #524f67; color: #f1edfc; }
+}
+
 /* The full-screen search dialog shares its header’s stacking context. */
 #__search:checked ~ .md-header {
   z-index: 80;
@@ -145,10 +213,10 @@
 
 .md-nav__link:hover,
 .md-nav__link:focus {
-  color: var(--lvh-foam);
+  color: var(--lvh-rose);
 }
 
-.md-nav__link--active {
+.md-nav__item .md-nav__link--active {
   color: var(--lvh-rose);
   font-weight: 600;
 }
@@ -241,7 +309,7 @@
 }
 
 .md-typeset :is(h1, h2, h3, h4) {
-  color: var(--md-default-fg-color);
+  color: var(--guide-heading, var(--md-default-fg-color));
   text-wrap: balance;
   line-height: 1.2;
 }
@@ -279,7 +347,7 @@
 
 .md-typeset :is(h1, h2, h3, h4, h5, h6):hover .headerlink,
 .md-typeset .headerlink:focus {
-  opacity: 0.78;
+  opacity: 1;
   color: var(--lvh-foam);
 }
 
@@ -353,7 +421,7 @@ article.md-typeset > blockquote {
   border-color: var(--lvh-sky-border);
 }
 
-.md-typeset a:hover > code {
+.md-typeset a:is(:hover, :focus-visible) > code {
   color: var(--lvh-rose);
   background-color: var(--lvh-rose-soft);
   border-color: var(--lvh-rose-border);
@@ -369,6 +437,14 @@ article.md-typeset > blockquote {
 }
 
 @media screen {
+  /* Plain examples have no token spans. Leave their copyable text intact. */
+  .md-typeset .highlight pre > code:has(> .w) { color: var(--lvh-foam); }
+  .md-typeset .highlight pre > code:not(:has(span[class])),
+  .highlight :is(.gp, .ch) { color: var(--guide-prompt); }
+  .highlight .kc { color: var(--lvh-gold); }
+  .highlight .gi { color: var(--lvh-sage); }
+  .highlight .gd { color: var(--lvh-rose); }
+
   .md-typeset pre > .md-clipboard + code {
     padding-inline-end: 2.25rem;
   }
@@ -1191,6 +1267,26 @@ html.lvh-spotlight-open {
 }
 
 /* Guide home and lab directory */
+@media screen {
+  .md-typeset .lesson-end small { opacity: 1; }
+  [dir] article.md-typeset > blockquote { border-inline-start-color: var(--lvh-iris); }
+  .learning-path li::before, .lab-kicker, .lesson-index > span,
+  .md-typeset .guide-lessons h2, .md-typeset:has(.guide-row, .lab-directory) > h2 {
+    color: var(--lvh-iris);
+  }
+
+  .md-typeset .learning-path a, .md-typeset .lab-directory .lab-entry .lab-title {
+    color: var(--lvh-foam);
+    text-decoration-color: var(--lvh-foam-border);
+  }
+
+  .md-typeset .learning-path a:is(:hover, :focus-visible),
+  .md-typeset .lab-directory .lab-entry:is(:hover, :focus-visible) .lab-title {
+    color: var(--lvh-rose);
+    text-decoration-color: currentColor;
+  }
+}
+
 .guide-opening {
   display: grid;
   gap: 1rem;
