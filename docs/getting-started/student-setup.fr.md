@@ -1,21 +1,21 @@
 ---
-title: Configuration étudiant
-description: Mettre en place un espace de travail propre et utilisable depuis un téléphone avec SSH, Tailscale, tmux, Termux, ProjectState et StudyState.
+title: Préparer son ordinateur pour le cours
+description: Installez un assistant de programmation et reprenez votre session sur votre ordinateur ou votre téléphone Android.
 lang: fr
 translation_key: student-setup
 ---
 
-# Configuration étudiant
+# Préparer son ordinateur pour le cours { #configuration-etudiant }
 
-Construisez un espace de travail sûr et accessible depuis votre téléphone pour apprendre et développer avec des agents de codage IA.
+Lancez votre assistant de programmation IA dans `tmux`. Vous pourrez fermer le terminal et reprendre la même session plus tard. Avec un téléphone Android, vous pouvez aussi vérifier à distance si la tâche est terminée. Prévoyez **45 minutes** pour l’installation.
 
 ## Ce que vous allez mettre en place
 
-- Une machine hôte Linux, macOS ou WSL (Windows Subsystem for Linux) avec SSH et Git.
-- Un réseau privé Tailscale (un VPN maillé WireGuard chiffré) afin que votre téléphone atteigne votre machine sans ouverture de port sur votre routeur.
-- `tmux` standard pour des sessions de terminal persistantes qui survivent aux coupures SSH et à la mise en veille du portable.
-- Termux sur Android comme client SSH mobile léger.
-- Les workflows en fichiers simples `ProjectState` et `StudyState` dans vos dépôts Git.
+- Sous Linux, macOS ou Windows avec Ubuntu dans le sous-système Windows pour Linux (WSL 2), Git suit vos modifications et SSH (Secure Shell) vous permet de vous connecter à distance.
+- Tailscale relie vos appareils sur un réseau privé et chiffre le trafic avec WireGuard. Vous pouvez laisser les ports du routeur fermés.
+- `tmux` garde la session de terminal sur l’ordinateur. Vous pouvez la reprendre après une coupure de connexion ou à la sortie de veille.
+- Termux vous donne un terminal sur Android pour vous connecter par SSH.
+- Dans de simples fichiers texte suivis par Git, vous pouvez suivre l’avancement du projet avec `ProjectState` ou planifier vos révisions avec `StudyState`.
 
 ## Avant de commencer
 
@@ -26,7 +26,6 @@ Vous aurez besoin de :
 - Un compte GitHub ou GitLab.
 - Un compte Tailscale gratuit (connexion via GitHub, Google, Microsoft ou e-mail).
 - Un compte de fournisseur de modèles IA ou d'API pour votre agent de codage (par exemple un compte OpenCode, Anthropic ou OpenAI).
-- Environ 45 minutes pour la configuration initiale.
 
 !!! warning "N'exposez pas SSH sur Internet"
     Utilisez Tailscale ou votre réseau local. N'ouvrez jamais le port 22 sur votre routeur pour cette configuration.

@@ -8,27 +8,27 @@ translation_key: labs-and-demos
 
 # Interactive Labs
 
-**All your tests pass. Would they catch a missing row?** Start with the first lab. Two rows share a number and one disappears during export.
+**All your tests pass. Could an order still go missing?** An export must keep every row, even when two orders share a customer number. A test with one row can miss that mistake.
 
-All four experiments run in your browser with JavaScript. No account or installation needed. The mouse experiment requires a desktop computer.
+All four experiments run in your browser with JavaScript. No account or installation needed. The mouse experiment requires a desktop computer and a mouse.
 
-[Companion Guides](#companion-guides) · [Listen](#listen)
+[Companion Guides](#companion-guides) · [Optional audio guide](#listen)
 
 <div class="lab-directory">
   <a class="lab-entry" href="mutation-testing-lab/">
     <span class="lab-kicker">Lab 01 · Mutation testing</span>
-    <span class="lab-title">Would Your Tests Catch This?</span>
-    <span class="lab-desc">Choose the basic test that catches 0 of 8 faults, then add check 7. Can you catch the missing row and still accept both valid files?</span>
+    <span class="lab-title">Would your tests catch a missing order?</span>
+    <span class="lab-desc">Can you catch the missing row and accept both valid files? Choose the basic continuous integration test (Naive Green CI, 0 of 8 faults caught), then add check #7.</span>
   </a>
   <a class="lab-entry" href="fsrs-readiness-visualizer/">
     <span class="lab-kicker">Lab 02 · Spaced repetition</span>
     <span class="lab-title">When should you review?</span>
-    <span class="lab-desc">Try five reviews on two schedules. Move the exam date and compare the estimated chance of remembering an answer. Check the last review date on each schedule.</span>
+    <span class="lab-desc">Recall is the chance of remembering an answer. Open “Compare three schedules”. Keep five reviews, move the exam date and compare recall. When was the last review in each schedule?</span>
   </a>
   <a class="lab-entry" href="context-burn-simulator/">
     <span class="lab-kicker">Lab 03 · Chat costs</span>
     <span class="lab-title">What does a long chat cost?</span>
-    <span class="lab-desc">A token is a piece of text the model processes. Vary the number of turns and compare estimated input costs with a full history and with a short summary.</span>
+    <span class="lab-desc">Resending the whole chat can make even a short reply costly. Compare uninterrupted chat with a restart every 120 turns. Which decisions must the summary keep?</span>
   </a>
   <a class="lab-entry" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
     <span class="lab-kicker">Lab 04 · Experimental design</span>

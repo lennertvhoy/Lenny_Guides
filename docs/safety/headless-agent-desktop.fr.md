@@ -1,17 +1,17 @@
 ---
-title: Bureau Hyprland sans tête pour agents GUI
-description: Exécuter des agents IA capables d'interface graphique dans un compositeur Hyprland imbriqué invisible sur une sortie virtuelle HEADLESS afin que les clics et captures d'écran autonomes ne détournent jamais votre bureau actif.
+title: Un bureau séparé pour votre agent IA
+description: Sous Linux, ouvrez un second bureau Hyprland pour que l’agent puisse cliquer et taper sans vous interrompre. Les fichiers, le réseau et les identifiants restent à protéger séparément.
 ---
 
-# Bureau Hyprland sans tête pour agents GUI
+# Un bureau séparé pour votre agent IA { #bureau-hyprland-sans-tete-pour-agents-gui }
 
-Exécuter des agents IA pilotant des interfaces graphiques dans un compositeur **Hyprland** (un gestionnaire de fenêtres Wayland par pavage) imbriqué et invisible sur une sortie virtuelle `HEADLESS`, afin que les navigateurs, captures d'écran et clics autonomes ne volent jamais le focus ni ne touchent votre bureau physique actif.
-
-!!! info "Prérequis (Linux / Hyprland)"
-    Nécessite Linux exécutant **Hyprland** (`hyprctl`) sous **Wayland** (le protocole d'affichage Linux moderne) avec **`grim`** (outil en ligne de commande de capture d'écran Wayland), **`jq`** (processeur JSON en ligne de commande) et **`flock`** (utilitaire de verrouillage de fichiers de `util-linux`) installés. Pour X11, d'autres compositeurs Wayland, la **CI** (intégration continue), macOS ou Windows, consultez [Alternatives hors Hyprland](#non-hyprland-alternatives-x11-other-wayland-ci-macos-and-windows).
+Si vous changez de fenêtre pendant que l’agent colle du texte, celui-ci risque de finir dans votre messagerie. Avec **Hyprland**, un gestionnaire de fenêtres pour Linux, vous pouvez donner à l’agent un second bureau sur un écran virtuel invisible (`HEADLESS`). Il peut y cliquer, saisir du texte et faire des captures pendant que vous travaillez.
 
 !!! warning "Portée de l'isolation : entrée et focus uniquement"
     Un compositeur Wayland imbriqué isole **l'affichage, le focus de fenêtre, le clavier et les entrées souris**. Il ne place **pas** le système de fichiers, le réseau ni les identifiants dans un bac à sable. Les processus à l'intérieur du bureau enfant tournent toujours sous votre compte utilisateur Linux, à moins d'être conteneurisés séparément (par exemple avec **`bubblewrap`**, un bac à sable Linux non privilégié par espaces de noms, ou un conteneur).
+
+!!! info "Prérequis (Linux / Hyprland)"
+    Nécessite Linux exécutant **Hyprland** (`hyprctl`) sous **Wayland** (le protocole d'affichage Linux moderne) avec **`grim`** (outil en ligne de commande de capture d'écran Wayland), **`jq`** (processeur JSON en ligne de commande) et **`flock`** (utilitaire de verrouillage de fichiers de `util-linux`) installés. Pour X11, d'autres compositeurs Wayland, la **CI** (intégration continue), macOS ou Windows, consultez [Alternatives hors Hyprland](#non-hyprland-alternatives-x11-other-wayland-ci-macos-and-windows).
 
 ## Alternatives hors Hyprland (X11, autres compositeurs Wayland, CI, macOS et Windows) { #non-hyprland-alternatives-x11-other-wayland-ci-macos-and-windows }
 

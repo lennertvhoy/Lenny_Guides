@@ -1,17 +1,18 @@
 ---
 title: Zit je wachtrij vast?
-description: Spoor verouderde controles, te lang lopende taken en vastgelopen wachtrijen op met Python en SQLite. Plan werk op basis van het beschikbare quotum.
+description: Kijk hoelang goedgekeurde taken wachten en hoeveel resultaten gecontroleerd zijn. Plan nieuw werk volgens het beschikbare quotum.
 ---
 
 # Zit je wachtrij vast? { #wachtrijplanning-quotabanden-en-anti-stilstandbewaking }
 
-Alles staat op groen. Waarom blijft het werk dan liggen? Kijk hoelang de oudste goedgekeurde taak al wacht en tel hoeveel taken vandaag klaar én gecontroleerd zijn. Plan het volgende werk op basis van het quotum dat je nog over hebt.
+De planner draait. Schuift het werk ook op? Kijk hoelang de oudste goedgekeurde taak al wacht. Tel hoeveel taken vandaag klaar én onafhankelijk gecontroleerd zijn. Loopt de wachttijd op terwijl de teller blijft staan, zoek dan uit wat het werk tegenhoudt.
 
-!!! info "Bereik en vereisten"
-    - Bouw een controleprogramma voor de terminal. De quotagrenzen en meldingslimieten zijn voorbeelden van beleid. De SQL-query toont welke categorieën je best nakijkt.
-    - **Runtime:** Python 3.11+ standaardbibliotheek met SQLite (`sqlite3`), plus optionele `sqlite3`-CLI om de categoriequery rechtstreeks te draaien. Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux).
-    - **Planners:** Optioneel cron of Linux `systemd`-usertimers voor periodieke wachtrijcontroles.
-    - **Doelgroep:** Ontwikkelaars en beheerders die AI-agents op de achtergrond, terugkerende automatiseringen of multi-model takenwachtrijen draaien.
+Via de terminal volgen ontwikkelaars en beheerders terugkerende taken op, ook als verschillende modellen voor artificiële intelligentie (AI) de wachtrij delen. Plan volgens het echte quotum per periode en beperk herhaalde meldingen.
+
+!!! info "Wat je nodig hebt"
+    - Python 3.11+ met SQLite (`sqlite3`) uit de standaardbibliotheek op Linux, macOS of Windows via WSL (Windows Subsystem for Linux).
+    - Voor regelmatige controles kun je cron of gebruikerstimers van `systemd` op Linux gebruiken. Met het optionele programma `sqlite3` kun je de databank rechtstreeks vanuit de terminal bevragen. De zoekopdracht in SQL (Structured Query Language) toont welke categorieën je het best nakijkt.
+    - De grenzen voor quota en meldingen zijn voorbeelden.
 
 ## Probleem: wanneer een groen dashboard een voor 92% bevroren wachtrij verbergt
 

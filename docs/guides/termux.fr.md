@@ -1,26 +1,28 @@
 ---
-title: Termux
-description: Transformer un téléphone Android en client SSH Linux léger avec keepalives pour vérifier l'état rapide, inspecter Git et se rattacher à tmux.
+title: Se connecter à distance avec Termux
+description: Créez une clé pour votre téléphone et utilisez SSH pour consulter un projet Git ou reprendre une session de terminal.
 lang: fr
 translation_key: guide-termux
 ---
 
-# Termux
+# Se connecter à distance avec Termux { #termux }
 
-## Résumé en une phrase
+La compilation est-elle terminée ? Termux est une application de terminal pour Android. Elle permet de vous connecter à votre ordinateur par SSH (Secure Shell) pour consulter un projet Git. L’ordinateur doit accepter les connexions SSH et être accessible sur le réseau local ou via Tailscale, un réseau privé qui relie vos appareils.
 
-Termux transforme votre téléphone Android en petit terminal Linux afin de vous connecter en SSH à votre machine d'étude, de vous rattacher à `tmux` (un multiplexeur de terminal qui garde vos shells ouverts après déconnexion) et de vérifier vos dépôts Git en déplacement.
+## Reprendre une session après une coupure { #resume-en-une-phrase }
 
-## Ce que cela fait
+Une fois la connexion établie, vos commandes s’exécutent sur l’ordinateur. Si vous y avez lancé une tâche dans `tmux`, la session reste ouverte même si le téléphone se déconnecte. Reconnectez-vous et reprenez la session pour voir le résultat.
 
-Termux fournit une véritable ligne de commande de type Linux sur Android :
+## Les outils sur le téléphone { #ce-que-cela-fait }
 
-- `ssh` pour vous connecter à des machines distantes comme votre hôte d'étude.
-- `git` pour inspecter des dépôts, récupérer des changements et vérifier les relais.
-- `nano` pour de minuscules modifications rapides.
-- Les outils Unix standards (`ls`, `cd`, `cat`, `grep`) pour retrouver vos commandes habituelles sans changement.
+Termux offre une ligne de commande semblable à celle de Linux.
 
-Ce n'est pas un remplacement pour un ordinateur portable ou un EDI, mais cela vous débloque quand vous n'avez que votre téléphone sous la main.
+- `ssh` vous connecte à votre ordinateur.
+- `git` permet de consulter des dépôts, de récupérer des modifications et de vérifier le travail d’un collègue.
+- `nano` permet de faire de petites retouches.
+- Les commandes Unix habituelles comme `ls`, `cd`, `cat` et `grep` fonctionnent aussi.
+
+Pour programmer plus longtemps, privilégiez un ordinateur portable avec un environnement de développement complet.
 
 ## Quand l'utiliser
 

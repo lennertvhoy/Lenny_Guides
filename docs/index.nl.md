@@ -11,7 +11,7 @@ translation_key: home-index
 
 # Gidsen { #lenny-guides }
 
-Wanneer kun je een AI-antwoord vertrouwen? Ontdek hoe een taalmodel werkt en zoek een fout die alle tests doorstond. Een browser volstaat.
+Klopt het antwoord van de AI? Bedenk vooraf wat erin moet staan en kijk wat er ontbreekt. Een browser volstaat.
 
 [Onderwerpen](#kies-je-vraag) · [Hulp](diagnostics/index.md) · [Luister](#listen) `[EN]`
 
@@ -22,12 +22,12 @@ Wanneer kun je een AI-antwoord vertrouwen? Ontdek hoe een taalmodel werkt en zoe
 
 <div class="learning-path" markdown="1">
 
-1. [Hoe verwerkt een taalmodel je woorden?](essays/turtles-to-silicon.md)
-   Waarom werkt “maak het korter” in het ene gesprek wel en in het andere niet?
+1. [Welke context heeft een taalmodel nodig?](essays/turtles-to-silicon.md)
+   Waarom lukt “Maak het korter” maar in één van de twee gesprekken?
 2. [Wat controleer je voor je een taak uitbesteedt?](essays/conscious-delegation.md)
-   Ga na waarom een regel voor twee computers op 256 bronadressen past.
+   Een regel voor twee computers geldt voor 256 adressen. Welk adres test je?
 3. [Probeer het testlabo](interactive/mutation-testing-lab.md)
-   Vink één controle aan en ontdek welke rij ontbreekt in het exportbestand.
+   Welke controle vindt de ontbrekende rij in de export? Probeer het uit.
 4. [Waarom missen twee controles dezelfde fout?](prompts/correlated-verifier-problem.md)
    Vergelijk zichtbare en verborgen tests in een onderzoek naar AI-agents.
 
@@ -139,7 +139,7 @@ Vergelijk studieschema’s, test een exportbestand, schat de kosten van een chat
 
 ## Beluister de inleiding { #listen }
 
-**Een kort antwoord kost veel van je quotum.** Vergelijk [de invoer buiten de cache met de nieuwe uitvoer](prompts/agent-failure-modes.md#resends). Voor een antwoord van 121 tokens (stukjes tekst) waren in één geval zo’n 38.000 invoertokens nodig. Herhaal de taak met een korte samenvatting in een nieuwe chat. Daalt de invoer en klopt het antwoord nog? Kort dan eerst de voorgeschiedenis in voor je van model wisselt.
+**Waarom kan een kort antwoord zoveel van je quotum kosten?** De app kan het hele gesprek opnieuw meesturen. Vergelijk [de invoer buiten de cache met de nieuwe uitvoer](prompts/agent-failure-modes.md#resends). Voor een antwoord van 121 tokens (stukjes tekst) waren in één geval zo’n 38.000 invoertokens nodig. Herhaal de taak met een korte samenvatting in een nieuwe chat. Daalt de invoer en klopt het antwoord nog? Kort dan eerst de voorgeschiedenis in voor je van model wisselt.
 
 Je hoort de Engelse inleiding `[EN]`. De tekst onder de speler is een vertaling. De labo’s tellen mee in het aantal pagina’s.
 

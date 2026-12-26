@@ -8,11 +8,11 @@ lang: nl
 
 Hoe zorg je dat je cursor blijft staan als een agent in je browser klikt? Met **Hyprland**, een programma dat vensters beheert op Linux, geef je de agent een eigen bureaublad op een onzichtbaar virtueel scherm (`HEADLESS`). Daar kan hij de grafische interface (GUI) bedienen en schermafbeeldingen maken.
 
-!!! info "Vereisten (Linux / Hyprland)"
-    Vereist Linux met **Hyprland** (`hyprctl`) op **Wayland** (het moderne Linux-schermprotocol) en geïnstalleerde pakketten **`grim`** (een Wayland-screenshot-CLI), **`jq`** (een JSON-verwerker voor de commandoregel) en **`flock`** (bestandsvergrendeling uit `util-linux`). Voor X11, andere Wayland-compositors, **CI** (Continuous Integration), macOS of Windows, zie [Alternatieven buiten Hyprland](#non-hyprland-alternatives).
-
 !!! warning "Bereik van isolatie: enkel invoer en focus"
     Een geneste Wayland-compositor isoleert **schermweergave, vensterfocus, toetsenbord- en muisinvoer**. Hij sandboxt het bestandssysteem, het netwerk of je sleutels **niet**. Processen in het kind-bureaublad draaien nog steeds onder jouw Linux-gebruikersaccount tenzij je ze apart in een container zet (bijvoorbeeld met **`bubblewrap`**, een niet-geprivilegieerde Linux-namespace-sandbox, of een container).
+
+!!! info "Vereisten (Linux / Hyprland)"
+    Vereist Linux met **Hyprland** (`hyprctl`) op **Wayland** (het moderne Linux-schermprotocol) en geïnstalleerde pakketten **`grim`** (een Wayland-screenshot-CLI), **`jq`** (een JSON-verwerker voor de commandoregel) en **`flock`** (bestandsvergrendeling uit `util-linux`). Voor X11, andere Wayland-compositors, **CI** (Continuous Integration), macOS of Windows, zie [Alternatieven buiten Hyprland](#non-hyprland-alternatives).
 
 ## Alternatieven buiten Hyprland (X11, andere Wayland, CI, macOS en Windows) { #non-hyprland-alternatives }
 

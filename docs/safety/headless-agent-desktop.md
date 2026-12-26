@@ -1,17 +1,17 @@
 ---
-title: Headless Hyprland Desktop for GUI Agents
-description: Run GUI-capable AI agents inside an invisible nested Hyprland compositor on a virtual HEADLESS output so autonomous clicks and screenshots never hijack your live desktop.
+title: A separate desktop for your AI agent
+description: Run a second Hyprland desktop on Linux so your agent can click and type without interrupting you. Files, network access and credentials still need separate protection.
 ---
 
-# Headless Hyprland Desktop for GUI Agents
+# A separate desktop for your AI agent { #headless-hyprland-desktop-for-gui-agents }
 
-Running GUI-capable AI agents inside an invisible nested **Hyprland** (a tiling Wayland window manager) compositor on a virtual `HEADLESS` output so autonomous browsers, screenshots, and clicks never steal focus or touch your live physical desktop.
-
-!!! info "Prerequisites (Linux / Hyprland)"
-    Requires Linux running **Hyprland** (`hyprctl`) on **Wayland** (the modern Linux display protocol) with **`grim`** (a Wayland screenshot CLI), **`jq`** (a command-line JSON processor), and **`flock`** (file-locking utility from `util-linux`) installed. For X11, other Wayland compositors, **CI** (Continuous Integration), macOS, or Windows, see [Non-Hyprland Alternatives](#non-hyprland-alternatives-x11-other-wayland-ci-macos-and-windows).
+What happens if you switch windows just as an agent pastes text? On a shared desktop it could land in your chat. With **Hyprland**, a window manager for Linux, you can give the agent a second desktop on an invisible virtual display (`HEADLESS`). It can click, type and take screenshots there while you work.
 
 !!! warning "Scope of isolation: input and focus only"
     A nested Wayland compositor isolates **display, window focus, keyboard, and mouse input**. It does **not** sandbox the filesystem, network, or credentials. Processes inside the child desktop still run under your Linux user account unless separately containerized (for example with **`bubblewrap`**, an unprivileged Linux namespace sandbox, or a container).
+
+!!! info "Prerequisites (Linux / Hyprland)"
+    Requires Linux running **Hyprland** (`hyprctl`) on **Wayland** (the modern Linux display protocol) with **`grim`** (a Wayland screenshot CLI), **`jq`** (a command-line JSON processor), and **`flock`** (file-locking utility from `util-linux`) installed. For X11, other Wayland compositors, **CI** (Continuous Integration), macOS, or Windows, see [Non-Hyprland Alternatives](#non-hyprland-alternatives-x11-other-wayland-ci-macos-and-windows).
 
 ## Non-Hyprland Alternatives (X11, Other Wayland, CI, macOS, and Windows)
 

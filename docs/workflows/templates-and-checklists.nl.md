@@ -1,12 +1,14 @@
 ---
-title: Sjablonen en checklists voor je project
-description: Geef een agent duidelijke instructies, schrijf een incidentverslag of controleer je project voor je het publiceert.
+title: Je werk doorgeven
+description: Noteer het doel, de volgende stap en een controle die iemand anders kan herhalen.
 lang: nl
 ---
 
-# Sjablonen en checklists voor je project { #startsjablonen-en-checklists }
+# Je werk doorgeven { #startsjablonen-en-checklists }
 
-Een nieuwe agent opent je project. In welk bestand staat wat er moet veranderen? Met welk commando ga je na of de aanpassing werkt? Begin met `AGENTS.md` voor de projectafspraken of `SKILL.md` voor een taak die vaak terugkomt. Verderop vind je checklists voor incidentverslagen en publicaties.
+Kan iemand morgen verder waar jij gestopt bent? Noteer in een **sjabloon** het doel, de volgende stap en het verwachte resultaat. Een **checklist** vertelt je opvolger wat die moet nakijken.
+
+Voor programmeerassistenten zet je vaste afspraken in `AGENTS.md` en terugkerende taken in `SKILL.md`. Je vindt hier ook checklists voor incidentverslagen en voor de privacycontrole vóór je iets publiceert.
 
 Voor je eerste project heb je een teksteditor, Bash en Python 3.11 of hoger nodig op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). De samenvatting gebruikt ook Git. Begin met de vier bestanden hieronder of [herstel in 30 minuten een importprogramma](#first-repair).
 

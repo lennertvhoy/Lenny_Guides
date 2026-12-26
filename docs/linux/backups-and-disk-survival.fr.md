@@ -1,11 +1,13 @@
 ---
-title: Sauvegardes chiffrées, pièges Btrfs et gestion de l'espace disque
-description: Schémas pratiques de sauvegarde sous Linux couvrant les limites des sous-volumes Btrfs, les exclusions ciblées par gitleaks, la vérification incrémentielle avec rclone cryptcheck et le nettoyage sûr de Git et des caches.
+title: Vérifier le contenu d’une sauvegarde sous Linux
+description: Repérez les dossiers manquants dans une sauvegarde chiffrée, restaurez un fichier et surveillez l’espace disque disponible.
 ---
 
-# Sauvegardes chiffrées, pièges Btrfs et survie face à l'inflation disque
+# Vérifier le contenu d’une sauvegarde sous Linux { #sauvegardes-chiffrees-pieges-btrfs-et-survie-face-a-linflation-disque }
 
-Exécuter des sauvegardes cloud chiffrées et vérifiées contre les fuites de secrets à partir d'instantanés Btrfs sans synchroniser silencieusement des répertoires vides, vérifier les envois sans relire tout le dépôt pendant des heures, protéger vos dépôts Git avant tout nettoyage et stopper l'inflation quotidienne du disque.
+Pourquoi un dossier plein de fichiers apparaît-il vide dans votre sauvegarde ? Sous Linux, le système de fichiers Btrfs peut gérer ce dossier comme un sous-volume distinct. L’instantané du sous-volume parent ignore alors son contenu.
+
+**Repérez les sous-volumes avant de synchroniser.** Un dossier vide risque d’entraîner la suppression des fichiers distants. Restaurez ensuite un fichier de la sauvegarde chiffrée et comparez-le à l’original.
 
 !!! info "Prérequis"
     Linux sur une partition **Btrfs** (un système de fichiers Linux à copie sur écriture) avec `btrfs-progs`, **Snapper** (pour la gestion des instantanés), **`rclone`** (configuré avec un dépôt distant `crypt`), **`gitleaks`** (un outil en ligne de commande pour la détection de secrets) et **`docker`** ou **`podman`** pour l'exercice de restauration en conteneur propre. Les sections sur les miroirs Git, l'exercice de restauration et l'évolution du disque fonctionnent sur n'importe quel système de fichiers Linux.

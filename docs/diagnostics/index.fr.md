@@ -9,15 +9,15 @@ translation_key: diagnostics-index
 
 # Diagnostiquer un problème
 
-Partez de ce qui ne fonctionne pas, pas de la table des matières. Chaque ligne associe un symptôme observable au **premier contrôle déterministe** à exécuter et renvoie directement vers la bonne section du guide ou le lab interactif.
+Repérez le symptôme, effectuez le **premier contrôle**, puis suivez le lien vers le guide ou le labo.
 
-Les incidents mesurés et reproduits portent la date de leur constat (`Mesuré` ou `Reproduit`) ; les règles générales d'expérience portent l'étiquette `Règle pratique`.
+La date indique quand nous avons mesuré ou reproduit le problème (`Mesuré` ou `Reproduit`). Une `Règle pratique` donne un conseil général.
 
 ---
 
 ## Agents de code { #coding-agents }
 
-| Symptôme | Premier contrôle | Destination | Preuve |
+| Symptôme | Premier contrôle | Liens | Preuve |
 |---|---|---|---|
 | **Les règles disparaissent en milieu de session** | Relancez la même tâche en désactivant puis en réactivant les hooks d'exécution au niveau de l'hôte (par ex. SessionStart/PreToolUse) | [Sept pannes réelles d'agents IA](../prompts/agent-failure-modes.md#hooks) · [Prompt](../prompts/prompt-patterns.md#17-turn-a-mistake-into-a-permanent-rule) | <span class="ev-badge ev-measured">Mesuré · 2026-12-13</span> |
 | **Une modification mineure consomme un contexte énorme** | Comparez les tokens en entrée hors cache et en sortie. Un grand écart peut venir de messages répétés ou de nouveaux fichiers volumineux. | [Sept pannes réelles d'agents IA](../prompts/agent-failure-modes.md#resends) · [Prompt](../prompts/prompt-patterns.md#16-clean-turn-100-reset-permission-safe-handoff) | <span class="ev-badge ev-measured">Mesuré · 2026-12-13</span> |
@@ -27,7 +27,7 @@ Les incidents mesurés et reproduits portent la date de leur constat (`Mesuré` 
 
 ## Vérification & livraison { #verification-shipping }
 
-| Symptôme | Premier contrôle | Destination | Preuve |
+| Symptôme | Premier contrôle | Liens | Preuve |
 |---|---|---|---|
 | **Vert en local, cassé sur le dépôt distant** | Comparez les identifiants des commits local et cloné. Même en cas d’égalité, lancez les tests dans le nouveau clone pour repérer les dépendances manquantes. | [Le problème des vérificateurs corrélés](../prompts/correlated-verifier-problem.md#delivery) · [Prompt](../prompts/prompt-patterns.md#3-artifact-only-independent-verifier) | <span class="ev-badge ev-reproduced">Reproduit · 2026-12-13</span> |
 | **Une sortie CSV valide fait échouer les tests** | Exécutez l'assertion à la fois sur un CSV valide à guillemets minimaux et sur un CSV où chaque champ est entouré de guillemets | [Vos tests repéreraient-ils ceci ?](../interactive/mutation-testing-lab.md#brittleness) · [Prompt](../prompts/prompt-patterns.md#18-test-runner-mutation-check) | <span class="ev-badge ev-reproduced">Reproduit · 2026-12-13</span> |
@@ -38,7 +38,7 @@ Les incidents mesurés et reproduits portent la date de leur constat (`Mesuré` 
 
 ## Systèmes locaux { #local-systems }
 
-| Symptôme | Premier contrôle | Destination | Preuve |
+| Symptôme | Premier contrôle | Liens | Preuve |
 |---|---|---|---|
 | **La fenêtre graphique d'un agent s'ouvre de façon invisible ou vole le focus du bureau** | Inspectez `WAYLAND_DISPLAY` et `HYPRLAND_INSTANCE_SIGNATURE` pour confirmer quel compositeur reçoit la fenêtre | [Bureau Hyprland sans écran](../safety/headless-agent-desktop.md#display) · [Prompt](../prompts/prompt-patterns.md#22-headless-ui-layout-check) | <span class="ev-badge ev-reproduced">Reproduit · 2026-12-13</span> |
 | **Un GPU AMD local (Linux/ROCm) reste inactif ou sature la VRAM (mémoire vidéo)** | Vérifiez les GPU détectés par `rocminfo` et la mémoire vidéo libre sous `/sys/class/drm/card*/device/mem_info_vram_*` | [Synthèse vocale locale ROCm & VRAM](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Mesuré · 2026-12-13</span> |
@@ -49,7 +49,7 @@ Les incidents mesurés et reproduits portent la date de leur constat (`Mesuré` 
 
 ## Enseignement { #teaching }
 
-| Symptôme | Premier contrôle | Destination | Preuve |
+| Symptôme | Premier contrôle | Liens | Preuve |
 |---|---|---|---|
 | **Les étudiants assimilent des tests verts à du code correct** | Comptez le nombre de mutants survivants après exécution de la suite de tests contre des bogues injectés volontairement | [Vos tests repéreraient-ils ceci ?](../interactive/mutation-testing-lab.md#survivors) · [Prompt](../prompts/prompt-patterns.md#18-test-runner-mutation-check) | <span class="ev-badge ev-reproduced">Reproduit · 2026-12-13</span> |
 | **Une démo de cours échoue sur le poste d'un étudiant** | Rejouez toute la fiche de TP avant le cours depuis un dossier vide ou un instantané de VM hors ligne propre | [Travaux pratiques & checklists](../teaching/hands-on-labs-and-checklists.md#preflight) | <span class="ev-badge ev-heuristic">Règle pratique</span> |

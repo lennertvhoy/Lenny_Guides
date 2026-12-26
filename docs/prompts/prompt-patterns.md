@@ -5,7 +5,9 @@ description: Copy-paste prompt templates and concrete before/after prompt diffs 
 
 # Copy-Paste Prompt Patterns
 
-Give a coding assistant the files it may edit, one change to avoid and a test that can fail. Try this in a Python project with pytest and the named files, or adapt the paths and command first.
+Give a coding assistant the files it may edit, one change to avoid and a test that can fail. If the test catches the bug before the edit, you can rerun it to see what changed.
+
+Try this in a Python project with pytest and the named files, or adapt the paths and command first.
 
 ```text
 Fix date parsing in src/dates.py and tests/test_dates.py only.

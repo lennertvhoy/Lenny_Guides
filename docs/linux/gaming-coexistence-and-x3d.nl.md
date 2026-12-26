@@ -6,9 +6,9 @@ lang: nl
 
 # Waarom hapert je game op Linux? { #gaming-samenleven-linux-cgroup-isolatie }
 
-Helpt het als je tijdens het gamen de schrijfsnelheid van andere programma’s beperkt? Op dit Linux-systeem duurde een kleine schrijfactie op de voorgrond dan net langer. De mediaan steeg van **110–136 ms** zonder limiet naar **5,9–10,2 seconden** met limiet.
+Helpt het als je tijdens het gamen de schrijfsnelheid van andere programma’s beperkt? Op het bestandssysteem Btrfs kan een trager programma gegevens langer vergrendeld houden. Andere programma’s moeten dan wachten om iets op te slaan. Met een controlegroep (cgroup) kun je in Linux meerdere achtergrondtaken tegelijk pauzeren.
 
-Ook zonder limiet liep de wachttijd op tot 17,7 seconden. Meet dus zowel de mediaan als de langste wachttijd. Met een controlegroep (cgroup) kun je in Linux meerdere achtergrondtaken tegelijk pauzeren.
+Vergelijk voor hetzelfde kleine bestand de **mediaan** (de middelste wachttijd) en de **langste wachttijd** bij het opslaan. Op dit systeem steeg de mediaan van **110–136 ms** zonder limiet naar **5,9–10,2 seconden** met limiet. Ook zonder limiet liep de wachttijd op tot 17,7 seconden.
 
 !!! note "Testomgeving"
     De metingen hieronder zijn verzameld op Arch Linux met een NVMe Btrfs-rootpartitie, een **dual-CCD** AMD Ryzen 7900X3D (twee Core Complex Dies op één CPU-pakket: CCD0 met 3D V-Cache op kernen `0-5,12-17`; CCD1 met frequentiekernen `6-11,18-23`), een AMD Radeon RX 7800 XT en Hyprland (een Wayland-vensterbeheerder met tegels). De mechanismen rond cgroups, `io.max` en `systemd-oomd` gelden voor elke moderne Linux-desktop met systemd.

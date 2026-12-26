@@ -5,9 +5,9 @@ description: Mesurez les délais quand d’autres programmes écrivent sur le di
 
 # Pourquoi mon jeu saccade sous Linux ? { #cohabitation-avec-le-jeu-et-isolation-par-cgroups-linux }
 
-Votre jeu saccade quand un autre programme écrit sur le disque. Faut-il limiter son débit ? Sur ce système Linux, cette limite a ralenti l’enregistrement d’un petit fichier au premier plan. La médiane est passée de **110–136 ms** sans limite à **5,9–10,2 secondes** avec limite.
+Votre jeu saccade quand un autre programme écrit sur le disque. Faut-il limiter son débit ? Sur le système de fichiers Btrfs, une écriture ralentie peut maintenir un verrou plus longtemps et retarder d’autres enregistrements. Sous Linux, un groupe de contrôle (cgroup) permet de suspendre plusieurs tâches de fond à la fois.
 
-Même sans limite, l’attente a atteint 17,7 secondes. Mesurez la médiane et le délai maximal. Un groupe de contrôle (cgroup) permet de suspendre plusieurs tâches de fond à la fois.
+Enregistrez plusieurs fois le même petit fichier. Comparez la **médiane** (la valeur centrale des délais classés par ordre croissant) et le **délai maximal**. Sur ce système, la médiane est passée de **110–136 ms** sans limite à **5,9–10,2 secondes** avec limite. Même sans limite, l’attente a atteint 17,7 secondes.
 
 !!! note "Environnement de test"
     Les mesures ci-dessous ont été relevées sur Arch Linux avec une racine Btrfs sur NVMe, un processeur **dual-CCD** (deux Core Complex Dies sur un même boîtier CPU) AMD Ryzen 7900X3D (CCD0 cœurs 3D V-Cache `0-5,12-17` ; CCD1 cœurs fréquence `6-11,18-23`), une AMD Radeon RX 7800 XT et Hyprland (un gestionnaire de fenêtres Wayland en mosaïque). Les mécanismes de cgroup, `io.max` et `systemd-oomd` s'appliquent à n'importe quel bureau Linux moderne sous systemd.

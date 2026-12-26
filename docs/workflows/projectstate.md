@@ -1,23 +1,25 @@
 ---
-title: ProjectState v6
-description: 4-file repo-native workflow with host hooks, external SHA-bound journey receipts, real STATE.yaml snippets, and gate outputs.
+title: How do you know a change works?
+description: Define what a user should be able to do, run that task and record the result for the version you checked.
 lang: en
 translation_key: workflow-projectstate
 ---
 
-# ProjectState v6
+# How do you know a change works? { #projectstate-v6 }
 
-The tests passed. Can a user actually import a damaged file? ProjectState keeps the goal, the current task (a *slice*), agent instructions and evidence in four files. The check that matters most runs the import and counts the records it saved.
+Before changing code, write down the user’s task and the expected result. Run the task and record what happened on the version you tested. The project owner decides whether to accept the change.
+
+Can a user import a damaged file? Even if every unit test passes, count the saved records and check which ones were set aside.
 
 For developers working with coding agents. The examples use Git, Python 3.11+ and Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
-## Problem
+## What gets lost between sessions? { #problem }
 
-Coding agents lose track of conversation constraints as context windows fill and trigger **compaction** (automatic context summarization when a chat nears its token limit), and they routinely declare work "done" based on unit tests or clean `git status` while the actual product flow stays broken. Without host hooks, static `AGENTS.md` prose decays over multi-turn sessions (see [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
+A coding agent can report success when the unit tests pass or `git status` shows no pending changes. It may also lose a requirement during **compaction**, when a long conversation is automatically summarised to fit the space available. Even standing instructions in `AGENTS.md` can fade from view over many turns (see [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
-## What actually works
+## Keep the goal and the evidence in four files { #what-actually-works }
 
-ProjectState v6 strips project tracking down to **four files**, makes a real executed user journey outrank every secondary check, and moves constraint retention out of prompt prose into lightweight host hooks.
+**ProjectState v6** is a way to track the goal, the current task (a *slice*), agent instructions and evidence in four files. The check that counts runs the user’s task. Small routines in the program that runs the agent (*host hooks*) bring the rules back into the conversation.
 
 ```mermaid
 flowchart TD

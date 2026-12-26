@@ -5,9 +5,9 @@ description: Measure delays when other programs write to disk and learn how to p
 
 # Why does my game stutter on Linux? { #gaming-coexistence-linux-cgroup-isolation }
 
-If your game stutters while another program writes to disk, should you slow down those writes? On this Linux system, that limit made a small foreground save much slower. The median rose from **110–136 ms** under unrestricted load to **5.9–10.2 seconds** with the limit.
+If your game stutters while another program writes to disk, should you slow down those writes? On the Btrfs filesystem, a slower writer can hold a lock longer, making other programs wait to save. Linux lets you pause background tasks together in a control group (cgroup).
 
-Even without the limit the worst stall reached 17.7 seconds. Measure both the median and the longest delay. A control group (cgroup) lets you pause several background tasks together.
+Compare the **median** (the middle wait time) and the **longest wait** for the same small save. On this system, the median rose from **110–136 ms** without a limit to **5.9–10.2 seconds** with one. Even without the limit, one save took 17.7 seconds.
 
 !!! note "Test Environment"
     Measurements below were collected on Arch Linux with an NVMe Btrfs root, a **dual-CCD** (two Core Complex Dies on one CPU package) AMD Ryzen 7900X3D (CCD0 3D V-Cache cores `0-5,12-17`; CCD1 frequency cores `6-11,18-23`), an AMD Radeon RX 7800 XT, and Hyprland (a Wayland tiling window manager). The cgroup, `io.max`, and `systemd-oomd` mechanisms apply to any modern Linux systemd desktop.

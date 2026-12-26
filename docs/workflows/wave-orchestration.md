@@ -1,13 +1,15 @@
 ---
-title: Wave Orchestration & Compute Routing
-description: Run multi-agent coding work in bounded specialist waves with one-writer-per-worktree isolation, single-manifest model configs, real quota holds, and artifact-only verification.
+title: How to split coding work safely
+description: Agree on shared behaviour, give each file one writer and test the combined changes.
 ---
 
-# Wave Orchestration & Compute Routing
+# How to split coding work safely { #wave-orchestration-compute-routing }
 
-Two agents fix different bugs in the same file. Which edit survives? I split the work into four stages, called waves, and give each writer a separate working copy of the repository (a Git worktree). A fresh reviewer checks the combined result.
+Make changes to the same file in sequence. For parallel work, agree on how the parts fit together and assign one writer per file. Test the combined result. Two parts can pass separate tests and still disagree about whether a delay is in seconds or milliseconds.
 
-For developers running two or more coding agents from the command line. Use Git 2.38+ on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
+I split the work into four stages, or *waves*. Each coding agent writes in a separate working copy (a Git *worktree*). A fresh reviewer checks the combined changes.
+
+For developers using two or more artificial intelligence (AI) agents from the command line. Use Git 2.38+ on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
 ## Problem
 

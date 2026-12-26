@@ -9,15 +9,15 @@ translation_key: diagnostics-index
 
 # Diagnose a Problem
 
-Start from what broke, not from the table of contents. Every row below pairs an observable symptom with the **first deterministic check** to run and links straight to the exact guide section or interactive lab.
+Find your symptom, run the **first check**, then follow the link to the guide or lab.
 
-Measured and reproduced runs carry the date they were recorded (`Measured` or `Reproduced`); general practice guidelines are labeled `Heuristic`.
+The date shows when we measured or reproduced the problem (`Measured` or `Reproduced`). A `Heuristic` is a rule of thumb.
 
 ---
 
 ## Coding Agents { #coding-agents }
 
-| Symptom | First check | Destination | Evidence |
+| Symptom | First check | Links | Evidence |
 |---|---|---|---|
 | **Rules disappear mid-session** | Replay the same task with host-level enforcement hooks (e.g., SessionStart/PreToolUse) toggled off vs. on | [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md#hooks) · [Prompt](../prompts/prompt-patterns.md#17-turn-a-mistake-into-a-permanent-rule) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
 | **Tiny edit consumes huge context** | Compare uncached input tokens with new output tokens. A large gap warrants checking repeated context. New files can also add input. | [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md#resends) · [Prompt](../prompts/prompt-patterns.md#16-clean-turn-100-reset-permission-safe-handoff) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
@@ -27,7 +27,7 @@ Measured and reproduced runs carry the date they were recorded (`Measured` or `R
 
 ## Verification & Shipping { #verification-shipping }
 
-| Symptom | First check | Destination | Evidence |
+| Symptom | First check | Links | Evidence |
 |---|---|---|---|
 | **Green locally, broken remotely** | Compare local and cloned commit IDs. Even if they match, run tests in the fresh clone to catch missing local dependencies. | [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md#delivery) · [Prompt](../prompts/prompt-patterns.md#3-artifact-only-independent-verifier) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 | **Valid CSV output fails tests** | Run the assertion against both minimal-quoting and always-quoted valid CSV outputs | [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md#brittleness) · [Prompt](../prompts/prompt-patterns.md#18-test-runner-mutation-check) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
@@ -38,7 +38,7 @@ Measured and reproduced runs carry the date they were recorded (`Measured` or `R
 
 ## Local Systems { #local-systems }
 
-| Symptom | First check | Destination | Evidence |
+| Symptom | First check | Links | Evidence |
 |---|---|---|---|
 | **GUI agent window opens invisibly or steals desktop focus** | Inspect `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` to confirm which compositor receives the window | [Headless Hyprland Desktop for GUI Agents](../safety/headless-agent-desktop.md#display) · [Prompt](../prompts/prompt-patterns.md#22-headless-ui-layout-check) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 | **Local AMD GPU (Linux/ROCm) remains idle or hits VRAM (video memory) contention** | Check `rocminfo` GPU devices and free GPU memory under `/sys/class/drm/card*/device/mem_info_vram_*` | [ROCm Local TTS & VRAM](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Measured · 2026-12-13</span> |
@@ -49,7 +49,7 @@ Measured and reproduced runs carry the date they were recorded (`Measured` or `R
 
 ## Teaching { #teaching }
 
-| Symptom | First check | Destination | Evidence |
+| Symptom | First check | Links | Evidence |
 |---|---|---|---|
 | **Students equate green tests with correctness** | Count surviving mutants after running the test suite against deliberate injected bugs | [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md#survivors) · [Prompt](../prompts/prompt-patterns.md#18-test-runner-mutation-check) | <span class="ev-badge ev-reproduced">Reproduced · 2026-12-13</span> |
 | **Classroom demo fails on a student machine** | Replay the full lab sheet from an empty directory or fresh offline VM snapshot before class | [Hands-On Labs & Checklists](../teaching/hands-on-labs-and-checklists.md#preflight) | <span class="ev-badge ev-heuristic">Heuristic</span> |

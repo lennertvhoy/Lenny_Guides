@@ -6,7 +6,9 @@ lang: nl
 
 # Je back-up controleren { #versleutelde-backups-btrfs-valkuilen-schijfruimte-onder-controle }
 
-Een map die vol bestanden zat, blijkt leeg in je back-up. Dat kan op Linux gebeuren als je een momentopname maakt van het bestandssysteem Btrfs. Controleer wat er in je versleutelde back-up zit en probeer een bestand terug te zetten.
+Een map die vol bestanden zat, blijkt leeg in je back-up. Op Linux kan het bestandssysteem Btrfs zo’n map apart beheren als een subvolume. Een momentopname van het bovenliggende subvolume slaat de inhoud dan over.
+
+**Controleer de subvolumes voor je synchroniseert.** Anders kan de synchronisatie de bestanden in de cloud wissen. Zet daarna een bestand uit je versleutelde back-up terug en vergelijk het met het origineel.
 
 !!! info "Vereisten"
     Linux op een **Btrfs**-partitie (een copy-on-write-bestandssysteem voor Linux) met `btrfs-progs`, **Snapper** (voor snapshotbeheer), **`rclone`** (geconfigureerd met een `crypt`-remote), **`gitleaks`** (een CLI-scanner voor gelekte geheimen) en **`docker`** of **`podman`** voor de hersteloefening in een lege container. De onderdelen over Git-mirroring, de hersteloefening en schijfverloop werken op elk Linux-bestandssysteem.

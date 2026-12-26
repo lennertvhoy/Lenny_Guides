@@ -1,17 +1,18 @@
 ---
-title: Planification de file, tranches de quota et suivi anti-blocage
-description: Détectez les sondes périmées, les tâches trop longues et les files bloquées avec Python et SQLite. Planifiez le travail selon les quotas disponibles.
+title: La file d’attente est-elle bloquée ?
+description: Mesurez l’attente des tâches approuvées et comptez les résultats vérifiés. Planifiez la suite selon le quota disponible.
 ---
 
-# Planification de file, tranches de quota et suivi anti-blocage
+# La file d’attente est-elle bloquée ? { #planification-de-file-tranches-de-quota-et-suivi-anti-blocage }
 
-Détectez les files d'attente d'agents bloquées même lorsque chaque contrôle de santé des démons est vert, orientez le travail automatisé selon de vraies fenêtres de quota fournisseur plutôt que des plafonds journaliers arbitraires, et gardez des notifications calmes pour que les alertes soient vraiment lues.
+Le planificateur tourne. Le travail avance-t-il ? Mesurez l’attente de la plus ancienne tâche approuvée. Comptez les tâches achevées aujourd’hui et vérifiées de façon indépendante. Si l’attente augmente et que le compteur reste fixe, cherchez ce qui bloque.
 
-!!! info "Périmètre et prérequis"
-    - Créez un outil de surveillance en ligne de commande. Les seuils de quota et les budgets de notification sont des exemples de règles. La requête SQL signale les catégories à examiner.
-    - **Exécution :** Bibliothèque standard Python 3.11+ avec SQLite (`sqlite3`), plus la CLI `sqlite3` optionnelle pour exécuter directement la requête de plafond par catégorie. Fonctionne sous Linux, macOS et Windows via WSL (Windows Subsystem for Linux).
-    - **Ordonnanceurs :** Cron ou minuteurs utilisateur `systemd` Linux optionnels pour les contrôles périodiques de file.
-    - **Public :** Développeurs et opérateurs exécutant des agents IA en arrière-plan, des tâches d'automatisation récurrentes ou des files multi-modèles.
+Cet outil en ligne de commande aide les équipes de développement et d’exploitation à suivre les tâches récurrentes et les files partagées entre modèles d’intelligence artificielle (IA). Tenez compte du quota réel par période et limitez les alertes répétées.
+
+!!! info "Prérequis"
+    - Python 3.11+ avec SQLite (`sqlite3`) dans la bibliothèque standard sous Linux, macOS ou Windows via WSL (Windows Subsystem for Linux).
+    - Pour les contrôles périodiques, vous pouvez utiliser cron ou les minuteurs utilisateur de `systemd` sous Linux. L’outil facultatif `sqlite3` permet d’exécuter directement la requête en SQL (Structured Query Language), le langage qui sert ici à interroger la base pour repérer les catégories à examiner.
+    - Les seuils de quota et les limites de notification sont des exemples.
 
 ## Problème : quand un tableau de bord vert cache une file figée à 92 %
 

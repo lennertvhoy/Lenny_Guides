@@ -1,19 +1,21 @@
 ---
-title: "Mutatietesten-labo: Halen je tests deze fouten eruit?"
-description: Interactief browserlabo voor mutatietesten met 2 geldige RFC-4180 CSV-referentie-exporters, 8 realistische mutanten met elk één fout, 10 kiesbare assertions, voorspelmodus en detectie van broze fout-positieven.
+title: "Merken je tests dat er een bestelling ontbreekt?"
+description: "Spoor met mutatietesten een ontbrekende bestelling op en aanvaard beide geldige manieren om aanhalingstekens te plaatsen."
 lang: nl
 ---
 
 # Merken je tests dat er een bestelling ontbreekt? { #interactief-labo-halen-je-tests-deze-fouten-eruit }
 
-Je controleert gegenereerde code die gegevens uitvoert met komma’s als scheidingsteken (CSV). Twee bestellingen hebben hetzelfde klantnummer. Eén verdwijnt. Het labo start met **Drie controles (3/8)**. Kies **Alleen de basistest (0/8)** en vink **#7** aan.
+Bij de export moeten **alle bestellingen in dezelfde volgorde** blijven staan. Met één bestelling merk je niet dat het programma per klant alleen de laatste bewaart. Met welke invoer lukt dat wel?
 
-**1/8 betekent dat je de ontbrekende rij hebt opgespoord.** De zeven andere fouten blijven onopgemerkt. De teller geeft aan hoeveel fouten je tests vinden.
+Bij mutatietesten bouw je in elke kopie van het programma één fout in. De score telt hoeveel fouten je vindt. Een test telt alleen mee als hij beide geldige schrijfwijzen met aanhalingstekens aanvaardt.
 
-Dit labo werkt in je browser met JavaScript, zonder account of installatie. De matrix, de technische uitleg per fout en de exports zijn deels Engelstalig.
+[Probeer de tests](#mt-app). Je start met **Drie controles (3/8)**. Kies **Alleen de basistest (0/8)** en vink **#7** aan.
+
+Een browser met JavaScript volstaat, zonder account of installatie. De matrix, de uitleg per fout en de exports zijn deels in het Engels.
 
 ??? info "Hoe de basistest werkt en hoe een geldig CSV-bestand eruitziet"
-    De basistest telt de rijen, maar krijgt alleen `1,ok` als invoer. Met `(7,a), (7,b)` zou hij de ontbrekende rij in versie M7 wél opmerken. Controle #7 kijkt ook na of beide waarden in de juiste volgorde staan.
+    De gegenereerde code schrijft de gegevens naar een bestand met komma’s als scheidingsteken (CSV). De basistest telt de rijen, maar krijgt alleen `1,ok` als invoer. Met `(7,a), (7,b)` zou hij de ontbrekende rij in versie M7 wél opmerken. Controle #7 kijkt ook na of beide waarden in de juiste volgorde staan.
 
     De score geeft aan hoeveel van de acht ingebouwde fouten je vindt in een programma dat gegevens uitvoert met komma’s als scheidingsteken (CSV). Elke versie met één fout heet een *mutant*. Als een geldige test de fout vindt, is de mutant uitgeschakeld. Anders overleeft hij.
 
@@ -161,6 +163,8 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
 
 </div>
 
+Voeg je alleen controle #7 toe, dan betekent **1/8** dat je de ontbrekende bestelling hebt gevonden. De zeven andere fouten blijven onopgemerkt.
+
 <noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Statische referentiematrix (JavaScript uitgeschakeld)</p>
@@ -182,9 +186,9 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. De m
 
 ---
 
-## Waarom geldige implementaties falen op broze tests { #brittleness }
+## Wanneer zijn twee verschillende bestanden allebei juist? { #brittleness }
 
-Zet **Vergelijk elke byte** aan (of schakel **#10 Exacte bytes** in) om een klassiek verificatieprobleem te zien: een testsuite die **toevallige implementatiekeuzes** afdwingt in plaats van het **echte contract**.
+Moeten de waarden en de volgorde van de rijen bewaard blijven? Dan kan een vergelijking byte per byte een geldig bestand afkeuren. Kies **Vergelijk elke byte** of vink **#10 Exacte bytes** aan. Waar verwacht de test aanhalingstekens?
 
 - **Referentie A** schrijft `id,value\r\n1,alpha\r\n2,"a,b"\r\n`.
 - **Referentie B** schrijft `"id","value"\r\n"1","alpha"\r\n"2","a,b"\r\n`.
@@ -203,9 +207,9 @@ Lees de uitvoer met een onafhankelijk programma. Controleer het aantal velden, d
 
 ---
 
-## Waarom groene CI overlevende mutanten verbergt { #survivors }
+## Welke fouten mist de basistest? { #survivors }
 
-Schakel naar **Alleen de basistest (0/8)** of zet **Voorspelmodus** aan voordat je assertions één voor één inschakelt. Elke afzonderlijke mutant (`M1` tot en met `M8`) slaagt voor de basisrooktest (`id,value`-kopregel plus rijtelling op `1,ok`) en levert een geruststellend groene build af terwijl productiedata geruisloos verminkt wordt:
+Je merkt een fout pas op als de invoer ze uitlokt en de test het resultaat controleert. Alle acht versies met een fout (`M1` tot en met `M8`) slagen voor de controle van de kopregel en het aantal rijen bij `1,ok`. Kies **Alleen de basistest (0/8)** of zet de **Voorspelmodus** aan. Voeg de controles één voor één toe en kijk welke fouten de gebruiker nog zou tegenkomen.
 
 - **Stil dataverlies (`M4`, `M7`):** Lege eindvelden verdwijnen en dubbele sleutels overschrijven eerdere rijen zonder enige foutmelding.
 - **Stille type- of coderingsverschuiving (`M5`, `M6`, `M8`):** Voorloopnullen in postcodes of ID's (`"007"`), betekenisvolle spaties (`" x "`) en gedecomponeerde Unicode (`e\u0301`) veranderen geruisloos tenzij assertions strikte stringidentiteit controleren.

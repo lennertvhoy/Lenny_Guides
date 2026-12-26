@@ -5,12 +5,13 @@ description: Comparez le coût d’un historique complet avec celui d’un résu
 
 # Combien coûte une longue conversation ?
 
-Combien coûte une question de plus dans un long échange ? Un jeton est un fragment de texte traité par le modèle. Si chaque tour ajoute le même nombre de jetons et renvoie tout l’historique, le volume total de texte envoyé croît approximativement comme le carré du nombre de tours.
+Ici, chaque question reprend tout l’historique. Le calcul porte sur les **jetons d’entrée hors cache**, les fragments de texte que le modèle ne peut pas réutiliser. Le tarif dépend du modèle et exclut les réponses.
 
-Gardez le même modèle et les mêmes consignes de départ. Sur 623 tours, comparez deux options. Recommencez tous les **120 tours** ou plus tôt si vous atteignez **6 millions de jetons d’entrée**. Seul le texte que le modèle ne peut pas réutiliser depuis le cache compte ici. Quelles décisions le résumé doit-il conserver ?
+La **demande** indique la part du quota nécessaire à toutes les tâches. Un compteur en retard affiche une consommation antérieure. Vérifiez l’heure du relevé avant de lancer une autre tâche.
 
-Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
+[Comparez les options](#cb-app) sur 623 tours sans changer de modèle ni de consignes. Gardez tout l’historique, puis essayez un résumé tous les **120 tours**. Ajoutez la limite de **6 millions de jetons hors cache**. Quelles décisions faut-il garder ?
 
+Un navigateur avec JavaScript suffit, sans compte ni installation. Certains résultats sont en anglais.
 
 <div class="cb-wrap" id="cb-app" role="region" aria-label="Simulateur de consommation de contexte et de pièges de quota">
 
@@ -298,6 +299,8 @@ Avec les consignes initiales, une reprise tous les 120 tours demande **43,37 mil
 ---
 
 ## Équations du modèle et notes de calibration
+
+Si chaque tour ajoute le même nombre de jetons et renvoie tout l’historique, le volume total de texte envoyé croît approximativement comme le carré du nombre de tours.
 
 Les consignes initiales comprennent la description des outils. Ajoutez 4 500 jetons par serveur d’outils connecté. Comptez les tours à partir de un dans chaque conversation.
 

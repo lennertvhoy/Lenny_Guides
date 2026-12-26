@@ -5,12 +5,13 @@ description: Compare chat history with a short summary. Estimate input costs and
 
 # What does a long chat cost?
 
-How much does one more question cost in a long chat? A token is a piece of text the model processes. If each turn adds the same number of tokens and resends the entire history, total input grows roughly with the square of the turn count.
+Here each question resends the whole chat. The estimate counts **fresh input tokens**, pieces of text the model can’t reuse from a stored copy. The price depends on the model and excludes replies.
 
-Keep the model and starting instructions fixed. At 623 turns, compare restarting every **120 turns** with restarting sooner if the chat reaches **6 million fresh input tokens**. Fresh means the model cannot reuse a stored copy. Which decisions must the summary preserve?
+**Quota demand** is the share of the allowance needed for all jobs. A delayed meter shows earlier usage. Check its timestamp before starting another job.
+
+[Compare restart rules](#cb-app) for 623 turns with the same model and instructions. Start with no restarts. Then compare restarting every **120 turns** with restarting sooner at **6 million fresh tokens**. Which decisions must the summary keep?
 
 Runs in your browser with JavaScript. No account or installation needed.
-
 
 <div class="cb-wrap" id="cb-app" role="region" aria-label="Context-Burn and Quota-Trap Simulator">
 
@@ -298,6 +299,8 @@ With the original prompt, a restart every 120 turns takes **43.37 million** fres
 ---
 
 ## Model Equations & Calibration Notes
+
+If each turn adds the same number of tokens and resends the full history, total input grows roughly with the square of the turn count.
 
 The base prompt includes instructions and tool descriptions. Add 4,500 tokens per connected tool server. Count turns from one in each chat.
 

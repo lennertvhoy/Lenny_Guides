@@ -1,23 +1,25 @@
 ---
-title: ProjectState v6 in vier bestanden
-description: Leg vast wat je wilt veranderen, wie eraan werkt en hoe je controleert of het gelukt is.
+title: Hoe weet je of een aanpassing werkt?
+description: Leg vast wat de gebruiker moet kunnen doen, voer die taak uit en bewaar het resultaat bij de geteste versie.
 lang: nl
 translation_key: workflow-projectstate
 ---
 
-# ProjectState v6 in vier bestanden { #projectstate-v6 }
+# Hoe weet je of een aanpassing werkt? { #projectstate-v6 }
 
-Alle tests slagen. Kan een gebruiker ook een beschadigd bestand importeren? Met ProjectState hou je in vier bestanden bij wat je wilt bereiken, aan welke deeltaak (*slice*) je werkt, welke instructies de agent krijgt en wat de tests aantonen. De belangrijkste controle voert de import uit en telt hoeveel records er bewaard zijn.
+Noteer vooraf wat de gebruiker wil doen en welk resultaat je verwacht. Voer de taak uit en bewaar de uitkomst bij de geteste versie. De projectverantwoordelijke beslist over de aanvaarding.
 
-Voor ontwikkelaars die met AI-agents werken. De voorbeelden gebruiken Git, Python 3.11+ en Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
+Kan een gebruiker een beschadigd bestand importeren? Ook als alle afzonderlijke tests slagen, tel je hoeveel records bewaard zijn en kijk je welke apart staan.
 
-## Probleem
+Voor ontwikkelaars die met programmeerassistenten werken. De voorbeelden gebruiken Git, Python 3.11+ en Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
-Codingagents verliezen gespreksregels zodra contextvensters vollopen en samengevat worden. Bovendien melden ze werk vaak als "klaar" na een paar unittests of een schone `git status`, terwijl de echte toepassing nog niet werkt. Zonder host-hooks verwateren statische regels in `AGENTS.md` binnen enkele tientallen beurten (zie [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
+## Wat gaat er tussen sessies verloren? { #probleem }
 
-## Wat in de praktijk werkt
+Een agent kan een taak al als klaar beschouwen zodra de afzonderlijke tests slagen of `git status` geen wijzigingen meer toont. Als een lang gesprek automatisch wordt samengevat om plaats te maken (*compaction*), kan er een vereiste wegvallen. Ook vaste afspraken in `AGENTS.md` raken na verloop van tijd uit beeld (zie [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
-ProjectState v6 herleidt projectopvolging tot **vier bestanden**, laat een echt gedraaide kernflow zwaarder wegen dan elke losse unittest en schuift regelbehoud weg uit prompts naar lichte host-hooks.
+## Bewaar het doel en de resultaten in vier bestanden { #wat-in-de-praktijk-werkt }
+
+Met **ProjectState v6** hou je in vier bestanden het doel, de huidige deeltaak (*slice*), de instructies voor de agent en het bewijs bij. De doorslaggevende controle voert de taak van de gebruiker uit. Het programma waarin de agent werkt, brengt de afspraken automatisch opnieuw onder de aandacht via kleine routines (*host hooks*).
 
 ```mermaid
 flowchart TD

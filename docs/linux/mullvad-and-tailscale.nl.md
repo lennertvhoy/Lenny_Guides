@@ -6,13 +6,13 @@ lang: nl
 
 # Mullvad en Tailscale samen gebruiken { #mullvad-vpn-en-tailscale-zonder-gebroken-antwoorden }
 
-Je computer reageert op `tailscale ping`, maar je krijgt via Tailscale geen verbinding met de webserver. Staat Mullvad aan? Controleer dan of je computer het antwoord via Mullvad terugstuurt in plaats van via Tailscale.
+Je computer reageert op `tailscale ping`, maar je krijgt via Tailscale geen verbinding met de webserver. Tailscale verbindt je toestellen via een privénetwerk. Staat de lockdownmodus van Mullvad aan? Controleer dan of Linux het antwoord van de webserver via de versleutelde tunnel van Mullvad terugstuurt terwijl de ping via Tailscale loopt.
 
 Begin aan de computer zelf met de [routecontrole](#route-check). Die wijzigt niets. Je hebt Linux, beheerdersrechten, twee ingestelde virtuele privénetwerken (VPN’s) en toestemming voor wijzigingen nodig. Een wijziging kan je verbinding op afstand verbreken.
 
 ## Probleem
 
-Een commerciële WireGuard-VPN (`wg0-mullvad`) met een strenge killswitch naast een peer-to-peer-mesh (`tailscale0`) draaien breekt op vijf subtiele manieren:
+Mullvad stuurt verkeer via een WireGuard-tunnel (`wg0-mullvad`). De noodstop (kill switch) kan verkeer buiten de tunnel blokkeren. Gebruik je ook het privénetwerk van Tailscale (`tailscale0`)? Let dan op deze vijf problemen.
 
 1. **Inkomende Tailscale-verbindingen lopen stilzwijgend vast op een time-out.** `tailscale ping` slaagt en `ss` toont luisterende lokale diensten, maar SSH, dev-servers en streamingpoorten over het tailnet ronden hun handshake nooit af.
 2. **Opstartrace laat `tailscaled` offline achter.** `tailscaled` in `mullvad-exclude` verpakken faalt bij het opstarten als `mullvad-daemon` de map `/sys/fs/cgroup/net_cls/mullvad-exclusions` nog niet heeft aangemaakt. `mullvad-exclude` start `tailscaled` dan stilzwijgend buiten de uitsluitingsgroep, waarna Mullvads killswitch al het stuurverkeer blokkeert.

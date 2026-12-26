@@ -1,16 +1,16 @@
 ---
-title: "Limites de sécurité : vraies limites strictes contre fausse bureaucratie"
-description: Distinguer les six vraies limites de sécurité que tout agent de codage IA doit respecter des modes simulation non demandés, plafonds quotidiens arbitraires et du théâtre d'approbation.
+title: Que peut faire un agent seul ?
+description: Fixez six limites pour que votre assistant de programmation puisse travailler en local tout en protégeant vos secrets, vos données professionnelles et votre écran.
 lang: fr
 translation_key: safety-boundaries
 ---
 
-# Limites : vraies limites strictes contre fausse bureaucratie
+# Que peut faire un agent seul ? { #limites-vraies-limites-strictes-contre-fausse-bureaucratie }
 
-Des limites de sécurité claires gardent un agent de codage IA utile et rapide sans ensevelir votre terminal sous une bureaucratie d'approbations ni laisser des commandes imprudentes toucher aux secrets ou aux données de production.
+Vous demandez à un assistant de programmation de corriger un bug. Peut-il publier la correction ? **Seulement avec votre accord explicite.** Vous pouvez annuler une modification locale sur un fichier suivi par Git. Dès qu’un fichier est public, quelqu’un peut en avoir fait une copie. Six règles précisent quand l’agent peut agir seul, quand il doit demander votre accord et ce qui lui est interdit.
 
-!!! info "Prérequis et périmètre"
-    Fonctionne avec n'importe quel agent de codage (`AGENTS.md`), Git et `ripgrep` (`rg`) sous Linux, macOS ou Windows via WSL (Windows Subsystem for Linux). Utilisez ce guide pour verrouiller les six vraies limites strictes et éliminer la paperasserie inventée par les agents dans vos flux locaux.
+!!! info "Pour les exemples"
+    Utilisez un agent qui lit les consignes du projet dans `AGENTS.md`, Git et `ripgrep` (`rg`) sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
 ## Problème
 

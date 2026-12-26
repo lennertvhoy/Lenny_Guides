@@ -1,16 +1,16 @@
 ---
-title: "Safety Boundaries: Real Hard Limits vs. Fake Red Tape"
-description: Separate the six real safety boundaries every AI coding agent must obey from unrequested dry-run gates, arbitrary daily caps, and approval theater.
+title: What can a coding agent do on its own?
+description: Set six limits for a coding agent so it can complete authorised local work while protecting secrets, work data and your live desktop.
 lang: en
 translation_key: safety-boundaries
 ---
 
-# Boundaries: Real Hard Limits vs. Fake Red Tape
+# What can a coding agent do on its own? { #boundaries-real-hard-limits-vs-fake-red-tape }
 
-Clear safety limits keep an AI coding agent useful and fast without burying your terminal under approval bureaucracy or letting reckless commands touch secrets or production data.
+You asked a coding agent to fix a bug. May it publish the fix? **Only with your explicit approval.** You can undo a local change to a tracked file. Once a file is public, someone else may already have a copy. Use these six rules to decide when the agent can proceed, when it needs permission and what it must never do.
 
-!!! info "Prerequisites & Scope"
-    Works with any coding agent (`AGENTS.md`), Git, and `ripgrep` (`rg`) on Linux, macOS, or Windows via WSL (Windows Subsystem for Linux). Use this guide to lock down the six real hard safety limits and strip agent-invented red tape from local workflows.
+!!! info "For the examples"
+    Use a coding agent that reads project instructions in `AGENTS.md`, Git and `ripgrep` (`rg`) on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
 ## Problem
 

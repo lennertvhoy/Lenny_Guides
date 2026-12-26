@@ -1,23 +1,25 @@
 ---
-title: Fusions Git parallèles, quarantaine sûre et journaux de plantage
-description: Testez une fusion Git avant de déplacer la branche, restaurez un script en quarantaine et analysez les incidents sous Linux.
+title: Pouvoir revenir en arrière
+description: Testez une fusion, gardez la possibilité de restaurer un script et consultez les journaux Linux en cas de panne.
 ---
 
-# Fusions Git parallèles, quarantaine sûre et journaux de plantage
+# Pouvoir revenir en arrière { #fusions-git-paralleles-quarantaine-sure-et-journaux-de-plantage }
 
-Pour intégrer des branches, commencez par la [fusion conditionnelle](#object-store-merge). Une tâche planifiée dépend peut-être encore d’un ancien script. Prévoyez sa [restauration](#quarantine-cleanup). Si un processus a disparu pendant la nuit, consultez les [journaux Linux](#system-event-logs).
+Testez la modification à part et gardez la version qui fonctionne. Consignez ce qui se passe pour retrouver la cause d’une panne, même plusieurs jours après.
 
-!!! info "Périmètre et prérequis"
-    - **Scripts de fusion Git et de quarantaine :** Git 2.38+ (requis pour `git merge-tree --write-tree`), Bash 4+ et Python 3.11+ avec SQLite. Fonctionne sous Linux, macOS et Windows via WSL (Windows Subsystem for Linux).
-    - Sur macOS, installez une version récente de Bash (`brew install bash`) et GNU find (`brew install findutils`, remplacez `find` par `gfind`).
-    - **Quarantaine de conteneurs :** CLI Docker ou Podman optionnelle (Command-Line Interface).
-    - **Journaux de plantage système et OOM (Out-Of-Memory, manque de mémoire) :** Linux avec `systemd` (`journalctl`, `coredumpctl`, `systemd-oomd` optionnel) et journalisation optionnelle de bureau Wayland/X11.
+Avec Git, un outil de gestion de versions, [testez les modifications ensemble](#object-store-merge). Ne mettez la branche à jour que si elle n’a pas changé entre-temps. Une tâche planifiée dépend encore d’un ancien script ? [Restaurez-le au prochain appel](#quarantine-cleanup). Si un programme s’arrête la nuit, consultez les [journaux Linux](#system-event-logs).
 
-## Garder la télémétrie des démons hors de Git
+!!! info "Prérequis"
+    - Pour les scripts de fusion et de quarantaine, utilisez Git 2.38+ (requis pour `git merge-tree --write-tree`), Bash 4+ et Python 3.11+ avec SQLite sous Linux, macOS ou Windows via WSL (Windows Subsystem for Linux).
+    - Sous macOS, installez une version récente de Bash (`brew install bash`) et GNU find (`brew install findutils`, remplacez `find` par `gfind`).
+    - Pour les images de conteneurs, vous pouvez utiliser l’interface en ligne de commande (CLI) de Docker ou Podman.
+    - Pour les plantages et le manque de mémoire (OOM, out of memory), utilisez Linux avec `systemd` (`journalctl`, `coredumpctl` et éventuellement `systemd-oomd`). Le suivi des fenêtres sous Wayland ou X11 est facultatif.
 
-Avant de lancer des agents de code en parallèle, sortez toute la télémétrie opérationnelle (battements de cœur, journaux d'exécution, métriques de temps et état des files) de vos dépôts Git vers une base SQLite privée à l'utilisateur telle que `~/.local/state/agent-ops/telemetry.db` (`chmod 0600`, soit lecture/écriture uniquement pour le propriétaire, en mode WAL ou Write-Ahead Logging).
+## Séparer les journaux du code { #garder-la-telemetrie-des-demons-hors-de-git }
 
-Lorsque des démons d'arrière-plan ajoutent des lignes d'état à des fichiers Markdown ou JSON suivis dans un dépôt, chaque worker se heurte à des arborescences de travail sales, à des échecs de rebase (rejouer des commits sur un commit de base plus récent) et à des conflits de fusion absurdes sur des horodatages. Réservez Git au code source, à la documentation et aux commits volontaires d'humains ou d'agents vérifiés.
+Quand un service en arrière-plan inscrit l’heure dans un fichier suivi par Git, le projet apparaît comme modifié même si personne n’a touché au code. Cela peut provoquer des conflits de fusion ou interrompre un *rebase*, qui réapplique les modifications sur une version plus récente. Réservez Git au code, à la documentation et aux changements intentionnels des personnes ou vérifiés après intervention d’un agent.
+
+Avant de lancer des agents en parallèle, sortez les signes d’activité, les journaux, les durées et l’état de la file des fichiers Markdown ou JSON (texte structuré) suivis par Git. Une base SQLite privée comme `~/.local/state/agent-ops/telemetry.db` peut les accueillir. Avec `chmod 0600`, seul le propriétaire peut lire et écrire. Le mode WAL (write-ahead logging) inscrit les changements dans un journal avant de mettre à jour la base.
 
 ## Fusions dans le store d'objets avec compare-and-swap { #object-store-merge }
 

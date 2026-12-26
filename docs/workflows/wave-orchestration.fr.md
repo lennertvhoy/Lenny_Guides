@@ -1,13 +1,15 @@
 ---
-title: Orchestration par vagues et routage de calcul
-description: Exécuter le travail multi-agents par vagues spécialisées bornées avec isolation à un rédacteur par worktree, configuration unique des modèles, vrais verrous de quota et vérification sur artefacts seuls.
+title: Répartir le travail sur le code
+description: Convenez du fonctionnement commun, confiez chaque fichier à un seul intervenant et testez l’ensemble.
 ---
 
-# Orchestration par vagues et routage de calcul
+# Répartir le travail sur le code { #orchestration-par-vagues-et-routage-de-calcul }
 
-Deux agents corrigent des erreurs différentes dans le même fichier. Quelle modification sera conservée ? Je répartis le travail en quatre étapes. Chaque agent qui écrit du code dispose de sa propre copie de travail (un *worktree* Git). Un autre agent vérifie le résultat de la fusion.
+Modifiez un même fichier à tour de rôle. Pour travailler en parallèle, convenez des échanges entre composants et confiez chaque fichier à une seule personne ou à un seul agent. Testez l’ensemble. Même si les tests séparés passent, un composant peut attendre des secondes et l’autre des millisecondes.
 
-Pour les développeurs qui pilotent au moins deux agents en ligne de commande. Utilisez Git 2.38+ sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
+Je travaille en quatre étapes, ou *vagues*. Chaque agent écrit dans sa propre copie de travail (un *worktree* Git). Un autre agent vérifie l’ensemble.
+
+Pour les développeurs qui pilotent au moins deux agents d’intelligence artificielle (IA) en ligne de commande. Utilisez Git 2.38+ sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
 ## Problème
 

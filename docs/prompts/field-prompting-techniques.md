@@ -1,13 +1,15 @@
 ---
-title: Field Prompting Techniques
-description: Sixteen short mid-session steering moves mined from 129 real coding-agent sessions (566 human turns, median 17 words) and a 966-prompt follow-up across four CLIs (median 16 words), each with trap, copy-paste move, and 5-minute drill.
+title: 16 ways to steer a coding assistant mid-task
+description: Choose a follow-up instruction when a coding assistant proposes too broad a change or reports success without evidence. Each of the 16 examples includes a five-minute exercise.
 ---
 
-# Field Prompting Techniques: 16 Live Steering Moves
+# 16 ways to steer a coding assistant mid-task { #field-prompting-techniques-16-live-steering-moves }
 
-A worker wants to raise every timeout for one slow test. [Keep the fix local](#9-blast-radius-snapback). If the next attempt also fails, [hand over the evidence](#15-unbiased-raw-observations-dump). You can practise on paper or use an agent that can see the relevant files.
+One test takes too long. Your coding assistant wants to give every test more time. That could hide a slowdown elsewhere. [Limit the change to this test](#9-blast-radius-snapback) and ask how long it takes before and after the change.
 
-**While listening**, pause at each problem and decide what to send. The medians of 17 and 16 words describe two samples of prompts. Neither study tested whether shorter prompts work better.
+If it still fails, [pass on what you observed](#15-unbiased-raw-observations-dump) so someone else can investigate without inheriting your diagnosis. Practise on paper or with an assistant that can read the relevant files.
+
+If you listen to the recording, pause at each problem and decide what to send. The medians of 17 and 16 words describe two samples of prompts. Neither study tested whether shorter prompts work better.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/field-prompting.mp3"

@@ -5,7 +5,9 @@ description: Modèles de prompts prêts à copier et diffs avant/après concrets
 
 # Modèles de prompts prêts à copier
 
-Indiquez à l’assistant de programmation quels fichiers il peut modifier, ce qui doit rester intact et quel test peut révéler l’erreur. Essayez cet exemple dans un projet Python équipé de pytest et des fichiers cités, ou adaptez les chemins et la commande.
+Indiquez à l’assistant de programmation quels fichiers il peut modifier, ce qui doit rester intact et quel test peut révéler l’erreur. Si le test révèle le défaut avant la correction, relancez-le ensuite pour voir si le défaut persiste.
+
+Essayez cet exemple dans un projet Python équipé de pytest et des fichiers cités, ou adaptez les chemins et la commande.
 
 ```text
 Corrige la lecture des dates uniquement dans src/dates.py et tests/test_dates.py.

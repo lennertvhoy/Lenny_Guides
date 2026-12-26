@@ -1,13 +1,17 @@
 ---
-title: Classroom AI Toolkit
+title: "What can students explain without AI?"
 description: Ready-to-use classroom exercises, oral checks, a 6-criterion grading rubric, peer-teaching prompts, and 3 AI-use policy templates for courses where AI is allowed.
 ---
 
-# Classroom AI Toolkit
+# What can students explain without AI? { #classroom-ai-toolkit }
 
-A student hands in a perfect solution. Change one number and ask what breaks. Their prediction tells you which part they understand and where to start the next lesson. Pick one of seven exercises, try a short oral check or adapt the marking rubric. You can start with pen and paper.
+Even a perfect submission can leave you wondering what the student understood. Change one condition and ask them to predict the result unaided. Their reasoning tells you what to practise next.
 
-## Quick-Reference Selector
+**With pen and paper**, try [Variable Swap](#2-variable-swap). If attendance doubles from 120 to 240 and the two exits stay the same, can everyone still leave in eight minutes?
+
+**Three minutes before class?** Try the [hash table dialogue](#1-the-three-why-drill-3-to-5-minutes) first. Then compare your mark with the [rubric](#six-criterion-assessment-rubric).
+
+## Choose from seven exercises and four oral checks { #quick-reference-selector }
 
 | Goal | Exercise / Format | Time | AI permission |
 |------|-------------------|------|---------------|
@@ -22,8 +26,6 @@ A student hands in a perfect solution. Change one number and ask what breaks. Th
 | Test transfer under pressure | [Cold Adaptation](#2-the-cold-adaptation-5-to-10-minutes) | 5–10 min | None |
 | Test argument rigor | [Devil's Advocate](#3-the-devils-advocate-5-to-10-minutes) | 5–10 min | None |
 | Verify code or procedure | [Walk-Through](#4-the-walk-through-5-to-15-minutes) | 5–15 min | None |
-
-**Three minutes before class?** Try the [hash table dialogue](#1-the-three-why-drill-3-to-5-minutes) first. Then compare your mark with the [rubric](#six-criterion-assessment-rubric).
 
 **A note on the recording.** AI can adapt an explanation when given feedback. Assess what the student does independently when you change the question.
 
@@ -183,6 +185,8 @@ Keep what you can defend. Quote and classify four flaws, correct each with evide
 ---
 
 ### 7. Prompt Archaeology
+
+An identical question can give different answers. Repeat it before you credit a change in wording for a better result.
 
 Allow 25–35 minutes with an approved AI tool. Use the same model, settings and source card throughout. Open a blank chat for every run. The card reads “Draft dated 4 May. Workshop moved from 8 May to 12 May.”
 

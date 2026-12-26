@@ -1,16 +1,16 @@
 ---
 title: Que corriger en premier ?
-description: Donnez un poids à chaque critère avant de noter votre site. Un script Python classe les corrections selon leur utilité pour vos lecteurs.
+description: Classez les problèmes selon les points perdus et l’importance de chaque critère pour votre public.
 ---
 
 # Que corriger en premier ? { #evaluation-par-dimensions-ponderees-et-optimisation-de-lalignement }
 
-Vous avez une heure. Faut-il alléger de dix kilo-octets une page déjà rapide ou corriger un exemple qui échoue dès qu’un lecteur le copie ? Je devais faire ce choix pour cinquante critères.
+Vous avez une heure. **Avant de noter**, donnez à chaque critère un poids selon son importance pour le public. Avec 8 sur 10, vous perdez 20 % des points. Multipliez cette proportion par le poids. Examinez le plus grand écart, puis estimez l’effort.
 
-Fixez le poids de chaque critère avant de noter le site. Le script Python ci-dessous classe les écarts pour repérer les corrections les plus utiles à vos lecteurs.
+Pour mes sites, je comparais cinquante critères. Fallait-il alléger de dix kilo-octets une page rapide ou corriger un exemple qui échoue dès qu’un lecteur le colle et l’exécute ?
 
-!!! info "Prérequis et périmètre"
-    Requiert Python 3.10+ (bibliothèque standard uniquement, zéro paquet externe) sous Linux, macOS ou Windows. Conçu pour les développeurs solos, équipes et rédacteurs techniques qui priorisent des améliorations sur des sites multi-pages, jeux de diapositives ou dépôts.
+!!! info "Prérequis"
+    Le script classe les écarts pour les développeurs, équipes et rédacteurs techniques qui évaluent des sites, diaporamas ou dépôts de code. Seule la bibliothèque standard de Python 3.10+ est nécessaire sous Linux, macOS ou Windows.
 
 ## Problème
 

@@ -1,11 +1,13 @@
 ---
-title: Modèles et check-lists de démarrage
-description: Fichiers de démarrage prêts à copier et check-lists de vérification avant vol pour AGENTS.md, SKILL.md, bilans post-incident, nouveaux dépôts publics et contrôles de confidentialité avant poussée.
+title: Comment passer le relais ?
+description: Consignez l’objectif, la prochaine étape et une vérification que la personne qui prend le relais pourra refaire.
 ---
 
-# Modèles et check-lists de démarrage
+# Comment passer le relais ? { #modeles-et-check-lists-de-demarrage }
 
-Un nouvel agent ouvre votre projet. Quel fichier indique ce qu’il doit changer ? Quelle commande vérifie le résultat ? Commencez par `AGENTS.md` pour les consignes du projet ou par `SKILL.md` pour une procédure récurrente. Les listes de contrôle couvrent aussi les rapports d’incident et la publication.
+Quelqu’un pourrait-il reprendre votre travail demain ? Notez dans un **modèle** l’objectif, la prochaine étape et le résultat attendu. Une **liste de contrôle** indique à la personne qui prend le relais ce qu’elle doit vérifier.
+
+Pour les agents de programmation, placez les consignes du projet dans `AGENTS.md` et les procédures récurrentes dans `SKILL.md`. Les listes couvrent aussi les rapports d’incident et la confidentialité avant publication.
 
 Pour un premier projet, utilisez un éditeur, Bash et Python 3.11 ou plus récent sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL). Le résumé utilise aussi Git. Commencez par les quatre fichiers ou [réparez un import en 30 minutes](#first-repair).
 

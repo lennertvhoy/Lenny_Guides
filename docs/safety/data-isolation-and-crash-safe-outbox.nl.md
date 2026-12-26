@@ -1,15 +1,17 @@
 ---
 title: Hou werk en privé gescheiden
-description: Bewaar werkgegevens en privégegevens in aparte databanken en controleer na een storing of een bericht al verstuurd is.
+description: Bewaar werkgegevens en privégegevens in aparte SQLite-databanken, beoordeel berichten zonder hulpmiddelen en ga na of een onderbroken verzending gelukt is.
 lang: nl
 ---
 
 # Hou werk en privé gescheiden { #data-isolatie-deurcontroles-en-crashbestendige-outbox }
 
-Hoe voorkom je dat je agent gegevens van je werk in een privéproject bewaart? [Test wat je in elke databank mag opslaan](#domain-isolation) of [onderzoek een onderbroken verzending](#crash-safe-outbox) om te vermijden dat je een bericht twee keer verstuurt. Je oefent op je eigen computer met fictieve gegevens.
+Staan je werknotities en je privénotities in dezelfde databank? Als je een filter vergeet, kan je agent werkgegevens in een privébericht opnemen. Hou de gegevens apart en [test wat je in elke databank mag opslaan](#domain-isolation).
+
+Ook zonder bevestiging kan een bericht al aangekomen zijn. [Onderzoek een onderbroken verzending](#crash-safe-outbox) voor je het bericht opnieuw verstuurt. Je kunt beide oefeningen apart maken op je eigen computer, met fictieve gegevens en zonder externe dienst.
 
 !!! info "Bereik en vereisten"
-    - **Voor ontwikkelaars die agents gebruiken voor hun werk en privé.** Je blokkeert `ATTACH` zodat de agent de twee SQLite-databanken niet kan koppelen. Je laat hem berichten beoordelen zonder tools en bewaart uitgaande berichten in een wachtrij die een crash overleeft.
+    - **Voor ontwikkelaars die agents gebruiken voor hun werk en privé.** Je blokkeert `ATTACH` op de SQLite-verbindingen uit het voorbeeld. Je laat het model binnenkomende berichten beoordelen zonder toegang tot hulpmiddelen en bewaart uitgaande berichten in een wachtrij die een crash overleeft.
     - **Kern voor isolatie en outbox:** Python 3.11+ standaardbibliotheek met SQLite (`sqlite3`). Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux).
     - **Optionele sandbox op OS-niveau:** Linux met `bubblewrap` (`bwrap`, een niet-geprivilegieerde Linux-namespace-sandbox) om de zichtbaarheid van het bestandssysteem per domein in te perken; het voorbeeld hieronder verpakt `memory_mcp.py` uit [Gedeeld SQLite-geheugen als MCP-server (Model Context Protocol)](../local-ai/shared-sqlite-memory-mcp.md) (of elk lokaal worker-programma).
     - **Optionele browserisolatie voor werkgeversdata:** Een apart alleen-lezen of alleen-concepten browserprofiel met handmatige menselijke aanmelding (nul opgeslagen **MFA**-, oftewel multifactorauthenticatie-, of **SSO**-, oftewel single sign-on-, gegevens).
@@ -227,7 +229,7 @@ if __name__ == "__main__":
 
 ## Uitgaande, inkomende en werkgevers-deurcontroles { #door-checks }
 
-Gegevens komen een toren binnen en verlaten die weer via drie deuren. Bewaak elke deur met een eigen mechanisme.
+Wie schreef de tekst en wat mag de agent ermee doen? Een vraag in een e-mail geeft de afzender geen toestemming om een commando te laten uitvoeren. Laat het model de tekst beoordelen zonder toegang tot hulpmiddelen. Controleer vóór publicatie welke gegevens je deelt. Met je werkaccount mag de agent alleen lezen en concepten maken.
 
 ### 1. Uitgaande deur: privénotities opschonen tot publieke gidsen
 
@@ -269,9 +271,11 @@ Wanneer een automatisering je werkagenda moet lezen of antwoordconcepten moet kl
 
 ## Crashbestendige outbox voor externe acties { #crash-safe-outbox }
 
-**Oefening over herstel.** Je hebt alleen `outbox.py` en `test_outbox.py` hieronder nodig. Voorspel hoe vaak je opnieuw verstuurt. Na twee uur bevestigt de dienst de uitvoering. Dan verstuur je niets meer. Bevestigt hij dat de aanvraag ontbreekt, dan mag je één keer dezelfde inhoud naar dezelfde bestemming sturen met dezelfde sleutel. Na 25 uur pauzeer je nog vóór de opzoeking. Bij twijfel blijft de status `NEEDS_CHECK`.
+Bewaar elke aanvraag in een lokale wachtrij voor je ze verstuurt. Valt de agent uit voor hij het antwoord opslaat? Dan zie je in de wachtrij welke aanvraag je bij de dienst moet nakijken. Alleen de dienst kan bevestigen of die is uitgevoerd.
 
 De simulatie veronderstelt één proces en een betrouwbare klok. Je moet de status kunnen opvragen zonder iets te wijzigen. De dienst moet onderscheid maken tussen uitgevoerd en afwezig en 24 uur lang dubbele aanvragen herkennen, ook als ze tegelijk aankomen. Reken vanaf de eerste poging en voorzie tijd voor de opzoeking, netwerkvertraging en klokafwijkingen. Ontbreekt een garantie, pauzeer dan en controleer de blijvende registratie bij de dienst. Een time-out of een gewone `404` geeft geen uitsluitsel.
+
+**Oefening over herstel.** Je hebt alleen `outbox.py` en `test_outbox.py` hieronder nodig. Voorspel hoe vaak je opnieuw verstuurt. Na twee uur bevestigt de dienst de uitvoering. Dan verstuur je niets meer. Bevestigt hij dat de aanvraag ontbreekt, dan mag je één keer dezelfde inhoud naar dezelfde bestemming sturen met dezelfde sleutel. Na 25 uur pauzeer je nog vóór de opzoeking. Bij twijfel blijft de status `NEEDS_CHECK`.
 
 ### De analogie met je bankapp
 

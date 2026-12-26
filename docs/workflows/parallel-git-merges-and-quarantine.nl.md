@@ -1,24 +1,26 @@
 ---
-title: Code samenvoegen en fouten opsporen
-description: Test samengevoegde wijzigingen in Git, herstel een script uit quarantaine en onderzoek problemen met Linux.
+title: Wijzigingen terugdraaien
+description: Test wijzigingen voor je ze samenvoegt, hou oude scripts beschikbaar en onderzoek crashes met de logboeken van Linux.
 lang: nl
 ---
 
-# Code samenvoegen en fouten opsporen { #parallelle-git-merges-veilige-quarantaine-en-crashlogs }
+# Wijzigingen terugdraaien { #parallelle-git-merges-veilige-quarantaine-en-crashlogs }
 
-Wil je in Git wijzigingen uit verschillende takken samenvoegen? Begin met [de controle op wijzigingen](#object-store-merge). Gebruikt een geplande taak nog een oud script? Lees hoe je [het script herstelt](#quarantine-cleanup). Is een programma vannacht gestopt? Bekijk de [logboeken van Linux](#system-event-logs).
+Test een wijziging eerst apart en hou de werkende versie bij. Leg vast wat er gebeurt. Zo kun je ook dagen later achterhalen waar het fout liep.
 
-!!! info "Bereik en vereisten"
-    - **Git-merge- en quarantainescripts:** Git 2.38+ (vereist voor `git merge-tree --write-tree`), Bash 4+ en Python 3.11+ met SQLite. Werkt op Linux, macOS en Windows via WSL (Windows Subsystem for Linux).
+Met Git, een programma voor versiebeheer, [test je de wijzigingen samen](#object-store-merge). Werk de tak alleen bij als die intussen niet veranderd is. Heeft een geplande taak nog een oud script nodig? [Laat het script automatisch herstellen](#quarantine-cleanup) zodra de taak het aanroept. Stopt een programma ’s nachts, bekijk dan de [logboeken van Linux](#system-event-logs).
+
+!!! info "Wat je nodig hebt"
+    - Voor de scripts om code samen te voegen en bestanden in quarantaine te plaatsen heb je Git 2.38+ (vereist voor `git merge-tree --write-tree`), Bash 4+ en Python 3.11+ met SQLite nodig op Linux, macOS of Windows via WSL (Windows Subsystem for Linux).
     - Installeer op macOS een recente Bash (`brew install bash`) en GNU find (`brew install findutils`, vervang `find` door `gfind`).
-    - **Containerquarantaine:** Optioneel Docker of Podman CLI (Command-Line Interface).
-    - **Systeemcrash- en OOM-logs (Out-Of-Memory):** Linux met `systemd` (`journalctl`, `coredumpctl`, optioneel `systemd-oomd`) en optioneel Wayland/X11-desktop-logging.
+    - Voor containerimages kun je Docker of Podman via de commandoregel gebruiken (CLI, Command-Line Interface).
+    - Voor crashes en geheugentekort (OOM, out of memory) heb je Linux met `systemd` nodig (`journalctl`, `coredumpctl` en eventueel `systemd-oomd`). Bij Wayland of X11 kun je ook bijhouden wat er met de vensters gebeurt.
 
-## Houd daemontelemetrie buiten Git
+## Hou logboeken en code apart { #houd-daemontelemetrie-buiten-git }
 
-Verplaats alle operationele telemetrie (heartbeats, runlogs, timingmetrieken en wachtrijstatus) uit je Git-repository's naar een gebruikersgebonden SQLite-database zoals `~/.local/state/agent-ops/telemetry.db` (`chmod 0600`, enkel lezen en schrijven voor de eigenaar, in WAL-modus of Write-Ahead Logging) voordat je parallelle codingagents start.
+Schrijft een achtergrondprogramma tijdstippen in een bestand dat Git opvolgt? Dan ziet Git wijzigingen, ook als niemand de code heeft aangepast. Dat kan conflicten geven bij het samenvoegen of een *rebase* onderbreken. Bij een rebase past Git je wijzigingen opnieuw toe op een recentere versie. Gebruik Git voor code, documentatie en bewuste wijzigingen van mensen of gecontroleerde wijzigingen van agents.
 
-Zodra achtergronddaemons statusregels toevoegen aan getrackte Markdown- of JSON-bestanden in een repository, botsen alle workers op vuile werkmappen, mislukte rebases (commits opnieuw afspelen op een nieuwere basiscommit) en nutteloze merge-conflicten over tijdstempels. Reserveer Git voor broncode, documentatie en bewuste menselijke of geverifieerde agentcommits.
+Verplaats statusmeldingen, logboeken, tijdmetingen en gegevens over de wachtrij uit de Markdown- of JSON-bestanden (gestructureerde tekst) die Git opvolgt voor je agents tegelijk laat werken. Bewaar ze bijvoorbeeld in een eigen SQLite-databank zoals `~/.local/state/agent-ops/telemetry.db`. Met `chmod 0600` mag enkel de eigenaar lezen en schrijven. In de WAL-modus (write-ahead logging) komen wijzigingen eerst in een logboek terecht.
 
 ## Object-store merges met compare-and-swap { #object-store-merge }
 

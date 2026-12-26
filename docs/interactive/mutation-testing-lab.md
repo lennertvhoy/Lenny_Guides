@@ -1,18 +1,20 @@
 ---
 title: "Would your tests catch a missing order?"
-description: "Two orders share a customer number. In this mutation testing lab, choose the basic test (0/8) and add check #7. Does the export keep both orders?"
+description: "Use mutation testing to find a missing order while accepting both valid ways to quote fields in a file."
 ---
 
 # Would your tests catch a missing order? { #interactive-lab-would-your-tests-catch-this }
 
-You are checking generated code that exports comma-separated values (CSV). Two orders share a customer number. One disappears. The lab opens with **Partial Suite (3/8)**. Switch to **Naive Green CI (0/8)**, the basic test in continuous integration (CI), then tick **#7**.
+An export must keep **all orders in their original sequence**. A test with one order can pass even if the program drops earlier orders from the same customer. What input would expose that mistake?
 
-**1/8 means you caught the missing row.** Seven other faults still slip through. The counter tracks how many faults your tests catch.
+Mutation testing puts one deliberate fault in each copy of the program. The score counts faults caught by checks that accept both valid ways of quoting fields.
+
+[Try the tests](#mt-app). Start from **Partial Suite (3/8)**. Select **Naive Green CI (0/8)**, the basic test in continuous integration (CI), then tick **#7**.
 
 Runs in your browser with JavaScript. No account or installation needed.
 
 ??? info "How the basic test works and what a valid CSV file looks like"
-    The basic test counts rows, but its only input is `1,ok`. A row count on `(7,a), (7,b)` would catch the missing row in mutant M7. Check #7 also verifies that both values survive in order.
+    The generated code exports comma-separated values (CSV). The basic test counts rows, but its only input is `1,ok`. A row count on `(7,a), (7,b)` would catch the missing row in mutant M7. Check #7 also verifies that both values survive in order.
 
     The score counts how many of eight deliberate bugs your tests detect in an exporter for comma-separated values (CSV). Each faulty copy is a *mutant*. A test *kills* it by detecting the bug. A mutant *survives* if no valid test detects it.
 
@@ -160,6 +162,8 @@ Runs in your browser with JavaScript. No account or installation needed.
 
 </div>
 
+With only check #7 added, **1/8** means you caught the missing order. Seven other faults slipped through.
+
 <noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Static Reference Matrix (JavaScript Disabled)</p>
@@ -181,9 +185,9 @@ Runs in your browser with JavaScript. No account or installation needed.
 
 ---
 
-## Why Valid Implementations Fail Brittle Tests { #brittleness }
+## When can different files both be correct? { #brittleness }
 
-Toggle **Brittle Byte-Matcher** (or enable **#10 Exact bytes**) to see the classic verification failure mode: a test suite that asserts **accidental implementation choices** instead of the **actual contract**.
+If the requirement is to preserve values and row order, a test that demands identical bytes can reject a valid file. Try **Brittle Byte-Matcher** or enable **#10 Exact bytes**. Which quoting style does the test assume?
 
 - **Reference A** writes `id,value\r\n1,alpha\r\n2,"a,b"\r\n`.
 - **Reference B** writes `"id","value"\r\n"1","alpha"\r\n"2","a,b"\r\n`.
@@ -202,9 +206,9 @@ For this exporter, use an independent parser to check cell counts, exact strings
 
 ---
 
-## Why Green CI Hides Surviving Mutants { #survivors }
+## Which faults can pass the basic test? { #survivors }
 
-Switch to **Naive Green CI (0/8)** or turn on **Prediction Mode** before enabling assertions one by one. Every single mutant (`M1` through `M8`) passes the baseline smoke check (`id,value` header plus row count on `1,ok`), producing a reassuring green build while quietly corrupting production data:
+A test can only expose a fault if its input triggers it and the test checks the result. All eight faulty copies (`M1` through `M8`) pass the basic header and row count check on `1,ok`. Choose **Naive Green CI (0/8)** or switch on **Prediction Mode**. Add checks one at a time and see which errors would reach users.
 
 - **Silent data loss (`M4`, `M7`):** Trailing empty fields vanish and duplicate keys overwrite earlier rows without throwing an exception.
 - **Silent type or encoding drift (`M5`, `M6`, `M8`):** Leading zeros in postal codes or IDs (`"007"`), significant whitespace (`" x "`), and decomposed Unicode (`e\u0301`) mutate silently unless assertions check strict string identity.

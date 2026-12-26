@@ -6,9 +6,11 @@ lang: nl
 
 # Je AI-assistent bijsturen met 16 voorbeelden { #bijsturen-vanuit-de-praktijk-16-directe-stuurbewegingen }
 
-Eén test duurt te lang. Je AI-assistent stelt voor om alle tests meer tijd te geven. [Beperk de ingreep tot die test](#9-blast-radius-snapback). Mislukt de volgende poging ook? [Geef de waarnemingen door](#15-unbiased-raw-observations-dump). Je kunt op papier oefenen of met een AI-assistent die de betrokken bestanden kan lezen.
+Eén test duurt te lang. Je AI-assistent stelt voor om alle tests meer tijd te geven. Dan merk je het misschien niet als een andere test trager wordt. [Beperk de ingreep tot die test](#9-blast-radius-snapback) en vraag hoelang hij voor en na de aanpassing duurt.
 
-**Tijdens het luisteren `[EN]`** kun je bij elk probleem pauzeren en zelf een opdracht formuleren. De medianen van 17 en 16 woorden komen uit twee steekproeven. Geen van beide onderzoeken ging na of kortere opdrachten beter werken.
+Mislukt de test nog altijd? [Geef je waarnemingen door](#15-unbiased-raw-observations-dump). Zo kan iemand anders de oorzaak zoeken zonder al van jouw verklaring uit te gaan. Je kunt op papier oefenen of met een AI-assistent die de betrokken bestanden kan lezen.
+
+Beluister je de Engelse opname `[EN]`? Pauzeer dan bij elk probleem en formuleer zelf een opdracht. De medianen van 17 en 16 woorden komen uit twee steekproeven. Geen van beide onderzoeken ging na of kortere opdrachten beter werken.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/field-prompting.mp3"

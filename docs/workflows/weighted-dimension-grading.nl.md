@@ -1,17 +1,17 @@
 ---
 title: Wat verbeter je eerst?
-description: Bepaal hoe zwaar elk criterium meetelt en laat een Python-script berekenen welke verbeteringen je lezers het meest opleveren.
+description: Rangschik problemen volgens het aantal punten dat je misloopt en het belang van elk criterium voor je publiek.
 lang: nl
 ---
 
 # Wat verbeter je eerst? { #gewogen-kwaliteitsbeoordeling-en-prioriteitsafstemming }
 
-Je hebt een uur. Maak je een snelle pagina tien kilobyte lichter of verbeter je een voorbeeld dat vastloopt zodra iemand het uitprobeert? Ik moest die keuze maken voor vijftig criteria.
+Je hebt een uur. Bepaal **vóór je punten geeft** hoe zwaar elk criterium voor je publiek weegt. Bij 8 op 10 mis je 20% van de punten. Vermenigvuldig dat aandeel met het gewicht. Onderzoek eerst het grootste tekort en schat daarna het werk in.
 
-Bepaal eerst hoe zwaar elk criterium meetelt. Geef de site daarna punten. Het Python-script hieronder rangschikt de tekortkomingen zodat je ziet waar je lezers het meest bij winnen.
+Voor mijn websites woog ik vijftig criteria af. Maak ik een snelle pagina tien kilobyte lichter of verbeter ik een voorbeeld dat vastloopt zodra een lezer het plakt en uitvoert?
 
-!!! info "Vereisten en bereik"
-    Vereist Python 3.10+ (enkel standaardbibliotheek, nul externe pakketten) op Linux, macOS of Windows. Gemaakt voor solo-ontwikkelaars, teams en technisch schrijvers die verbeteringen prioriteren over websites met meerdere pagina's, slidedecks of repository's.
+!!! info "Wat je nodig hebt"
+    Het script rangschikt de tekorten voor ontwikkelaars, teams en technisch schrijvers die websites, presentaties of softwareprojecten beoordelen. Je hebt enkel de standaardbibliotheek van Python 3.10+ nodig op Linux, macOS of Windows.
 
 ## Probleem
 

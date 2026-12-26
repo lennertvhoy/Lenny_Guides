@@ -1,33 +1,35 @@
 ---
-title: Termux
-description: Maak van je Android-gsm een lichte Linux-terminal met SSH-keepalives voor snelle statuschecks, Git-inspectie en tmux-sessies onderweg.
+title: Met Termux op Android inloggen op je computer
+description: Maak een sleutel voor je gsm en gebruik SSH om een Git-project na te kijken of een terminalsessie te hervatten.
 lang: nl
 translation_key: guide-termux
 ---
 
-# Termux
+# Met Termux op Android inloggen op je computer { #termux }
 
-## Samenvatting in één zin
+Is de compilatie al klaar? Met Termux, een terminalapp voor Android, kun je via SSH (Secure Shell) inloggen op je computer en je Git-project nakijken. Op je computer moet SSH aanstaan. Je moet hem kunnen bereiken via je lokale netwerk of via Tailscale, een privénetwerk voor je toestellen.
 
-Termux maakt van je Android-gsm een kleine Linux-terminal, zodat je onderweg via SSH op je studiemachine kan inloggen, terug kan aankoppelen aan `tmux` en snel Git-repositories kan nakijken.
+## Je sessie hervatten { #samenvatting-in-een-zin }
 
-## Wat het doet
+Na het inloggen voer je opdrachten uit op je computer. Start je daar een taak in `tmux`, dan blijft de terminalsessie open als je gsm de verbinding verliest. Log opnieuw in en hervat de sessie om het resultaat te bekijken.
 
-Termux biedt een echte Linux-commandoregel op Android:
+## Welke programma’s gebruik je op je gsm? { #wat-het-doet }
 
-- `ssh` om in te loggen op je computer of server.
-- `git` om repositories te bekijken, wijzigingen op te halen en statusbestanden te lezen.
-- `nano` voor een snelle kleine aanpassing.
-- Standaard Unix-commando's (`ls`, `cd`, `cat`, `grep`) zodat je gewone terminalgewoontes blijven werken.
+In Termux werk je met dezelfde soort opdrachten als in een Linux-terminal.
 
-Het vervangt geen laptop of IDE, maar het voorkomt dat je vastloopt wanneer je alleen je gsm bij je hebt.
+- Met `ssh` log je in op je computer.
+- Met `git` bekijk je repositories, haal je wijzigingen op en kijk je het werk van een teamgenoot na.
+- Met `nano` breng je kleine wijzigingen aan.
+- Ook vertrouwde Unix-opdrachten zoals `ls`, `cd`, `cat` en `grep` werken hier.
+
+Wil je langer programmeren, gebruik dan een laptop met een volledige ontwikkelomgeving.
 
 ## Wanneer je het gebruikt
 
 Gebruik Termux voor korte, veilige checks weg van je bureau:
 
 - `git status` of `git log` draaien in `~/Projects/mijn-project`.
-- Terug aankoppelen aan een `tmux`-sessie om te zien of een lange build klaar is.
+- Een `tmux`-sessie hervatten om te zien of een lange compilatie klaar is.
 - Korte logs of configuratiebestanden nakijken.
 - Eén afgebakende vervolgstap goedkeuren.
 

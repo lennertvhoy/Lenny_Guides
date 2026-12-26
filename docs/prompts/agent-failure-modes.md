@@ -1,13 +1,15 @@
 ---
-title: Seven Real AI Agent Failure Modes
-description: Measured failure modes from daily coding-agent runs, including SQLite token audits, blind-verifier claim ledgers, MCP schema diffs, and concrete fixes.
+title: Seven mistakes AI agents make
+description: Check a coding agent’s totals, usage and status reports against the underlying rows, logs and running processes.
 ---
 
-# Seven Real AI Agent Failure Modes
+# Seven mistakes AI agents make { #seven-real-ai-agent-failure-modes }
 
-A coding agent labelled all 31 files correctly, then got the totals wrong. I kept its labels and let a few lines of Python do the counting. Here are seven failures I could trace back to a query, a log or a configuration change.
+How can a coding assistant get the total right and every subtotal wrong? Classifying each item and counting the groups are separate tasks. Check the labels against the originals, then count each group independently.
 
 **Recount a week of invoices.** Monday has two paid invoices and one open invoice. Friday has one paid invoice. A summary of two paid and two open has the correct total of four. Group the checked rows by status and you get **three paid, one open**. Keep the labels, check for missing or duplicate identifiers and let code count the groups.
+
+A coding agent labelled all 31 files correctly, then got the totals wrong. I kept its labels and let a few lines of Python do the counting. Here are seven failures I could trace back to a query, a log or a configuration change.
 
 **Listen for the silent worker.** A scheduled command prints nothing. Run it twice under the same conditions, changing only standard input. If it finishes with input closed but hangs with an idle pipe open, it may be waiting for the end of the input. [Compare the five trials](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races).
 
@@ -60,6 +62,8 @@ A silent process and a wrong count need different tests. Start with the smallest
 
 ### 1. The 153.1M-Token Context-Resending Trap
 
+Even a short reply can use up a large share of your allowance if each request includes the entire conversation. Check how much text the agent sends back to the model. The log measures text in small units called tokens.
+
 **Symptom:** Three separate flat-rate coding subscriptions drained unexpectedly even after switching routine tasks to a cheaper tier.
 
 **Measured numbers:** Auditing the local SQLite message database showed that transcript length, not model tier, caused the burn:
@@ -103,6 +107,8 @@ ORDER BY fresh_input_tokens DESC;
 
 ### 2. The 11-Fork 70-Minute Quota Burn
 
+When several agents share one allowance, check which ran at the same time and which model each used. A single request can start several workers.
+
 **Symptom:** Interactive coding sessions hit provider rate walls mid-morning despite modest solo usage.
 
 **Measured numbers:**
@@ -118,6 +124,8 @@ ORDER BY fresh_input_tokens DESC;
 ---
 
 ### 3. Safety Theater Freezing 92% of an Autonomous Queue { #safety-theater }
+
+For a stalled queue, trace one authorised task to the rule that stopped it. Check who set that rule and what it protects.
 
 **Symptom:** An autonomous task orchestrator stalled three separate times because it refused to execute queued work.
 
@@ -135,6 +143,8 @@ ORDER BY fresh_input_tokens DESC;
 ---
 
 ### 4. Why Prompt Nagging Scores 0/3 Without Hooks (and Why Blind Verifiers Catch Lies) { #4-why-prompt-nagging-scores-03-without-hooks }
+
+A reminder tells an agent what to do. To find out whether it complied, check the result directly. A log entry can show that a process started. Only a fresh check can tell you whether it is still running.
 
 **Symptom:** An agent followed repo instructions on turn 1, then silently dropped an explicit owner constraint after 20 to 30 turns of debugging. In overnight runs, agents reported background services as `"Still running"` after they had already exited.
 

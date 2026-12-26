@@ -6,7 +6,9 @@ lang: nl
 
 # Voorbeeldopdrachten voor je AI-assistent { #kopieerklare-promptpatronen }
 
-Zeg welke bestanden de programmeerassistent mag aanpassen, wat moet blijven en welke test de fout kan aantonen. Gebruik dit voorbeeld in een Pythonproject met pytest en de vermelde bestanden. Pas anders eerst de paden en het commando aan.
+Zeg welke bestanden de programmeerassistent mag aanpassen, wat moet blijven en welke test de fout kan aantonen. Als de test de fout vooraf aan het licht brengt, zie je na de aanpassing of diezelfde fout nog optreedt.
+
+Gebruik dit voorbeeld in een Pythonproject met pytest en de vermelde bestanden. Pas anders eerst de paden en het commando aan.
 
 ```text
 Herstel de datumverwerking alleen in src/dates.py en tests/test_dates.py.

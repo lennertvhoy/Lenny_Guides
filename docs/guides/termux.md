@@ -1,26 +1,28 @@
 ---
-title: Termux
-description: Turn an Android phone into a lightweight Linux SSH client with keepalives for quick status checks, Git inspection, and tmux reattachment.
+title: Log in to your computer with Termux on Android
+description: Set up a phone key and check a Git project or resume a terminal session over SSH from Android.
 lang: en
 translation_key: guide-termux
 ---
 
-# Termux
+# Log in to your computer with Termux on Android { #termux }
 
-## One-line summary
+Has your build finished? Termux is a terminal app for Android. Use it to log in to your computer over Secure Shell (SSH) and check your Git project. You need a computer with SSH enabled that you can reach over your local network or Tailscale, a private network for your devices.
 
-Termux turns your Android phone into a small Linux terminal so you can SSH into your study machine, reattach to `tmux` (a terminal multiplexer that keeps shells running after you disconnect), and check Git repositories on the go.
+## Resume a session after a disconnect { #one-line-summary }
 
-## What it does
+After you log in, your commands run on the computer. If you started a task there in `tmux`, it keeps the terminal session open when your phone disconnects. Log back in and reattach to see the result.
 
-Termux provides a real Linux-like command line on Android:
+## Tools on your phone { #what-it-does }
 
-- `ssh` to connect to remote machines such as your study host.
-- `git` to inspect repositories, pull changes, and check handoffs.
-- `nano` for tiny quick edits.
-- Standard Unix tools (`ls`, `cd`, `cat`, `grep`) so your normal commands work unchanged.
+Termux gives you a Linux-like command line on Android.
 
-It is not a replacement for a laptop or IDE, but it keeps you unblocked when you only have your phone.
+- `ssh` connects to your computer.
+- `git` lets you inspect repositories, pull changes and check a teammate’s work.
+- `nano` lets you make small edits.
+- Familiar Unix commands such as `ls`, `cd`, `cat` and `grep` work here too.
+
+For longer coding sessions, use a laptop with a full development environment.
 
 ## When to use it
 

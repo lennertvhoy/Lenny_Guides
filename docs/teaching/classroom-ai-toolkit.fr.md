@@ -1,13 +1,17 @@
 ---
-title: Boîte à outils IA pour la classe
+title: "Que savent expliquer les élèves sans IA ?"
 description: Exercices de classe prêts à l'emploi, contrôles oraux, grille d'évaluation à 6 critères, fiches d'enseignement par les pairs et 3 modèles de politique d'usage de l'IA pour les cours où l'IA est autorisée.
 ---
 
-# Boîte à outils IA pour la classe
+# Que savent expliquer les élèves sans IA ? { #boite-a-outils-ia-pour-la-classe }
 
-Un élève rend une solution parfaite. Changez un nombre et demandez ce qui risque de coincer. Sa réponse vous indique ce qu’il a compris et par où commencer le prochain cours. Choisissez un des sept exercices, essayez une question orale ou adaptez la grille d’évaluation. Du papier et un stylo suffisent pour commencer.
+Même devant une copie parfaite, comment savoir ce que l’élève a compris ? Modifiez une condition et demandez-lui de prévoir le résultat sans aide. Son raisonnement vous indique ce qu’il faut retravailler.
 
-## Sélecteur rapide
+**Avec du papier et un stylo**, essayez [de modifier une variable](#2-echange-de-variable). Si le public passe de 120 à 240 personnes avec toujours deux sorties, tout le monde peut-il encore sortir en huit minutes ?
+
+**Trois minutes avant le cours ?** Essayez le [dialogue sur la table de hachage](#1-lexercice-des-trois-pourquoi-3-a-5-minutes), puis comparez votre note à la [grille](#grille-devaluation-a-six-criteres).
+
+## Sept exercices et quatre épreuves orales au choix { #selecteur-rapide }
 
 | Objectif | Exercice / Format | Durée | Permission IA |
 |----------|-------------------|-------|---------------|
@@ -22,8 +26,6 @@ Un élève rend une solution parfaite. Changez un nombre et demandez ce qui risq
 | Tester le transfert sous pression | [Adaptation à froid](#2-ladaptation-a-froid-5-a-10-minutes) | 5–10 min | Aucune |
 | Tester la rigueur d'argumentation | [Avocat du diable](#3-lavocat-du-diable-5-a-10-minutes) | 5–10 min | Aucune |
 | Vérifier un code ou une procédure | [Visite guidée](#4-la-visite-guidee-5-a-15-minutes) | 5–15 min | Aucune |
-
-**Trois minutes avant le cours ?** Essayez le [dialogue sur la table de hachage](#1-lexercice-des-trois-pourquoi-3-a-5-minutes), puis comparez votre note à la [grille](#grille-devaluation-a-six-criteres).
 
 **À propos de l’enregistrement en anglais.** Une IA peut adapter son explication après une remarque. Évaluez ce que l’élève fait seul quand vous modifiez la question.
 
@@ -183,6 +185,8 @@ Conservez ce qui est défendable. Citez et classez quatre erreurs, justifiez cha
 ---
 
 ### 7. Archéologie du prompt
+
+Une même question peut donner des réponses différentes. Répétez-la avant d’attribuer un meilleur résultat à un changement de formulation.
 
 Prévoyez 25 à 35 minutes avec un outil d’IA autorisé. Gardez le même modèle, les mêmes réglages et la même source. Ouvrez une discussion vierge à chaque essai. « Brouillon du 4 mai. Atelier reporté du 8 au 12 mai. »
 

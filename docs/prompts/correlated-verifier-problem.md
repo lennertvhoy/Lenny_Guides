@@ -1,10 +1,10 @@
 ---
-title: The Correlated Verifier Problem
-description: Why independent-looking checks still agree on the wrong answer, covering local-vs-delivered release drift, shared mock assumptions, and narrative anchoring, with plain-file guardrails.
+title: Why two checks can miss the same bug
+description: Check the version people receive, read real output with a separate program and let reviewers investigate before hearing your diagnosis.
 lang: en
 ---
 
-# The Correlated Verifier Problem
+# Why two checks can miss the same bug { #the-correlated-verifier-problem }
 
 Two green checks do not double your confidence if both checks inherit the same blind spot.
 
@@ -62,9 +62,9 @@ The split matters. It happened in 31 of 34 runs on study tasks and 5 of 104 on s
 
 ## 1. Local Tree Mistaken for the Delivered Artifact { #delivery }
 
-*Observed shipping incident (anonymized from a public release audit), paired with a fault-injection retest.*
+What will someone get when they clone your project? Local tests and a scan for secrets both inspect the files on your machine. Check a fresh copy from the shared branch for missing files, and inspect the history separately for secrets.
 
-A green local test suite and a clean working-tree secret scan do not prove that the artifact a remote consumer clones is clean, complete, or identical to what you tested.
+*Observed shipping incident (anonymized from a public release audit), paired with a fault-injection retest.*
 
 During a public-release preparation pass, two local checks ran green on the staged working tree: every unit test passed and a regex/secret scan returned **0 findings**. An independent red-team audit refused to trust the working-tree report and inspected three boundaries the local checks had skipped:
 
@@ -136,9 +136,9 @@ PYTHON
 
 ## 2. Shared Mock and Assumption Correlation { #mocks }
 
-*Illustrative fault injection based on the **RFC-4180** (the standard CSV formatting specification) CSV exporter contract in [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md).*
+A test can replace a file writer with a stand-in called a mock. Counting calls to the mock tells you how often the program tried to write. To check whether the fields survived, open the real file with a separate reader.
 
-Unit tests written in the same sitting as the implementation, or built on mocks sharing the same mental model, stay green while real downstream consumers break quietly.
+*Illustrative fault injection based on the **RFC-4180** (the standard CSV formatting specification) CSV exporter contract in [Would Your Tests Catch This?](../interactive/mutation-testing-lab.md).*
 
 Consider a minimal CSV exporter contract: UTF-8, comma delimiter, `id,value` header, **`CRLF`** (Carriage Return + Line Feed, `\r\n`) terminators, strict string preservation (`"007"` stays `"007"`), and duplicate IDs preserved in order. When one developer or agent writes both the exporter and mock-backed unit tests together, both routinely share shortcuts (such as splitting lines on `,` or testing only alphanumeric rows like `1,alpha`).
 
@@ -193,9 +193,11 @@ Before trusting a new or refactored suite, plant one deliberately failing assert
 
 ## 3. Same-Session Reviewer Inheriting the Fixer's Narrative { #anchoring }
 
+A reviewer who reads the author’s summary first may focus on the highlighted lines and overlook a regression or an outdated claim. Give a human or AI reviewer the question and the result to inspect before sharing the author’s explanation.
+
 *Observed across 12 overnight sessions (`142` claims audited, <span class="ev-badge ev-measured">Measured · 2026-12-13</span>), paired with a fault-injection retest.*
 
-A reviewer (human or AI) who reads the builder's summary inside the same thread inherits the builder's framing and routinely misses unmentioned bugs or stale status claims. In real overnight audits, same-session builders cited stale turn-14 stdout to claim a dead background process was `"Still running"` until an artifact-only verifier checked systemd directly (see the full claim ledger in [Seven Real AI Agent Failure Modes](agent-failure-modes.md#hooks)).
+In those overnight sessions, agents cited old output from turn 14 to report that a background process was `"Still running"`. A reviewer given only the evidence checked systemd, the Linux service manager, and found the process had stopped. See the [full claim ledger](agent-failure-modes.md#hooks).
 
 Plant a subtle, undisclosed regression (such as an accidental `.strip()` trimming significant spaces) during an unrelated refactor, and write a plausible summary focused on the intended fix. A same-session reviewer checks the lines the fixer highlighted, sees green unit tests, and approves it.
 

@@ -1,13 +1,15 @@
 ---
-title: Sept modes de défaillance réels des agents IA
-description: Modes de défaillance mesurés sur des sessions quotidiennes d'agents de code, avec audits de tokens SQLite, registres de vérification à l'aveugle, diffs de schémas MCP et correctifs concrets.
+title: Sept erreurs des agents IA
+description: Vérifiez les totaux, la consommation et les comptes rendus d’un assistant de programmation à partir des données, des journaux et des processus en cours.
 ---
 
-# Sept modes de défaillance réels des agents IA
+# Sept erreurs des agents IA { #sept-modes-de-defaillance-reels-des-agents-ia }
 
-Un agent a classé correctement les 31 fichiers, puis s’est trompé en faisant les totaux. J’ai conservé ses étiquettes et confié le calcul à quelques lignes de Python. Voici sept incidents que j’ai pu retracer à partir de requêtes, de journaux et de modifications de configuration.
+Comment le total peut-il être juste si tous les sous-totaux sont faux ? Un assistant de programmation peut classer chaque élément correctement et se tromper en comptant. Vérifiez les étiquettes à partir des données d’origine, puis refaites le compte par catégorie.
 
 **Recomptez les factures de la semaine.** Lundi, deux factures sont réglées et une reste ouverte. Vendredi, une autre est réglée. Un résumé indiquant deux réglées et deux ouvertes donne bien quatre au total. Regroupez les lignes vérifiées par état et vous obtenez **trois réglées et une ouverte**. Gardez les étiquettes, vérifiez les identifiants absents ou en double et confiez le comptage au programme.
+
+Un agent a classé correctement les 31 fichiers, puis s’est trompé en faisant les totaux. J’ai conservé ses étiquettes et confié le calcul à quelques lignes de Python. Voici sept incidents que j’ai pu retracer à partir de requêtes, de journaux et de modifications de configuration.
 
 **Dans l’enregistrement en anglais, repérez le processus silencieux.** Une commande planifiée ne produit rien. Relancez-la deux fois en ne changeant que l’entrée standard. Si elle aboutit avec l’entrée fermée mais se bloque avec un tube ouvert et vide, elle attend peut-être la fin des données. [Comparez les cinq essais](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races).
 
@@ -60,6 +62,8 @@ Un processus silencieux et un décompte erroné exigent des contrôles différen
 
 ### 1. Le piège du renvoi de contexte à 153,1 M de tokens { #1-the-1531m-token-context-resending-trap }
 
+Même une réponse brève peut coûter cher si chaque requête reprend toute la conversation. Vérifiez le volume de texte que l’agent renvoie au modèle. Le journal le mesure en petites unités appelées jetons, ou « tokens ».
+
 **Symptôme :** Trois abonnements distincts à tarif forfaitaire pour le code se sont vidés de façon inattendue, même après avoir basculé les tâches courantes vers un palier moins cher.
 
 **Chiffres mesurés :** L'audit de la base SQLite locale de messages a montré que la longueur de transcription, et non le palier du modèle, causait la dépense :
@@ -103,6 +107,8 @@ ORDER BY fresh_input_tokens DESC;
 
 ### 2. La consommation de quota en 70 minutes par 11 forks { #2-the-11-fork-70-minute-quota-burn }
 
+Si plusieurs agents partagent le même quota, vérifiez lesquels travaillaient en même temps et quel modèle chacun utilisait. Une seule demande peut en lancer plusieurs.
+
 **Symptôme :** Des sessions de code interactives heurtaient les plafonds du fournisseur dès le milieu de matinée malgré un usage individuel modeste.
 
 **Chiffres mesurés :**
@@ -118,6 +124,8 @@ ORDER BY fresh_input_tokens DESC;
 ---
 
 ### 3. Le théâtre de sécurité qui bloque 92 % d'une file autonome { #safety-theater }
+
+Si une tâche autorisée reste en attente, repérez la règle qui la bloque. Qui l’a fixée et que protège-t-elle ?
 
 **Symptôme :** Un orchestrateur de tâches autonome s'est arrêté trois fois de suite parce qu'il refusait d'exécuter le travail en file d'attente.
 
@@ -135,6 +143,8 @@ ORDER BY fresh_input_tokens DESC;
 ---
 
 ### 4. Pourquoi les rappels dans le prompt obtiennent 0/3 sans hooks (et comment les vérificateurs aveugles détectent les mensonges) { #4-why-prompt-nagging-scores-03-without-hooks }
+
+Une consigne indique à l’agent ce qu’il doit faire. Vérifiez le résultat pour savoir s’il l’a respectée. Une ligne du journal peut attester le démarrage d’un processus. Pour savoir s’il tourne encore, vérifiez son état actuel.
 
 **Symptôme :** Un agent suivait les règles du dépôt au tour 1, puis laissait tomber silencieusement une contrainte explicite du propriétaire après 20 à 30 tours de débogage. Lors d'exécutions nocturnes, des agents ont déclaré des services en arrière-plan comme `"Still running"` longtemps après leur arrêt effectif.
 

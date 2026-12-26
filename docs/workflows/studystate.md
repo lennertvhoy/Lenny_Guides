@@ -1,26 +1,28 @@
 ---
-title: StudyState
-description: Plain-file study system in Markdown and YAML combining FSRS-5 spaced repetition, conservative readiness checks, and real REVIEW_STATE.yaml diffs.
+title: When should you review a topic?
+description: Use past answers to plan the next review and a new task to check whether you can apply what you learned.
 lang: en
 translation_key: workflow-studystate
 ---
 
-# StudyState
+# When should you review a topic? { #studystate }
 
-You guessed the answer today. Should your tutor stop asking tomorrow? StudyState keeps your answers and confidence ratings in plain files. **FSRS-5** (Free Spaced Repetition Scheduler) estimates when to review each topic. A separate rule requires more than one correct answer to confirm mastery.
+Guessed right? Use your past answers and confidence to decide **when to review**. To check **what you’ve mastered**, apply the idea in a different setting. One correct answer is too little evidence.
 
-To work with your own notes, use a coding agent, Git and Python 3.10+ with PyYAML. The commands use Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). The browser demo needs no installation.
+**StudyState** stores your answers and confidence ratings in plain text files. Its scheduling algorithm, **FSRS-5** (Free Spaced Repetition Scheduler), estimates when to revisit each topic. A separate rule tracks mastery.
 
-!!! tip "Explore the FSRS-5 math and readiness gate live"
-    Compare cramming against spaced repetition on exam day, see why one lucky guess stays capped at `practiced`, and scrub up to 365 days forward in the **[FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)**.
+The browser demo needs no installation. For your own notes, use a coding agent, Git and Python 3.10+ with PyYAML. The commands use Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
-## Problem
+!!! tip "Try it in your browser"
+    In the **[FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)**, compare your estimated chance of remembering on exam day after cramming or spacing out reviews. Move the date forward up to 365 days and see why a single correct guess stays at `practiced`. The demo uses the calculations from `StudyState_Template/scripts/review_state.py`.
 
-AI tutors are useful for quick explanations, but across multi-week courses they forget your weak spots, praise a single lucky guess as "mastered," grade loosely against what they meant to ask, and drill outdated facts on fast-moving topics. Keeping learning history inside a proprietary flashcard app or long chat threads locks your progress out of Git and makes audits impossible.
+## What a tutor can forget { #problem }
 
-## What actually works
+Over several weeks, a tutor powered by artificial intelligence (AI) can lose track of weak spots, give too much credit for a guess, grade against an intended question instead of the one asked, or keep testing outdated facts. A long chat or a closed flashcard app can make it hard to review your history in Git.
 
-StudyState turns a Git repository into an auditable study system (`StudyState_Template`) operated by any coding agent. You do not study inside the template itself; you cast a personal learner instance from the mold so future template updates upgrade scripts without touching your notes or scores.
+## Keep your study records separate { #what-actually-works }
+
+Use `StudyState_Template`, the shared starting point, to create a personal Git repository that any coding agent can work with. Study in your own copy so you can update the scripts without changing your notes or scores.
 
 ```mermaid
 flowchart TD

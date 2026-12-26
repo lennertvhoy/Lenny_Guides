@@ -6,9 +6,11 @@ lang: nl
 
 # Zeven fouten die AI-agents maken { #zeven-echte-faalwijzen-van-ai-agents }
 
-Een AI-agent gaf alle 31 bestanden het juiste label en maakte daarna een telfout. Ik behield de labels en liet Python de aantallen berekenen. Deze zeven fouten kon ik reconstrueren aan de hand van zoekopdrachten, logboeken en configuratiewijzigingen.
+Hoe kan het totaal kloppen als geen enkel subtotaal klopt? Een AI-assistent kan elk item juist indelen en zich toch vergissen bij het tellen. Controleer de labels aan de hand van de originele gegevens en tel daarna zelf per groep.
 
 **Tel de facturen van één week na.** Maandag zijn er twee betaalde facturen en één openstaande. Vrijdag komt er een betaalde bij. Een overzicht met twee betaalde en twee openstaande komt ook aan vier. Groepeer de gecontroleerde rijen per status en je krijgt **drie betaalde en één openstaande**. Behoud de labels, controleer op ontbrekende of dubbele nummers en laat een script de rijen per groep tellen.
+
+Een AI-agent gaf alle 31 bestanden het juiste label en maakte daarna een telfout. Ik behield de labels en liet Python de aantallen berekenen. Deze zeven fouten kon ik reconstrueren aan de hand van zoekopdrachten, logboeken en configuratiewijzigingen.
 
 **Let bij de Engelse opname `[EN]` op het stille proces.** Een geplande taak toont niets. Voer hetzelfde commando twee keer uit en wijzig alleen de standaardinvoer. Lukt het met gesloten invoer, maar blijft het hangen bij een open kanaal zonder gegevens? Dan wacht het proces mogelijk op het einde van de invoer. [Vergelijk de vijf proeven](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races).
 
@@ -61,6 +63,8 @@ Een stil proces vraagt een andere controle dan een foute telling. Bedenk eerst w
 
 ### 1. De context-herhalingsval van 153,1 miljoen tokens { #1-the-1531m-token-context-resending-trap }
 
+Ook een kort antwoord kan veel van je tegoed kosten als de agent telkens het hele gesprek meestuurt. Kijk hoeveel tekst hij opnieuw naar het model stuurt. Het logboek drukt die hoeveelheid uit in kleine stukjes tekst, de tokens.
+
 **Symptoom:** Drie afzonderlijke codingabonnementen met vast maandbedrag raakten onverwacht uitgeput, zelfs nadat routinewerk naar een goedkopere laag was verplaatst.
 
 **Gemeten cijfers:** Een audit van de lokale SQLite-berichtendatabase toonde aan dat de lengte van de gespreksdraad, niet het gekozen modelniveau, de rekening opdreef:
@@ -104,6 +108,8 @@ ORDER BY fresh_input_tokens DESC;
 
 ### 2. De 11-fork-quotapiek in 70 minuten { #2-the-11-fork-70-minute-quota-burn }
 
+Delen meerdere agents hetzelfde tegoed? Met één opdracht kun je meerdere agents starten. Kijk welke tegelijk werkten en welk model ze gebruikten.
+
 **Symptoom:** Interactieve codingsessies liepen halverwege de ochtend tegen tariefmuren aan ondanks bescheiden individueel gebruik.
 
 **Gemeten cijfers:**
@@ -119,6 +125,8 @@ ORDER BY fresh_input_tokens DESC;
 ---
 
 ### 3. Schijnveiligheid die 92% van een autonome wachtrij bevriest { #safety-theater }
+
+Blijft een goedgekeurde taak in de wachtrij staan? Zoek uit welke regel de taak tegenhoudt, wie die regel heeft ingesteld en wat hij beschermt.
 
 **Symptoom:** Een autonome takenorchestrator viel drie keer stil omdat hij weigerde taken in de wachtrij uit te voeren.
 
@@ -136,6 +144,8 @@ ORDER BY fresh_input_tokens DESC;
 ---
 
 ### 4. Zonder automatische controles vergat de agent de regel in alle drie de tests { #4-why-prompt-nagging-scores-03-without-hooks }
+
+Een instructie zegt wat de agent moet doen. Aan het resultaat zie je of hij zich eraan hield. In het logboek zie je wanneer een proces is gestart. Om te weten of het nog draait, moet je het nu controleren.
 
 **Symptoom:** Een agent volgde de repo-instructies op beurt 1, maar liet een expliciete regel van de eigenaar geruisloos vallen na 20 tot 30 beurten debuggen. In nachtelijke runs meldden agents achtergrondservices als `"Still running"` nadat die al gecrasht waren.
 

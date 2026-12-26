@@ -1,11 +1,11 @@
 ---
-title: Exports publics avec blocage en cas d'échec et hygiène des secrets
-description: Assainir un dépôt privé en une publication GitHub publique propre en copiant uniquement les fichiers autorisés dans un commit racine orphelin, en purgeant secrets et métadonnées d'images et en exécutant un audit bloquant.
+title: Partager du code sans divulguer de secrets
+description: Préparez une première publication sur GitHub à partir des fichiers approuvés, vérifiez les métadonnées des images et bloquez la publication si un contrôle échoue.
 ---
 
-# Exports publics avec blocage en cas d'échec et hygiène des secrets
+# Partager du code sans divulguer de secrets { #exports-publics-avec-blocage-en-cas-dechec-et-hygiene-des-secrets }
 
-Assainir un dépôt de travail privé en une publication GitHub publique propre en plaçant uniquement les fichiers autorisés dans un **commit racine orphelin** (un nouveau commit sans historique parent), en purgeant les secrets et métadonnées binaires, et en exécutant un audit pre-push bloquant en cas d'alerte.
+Même après sa suppression dans un fichier, un mot de passe peut rester dans les anciens commits Git. Pour une première publication sur GitHub, copiez uniquement les fichiers approuvés dans un dossier vide. Créez un premier commit sans historique. Vérifiez aussi les métadonnées cachées des images. Bloquez la publication tant que tous les contrôles requis n’ont pas réussi.
 
 !!! info "Outils CLI requis"
     - **Export et audit de base :** `git`, `rsync`, **`gitleaks`** (un scanner rapide de secrets en ligne de commande), `python3` et Bash 4+ (sous macOS, installez Bash 4+ via `brew install bash` car Apple livre Bash 3.2, qui ne prend pas en charge `shopt -s globstar` utilisé à la section 2).

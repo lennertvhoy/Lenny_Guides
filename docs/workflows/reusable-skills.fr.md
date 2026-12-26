@@ -1,22 +1,24 @@
 ---
-title: Compétences réutilisables (ingénierie SKILL.md)
-description: Empaqueter des workflows reproductibles dans un répertoire canonique SKILL.md partagé entre Claude Code, OpenCode, Codex, Gemini et GitHub Copilot CLI avec scripts utilitaires déterministes et tests de fumée.
+title: Réutiliser une procédure testée
+description: Précisez quand appliquer une procédure, quelles étapes suivre et comment vérifier le résultat. Partagez les mêmes consignes entre vos outils de programmation.
 ---
 
-# Compétences réutilisables (ingénierie `SKILL.md`)
+# Réutiliser une procédure testée { #competences-reutilisables-ingenierie-skillmd }
 
-Empaquetez des workflows reproductibles dans un répertoire canonique `SKILL.md` partagé entre Claude Code, OpenCode, Codex, Gemini et GitHub Copilot CLI, appuyé par des scripts utilitaires déterministes et des tests de fumée rapides.
+Vous expliquez souvent la même tâche ? Notez dans quels cas la procédure convient, les étapes qui ont fonctionné et la façon de vérifier le résultat. Faites un essai sur un petit échantillon. Une autre personne pourrait-elle suivre ces consignes et savoir si elle a réussi ?
 
-!!! info "Prérequis et périmètre"
-    Requiert Bash et Python 3 avec `PyYAML` (`pip install pyyaml`) sous Linux, macOS ou Windows via WSL (Windows Subsystem for Linux). Conçu pour les développeurs maintenant une bibliothèque partagée de workflows réutilisables d'agents de code sur plusieurs CLI.
+Pour un agent de programmation, cette procédure réutilisable s’appelle une **compétence** (*skill*). Placez les consignes dans `SKILL.md`, dans le même dossier que les scripts pour les étapes répétitives et un test rapide.
 
-## Problème
+!!! info "Prérequis"
+    Pour les développeurs qui utilisent des outils en ligne de commande, il faut Bash et Python 3 avec `PyYAML` (`pip install pyyaml`) sous Linux, macOS ou Windows via WSL (Windows Subsystem for Linux).
 
-Réexpliquer le même format de diapositives, pipeline de build ou check-list de diagnostic dans chaque nouvelle session gaspille des tokens et favorise les régressions silencieuses. Maintenir des copies d'instructions séparées pour chaque **CLI** (interface en ligne de commande) crée des dérives en quelques jours, et de subtiles erreurs YAML (comme deux-points non entre guillemets dans l'en-tête) font ignorer une compétence silencieusement par les CLI strictes sans message d'erreur.
+## Pourquoi les copies divergent { #probleme }
 
-## Ce qui fonctionne en pratique
+Répéter à chaque session le format des diapositives, la procédure de compilation ou la liste des vérifications de diagnostic prend de la place et favorise les oublis. Les copies propres à chaque outil peuvent diverger en quelques jours. L’en-tête du fichier utilise YAML, un format texte pour les données structurées. Un simple deux-points hors des guillemets peut amener un outil strict à ignorer la compétence sans avertissement.
 
-Gardez **un dossier canonique** par workflow éprouvé sous `~/.agents/skills/<name>/` et exposez-le à chaque moteur d'agent par des liens symboliques au lieu de copier les fichiers.
+## Partager un dossier entre plusieurs outils { #ce-qui-fonctionne-en-pratique }
+
+Conservez un seul dossier par procédure testée sous `~/.agents/skills/<name>/`. Au besoin, créez des liens symboliques qui pointent vers ce même dossier. L’exemple couvre Claude Code, OpenCode, Codex, Gemini et GitHub Copilot CLI (interface en ligne de commande). Vérifiez quels dossiers votre version consulte.
 
 ```mermaid
 flowchart TD

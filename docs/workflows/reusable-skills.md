@@ -1,22 +1,24 @@
 ---
-title: Reusable Skills (SKILL.md Engineering)
-description: Package repeatable workflows into one canonical SKILL.md directory shared across Claude Code, OpenCode, Codex, Gemini, and GitHub Copilot CLI with deterministic helper scripts and smoke tests.
+title: How to reuse a tested procedure
+description: Write down when a procedure applies, what to do and how to check the result. Share one copy across coding tools.
 ---
 
-# Reusable Skills (`SKILL.md` Engineering)
+# How to reuse a tested procedure { #reusable-skills-skillmd-engineering }
 
-Package repeatable workflows into one canonical `SKILL.md` directory shared across Claude Code, OpenCode, Codex, Gemini, and GitHub Copilot CLI, backed by deterministic helper scripts and fast smoke tests.
+If you keep explaining the same task, write down when to use the procedure, the steps that worked and how to check the result. Try it on a small sample. Could someone else follow the instructions and tell if it worked?
 
-!!! info "Prerequisites & Scope"
-    Requires Bash and Python 3 with `PyYAML` (`pip install pyyaml`) on Linux, macOS, or Windows via WSL (Windows Subsystem for Linux). Built for developers maintaining one shared library of reusable coding-agent workflows across multiple CLIs.
+For a coding agent, that reusable procedure is called a **skill**. Put the instructions in `SKILL.md` alongside scripts for routine steps and a quick test.
 
-## Problem
+!!! info "What you need"
+    Developers using coding tools from the command line need Bash and Python 3 with `PyYAML` (`pip install pyyaml`) on Linux, macOS or Windows via WSL (Windows Subsystem for Linux).
 
-Re-explaining the same slide format, build pipeline, or diagnostic checklist in every new session wastes tokens and invites silent regressions. Maintaining separate instruction copies for each coding **CLI** (command-line interface) causes drift within days, and subtle YAML mistakes (such as an unquoted colon in frontmatter) cause strict CLIs to drop a skill silently with no error message.
+## Why separate copies drift { #problem }
 
-## What actually works
+Repeating a slide format, build procedure or diagnostic checklist in each session uses up space in the conversation and makes it easy to miss a step. Copies for different tools can diverge within days. Even an unquoted colon in the file header can make a strict tool silently skip the skill. The header uses YAML, a text format for structured data.
 
-Keep **one canonical folder** per proven workflow under `~/.agents/skills/<name>/` and expose it to every agent runtime via symlinks instead of copying files.
+## Share one folder across tools { #what-actually-works }
+
+Keep one folder per tested procedure under `~/.agents/skills/<name>/`. Where needed, use symbolic links that point to that same folder. The example covers Claude Code, OpenCode, Codex, Gemini and GitHub Copilot CLI (command-line interface). Check which folders your version reads.
 
 ```mermaid
 flowchart TD

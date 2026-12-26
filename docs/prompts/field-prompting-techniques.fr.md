@@ -1,13 +1,15 @@
 ---
-title: Techniques de guidage sur le terrain
-description: Seize manœuvres courtes en cours de session extraites de 129 sessions réelles d'agents de code (566 tours humains, médiane de 17 mots) et d'une analyse complémentaire de 966 prompts sur quatre CLI (médiane de 16 mots), chacune avec piège, consigne prête à copier et exercice de 5 minutes.
+title: 16 façons de guider un assistant en cours de tâche
+description: Quelle consigne donner quand un assistant de programmation veut trop modifier ou annonce un succès sans preuve ? Chaque exemple propose un exercice de cinq minutes.
 ---
 
-# Techniques de guidage sur le terrain : 16 manœuvres en direct
+# 16 façons de guider un assistant en cours de tâche { #techniques-de-guidage-sur-le-terrain-16-manuvres-en-direct }
 
-Un agent veut augmenter tous les délais pour un seul test lent. [Limitez la correction à ce test](#9-blast-radius-snapback). Nouvel échec ? [Transmettez les observations](#15-unbiased-raw-observations-dump). Travaillez sur papier ou avec un agent ayant accès aux fichiers concernés.
+Un seul test prend trop de temps. Votre assistant de programmation propose d’allonger le délai pour tous les tests. Un ralentissement ailleurs pourrait alors passer inaperçu. [Limitez la correction à ce test](#9-blast-radius-snapback) et demandez sa durée avant et après la modification.
 
-**À l’écoute de l’enregistrement en anglais**, faites une pause à chaque problème et formulez votre réponse. Les médianes de 17 et 16 mots décrivent deux échantillons. Aucune étude ici ne compare l’efficacité des consignes selon leur longueur.
+Si le test échoue encore, [transmettez vos observations](#15-unbiased-raw-observations-dump) pour que la personne qui prend le relais puisse chercher la cause sans partir de votre diagnostic. Travaillez sur papier ou avec un assistant qui peut lire les fichiers concernés.
+
+Si vous écoutez l’enregistrement en anglais, faites une pause à chaque problème et formulez votre réponse. Les médianes de 17 et 16 mots décrivent deux échantillons. Aucune étude ici ne compare l’efficacité des consignes selon leur longueur.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/field-prompting.mp3"

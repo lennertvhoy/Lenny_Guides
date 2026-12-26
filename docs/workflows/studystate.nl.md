@@ -1,26 +1,28 @@
 ---
 title: Wanneer herhaal je de leerstof?
-description: Met StudyState hou je bij wat je al kent, hoe zeker je was van je antwoord en wanneer je het best opnieuw oefent.
+description: Plan je volgende herhaling op basis van eerdere antwoorden en probeer de leerstof toe te passen in een nieuwe opdracht.
 lang: nl
 translation_key: workflow-studystate
 ---
 
 # Wanneer herhaal je de leerstof? { #studystate }
 
-Je gokte juist. Mag je tutor de vraag morgen overslaan? StudyState bewaart je antwoorden en hoe zeker je ervan was in tekstbestanden. Het algoritme **FSRS-5** (Free Spaced Repetition Scheduler) schat wanneer je elk onderwerp het best herhaalt. Een aparte regel bepaalt dat één juist antwoord nog geen bewijs is dat je de leerstof beheerst.
+Juist gegokt? Plan je **volgende herhaling** op basis van je eerdere antwoorden en hoe zeker je was. Wil je weten **wat je beheerst**? Pas de leerstof toe in een andere situatie. Eén juist antwoord zegt nog te weinig.
 
-Voor je eigen notities heb je een AI-agent die code kan uitvoeren, Git en Python 3.10+ met PyYAML nodig. De voorbeelden gebruiken Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). Voor de demo in je browser hoef je niets te installeren.
+**StudyState** bewaart je antwoorden en hoe zeker je was in tekstbestanden. Het algoritme **FSRS-5** (Free Spaced Repetition Scheduler) schat wanneer je elk onderwerp het best herhaalt. Een aparte regel bepaalt of je de stof beheerst.
+
+Voor de demo in je browser hoef je niets te installeren. Voor je eigen notities heb je een agent die code kan uitvoeren, Git en Python 3.10+ met PyYAML nodig. De voorbeelden gebruiken Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
 !!! tip "Probeer het in je browser"
-    Vergelijk blokken met gespreid herhalen in het [labo over geheugencurves](../interactive/fsrs-readiness-visualizer.md). Verschuif de examendatum en bekijk wat er met de kans dat je het antwoord nog weet gebeurt.
+    Vergelijk blokken met gespreid herhalen in het [labo over geheugencurves](../interactive/fsrs-readiness-visualizer.md). Hoe groot is de geschatte kans dat je het antwoord op de examendag nog weet? Schuif de datum tot 365 dagen op en kijk waarom je na één juiste gok op `practiced` blijft staan. De demo gebruikt de berekeningen uit `StudyState_Template/scripts/review_state.py`.
 
-## Probleem
+## Wat een tutor kan vergeten { #probleem }
 
-AI-tutoren zijn handig voor een snelle uitleg, maar over meerdere weken studeren raken ze je zwakke plekken kwijt, noemen ze één gelukkige gok al "gekend", beoordelen ze te mild en overhoren ze verouderde feiten bij snel veranderende vakken. Bewaar je voortgang in een gesloten flashcard-app of lange chats, dan zit je leerhistoriek opgesloten buiten Git.
+Een tutor die met artificiële intelligentie (AI) werkt, kan na enkele weken je zwakke punten vergeten, een gok te hoog inschatten, je antwoord beoordelen op basis van de vraag die hij wilde stellen of verouderde feiten blijven opvragen. In een lange chat of een gesloten app met leerkaartjes kun je je voortgang moeilijk nakijken in Git.
 
-## Wat in de praktijk werkt
+## Hou je eigen studieresultaten apart { #wat-in-de-praktijk-werkt }
 
-StudyState maakt van een Git-repository een controleerbaar studiesysteem (`StudyState_Template`) dat elke codingagent kan bedienen. Je studeert nooit rechtstreeks in de template zelf, maar maakt een aparte persoonlijke kopie aan zodat latere updates scripts bijwerken zonder aan je notities of scores te raken.
+Maak met het gedeelde sjabloon `StudyState_Template` een eigen Git-repository waarin elke programmeerassistent kan werken. Studeer in je eigen kopie. Zo kun je de scripts bijwerken zonder je notities of scores te wijzigen.
 
 ```mermaid
 flowchart TD

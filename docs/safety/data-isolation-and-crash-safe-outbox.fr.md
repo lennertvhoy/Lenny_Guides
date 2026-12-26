@@ -1,14 +1,16 @@
 ---
-title: Isolation des données, contrôles aux portes et boîte d'envoi sûre en cas de plantage
-description: Séparer les données personnelles, professionnelles et publiques d'un agent grâce à des domaines SQLite 0600 avec refus d'ATTACH, filtrer les entrées non fiables sans outils et éviter les doubles envois externes via une boîte d'envoi SQLite sensible au TTL.
+title: Séparer les données et éviter les doubles envois
+description: Séparez les données personnelles et professionnelles dans deux bases SQLite, examinez les messages reçus sans outils et vérifiez le résultat d’un envoi interrompu.
 ---
 
-# Isolation des données, contrôles aux portes et boîte d'envoi sûre en cas de plantage
+# Séparer les données et éviter les doubles envois { #isolation-des-donnees-controles-aux-portes-et-boite-denvoi-sure-en-cas-de-plantage }
 
-Deux exercices indépendants utilisent des données fictives. [Testez ce que chaque base accepte](#domain-isolation) ou [reprenez un envoi interrompu](#crash-safe-outbox) sans contacter de service.
+Si vous gardez toutes vos notes dans une même base, un filtre oublié peut faire apparaître des données professionnelles dans une réponse privée. Séparez les bases et [testez ce que chacune accepte](#domain-isolation).
+
+Un message peut arriver même si la confirmation se perd. [Vérifiez le résultat d’un envoi interrompu](#crash-safe-outbox) avant de le relancer. Les deux exercices sont indépendants et utilisent des données fictives, sans contacter de service.
 
 !!! info "Périmètre et prérequis"
-    - **Public visé et ce que vous construisez :** Développeurs faisant tourner des agents IA entre contextes personnel et professionnel qui souhaitent des bases SQLite physiquement isolées (avec refus d'`ATTACH`), une porte de triage anti-injection sans outils et une boîte d'envoi SQLite résistante aux plantages.
+    - **Pour les développeurs qui utilisent des agents au travail et à titre personnel.** Bloquez `ATTACH` sur les connexions SQLite de l’exemple, faites examiner les messages reçus sans donner d’outils au modèle et conservez les demandes d’envoi dans une file qui résiste aux pannes.
     - **Code de base d'isolation et de boîte d'envoi :** Bibliothèque standard Python 3.11+ avec SQLite (`sqlite3`). Fonctionne sous Linux, macOS et Windows via WSL (Windows Subsystem for Linux).
     - **Bac à sable OS optionnel :** Linux avec `bubblewrap` (`bwrap`, un bac à sable Linux non privilégié par espaces de noms) pour restreindre la visibilité du système de fichiers par domaine ; l'exemple ci-dessous encapsule `memory_mcp.py` de [Serveur MCP (Model Context Protocol) de mémoire partagée sur SQLite](../local-ai/shared-sqlite-memory-mcp.md) (ou n'importe quel binaire ouvrier local).
     - **Isolation optionnelle du navigateur employeur :** Un profil de navigateur dédié en lecture seule ou brouillon uniquement avec connexion humaine manuelle (zéro identifiant **MFA**, authentification multifacteur, ou **SSO**, authentification unique, stocké).
@@ -226,7 +228,7 @@ if __name__ == "__main__":
 
 ## Contrôles aux portes de sortie, d'entrée et côté employeur { #door-checks }
 
-Les données entrent et sortent d'une tour par trois portes. Protégez chaque porte avec un mécanisme distinct.
+Qui a écrit le texte et que peut en faire l’agent ? Une demande reçue par courriel ne vaut pas autorisation d’exécuter une commande. Faites examiner le texte sans outils. Avant de publier, vérifiez ce que les fichiers révèlent. Sur un compte professionnel, limitez l’agent à la lecture et à la préparation de brouillons.
 
 ### 1. Porte de sortie : assainir des notes privées en guides publics
 
@@ -268,9 +270,11 @@ Lorsqu'une automatisation doit consulter votre agenda professionnel ou préparer
 
 ## Boîte d'envoi sûre en cas de plantage pour les actions externes { #crash-safe-outbox }
 
-**Exercice de reprise.** Seuls les fichiers `outbox.py` et `test_outbox.py` ci-dessous sont nécessaires. Prévoyez le nombre de nouveaux envois. Après deux heures, une exécution confirmée en exige zéro. Une absence confirmée autorise un essai avec la même clé, la même destination et le même contenu. Après 25 heures, suspendez le traitement avant même la consultation. Une réponse incertaine laisse la ligne en `NEEDS_CHECK`.
+Enregistrez chaque demande dans une boîte d’envoi locale avant de la transmettre. Si l’agent tombe en panne avant de consigner la réponse, vous saurez quelle demande vérifier auprès du service. Seul le service peut confirmer son exécution.
 
 La simulation suppose un seul processus, une horloge fiable et une consultation en lecture seule qui distingue une exécution d’une absence. Le service doit éliminer les doublons pendant 24 heures, même pour des requêtes simultanées. Comptez depuis le premier essai et prévoyez le délai de consultation, le trajet réseau et l’écart des horloges. Si une garantie manque, suspendez l’envoi et consultez les registres durables du service. Un délai dépassé ou un simple `404` ne prouve rien sur l’exécution.
+
+**Exercice de reprise.** Seuls les fichiers `outbox.py` et `test_outbox.py` ci-dessous sont nécessaires. Prévoyez le nombre de nouveaux envois. Après deux heures, une exécution confirmée en exige zéro. Une absence confirmée autorise un essai avec la même clé, la même destination et le même contenu. Après 25 heures, suspendez le traitement avant même la consultation. Une réponse incertaine laisse la ligne en `NEEDS_CHECK`.
 
 ### L'analogie de l'application bancaire
 

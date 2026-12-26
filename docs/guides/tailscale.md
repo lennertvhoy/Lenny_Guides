@@ -1,21 +1,21 @@
 ---
-title: Tailscale
-description: Connect your devices into a private encrypted mesh VPN and expose loopback-only local services safely with tailscale serve.
+title: Reach your computer from Android with Tailscale
+description: Connect your phone and computer over a private network, verify a remote login and open a local web page with tailscale serve.
 lang: en
 translation_key: guide-tailscale
 ---
 
-# Tailscale
+# Reach your computer from Android with Tailscale { #tailscale }
 
-## One-line summary
+Want to check a project on your computer while your Android phone is on mobile data? Sign in to Tailscale on both devices with the same account. It encrypts traffic between them without opening a port on your router.
 
-Tailscale connects your devices into one private encrypted network, so your phone can reach your host from anywhere without opening ports on your router.
+## How to tell you’re connected { #one-line-summary }
 
-## What it does
+Open a remote terminal with Secure Shell (SSH). Check the username and computer name to confirm where your commands run. The examples call the computer `studybox` and the phone `student-phone`.
 
-Tailscale is a mesh VPN built on WireGuard. It installs a small daemon on each device and links them into a private "tailnet." Every device receives a stable `100.x.y.z` IP address and, if **MagicDNS** (Tailscale's automatic device-name DNS) is enabled, a short hostname. Throughout this guide, `studybox` is an example placeholder for your host computer and `student-phone` is an example placeholder for your Android phone. Traffic between your devices is encrypted end-to-end, with no public IP, static IP, or router port forwarding required.
+## How the phone finds your computer { #what-it-does }
 
-For this guide, that means `student-phone` can SSH into `studybox` over the internet as if both devices sat on the same desk.
+Tailscale runs a background service on each device. Your devices form a virtual private network (VPN) called a *tailnet*. This mesh lets devices connect to one another. It uses WireGuard for end-to-end encryption and gives each device a stable network address like `100.x.y.z`. With **MagicDNS** enabled you can also use a short device name. You don’t need a public or fixed internet address.
 
 ## When to use it
 

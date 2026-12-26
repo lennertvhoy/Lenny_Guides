@@ -8,27 +8,27 @@ translation_key: labs-and-demos
 
 # Interactieve labs
 
-**Alle tests slagen. Zouden ze een ontbrekende rij opmerken?** Begin met het eerste labo. Twee rijen hebben hetzelfde nummer en bij de export verdwijnt er één.
+**Alle tests slagen. Kan er toch een bestelling verdwijnen?** Bij de export moet elke rij bewaard blijven, ook als twee bestellingen hetzelfde klantnummer hebben. Een test met één rij kan die fout missen.
 
-Je hebt een browser met JavaScript nodig. Je hoeft niets te installeren of een account aan te maken. Sommige resultaten zijn in het Engels. Voor de vierde proef heb je een computer met een muis nodig.
+Je hebt een browser met JavaScript nodig, geen account of installatie. Sommige resultaten zijn in het Engels. Voor de vierde proef heb je een computer met een muis nodig.
 
-[Verder lezen](#verder-lezen) · [Luister](#listen) `[EN]`
+[Verder lezen](#verder-lezen) · [Optionele audiogids](#listen) `[EN]`
 
 <div class="lab-directory">
   <a class="lab-entry" href="mutation-testing-lab/">
     <span class="lab-kicker">Labo 01 · Mutatietesten</span>
-    <span class="lab-title">Halen je tests deze fouten eruit?</span>
-    <span class="lab-desc">Kies de basistest die 0 van de 8 fouten vindt. Vink daarna controle 7 aan. Vind je de ontbrekende rij zonder een van beide geldige bestanden af te keuren?</span>
+    <span class="lab-title">Merken je tests dat er een bestelling ontbreekt?</span>
+    <span class="lab-desc">Vind je de ontbrekende rij en keur je beide geldige bestanden goed? Kies ‘Alleen de basistest’. Die vindt 0 van de 8 fouten. Vink daarna controle #7 aan.</span>
   </a>
   <a class="lab-entry" href="fsrs-readiness-visualizer/">
     <span class="lab-kicker">Labo 02 · Gespreid herhalen</span>
     <span class="lab-title">Wanneer herhaal je de leerstof?</span>
-    <span class="lab-desc">Probeer vijf herhalingen in twee schema’s. Verschuif de examendatum en vergelijk de geschatte kans dat je het antwoord nog weet. Kijk wanneer je in elk schema het laatst herhaalde.</span>
+    <span class="lab-desc">Hoe groot is de kans dat je het antwoord nog weet? Kies ‘Vergelijk drie schema’s’. Laat het aantal herhalingen op vijf staan, verschuif de examendatum en vergelijk de kansen. Wanneer heb je in elk schema het laatst geoefend?</span>
   </a>
   <a class="lab-entry" href="context-burn-simulator/">
     <span class="lab-kicker">Labo 03 · Chatkosten</span>
     <span class="lab-title">Wat kost een lang gesprek?</span>
-    <span class="lab-desc">Een token is een stukje tekst dat het model verwerkt. Verander het aantal beurten en vergelijk de geschatte invoerkosten met de hele voorgeschiedenis en met een korte samenvatting.</span>
+    <span class="lab-desc">Als je telkens de hele chat meestuurt, kan zelfs een kort antwoord duur uitvallen. Vergelijk een doorlopende chat met een herstart om de 120 beurten. Welke beslissingen moet de samenvatting bewaren?</span>
   </a>
   <a class="lab-entry" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
     <span class="lab-kicker">Labo 04 · Proefopzet [EN]</span>

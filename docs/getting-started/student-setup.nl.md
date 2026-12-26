@@ -7,15 +7,15 @@ translation_key: student-setup
 
 # Je computer instellen voor de les { #studentenopstelling }
 
-Je stelt je computer in om met een AI-assistent te programmeren. Met een Android-gsm kun je ook onderweg veilig inloggen om te zien of je opdracht klaar is.
+Start je AI-programmeerassistent in `tmux`. Zo kun je de terminal sluiten en later in dezelfde sessie verder werken. Met een Android-gsm kun je ook onderweg nagaan of de opdracht klaar is. Reken op **45 minuten** om alles in te stellen.
 
 ## Wat stel je in? { #wat-je-gaat-opzetten }
 
-- Op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL) gebruik je Git om wijzigingen bij te houden en SSH (Secure Shell) om op afstand in te loggen.
-- Tailscale verbindt je gsm en je computer via een versleuteld privénetwerk (een mesh-VPN op basis van WireGuard). Je hoeft geen poorten op je router open te zetten.
-- Met `tmux` kun je dezelfde terminalsessie hervatten als de verbinding wegvalt of je computer uit de slaapstand komt.
+- Op Linux, macOS of Windows met Ubuntu in het Windows-subsysteem voor Linux (WSL 2) gebruik je Git om wijzigingen bij te houden en SSH (Secure Shell) om op afstand in te loggen.
+- Tailscale verbindt je toestellen via een privénetwerk en versleutelt het verkeer met WireGuard. Je hoeft geen poorten op je router open te zetten.
+- Met `tmux` blijft de terminalsessie op je computer staan. Je kunt ze hervatten als de verbinding wegvalt of je computer uit de slaapstand komt.
 - Met de Android-app Termux log je via SSH in op je computer.
-- Met `ProjectState` hou je in je Git-repository bij hoe ver je staat met je project. Met `StudyState` doe je dat voor je studie.
+- Met `ProjectState` hou je bij hoe ver je staat met je project. Met `StudyState` plan je wanneer je de leerstof herhaalt. Beide gebruiken tekstbestanden in Git.
 
 ## Voordat je begint
 
@@ -24,7 +24,6 @@ Je hebt nodig:
 - Een computer met Linux, macOS of WSL (verderop in deze gids gebruiken we `studybox` als voorbeeldnaam voor die machine).
 - Een Android-gsm (optioneel als je enkel op een laptop werkt).
 - Een GitHub- of GitLab-account, een gratis Tailscale-account en (voor stap 4) een API-sleutel of abonnement bij een AI-aanbieder naar keuze (of een lokaal model).
-- Ongeveer 45 minuten voor de eerste installatie.
 
 !!! warning "Zet SSH nooit open op het publieke internet"
     Gebruik Tailscale of je eigen lokale netwerk. Stel op je router geen poortdoorschakeling in voor poort 22.

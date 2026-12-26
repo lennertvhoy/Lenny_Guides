@@ -1,11 +1,13 @@
 ---
-title: Starter Templates & Checklists
-description: Copy-paste starter files and pre-flight checklists for AGENTS.md, SKILL.md, incident postmortems, new public repositories, and pre-push privacy checks.
+title: Passing work to the next person
+description: Record the goal, the next action and a check the next person can repeat.
 ---
 
-# Starter Templates & Checklists
+# Passing work to the next person { #starter-templates-checklists }
 
-A new agent opens your project. Which file tells it what to change? Which command proves the change worked? Start with `AGENTS.md` for project instructions or `SKILL.md` for a repeatable procedure. The checklists below also cover incident reports and public releases.
+Could someone pick up your work tomorrow? A **template** records the goal, the next step and the expected result. A **checklist** tells the next person what to verify.
+
+For coding agents, put project rules in `AGENTS.md` and recurring procedures in `SKILL.md`. The checklists also cover incident reports and privacy before publication.
 
 For a first coding project use a text editor, Bash and Python 3.11+ on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). The summary also uses Git. Start with the four files below or [repair a small importer in 30 minutes](#first-repair).
 

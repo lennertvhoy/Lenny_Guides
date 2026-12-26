@@ -11,7 +11,7 @@ translation_key: home-index
 
 # Guides { #lenny-guides }
 
-When should you trust an AI answer? See how a language model works, then catch a bug that passed the tests. You only need a browser.
+Can you trust an AI answer? Predict what it should include, then check what it missed. All you need is a browser.
 
 [Topics](#start-with-a-question) · [Troubleshooting](diagnostics/index.md) · [Listen](#listen)
 
@@ -22,12 +22,12 @@ When should you trust an AI answer? See how a language model works, then catch a
 
 <div class="learning-path" markdown="1">
 
-1. [How a language model uses your words](essays/turtles-to-silicon.md)
-   Why does “make it shorter” work in one chat and fail in another?
+1. [What context does a model need?](essays/turtles-to-silicon.md)
+   Why does “Make it shorter” work in one chat and fail in another?
 2. [What to check before you delegate](essays/conscious-delegation.md)
-   Trace a rule that matches 256 source addresses when only two computers were intended.
+   A rule for two computers matches 256 addresses. Which one would you test?
 3. [Try the testing lab](interactive/mutation-testing-lab.md)
-   Switch on one check to catch the missing row in an export.
+   Which check would catch a missing row in an export? Try it.
 4. [Why two checks can miss the same bug](prompts/correlated-verifier-problem.md)
    Compare visible and hidden tests in a study of coding agents.
 
@@ -139,7 +139,7 @@ Compare revision schedules, test an exporter, estimate chat costs or try a mouse
 
 ## Listen to the introduction { #listen }
 
-**A small reply uses a lot of quota.** Compare [uncached input with new output](prompts/agent-failure-modes.md#resends). A reply of 121 tokens (pieces of text) took about 38,000 input tokens in one example. Try the same task with a short summary in a fresh chat. If input drops and the answer still works, shorten the history before switching models.
+**Why can a short reply use so much quota?** The app may send the chat history again. Compare [uncached input with new output](prompts/agent-failure-modes.md#resends). In one case a reply of 121 tokens (pieces of text) took about 38,000 input tokens. Repeat the task with a short summary in a fresh chat. If input drops and the answer still works, shorten the history before switching models.
 
 The English audio is a scripted introduction. The page total includes the labs.
 

@@ -6,9 +6,11 @@ lang: nl
 
 # Een script, lokale AI of de cloud? { #lokale-ai-versus-frontier-cloud-praktische-routering }
 
-Twee projecten hebben elk een bestand met de naam `README.md`. Hoe tel je beide bestanden zonder dat het ene het andere overschrijft? Probeer het met **Python 3 en Bash** op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). Voor de oefeningen heb je geen extra pakketten, grafische kaart of AI-account nodig.
+Gebruik een script voor vaste regels en een lokaal model voor privégegevens. Mag je gegevens delen? Kies met de tabel een goedkoper model voor routinewerk of een krachtiger model voor complexe vragen.
 
-Kies met de tabel een script voor vaste regels, een lokaal model voor privégegevens, een goedkoper model voor routinewerk of een krachtiger model voor ingewikkelde vragen. Wil je een model op je grafische kaart (GPU) draaien, dan moet de kaart dat ondersteunen. Voor de cloud heb je toegang tot een aanbieder nodig.
+Een model kan bestanden een label geven. Telt je script beide bestanden met de naam `README.md`? Controleer of het zowel de projectnaam als het pad gebruikt.
+
+Test dit met **Python 3 en Bash** op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL). Je hebt geen extra pakketten, grafische kaart of AI-account nodig. Wil je een model op je grafische kaart (GPU) draaien, dan moet de kaart dat ondersteunen. Voor de cloud heb je toegang tot een aanbieder nodig.
 
 !!! info "Hoe lees je de verbruikscijfers?"
     Een token is een stukje tekst dat een model leest of schrijft. De percentages tonen hoeveel van je abonnementslimiet (quotum) je in de voorbije vijf uur of week hebt gebruikt. Betaal je per token via een programmeerinterface (API), dan betaal je ook voor tekst die je opnieuw meestuurt.
@@ -73,11 +75,11 @@ flowchart TD
 
 ## Advies vragen zonder bestanden te delen { #the-zero-tool-frontier-consultant-pattern }
 
-Wanneer je architectuuradvies op topniveau nodig hebt zonder de meerkost van meerbeurtige tool-lussen en MCP-schema's te betalen, splits je de beoordeling op in drie stappen (**Voorverteren -> Isoleren -> Controleren**):
+Een model kan je helpen bij een ontwerpkeuze als je uitlegt aan welke voorwaarden het ontwerp moet voldoen. Met een kort voorbeeld bespaar je ook op herhaalde aanroepen van hulpmiddelen en op de beschrijvingen van hulpmiddelen die het model niet gebruikt.
 
-1. **Lokaal voorverteren:** Gebruik een deterministisch script of een goedkope werker om structuur, gemeten cijfers, randvoorwaarden en open keuzes samen te vatten in één opgeschoonde samenvatting (nul geheimen, PII, interne paden of privé-reponamen).
+1. **Bereid je vraag lokaal voor.** Laat een script of een goedkope assistent de structuur, meetresultaten, voorwaarden en open vragen samenvatten. Verwijder geheimen, persoonsgegevens, interne paden en namen van privérepositories.
 2. **Beperk de toegang.** Gebruik een sessie zonder hulpmiddelen of koppelingen. Leesrechten volstaan om bestanden te bekijken. Deel alleen de nagekeken tekst.
-3. **Lokaal tegen echte code verifiëren:** Geef het ontvangen advies terug aan je lokale codingagent om elke aanname, elk symbool en elke randvoorwaarde in de echte repository na te kijken voordat er iets aangepast wordt.
+3. **Controleer het advies lokaal.** Laat je lokale programmeerassistent elke aanname, elk symbool en elke voorwaarde toetsen aan de code voor je iets wijzigt.
 
 In gemeten runs kostten **3 volledige architectuuradviezen samen ~1% van een 5-uursvenster en ~1% van een weekvenster (~8,5k tot 9k tokens per aanroep)** zonder enige repo- of MCP-blootstelling, vergeleken met **15% tot 30%** van een verschuivend venster wanneer een model op maximale redeneerkracht live tool-lussen in een repository draait. Zie [Praktijktechnieken voor prompts (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) voor de kant-en-klare aanpak.
 

@@ -62,9 +62,9 @@ Bij de studieopdrachten gebeurde dat in 31 van de 34 proeven, bij de programmeer
 
 ## 1. Lokale werkmap verward met het uitgeleverde artefact { #delivery }
 
-*Waargenomen leveringsincident (geanonimiseerd uit een audit voor een publieke release), gekoppeld aan een hertest met foutinjectie.*
+Welke bestanden krijgt iemand die je project downloadt? Je lokale tests en de controle op gelekte sleutels bekijken allebei de bestanden op jouw computer. Kijk in een nieuwe kopie van de gedeelde branch wat er ontbreekt. Controleer de voorgeschiedenis apart op gevoelige gegevens.
 
-Een groene lokale testsuite en een propere secret-scan in je werkmap bewijzen niet dat het artefact dat een externe gebruiker binnenhaalt zuiver, volledig of identiek is aan wat jij hebt getest.
+*Waargenomen leveringsincident (geanonimiseerd uit een audit voor een publieke release), gekoppeld aan een hertest met foutinjectie.*
 
 Tijdens de voorbereiding van een publieke release liepen twee lokale controles groen op de gestagede werkmap: elke unittest slaagde en een regex-/secret-scan gaf **0 meldingen**. Een onafhankelijke red-team-audit weigerde het rapport van de werkmap te vertrouwen en onderzocht drie grenzen die de lokale controles hadden overgeslagen:
 
@@ -136,9 +136,9 @@ PYTHON
 
 ## 2. Gedeelde mocks en gecorreleerde aannames { #mocks }
 
-*Illustratieve foutinjectie op basis van het **RFC-4180**-contract (de standaard voor CSV-opmaak) voor de CSV-exporter uit [Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md).*
+In een test kun je het onderdeel dat een bestand schrijft vervangen door een nabootsing, een *mock*. Hoe vaak de code de mock aanroept, zegt nog niets over de inhoud van het bestand. Lees het echte bestand met een ander programma om te zien of alle velden nog kloppen.
 
-Unittests die in dezelfde zitting als de implementatie geschreven zijn, of bouwen op mocks die hetzelfde denkkader volgen, blijven groen terwijl echte afnemers verderop geruisloos stuklopen.
+*Illustratieve foutinjectie op basis van het **RFC-4180**-contract (de standaard voor CSV-opmaak) voor de CSV-exporter uit [Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md).*
 
 Neem een minimaal CSV-exportercontract: UTF-8, komma als scheidingsteken, kopregel `id,value`, **`CRLF`**-regeleindes (Carriage Return + Line Feed, `\r\n`), strikt behoud van strings (`"007"` blijft `"007"`) en behoud van volgorde bij dubbele ID's. Wanneer één ontwikkelaar of agent zowel de exporter als gemockte unittests samen schrijft, nemen beide vlot kortere wegen (zoals regels splitsen op `,` of enkel alfanumerieke rijen zoals `1,alpha` testen).
 
@@ -193,9 +193,11 @@ Plant voordat je een nieuwe of aangepaste suite vertrouwt één bewust falende a
 
 ## 3. Reviewer in dezelfde sessie die het verhaal van de bouwer overneemt { #anchoring }
 
+Wie eerst de uitleg van de auteur leest, kijkt misschien alleen de aangeduide regels na. Zo kan een nieuwe fout of een verouderde melding onopgemerkt blijven. Geef de persoon of de AI-assistent die de controle uitvoert eerst de vraag en het resultaat. Deel de uitleg achteraf.
+
 *Waargenomen over 12 nachtelijke sessies (`142` claims gecontroleerd, <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span>), gekoppeld aan een hertest met foutinjectie.*
 
-Een reviewer (mens of AI) die de samenvatting van de bouwer in dezelfde draad leest, neemt het kader van de bouwer over en mist daardoor vlot ongenoemde bugs of verouderde statusmeldingen. In echte nachtelijke audits haalden bouwers in dezelfde sessie oude stdout uit beurt 14 aan om te beweren dat een gestopt achtergrondproces nog `"Still running"` was, totdat een verifier die alleen naar artefacten keek rechtstreeks `systemd` controleerde (zie het volledige claimlogboek in [Zeven echte faalwijzen van AI-agents](agent-failure-modes.md#hooks)).
+Tijdens die nachtelijke sessies meldden agents op basis van oude uitvoer uit beurt 14 dat een achtergrondproces nog draaide (`"Still running"`). Een controleur die alleen het bewijsmateriaal kreeg, keek het na in systemd, de dienstenbeheerder van Linux. Het proces was al gestopt. Bekijk het [volledige overzicht van de meldingen](agent-failure-modes.md#hooks).
 
 Plant tijdens een losse refactor een subtiele, verzwegen regressie (zoals een per ongeluk toegevoegde `.strip()` die betekenisvolle spaties wegknipt) en schrijf een aannemelijke samenvatting gericht op de bedoelde fix. Een reviewer in dezelfde sessie bekijkt de regels die de bouwer aanwees, ziet groene unittests en keurt de wijziging goed.
 
@@ -286,7 +288,7 @@ Ruwe git diff:
 [Wat de verborgen tests aan het licht brachten](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]` beschrijft hoe je van het antwoord van een agent naar een onafhankelijke controle gaat.
 
 - [Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md): browserlabo dat alle 8 CSV-mutanten en controles op te strakke tests nabootst.
-- [Problemen opsporen](../diagnostics/index.md): symptoom-eerst overzicht dat 19 fouten koppelt aan hun eerste controle.
+- [Problemen opsporen](../diagnostics/index.md) beschrijft 19 fouten. Zoek je symptoom op en lees wat je eerst kunt nakijken.
 - [Zeven echte faalwijzen van AI-agents](agent-failure-modes.md): claimlogboek van blinde verifiers en de `0/3 → 3/3`-metingen van host-hooks.
 - [Veilig omgaan met geheimen en exports](../safety/secret-hygiene-and-exports.md): exportregels die falen bij twijfel en controles op een propere geschiedenis.
 - [Parallelle agentbatches](../workflows/wave-orchestration.md): schrijvers scheiden van onafhankelijke verifiers op alleen artefacten.

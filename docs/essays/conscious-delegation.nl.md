@@ -1,23 +1,23 @@
 ---
-title: Bewust delegeren
+title: "Wat kun je aan AI overlaten?"
 description: Praktische regels om te beslissen wat je aan AI overlaat, hoe je configuraties controleert die er juist uitzien, hoe je cognitieve schuld herkent en hoe je schijnveiligheid schrapt.
 lang: nl
 translation_key: conscious-delegation
 ---
 
-# Bewust delegeren
+# Wat kun je aan AI overlaten? { #bewust-delegeren }
 
-> *Ik vertrouw mijn AI-agents niet. Net daarom kunnen ze doorwerken terwijl ik slaap.*
-
-[Engelstalige versie van dit essay](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/) `[EN]`
-
-Ik vroeg om twee computers toegang te geven tot het beheernetwerk. De regel van de agent liet 256 bronadressen toe. Het commando zag er juist uit. Pas toen ik naging wat er met een pakket van een derde computer zou gebeuren, zag ik de fout.
-
-Voor ik een taak aan een agent geef, stel ik mezelf één vraag. **Kan ik een geval bedenken dat moet mislukken en tonen hoe ik dat zou testen?**
+Wil je een taak aan AI overlaten? Kies eerst één geval dat je zou goedkeuren en één dat je zou afkeuren. **Kun je beide zelf controleren?** Twijfel je? Vraag een uitgewerkt voorbeeld en probeer het volgende zelf.
 
 **Probeer het met facturen.** Alleen betaalde facturen horen in het overzicht. A en B zijn betaald, C staat nog open. Vergelijk de nummers in het resultaat met A en B. Een lijst met A en C telt evenveel rijen en is toch fout.
 
-**Probeer nog een ander adres.** Stel dat alleen `10.50.0.5` en `10.50.0.6` toegang mogen krijgen. Ook `10.50.0.7` voldoet aan de regel. Die bestrijkt de helft van het `/23`-subnet. Of het pakket aankomt of de verbinding vastloopt, hangt ook van de rest van het netwerk af.
+> *Ik vertrouw mijn AI-agents niet. Net daarom kunnen ze doorwerken terwijl ik slaap.*
+
+Ik vroeg om twee computers toegang te geven tot het beheernetwerk. De regel van de agent liet 256 bronadressen toe. Het commando zag er juist uit. Pas toen ik naging wat er met een pakket van een derde computer zou gebeuren, zag ik de fout.
+
+**Test een derde adres.** Stel dat alleen `10.50.0.5` en `10.50.0.6` erdoor mogen. De regel houdt geen rekening met het laatste getal en geldt dus ook voor `10.50.0.7`. Zo valt de helft van het campusnetwerk (`/23`) onder de regel. Of het pakket aankomt of de verbinding vastloopt, hangt ook af van de route en de andere regels.
+
+[Engelstalige versie van dit essay](https://lennertvhoy.github.io/Lenny_Guides/essays/conscious-delegation/) `[EN]`
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/conscious-delegation.mp3"
@@ -44,7 +44,7 @@ Voor ik een taak aan een agent geef, stel ik mezelf één vraag. **Kan ik een ge
 
 ---
 
-## Waarom "het ziet er juist uit" geen controle is: de Cisco VLAN 50-case
+## Welke computers laat de router door? { #waarom-het-ziet-er-juist-uit-geen-controle-is-de-cisco-vlan-50-case }
 
 Een virtueel lokaal netwerk (VLAN) houdt groepen toestellen op hetzelfde netwerk van elkaar gescheiden. De personeelsdienst (HR) gebruikt VLAN 50. Slechts twee computers van die dienst mogen naar het beheernetwerk op VLAN 10. De toegangsregels van de router (ACL) bepalen wie erdoor mag. DHCP kent automatisch netwerkadressen toe en NAT vertaalt adressen tussen netwerken.
 
@@ -141,18 +141,18 @@ Houd die scheiding scherp:
 
 ---
 
-## Til je eigen waarde één niveau hoger
+## Welke beslissingen neem je nog zelf? { #til-je-eigen-waarde-een-niveau-hoger }
 
-*"Laat AI mijn job niet overnemen"* verdedigt typwerk in plaats van oordeelsvermogen. Stel liever twee scherpere vragen:
+Als een assistent het routinewerk doet, bepaal jij nog altijd wat je automatiseert en waar je controleert. Ik stel me twee vragen.
 
 1. *Welke laag van dit werk kan nu geautomatiseerd worden zonder kwaliteit in te leveren, risico te verhogen of menselijke verantwoordelijkheid weg te nemen?*
 2. *Zodra die laag geautomatiseerd is, waar verschijnt het nieuwe knelpunt?*
 
-Wanneer standaardcode goedkoop wordt, schuift het echte werk omhoog: taken scherp afbakenen, checks bouwen die niet te omzeilen zijn, stille fouten zien aankomen en beslissen wat überhaupt gebouwd moet worden.
+Als ik minder tijd nodig heb om standaardcode te schrijven, kan ik de opdracht beter afbakenen, controles bedenken die kleine fouten aan het licht brengen en afwegen of de wijziging de moeite waard is.
 
-## Twee startprompts voor laag 9
+## Twee prompts om dezelfde fout te voorkomen { #twee-startprompts-voor-laag-9 }
 
-In het begeleidende handboek is **laag 9** de besturingslaag boven dagelijks codeerwerk: in plaats van dezelfde gegenereerde uitvoer twee keer met de hand bij te werken, zet je terugkerende fouten om in afdwingbare checks en pas je het bronbestand aan dat de uitvoer genereert. Vervang de tekst tussen `[rechte haken]` door je eigen fout of pad (uit de volledige [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`; zie ook [Kopieerbare promptpatronen #17](../prompts/prompt-patterns.md#17-turn-a-mistake-into-a-permanent-rule)).
+Keert dezelfde fout terug telkens als je een bestand aanmaakt? Voeg een controle toe die de fout opspoort en pas het bronbestand aan. Het handboek noemt die vorm van toezicht **laag 9**. Vul tussen `[rechte haken]` je eigen fout of bestandspad in. De voorbeelden komen uit de [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`. Zie ook [Kopieerbare promptpatronen #17](../prompts/prompt-patterns.md#17-turn-a-mistake-into-a-permanent-rule).
 
 ### 1. Maak van een fout een vaste regel
 

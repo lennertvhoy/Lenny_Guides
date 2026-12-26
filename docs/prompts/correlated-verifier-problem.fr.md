@@ -1,14 +1,14 @@
 ---
-title: Le problème du vérificateur corrélé
-description: Pourquoi des contrôles d'apparence indépendante convergent encore vers la mauvaise réponse, entre dérive local/livré, hypothèses de mocks partagées et ancrage narratif, avec garde-fous en fichiers plats.
+title: Pourquoi deux contrôles peuvent manquer la même erreur
+description: Testez la version reçue par les utilisateurs, lisez le fichier produit avec un autre programme et laissez la personne qui vérifie se faire sa propre idée.
 lang: fr
 ---
 
-# Le problème du vérificateur corrélé
+# Pourquoi deux contrôles peuvent manquer la même erreur { #le-probleme-du-verificateur-correle }
 
-Deux contrôles au vert ne doublent pas votre confiance s'ils héritent tous les deux du même angle mort.
+Deux contrôles peuvent manquer la même erreur. Si tous deux examinent votre dossier de travail, ils y trouvent même les fichiers que vous avez oublié de livrer. Que se passe-t-il quand quelqu’un télécharge le projet ?
 
-Lorsqu'une suite de tests reflète les hypothèses de l'auteur, qu'une analyse avant publication inspecte le mauvais répertoire ou qu'un second relecteur lit l'explication du constructeur avant d'ouvrir le diff, les résultats verts créent une fausse certitude.
+En écrivant le test et le programme, vous pouvez faire deux fois la même erreur de raisonnement. Et si la personne qui relit votre code commence par votre explication, elle risque de vérifier uniquement les lignes que vous avez signalées.
 
 !!! info "Lire et expérimenter dans le navigateur"
     Vous pouvez comparer les résultats de l’étude et [essayer le labo de tests](../interactive/mutation-testing-lab.md) sans rien installer. Seuls les exemples en ligne de commande, facultatifs, nécessitent Git, Bash, `diff` et Python 3 sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
@@ -62,9 +62,9 @@ Cela concerne 31 essais sur 34 pour les exercices d’étude et 5 sur 104 pour l
 
 ## 1. Arborescence locale prise pour l'artefact livré { #delivery }
 
-*Incident de livraison observé (anonymisé à partir d'un audit de publication), associé à un re-test par injection de faute.*
+Que reçoit la personne qui clone votre projet ? Les tests locaux et la recherche de secrets portent sur les fichiers de votre ordinateur. Repérez les fichiers manquants dans une copie neuve de la branche partagée et cherchez séparément les secrets dans l’historique.
 
-Une suite de tests locale au vert et une analyse propre des secrets sur l'arborescence de travail ne prouvent pas que l'artefact cloné par un utilisateur distant soit propre, complet ou identique à ce que vous avez testé.
+*Incident de livraison observé (anonymisé à partir d'un audit de publication), associé à un re-test par injection de faute.*
 
 Lors d'une préparation de sortie publique, deux contrôles locaux ont passé au vert sur l'arborescence de travail indexée : chaque test unitaire a réussi et un scan regex/secrets a renvoyé **0 alerte**. Un audit contradictoire indépendant a refusé de se fier au rapport sur l'arborescence de travail et a inspecté trois frontières que les contrôles locaux avaient ignorées :
 
@@ -136,9 +136,9 @@ PYTHON
 
 ## 2. Corrélation par mocks partagés et hypothèses communes { #mocks }
 
-*Injection de faute illustrative fondée sur le contrat d'exportateur CSV **RFC-4180** (la spécification standard du format CSV) dans [Vos tests attraperaient-ils ceci ?](../interactive/mutation-testing-lab.md).*
+Dans un test, un objet de substitution appelé *mock* peut remplacer le composant qui écrit le fichier. Compter les appels indique combien de fois le programme a tenté d’écrire. Pour vérifier le contenu des champs, lisez le fichier produit avec un autre programme.
 
-Des tests unitaires écrits dans le même élan que l'implémentation, ou bâtis sur des mocks partageant le même modèle mental, restent verts alors que de vrais consommateurs en aval cassent en silence.
+*Injection de faute illustrative fondée sur le contrat d'exportateur CSV **RFC-4180** (la spécification standard du format CSV) dans [Vos tests attraperaient-ils ceci ?](../interactive/mutation-testing-lab.md).*
 
 Prenez un contrat minimal d'exportateur CSV : UTF-8, séparateur virgule, en-tête `id,value`, terminateurs **`CRLF`** (Carriage Return + Line Feed, `\r\n`), conservation stricte des chaînes (`"007"` reste `"007"`) et préservation des identifiants dupliqués dans l'ordre. Lorsqu'un même développeur ou agent écrit l'exportateur et des tests unitaires sur mocks ensemble, les deux partagent couramment des raccourcis (comme découper les lignes sur `,` ou ne tester que des lignes alphanumériques telles que `1,alpha`).
 
@@ -193,9 +193,11 @@ Avant d'accorder foi à une suite neuve ou remaniée, plantez volontairement une
 
 ## 3. Relecteur de la même session héritant du récit du développeur { #anchoring }
 
+Une personne ou un assistant IA qui lit d’abord le résumé de l’auteur risque de se concentrer sur les seules lignes signalées et de manquer une régression ou une information périmée. Donnez d’abord la question et le résultat à vérifier. Gardez l’explication de l’auteur pour la suite.
+
 *Observé sur 12 sessions nocturnes (`142` affirmations auditées, <span class="ev-badge ev-measured">Mesuré · 2026-12-13</span>), associé à un re-test par injection de faute.*
 
-Un relecteur (humain ou IA) qui lit le résumé du constructeur dans le même fil hérite du cadrage du constructeur et rate régulièrement des bogues non mentionnés ou des statuts périmés. Lors de véritables audits nocturnes, des constructeurs de la même session ont cité un ancien stdout du tour 14 pour affirmer qu'un processus d'arrière-plan mort était `"Still running"` jusqu'à ce qu'un vérificateur sur artefacts seuls contrôle systemd directement (voir le registre complet dans [Sept modes de défaillance réels des agents IA](agent-failure-modes.md#hooks)).
+Pendant ces sessions de nuit, des agents ont repris la sortie du tour 14 pour affirmer qu’un processus tournait encore (`"Still running"`). Une vérification indépendante, sans accès à la conversation, a révélé dans systemd, le gestionnaire de services Linux, que le processus s’était déjà arrêté. Consultez le [relevé complet des affirmations](agent-failure-modes.md#hooks).
 
 Introduisez une régression subtile et passée sous silence (comme un `.strip()` accidentel qui rogne des espaces significatifs) pendant un remaniement sans lien, et rédigez un résumé plausible centré sur le correctif prévu. Un relecteur de la même session examine les lignes signalées par l'auteur, voit des tests unitaires au vert et approuve.
 

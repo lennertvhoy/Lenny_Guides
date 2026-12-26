@@ -6,12 +6,13 @@ lang: nl
 
 # Wat kost een lange chat?
 
-Wat kost één extra vraag in een lange chat? Een token is een stukje tekst dat het model verwerkt. Als je bij elke beurt evenveel tokens toevoegt en de hele geschiedenis opnieuw meestuurt, groeit de totale invoer ongeveer met het kwadraat van het aantal beurten.
+Hier stuur je bij elke vraag de hele chat mee. We tellen alleen **invoertokens**, stukjes tekst die het model niet uit de cache kan hergebruiken. De prijs hangt af van het model. Antwoorden tellen niet mee.
 
-Hou het model en de begininstructies gelijk. Vergelijk bij 623 beurten twee opties. Begin om de **120 beurten** opnieuw of doe dat al eerder als je **6 miljoen invoertokens** bereikt. Alleen tekst die het model niet uit de cache kan hergebruiken, telt mee. Welke beslissingen moet de samenvatting bewaren?
+Je ziet welk deel van je **quotum** alle taken samen nodig hebben. De meter kan achterlopen. Kijk wanneer het verbruik gemeten is voor je een nieuwe taak start.
 
-Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
+[Vergelijk de opties](#cb-app) voor 623 beurten met hetzelfde model en dezelfde instructies. Begin zonder herstart. Probeer dan om de **120 beurten** opnieuw te beginnen en voeg de grens van **6 miljoen invoertokens** toe. Welke beslissingen moet de samenvatting bewaren?
 
+Je hebt een browser met JavaScript nodig, geen account of installatie. Sommige resultaten zijn in het Engels.
 
 <div class="cb-wrap" id="cb-app" role="region" aria-label="Context-Burn and Quota-Trap Simulator">
 
@@ -299,6 +300,8 @@ Met dezelfde begininstructies verbruikt een herstart om de 120 beurten **43,37 m
 ---
 
 ## Modelvergelijkingen & kalibratienotities
+
+Als je bij elke beurt evenveel tokens toevoegt en de hele chat opnieuw meestuurt, groeit de totale invoer ongeveer met het kwadraat van het aantal beurten.
 
 De begininstructies bevatten ook uitleg over de tools. Tel er 4.500 tokens bij per gekoppelde toolserver. Nummer de beurten in elke chat vanaf één.
 

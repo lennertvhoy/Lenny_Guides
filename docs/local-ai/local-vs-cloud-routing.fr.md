@@ -5,9 +5,11 @@ description: Choisissez comment traiter une tâche de programmation selon la con
 
 # Un script, une IA locale ou le cloud ? { #ia-locale-contre-modeles-de-pointe-routage-pratique }
 
-Deux projets contiennent chacun un fichier `README.md`. Comment compter les deux sans écraser une entrée ? Essayez avec **Python 3 et Bash** sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL). Les exercices ne nécessitent ni paquet supplémentaire, ni carte graphique, ni compte IA.
+Utilisez un script pour les règles fixes et un modèle local pour les données privées. Si vous pouvez partager les données, le tableau vous aide à choisir entre un modèle économique pour les tâches répétitives et un modèle plus puissant pour les questions complexes.
 
-Le tableau vous aide à choisir un script pour une règle fixe, un modèle local pour les données privées, un modèle économique pour les tâches répétitives ou un modèle plus puissant pour un problème complexe. Pour exécuter un modèle sur votre carte graphique (GPU), il faut une carte compatible. Le cloud nécessite un accès à un fournisseur.
+Un modèle peut classer les fichiers. Votre script compte-t-il bien les deux fichiers `README.md` ? Vérifiez qu’il utilise le projet et le chemin.
+
+Testez avec **Python 3 et Bash** sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL), sans paquet supplémentaire, carte graphique ni compte IA. Pour exécuter un modèle sur votre carte graphique (GPU), il faut une carte compatible. Le cloud nécessite un accès à un fournisseur.
 
 !!! info "Comment lire les chiffres de consommation"
     Un jeton est un fragment de texte que le modèle lit ou écrit. Les pourcentages indiquent la part du quota de votre abonnement consommée sur les cinq dernières heures ou la semaine écoulée. Avec une interface de programmation (API) facturée au jeton, vous payez aussi pour le texte renvoyé à chaque échange.
@@ -72,11 +74,11 @@ flowchart TD
 
 ## Demander conseil sans partager ses fichiers { #the-zero-tool-frontier-consultant-pattern }
 
-Quand vous avez besoin d'un avis d'architecture de haut niveau sans payer la boucle d'outils multi-tours ni la taxe des schémas MCP, découpez la revue en trois étapes (**Pré-condenser -> Isoler -> Vérifier**) :
+Un modèle peut vous aider à choisir une architecture si vous précisez les contraintes à respecter. Un exemple court réduit aussi le coût des appels répétés aux outils et des descriptions d’outils inutilisés.
 
-1. **Pré-condensez localement :** Utilisez un script déterministe ou un ouvrier bon marché pour compresser la structure, les métriques mesurées, les contraintes et les compromis ouverts en une unique note assainie (zéro secret, PII, chemin interne ou nom de dépôt privé).
+1. **Préparez la question en local.** Utilisez un script ou un assistant peu coûteux pour résumer la structure, les mesures, les contraintes et les choix à faire. Retirez les secrets, les données personnelles, les chemins internes et les noms de dépôts privés.
 2. **Limitez les accès.** Désactivez outils et connecteurs. Un répertoire en lecture seule permet encore de lire les fichiers. Ne partagez que le texte vérifié.
-3. **Vérifiez localement sur le vrai code :** Transmettez l'avis obtenu à votre agent de codage local pour contrôler chaque hypothèse, symbole et contrainte face au vrai dépôt avant toute modification.
+3. **Vérifiez les conseils en local.** Avant toute modification, demandez à votre assistant de programmation local de vérifier chaque hypothèse, symbole et contrainte dans le code du projet.
 
 Lors d'exécutions mesurées, **3 consultations d'architecture complètes ont coûté ~1% d'une fenêtre de 5 heures et ~1% d'une fenêtre hebdomadaire combinées (~8,5 k à 9 k jetons par appel)** avec zéro exposition du dépôt ou de MCP, contre **15% à 30%** d'une fenêtre glissante lorsqu'un modèle à raisonnement maximal enchaîne des boucles d'outils en direct dans un dépôt. Voir [Techniques de prompt de terrain (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) pour le modèle prêt à copier.
 

@@ -1,21 +1,21 @@
 ---
-title: "Des tortues jusqu'au silicium : de ChatGPT aux portes logiques"
-description: Un modèle mental en langage simple suivant un seul prompt depuis l'interface de chat et les tokens jusqu'à l'attention, la bande passante mémoire du GPU et les transistors sur silicium, puis le trajet retour.
+title: "Comment un modèle utilise le contexte"
+description: Suivez une demande de ChatGPT jusqu’aux portes logiques de la puce et retour. Découvrez le rôle des mots précédents et de la vitesse de la mémoire.
 ---
 
-# Des tortues jusqu'au silicium : de ChatGPT aux portes logiques
+# Comment un modèle utilise le contexte { #des-tortues-jusquau-silicium-de-chatgpt-aux-portes-logiques }
 
-Imaginez que l’assistant vous propose cette phrase.
+Un modèle de langage utilise les informations dont il dispose pour répondre. C’est son **contexte**. Imaginez que la discussion affiche cet avis.
 
 > La bibliothèque sera fermée pendant toute la journée de lundi.
 
 Vous tapez **« Raccourcis-la. »** Il pourrait répondre **« Bibliothèque fermée lundi. »**
 
-« La » désigne la phrase précédente. L’application peut joindre cette phrase à votre demande. Dans une nouvelle discussion sans historique ni contexte enregistré, il manque le texte à raccourcir.
+Si l’application joint la phrase précédente à votre demande, « la » renvoie à cette phrase. Essayez la même consigne dans une nouvelle discussion sans contexte enregistré. Quelle phrase faut-il raccourcir ?
 
 Suivons cet exemple de la fenêtre de discussion jusqu’à la puce, puis en sens inverse. Aucune connaissance en programmation ou en mathématiques n’est nécessaire.
 
-**Précision sur l’enregistrement.** Repérez les deux façons de fournir la phrase précédente au modèle. Certains services conservent les messages ou réutilisent des calculs. Un jeton, un fragment de texte traité par le modèle, peut être un seul caractère.
+**Audio facultatif en anglais `[EN]`.** Repérez les deux façons de fournir la phrase précédente. Certains services conservent les messages ou réutilisent des calculs. Un jeton, un fragment de texte traité par le modèle, peut être un seul caractère.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"
@@ -42,7 +42,7 @@ Suivons cet exemple de la fenêtre de discussion jusqu’à la puce, puis en sen
   <p>La version courte garde-t-elle le sens de départ ? Le jour y figure toujours. Si les lecteurs doivent savoir que la fermeture dure toute la journée, rétablissez cette précision. Pour vérifier la formulation, comparez-la à l’original. Pour vérifier si la bibliothèque ferme vraiment, consultez ses horaires.</p>
 </details>
 
-## La pile complète (aller-retour)
+## De la discussion à la puce et retour { #la-pile-complete-aller-retour }
 
 ```mermaid
 flowchart TD
@@ -76,17 +76,17 @@ Selon le segmenteur, « fermée » pourrait former un seul jeton ou se diviser e
 
 Pendant la génération, de nombreux modèles conservent des résultats intermédiaires pour les jetons précédents. Cette mémoire temporaire, le **cache clé-valeur (KV)**, évite de refaire certains calculs mais occupe de la mémoire.
 
-## Couche 3 : Plongements : transformer des mots en coordonnées
+## Couche 3 · Pourquoi un numéro par jeton ne suffit pas { #couche-3-plongements-transformer-des-mots-en-coordonnees }
 
-Les ordinateurs ne savent pas faire de calcul utile sur des numéros de dictionnaire arbitraires comme le mot `#15496`. La première table à l'intérieur du modèle est donc une **matrice de correspondance de plongements** (*embeddings*).
+Le numéro d’un jeton, par exemple `#15496`, indique une ligne dans un tableau. Il ne dit rien du rapport entre « fermée » et « ouverte ». Le modèle y lit une série de nombres appelée **plongement** (*embedding*). Ce tableau est la **matrice de plongements**.
 
-Chaque identifiant entier extrait une longue liste de nombres à virgule flottante (un vecteur de plusieurs milliers de dimensions). Voyez-le comme l'attribution à chaque fragment de token d'une coordonnée dans un espace géométrique où les tokens employés dans des contextes proches se regroupent, et où certaines directions encodent des relations comme singulier contre pluriel, syntaxe de code contre prose, ou registre soutenu contre familier.
+Cette série peut contenir des milliers de nombres à virgule flottante. Ensemble, ils forment un vecteur. Imaginez ces nombres comme des coordonnées. Les jetons employés dans des contextes semblables peuvent se retrouver proches les uns des autres. Certaines directions peuvent représenter le passage du singulier au pluriel, du code à la prose ou du registre soutenu au registre familier.
 
 Une fois le texte converti en pile de vecteurs, tout ce qui se trouve dessous n'est plus qu'arithmétique.
 
-## Couche 4 : L'attention Transformer : router le contexte
+## Couche 4 · Comment l’attention relie « la » à l’annonce { #couche-4-lattention-transformer-router-le-contexte }
 
-Dans « Raccourcis-la », le mécanisme d’**auto-attention** permet de rapprocher « la » de l’annonce de la bibliothèque. Cet exemple est simplifié. Nous n’avons pas mesuré quels mots un modèle précis a utilisés.
+Dans un modèle de type transformer, l’**auto-attention** permet de relier le « la » de « Raccourcis-la » à l’annonce de la bibliothèque. Cet exemple est simplifié. Nous n’avons pas mesuré quels mots un modèle précis a utilisés.
 
 1. Pour chaque token, le modèle calcule une **requête**, une **clé** et une **valeur** à partir de sa liste de nombres.
 2. À la position de « la », il compare la requête aux clés de cette position et des précédentes, notamment celles de « bibliothèque », « fermée » et « lundi ». Les scores déterminent le poids de chaque valeur dans le mélange.
@@ -96,38 +96,38 @@ Après de nombreuses couches, le modèle attribue un score aux tokens suivants p
 
 **Vous pouvez vous arrêter ici.** Dans une nouvelle discussion, vous demandez de traduire l’annonce « en gardant le ton de tout à l’heure ». Fournissez le texte, la langue cible et un exemple de ce ton. Un identifiant de conversation ne sert que si le service peut retrouver le texte précédent. Le contexte change sans modifier les poids du modèle.
 
-## Couche 5 : Multiplications matricielles et noyaux GPU
+## Couche 5 · Pourquoi la réponse arrive par petits bouts { #couche-5-multiplications-matricielles-et-noyaux-gpu }
 
-Pour un GPU, l'inférence consiste presque entièrement en grandes multiplications matricielles (multiplication matrice-matrice générale, ou `GEMM`, pendant l'ingestion du prompt, et multiplication matrice-vecteur, ou `GEMV`, pendant la génération token par token) sur des milliards de flottants 16 bits, 8 bits ou 4 bits.
+Un processeur graphique (GPU) peut traiter de nombreux jetons de l’annonce en parallèle. Pour écrire « Bibliothèque fermée lundi », le modèle choisit généralement un jeton à la fois. Chaque choix dépend des précédents.
 
-Voici le goulet matériel qui surprend beaucoup de développeurs logiciels : **générer du texte est généralement limité par la bande passante mémoire, pas par la puissance de calcul.**
+Pour un grand modèle, chaque étape peut nécessiter la lecture de dizaines de gigaoctets de poids dans la mémoire vidéo (**VRAM**). Le GPU effectue peu de calculs par poids et ajoute les nouvelles clés et valeurs au **cache KV**. Le débit de la mémoire, appelé **bande passante**, limite souvent la vitesse de la réponse.
 
-À chaque fois que le modèle émet *un seul token*, le GPU doit faire défiler des dizaines de gigaoctets de poids depuis la **VRAM** (mémoire vidéo du GPU) à travers ses unités de calcul, effectuer relativement peu d'opérations mathématiques par poids et ajouter une nouvelle tranche au **cache KV** (les Clés et Valeurs stockées des tokens précédents pour ne pas avoir à les recalculer).
+On appelle **inférence** le calcul d’une réponse par le modèle. Une grande partie du travail consiste à multiplier des tableaux de nombres (matrices). Le GPU peut multiplier deux matrices (`GEMM`) pour traiter la demande, puis une matrice par une seule liste de nombres (`GEMV`) pour un jeton. Un modèle peut contenir des milliards de poids codés sur 16, 8 ou 4 bits chacun.
 
-C'est pour cela que :
+Deux techniques peuvent réduire le temps d’attente.
 
-- Quantifier un modèle du flottant 16 bits (`FP16`) vers des poids 4 bits (`Q4`) accélère fortement les tokens/seconde en local, non pas parce que le calcul 4 bits serait magique, mais parce que vous réduisez le trafic VRAM de moitié aux trois quarts.
-- Les frameworks (`PyTorch`, `llama.cpp`, la pile de calcul GPU `ROCm`/`HIP` d'AMD, NVIDIA `CUDA`) fusionnent les opérations en **noyaux GPU** compacts afin que des milliers de fils d'exécution restent actifs au lieu d'attendre des lectures mémoire.
+- La **quantification** réduit le nombre de bits par poids. Passer de nombres à virgule flottante sur 16 bits (`FP16`) à des poids sur 4 bits (`Q4`) peut réduire les transferts de moitié à trois quarts et accélérer la génération en local si le matériel et le logiciel gèrent bien ce format.
+- Les **noyaux GPU** sont de petits programmes exécutés par le processeur graphique. Des outils comme `PyTorch` et `llama.cpp` peuvent regrouper des opérations pour occuper des milliers de fils d’exécution et réduire l’attente des données. Parmi les logiciels pour GPU figurent `ROCm` et `HIP` d’AMD ainsi que `CUDA` de NVIDIA.
 
-## Couche 6 : Portes logiques, silicium et chaleur
+## Couche 6 · Pourquoi la puce chauffe { #couche-6-portes-logiques-silicium-et-chaleur }
 
-Enlevez le noyau GPU et vous atteignez l'ordonnancement d'instructions, les unités matérielles multiplication-accumulation (MAC) et les caches **SRAM** (mémoire statique rapide sur puce) : des millions d'interrupteurs minuscules bâtis en portes logiques NAND, NOR et bascules gravées sur silicium.
+Les transistors sont de minuscules interrupteurs sur une puce de silicium. Ensemble, ils forment des portes logiques comme NAND et NOR et des circuits qui retiennent un bit, les bascules. Le GPU organise les instructions, multiplie et additionne dans des unités de multiplication-accumulation (**MAC**) et garde les données fréquentes dans une mémoire rapide sur la puce (**SRAM**, mémoire vive statique).
 
 Chaque addition en virgule flottante dans une tête d'attention fait basculer des transistors **CMOS** (*complementary metal-oxide-semiconductor*) physiques entre états de tension à plusieurs gigahertz. Chaque changement d'état déplace une charge électrique, franchit une résistance et transforme de l'énergie électrique en chaleur.
 
 Cela apparaît directement lors des diagnostics locaux. Quand un GPU subit un bridage thermique à cause d'une pâte desséchée, ou que la RAM système fonctionne à une fréquence de repli lente au lieu de sa bande passante nominale, la vitesse d'inférence locale chute pour des raisons purement physiques. À la couche la plus basse, les abstractions logicielles répondent toujours à la thermodynamique et aux pistes de cuivre.
 
-## Couche 7 : Retour à la surface
+## Couche 7 · Que manque-t-il dans la version courte ? { #couche-7-retour-a-la-surface }
 
-Le modèle choisit un jeton à la fois. L’application reconvertit les jetons en texte. Vous pouvez alors vérifier si « Bibliothèque fermée lundi » conserve l’information essentielle.
+L’application reconvertit les jetons en texte. « Bibliothèque fermée lundi » précise le jour. L’annonce dit-elle encore que la fermeture dure **toute la journée** ? Rétablissez cette précision si elle compte pour vos lecteurs.
 
-Suivre les six couches sous la boîte de chat (avant le trajet retour vers le jugement humain) rapporte trois bénéfices pratiques :
+Essayez ces trois vérifications lors de votre prochaine discussion.
 
 1. **Vérifiez le contexte.** Si la phrase d’origine manque, joignez-la de nouveau avant de demander une version plus courte.
-2. **Vous cessez de mystifier les pannes.** Les hallucinations ne sont pas des « personnalités menteuses » ; ce sont des suites à forte probabilité lorsqu'aucune preuve factuelle ne figure dans le contexte.
-3. **Vous traitez le matériel et le quota comme des variables concrètes.** La vitesse d'inférence locale, les budgets VRAM, la marge thermique et les fenêtres de quota glissantes deviennent des limites d'ingénierie mesurables plutôt que de vagues mystères du cloud.
+2. **Vérifiez les faits.** Le modèle peut inventer une réponse plausible (une hallucination), surtout si des informations manquent. Comparez le texte à l’annonce, puis vérifiez les horaires auprès de la bibliothèque.
+3. **Vérifiez les limites.** En local, mesurez la vitesse de génération, la mémoire vidéo disponible et la température. En ligne, vérifiez la part du quota consommée sur la période glissante en cours.
 
-L'abstraction vous laisse aller vite sans mémoriser les schémas de portes logiques. Comprendre ce qui repose en dessous vous permet de repérer l'instant précis où une abstraction commence à fuir.
+Inutile de mémoriser le schéma des circuits. Commencez par la couche qui pourrait expliquer ce que vous observez.
 
 ## Pour aller plus loin
 

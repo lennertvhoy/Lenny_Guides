@@ -1,35 +1,35 @@
 ---
-title: Tailscale
-description: Verbind al je toestellen in één versleuteld privénetwerk en stel lokale web-UI's veilig beschikbaar via loopback en tailscale serve.
+title: Je computer bereiken met Tailscale op Android
+description: Verbind je gsm en computer via een privénetwerk, controleer waar je bent ingelogd en open een lokale webpagina met tailscale serve.
 lang: nl
 translation_key: guide-tailscale
 ---
 
-# Tailscale
+# Je computer bereiken met Tailscale op Android { #tailscale }
 
-## Samenvatting in één zin
+Onderweg een project op je computer nakijken met je Android-gsm? Meld je op beide toestellen met hetzelfde account aan bij Tailscale. Het verkeer tussen de toestellen is versleuteld, ook via mobiel internet. Je hoeft geen poort op je router open te zetten.
 
-Tailscale verbindt al je toestellen in één versleuteld privénetwerk, zodat je gsm je computer van overal bereikt zonder poorten open te zetten op je router.
+## Hoe weet je dat je verbonden bent? { #samenvatting-in-een-zin }
 
-## Wat het doet
+Met SSH (Secure Shell) open je op afstand een terminal. Controleer de gebruikersnaam en de computernaam om te zien waar je opdrachten uitvoert. In de voorbeelden heet de computer `studybox` en de gsm `student-phone`.
 
-Tailscale is een mesh-VPN op basis van WireGuard. Een kleine achtergronddienst op elk toestel brengt ze samen in je eigen privénetwerk ("tailnet"). Elk toestel krijgt een vast `100.x.y.z`-IP-adres en, als MagicDNS aanstaat, een naam zoals `studybox`. Alle verkeer tussen je toestellen is end-to-end versleuteld. Je hebt geen vast publiek IP-adres en geen port forwarding nodig.
+## Hoe vindt je gsm je computer? { #wat-het-doet }
 
-In de praktijk betekent dat: je `student-phone` maakt via internet een SSH-verbinding met `studybox`, net alsof ze naast elkaar op tafel liggen.
+Tailscale draait op elk toestel op de achtergrond. Samen vormen de toestellen een virtueel privénetwerk (VPN), een *tailnet*. In zo’n netwerk kunnen de toestellen onderling verbinding maken. WireGuard versleutelt het verkeer van toestel tot toestel. Elk toestel krijgt een vast adres zoals `100.x.y.z`. Schakel je **MagicDNS** in, dan kun je ook een korte toestelnaam gebruiken. Een publiek of vast internetadres is niet nodig.
 
 ## Wanneer je het gebruikt
 
 - **SSH op afstand:** Verbind vanaf je gsm, een tweede laptop of een VM met `studybox`.
-- **Git en bestanden synchroniseren:** Haal wijzigingen binnen of commits pushen vanaf een ander toestel.
+- **Git en bestanden synchroniseren:** Haal wijzigingen op of stuur je commits door vanaf een ander toestel.
 - **Lokale web-UI's veilig bereiken:** Open een lokale devserver of agent-interface via `tailscale serve` zonder die aan het publieke internet bloot te stellen.
-- **Terug aankoppelen aan `tmux`:** Laat builds of coding agents op `studybox` doorlopen en volg ze op via je gsm.
+- **Een `tmux`-sessie hervatten.** Laat builds of coding agents op `studybox` doorlopen en volg ze op via je gsm.
 - **Geen port forwarding:** Poort 22 blijft netjes dicht op je router.
 
 Zitten beide toestellen op hetzelfde vertrouwde thuisnetwerk, dan kan je Tailscale gerust overslaan. Het blijft wel handig zodra je op 4G/5G of schoolwifi overschakelt.
 
 ## Wat je nodig hebt
 
-- Een computer met Linux, macOS of WSL (`studybox`).
+- Een computer met Linux, macOS of Windows met Ubuntu in het Windows-subsysteem voor Linux (WSL 2) (`studybox`).
 - Een Android-gsm (`student-phone`).
 - Beheerdersrechten op `studybox` (`sudo`).
 - Een Tailscale-account (Google, Microsoft, GitHub of e-mail).

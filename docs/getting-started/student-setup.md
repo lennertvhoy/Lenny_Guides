@@ -1,21 +1,21 @@
 ---
-title: Student Setup
-description: Build a clean, mobile-friendly workspace with SSH, Tailscale, tmux, Termux, ProjectState, and StudyState.
+title: Set up your computer for class
+description: Set up a coding assistant and a terminal session you can resume from your computer or Android phone.
 lang: en
 translation_key: student-setup
 ---
 
-# Student Setup
+# Set up your computer for class { #student-setup }
 
-Build a safe, mobile-friendly workspace for learning and building with AI coding agents.
+Run your AI coding assistant in `tmux` so you can close the terminal and return to the same session. With an Android phone, you can also check whether the task has finished while you’re away. Allow about **45 minutes** for setup.
 
 ## What you will build
 
-- A Linux, macOS, or WSL (Windows Subsystem for Linux) host with SSH and Git.
-- A private Tailscale network (an encrypted WireGuard mesh VPN) so your phone reaches your host without public port forwarding.
-- Standard `tmux` for persistent terminal sessions that survive SSH drops and laptop sleep.
-- Termux on Android as a lightweight mobile SSH client.
-- `ProjectState` and `StudyState` plain-file workflows inside your Git repositories.
+- On Linux, macOS or Windows with Ubuntu in the Windows Subsystem for Linux (WSL 2), Git tracks changes and Secure Shell (SSH) lets you log in remotely.
+- Tailscale uses WireGuard to encrypt traffic between your devices on a private network. You can leave your router ports closed.
+- `tmux` keeps your terminal session on the computer. You can reconnect after a dropped connection or once the computer wakes up.
+- Termux gives you an Android terminal for logging in over SSH.
+- Keep plain text files in Git to track project progress with `ProjectState` or plan study reviews with `StudyState`.
 
 ## Before you start
 
@@ -26,7 +26,6 @@ You need:
 - A GitHub or GitLab account.
 - A free Tailscale account (sign in with GitHub, Google, Microsoft, or email).
 - An AI model provider or API account for your coding agent (such as an OpenCode, Anthropic, or OpenAI account).
-- About 45 minutes for initial setup.
 
 !!! warning "Do not expose SSH to the public internet"
     Use Tailscale or your local network. Never forward port 22 on your router for this setup.

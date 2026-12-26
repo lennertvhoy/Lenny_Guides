@@ -1,23 +1,25 @@
 ---
-title: ProjectState v6
-description: Workflow natif au dépôt en 4 fichiers avec hooks hôtes, reçus de parcours externes liés au SHA, extraits réels de STATE.yaml et sorties de porte de validation.
+title: Comment vérifier une modification ?
+description: Décrivez la tâche de l’utilisateur, exécutez-la et conservez le résultat avec la version testée.
 lang: fr
 translation_key: workflow-projectstate
 ---
 
-# ProjectState v6
+# Comment vérifier une modification ? { #projectstate-v6 }
 
-Les tests passent. Un utilisateur peut-il vraiment importer un fichier endommagé ? ProjectState conserve dans quatre fichiers l’objectif, la tâche en cours (la *tranche*), les consignes de l’agent et les résultats des tests. Le contrôle décisif lance l’import et compte les enregistrements sauvegardés.
+Avant de modifier le code, notez la tâche de l’utilisateur et le résultat attendu. Exécutez la tâche et consignez le résultat avec la version testée. La personne responsable du projet décide si elle accepte la modification.
+
+Peut-on importer un fichier endommagé ? Même si les tests unitaires passent, comptez les enregistrements sauvegardés et vérifiez lesquels ont été mis de côté.
 
 Pour les développeurs qui utilisent des agents de programmation. Les exemples nécessitent Git, Python 3.11+ et Bash sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
-## Problème
+## Que risque-t-on de perdre entre deux sessions ? { #probleme }
 
-Les agents de codage perdent le fil des contraintes de la conversation à mesure que la fenêtre de contexte se remplit et déclenche la **compaction** (résumé automatique du contexte lorsqu'une discussion approche de sa limite de jetons), et ils déclarent couramment le travail `"done"` sur la foi de tests unitaires ou d'un `git status` propre alors que le vrai flux produit reste cassé. Sans hooks côté hôte, la prose statique d'`AGENTS.md` s'érode au fil des sessions multi-tours (voir [Mode d'échec n°4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
+Un agent peut déclarer une tâche terminée dès que les tests unitaires passent ou que `git status` n’indique plus de modifications. Quand une longue conversation est résumée automatiquement pour libérer de la place (*compaction*), une contrainte peut disparaître. Au fil des échanges, même les consignes permanentes d’`AGENTS.md` peuvent passer inaperçues (voir [Mode d'échec n°4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
-## Ce qui fonctionne vraiment
+## Conserver l’objectif et les preuves dans quatre fichiers { #ce-qui-fonctionne-vraiment }
 
-ProjectState v6 réduit le suivi de projet à **quatre fichiers**, fait passer l'exécution réelle d'un parcours utilisateur avant tout contrôle secondaire, et déplace la rétention des contraintes hors du texte des prompts vers de légers hooks hôtes.
+**ProjectState v6** est une méthode de suivi qui répartit entre quatre fichiers l’objectif, la tâche en cours (la *tranche*), les consignes de l’agent et les preuves. Le contrôle décisif reproduit la tâche de l’utilisateur. De petites routines du programme qui exécute l’agent (*hooks*) rappellent automatiquement les consignes.
 
 ```mermaid
 flowchart TD

@@ -1,22 +1,22 @@
 ---
-title: "Van onder tot boven: van ChatGPT naar logische poorten"
-description: Een helder mentaal model dat één prompt volgt van het chatvenster en tokens tot attention, GPU-geheugenbandbreedte en transistoren in silicium, en weer terug omhoog.
+title: "Hoe een taalmodel context gebruikt"
+description: Volg een vraag van ChatGPT tot bij de logische poorten op een chip en terug. Ontdek hoe eerdere woorden het antwoord beïnvloeden en waarom de snelheid van het geheugen telt.
 lang: nl
 ---
 
-# Van onder tot boven: van ChatGPT naar logische poorten
+# Hoe een taalmodel context gebruikt { #van-onder-tot-boven-van-chatgpt-naar-logische-poorten }
 
-Stel dat de chatbot je deze zin geeft.
+Een taalmodel gebruikt de informatie die het bij elke vraag meekrijgt. Dat is de **context**. Stel dat je in de chat dit bericht ziet.
 
 > De bibliotheek zal maandag de hele dag gesloten zijn.
 
 Je typt **“Maak het korter.”** Een mogelijk antwoord is **“Bibliotheek maandag gesloten.”**
 
-Met “het” bedoel je de zin hierboven. De app kan die zin meegeven wanneer ze het model om een antwoord vraagt. Begin je een nieuwe chat zonder eerdere berichten of opgeslagen informatie, dan ontbreekt de tekst die je wilt inkorten.
+Als de app de vorige zin meestuurt, is duidelijk waar “het” op slaat. Probeer dezelfde drie woorden in een nieuwe chat zonder opgeslagen context. Welke zin moet het model dan inkorten?
 
 We volgen dit voorbeeld van het chatvenster tot bij de chip en terug. Je hoeft geen wiskunde te kennen of te kunnen programmeren.
 
-**Bij de opname.** Je hoort twee manieren om de eerdere zin aan het model mee te geven. Sommige diensten bewaren eerdere berichten of hergebruiken berekeningen. Een token, een stukje invoer voor het model, kan ook één teken zijn.
+**Ook te beluisteren in het Engels `[EN]`.** Je hoort hoe je de vorige zin op twee manieren kunt meegeven. Sommige diensten bewaren berichten of hergebruiken berekeningen. Een token, een stukje tekst dat het model verwerkt, kan één teken zijn.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/turtles-to-silicon.mp3"
@@ -43,7 +43,7 @@ We volgen dit voorbeeld van het chatvenster tot bij de chip en terug. Je hoeft g
   <p>Zegt de korte versie nog hetzelfde? De dag staat er nog in. Als lezers moeten weten dat de bibliotheek de hele dag dicht is, voeg dat dan weer toe. De formulering kun je vergelijken met het origineel. Of de bibliotheek echt dicht is, controleer je aan de hand van de openingsuren.</p>
 </details>
 
-## De volledige stapel (heen en terug)
+## Van de chat naar de chip en terug { #de-volledige-stapel-heen-en-terug }
 
 ```mermaid
 flowchart TD
@@ -77,17 +77,17 @@ Zo kan “gesloten” één token zijn of bijvoorbeeld uiteenvallen in “ge” 
 
 Tijdens het schrijven van een antwoord bewaren veel modellen tussenresultaten voor eerdere tokens in een tijdelijk geheugen, de **key-valuecache (KV-cache)**. Dat bespaart rekenwerk maar kost geheugen.
 
-## Laag 3: Embeddings: woorden omzetten naar coördinaten
+## Laag 3 · Waarom één nummer per token niet volstaat { #laag-3-embeddings-woorden-omzetten-naar-coordinaten }
 
-Computers kunnen niets zinnigs uitrekenen op willekeurige woordenboeknummers zoals woord `#15496`. De eerste tabel in het model is daarom een **embedding-opzoekmatrix**.
+Een nummer zoals `#15496` wijst een rij in een tabel aan. Uit dat nummer kun je niet afleiden wat “gesloten” met “open” te maken heeft. Het model zoekt in die tabel (de **embeddingmatrix**) een reeks getallen op. Zo’n reeks heet een **embedding**.
 
-Elk geheel ID haalt een lange lijst zwevendekommagetallen op (een vector met duizenden dimensies). Zie het als elk tokenfragment een coördinaat geven in een meetkundige ruimte waarin tokens uit gelijkaardige contexten dicht bij elkaar liggen en richtingen relaties vastleggen zoals enkelvoud tegenover meervoud, codesyntax tegenover proza of formele tegenover losse toon.
+Zo’n reeks kan duizenden kommagetallen bevatten. Samen vormen ze een vector. Stel je die getallen voor als coördinaten. Tokens die in een gelijkaardige context voorkomen, kunnen dicht bij elkaar liggen. Een bepaalde richting kan bijvoorbeeld het verschil weergeven tussen enkelvoud en meervoud, code en gewone tekst of formeel en informeel taalgebruik.
 
 Zodra tekst een stapel vectoren is geworden, is alles daaronder pure rekenkunde.
 
-## Laag 4: Transformer-attention: context routeren
+## Laag 4 · Hoe het model “het” aan het bericht koppelt { #laag-4-transformer-attention-context-routeren }
 
-Bij “Maak het korter” kan het model via **zelfaandacht** informatie over “het” combineren met de aankondiging van de bibliotheek. Dit is een vereenvoudigd voorbeeld. We hebben niet gemeten op welke woorden een bepaald model steunde.
+Bij “Maak het korter” kan een taalmodel van het type transformer via **zelfaandacht** informatie over “het” combineren met de aankondiging van de bibliotheek. Dit is een vereenvoudigd voorbeeld. We hebben niet gemeten op welke woorden een bepaald model steunde.
 
 1. Voor elk token berekent het model uit de getallenreeks een **vraag**, een **sleutel** en een **waarde**.
 2. Bij “het” vergelijkt het model de vraag met de sleutels op die plek en op eerdere plaatsen, onder meer bij “bibliotheek”, “maandag” en “gesloten”. De scores bepalen hoe zwaar elke waarde meetelt.
@@ -97,38 +97,38 @@ Na veel lagen geeft het model mogelijke volgende tokens een score en kiest er é
 
 **Hier kun je stoppen.** Je vraagt in een nieuwe chat om de aankondiging te vertalen “in dezelfde toon als daarnet”. Geef de tekst, de doeltaal en een voorbeeld van die toon mee. Een gespreksnummer helpt alleen als de dienst daarmee de vorige tekst kan ophalen. Zo verandert de context zonder dat het model opnieuw leert.
 
-## Laag 5: Matrixvermenigvuldiging en GPU-kernels
+## Laag 5 · Waarom je het antwoord stukje bij beetje ziet { #laag-5-matrixvermenigvuldiging-en-gpu-kernels }
 
-Voor een GPU is inferentie bijna uitsluitend grote matrixvermenigvuldigingen (algemene matrix-matrixvermenigvuldiging, of `GEMM`, tijdens het inlezen van de prompt, en matrix-vectorvermenigvuldiging, of `GEMV`, tijdens het genereren van één token per keer) over miljarden 16-bits, 8-bits of 4-bits zwevendekommagetallen.
+Een grafische processor (GPU) kan veel tokens van het bericht tegelijk verwerken. Om “Bibliotheek maandag gesloten” te schrijven, kiest het model meestal één token per keer. Elke keuze hangt af van wat eraan voorafgaat.
 
-Hier zit de hardware-beperking die veel softwareontwikkelaars verrast: **tekst genereren wordt meestal begrensd door geheugenbandbreedte, niet door rekenkracht.**
+Bij een groot model moet de GPU voor elke stap soms tientallen gigabytes aan gewichten uit het videogeheugen (**VRAM**) lezen. Per gewicht rekent hij relatief weinig. De nieuwe sleutels en waarden komen in de **KV-cache**. Hoe snel het geheugen de gewichten kan aanleveren (de **geheugenbandbreedte**) bepaalt vaak hoe snel het antwoord verschijnt.
 
-Elke keer dat het model *één enkel token* uitstuurt, moet de GPU tientallen gigabytes aan gewichten vanuit het **VRAM** (GPU-videogeheugen) door zijn rekeneenheden pompen, relatief weinig rekenstappen per gewicht uitvoeren en één nieuw schijfje toevoegen aan de **KV-cache** (de opgeslagen Keys en Values van eerdere tokens zodat die niet steeds opnieuw berekend moeten worden).
+Een model gebruiken om een antwoord te berekenen heet **inferentie**. Veel rekenwerk bestaat uit het vermenigvuldigen van tabellen met getallen (matrices). De GPU kan voor de vraag twee matrices vermenigvuldigen (`GEMM`) en voor één token een matrix met één getallenreeks (`GEMV`). Een model kan miljarden gewichten bevatten van elk 16, 8 of 4 bits.
 
-Dat verklaart waarom:
+Twee technieken kunnen de wachttijd verkorten.
 
-- Een model kwantiseren van 16-bits zwevendekommavaarden (`FP16`) naar 4-bits gewichten (`Q4`) je lokale tokens per seconde zo sterk opkrikt: niet door exotische 4-bits wiskunde, maar omdat je het VRAM-verkeer met de helft tot drie kwart verkleint.
-- Frameworks (`PyTorch`, `llama.cpp`, AMD's `ROCm`/`HIP`-GPU-stack, NVIDIA `CUDA`) bewerkingen samensmelten tot strakke **GPU-kernels** zodat duizenden threads bezig blijven in plaats van te wachten op geheugenlezingen.
+- **Kwantisatie** betekent dat je gewichten met minder bits opslaat. Stap je over van 16-bits kommagetallen (`FP16`) naar gewichten van 4 bits (`Q4`), dan kan het geheugenverkeer met de helft tot drie kwart dalen. Het model kan lokaal sneller antwoorden als de hardware en software dat formaat vlot verwerken.
+- **GPU-kernels** zijn kleine programma’s die op de grafische processor draaien. Programma’s zoals `PyTorch` en `llama.cpp` kunnen bewerkingen combineren zodat duizenden rekentaken tegelijk doorgaan en minder lang op gegevens wachten. Voorbeelden van GPU-software zijn `ROCm` en `HIP` van AMD en `CUDA` van NVIDIA.
 
-## Laag 6: Logische poorten, silicium en warmte
+## Laag 6 · Waarom de chip warm wordt { #laag-6-logische-poorten-silicium-en-warmte }
 
-Pel de GPU-kernel weg en je komt terecht bij instructieplanning, hardware multiply-accumulate-eenheden (MAC) en **SRAM** (snel statisch RAM rechtstreeks op de chip): miljoenen piepkleine schakelaars opgebouwd uit NAND-, NOR- en flip-flop-poorten die in silicium geëtst zijn.
+Transistoren zijn kleine schakelaars op een chip van silicium. Samen vormen ze logische poorten zoals NAND en NOR en schakelingen die één bit onthouden (flipflops). De GPU plant de instructies, vermenigvuldigt en telt op in rekeneenheden (**MAC**, multiply-accumulate) en bewaart veelgebruikte gegevens in snel geheugen op de chip (**SRAM**, statisch werkgeheugen).
 
 Elke zwevendekomma-optelling in een attention head schakelt fysieke **CMOS**-transistoren (complementary metal-oxide-semiconductor) tussen spanningsniveaus op gigahertzsnelheden. Elke schakeling verplaatst elektrische lading, overwint weerstand en zet elektrisch vermogen om in warmte.
 
 Dat merk je meteen bij lokale foutopsporing. Wanneer een GPU thermisch afknijpt omdat koelpasta is uitgedroogd, of wanneer systeem-RAM op een traag terugvalprofiel draait in plaats van zijn opgegeven bandbreedte, zakt je lokale inferentiesnelheid om puur fysische redenen. Op de onderste laag gehoorzamen software-abstracties nog altijd aan thermodynamica en koperbanen.
 
-## Laag 7: Terug naar de oppervlakte
+## Laag 7 · Wat ontbreekt er in het korte bericht? { #laag-7-terug-naar-de-oppervlakte }
 
-Het model kiest telkens een volgend token. De app zet de gekozen tokens om in tekst. Nu kun je nagaan of “Bibliotheek maandag gesloten” de belangrijkste informatie uit de oorspronkelijke zin behoudt.
+De app zet de gekozen tokens weer om in tekst. In “Bibliotheek maandag gesloten” staat de dag nog. Staat er ook dat de bibliotheek **de hele dag** dicht is? Zet dat erbij als het voor de lezer van belang is.
 
-De zes lagen onder het chatvenster volgen (vóór de terugkeer naar menselijk oordeel) loont op drie concrete manieren:
+Probeer deze drie controles in je volgende gesprek.
 
 1. **Controleer de context.** Ontbreekt de oorspronkelijke zin? Geef hem dan opnieuw mee voor je om een kortere versie vraagt.
-2. **Je mystificeert fouten niet meer.** Hallucinaties zijn geen "liegende persoonlijkheden", maar waarschijnlijke vervolgstappen wanneer feitelijk bewijs ontbreekt in de context.
-3. **Je behandelt hardware en quota als concrete variabelen.** Lokale inferentiesnelheid, VRAM-budgetten, thermische marge en verschuivende quotavensters worden meetbare engineeringgrenzen in plaats van vage cloudmysteries.
+2. **Controleer de feiten.** Zeker als er informatie ontbreekt, kan het model iets verzinnen dat aannemelijk klinkt (een hallucinatie). Vergelijk de tekst met het bericht en ga bij de bibliotheek na wanneer ze open is.
+3. **Ga na waar de grens ligt.** Meet bij een lokaal model de snelheid, het vrije videogeheugen en de temperatuur. Kijk bij een onlinedienst hoeveel van je quotum je in de voorbije periode hebt verbruikt.
 
-Abstracties laten je snel werken zonder poortschema's uit het hoofd te kennen. Begrijpen wat eronder ligt laat je meteen merken wanneer een abstractie begint te lekken.
+Je hoeft geen schakelschema uit het hoofd te kennen. Begin bij de laag die kan verklaren wat je ziet.
 
 ## Verder lezen
 

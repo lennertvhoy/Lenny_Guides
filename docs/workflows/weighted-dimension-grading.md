@@ -1,16 +1,16 @@
 ---
 title: What should you fix first?
-description: Weight each criterion before scoring your site. A Python script ranks fixes by how much they matter to readers.
+description: Rank problems by how far each result falls short and how much it matters to the people using your work.
 ---
 
 # What should you fix first? { #weighted-dimension-grading-alignment-optimization }
 
-You have an hour. Should you trim ten kilobytes from a fast page or fix an example that fails when a reader pastes it? I needed a way to make that choice across fifty criteria.
+You have an hour. **Weight each criterion** by its importance to your audience before scoring it. A score of 8/10 leaves a 20% shortfall. Multiply that fraction by the weight. Investigate the largest gap first, then estimate the effort.
 
-Give each criterion a weight before you score the site. The Python script below ranks the gaps, so you can see which fixes matter most to your readers.
+On my sites I weighed fifty criteria. Should I trim ten kilobytes from a fast page or fix an example that fails when a reader pastes it?
 
-!!! info "Prerequisites & Scope"
-    Requires Python 3.10+ (standard library only, zero external packages) on Linux, macOS, or Windows. Built for solo developers, teams, and technical writers prioritizing improvements across multi-page websites, slide decks, or repositories.
+!!! info "What you need"
+    The script ranks gaps for developers, teams and technical writers reviewing websites, slide decks or repositories. It uses only the Python 3.10+ standard library on Linux, macOS or Windows.
 
 ## Problem
 

@@ -1,26 +1,28 @@
 ---
-title: StudyState
-description: Système d'étude en fichiers plats Markdown et YAML combinant la répétition espacée FSRS-5, des contrôles de maîtrise prudents et de vrais diffs REVIEW_STATE.yaml.
+title: Quand faut-il réviser ?
+description: Planifiez la prochaine révision à partir de vos réponses précédentes et vérifiez vos acquis avec un nouvel exercice.
 lang: fr
 translation_key: workflow-studystate
 ---
 
-# StudyState
+# Quand faut-il réviser ? { #studystate }
 
-Vous avez deviné la bonne réponse. Votre tuteur devrait-il retirer cette question demain ? StudyState conserve vos réponses et votre degré de confiance dans des fichiers texte. **FSRS-5** (Free Spaced Repetition Scheduler) estime quand revoir chaque sujet. Une règle distincte exige plusieurs bonnes réponses pour confirmer la maîtrise.
+Vous avez deviné juste ? Vos réponses et votre degré de confiance aident à décider **quand réviser**. Pour vérifier **vos acquis**, appliquez la notion dans un autre contexte. Une seule bonne réponse ne suffit pas.
 
-Pour travailler sur vos notes, il faut un agent de programmation, Git et Python 3.10+ avec PyYAML. Les exemples utilisent Bash sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL). La démonstration en ligne ne nécessite aucune installation.
+**StudyState** conserve vos réponses et votre degré de confiance dans des fichiers texte. Son algorithme **FSRS-5** (Free Spaced Repetition Scheduler) estime quand revoir chaque sujet. Une règle distincte suit vos acquis.
 
-!!! tip "Explorer les formules FSRS-5 et le seuil de maîtrise en direct"
-    Comparez le bachotage à la répétition espacée le jour de l'examen, voyez pourquoi une seule bonne réponse chanceuse reste plafonnée à `practiced` et avancez jusqu'à 365 jours dans le **[Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)** (porté à l'identique depuis `StudyState_Template/scripts/review_state.py`).
+La démonstration en ligne ne nécessite aucune installation. Pour vos notes, il faut un agent de programmation, Git et Python 3.10+ avec PyYAML. Les exemples utilisent Bash sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
-## Problème
+!!! tip "Essayez dans votre navigateur"
+    Dans le **[visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)**, comparez vos chances estimées de retrouver la réponse le jour de l’examen après un bachotage ou des révisions espacées. Avancez la date de 365 jours au maximum et voyez pourquoi une seule bonne réponse laisse le statut à `practiced`. La démonstration reprend les calculs de `StudyState_Template/scripts/review_state.py`.
 
-Les tuteurs IA sont utiles pour une explication rapide, mais sur des cours étalés sur plusieurs semaines, ils oublient vos points faibles, qualifient une seule bonne réponse chanceuse de « maîtrisée », notent avec indulgence par rapport à ce qu'ils voulaient demander et vous interrogent sur des faits périmés dans des domaines qui évoluent vite. Garder l'historique d'apprentissage dans une application de cartes mémoire propriétaire ou de longs fils de discussion enferme votre progression hors de Git et rend tout audit impossible.
+## Ce qu’un tuteur peut oublier { #probleme }
 
-## Ce qui fonctionne en pratique
+Au fil des semaines, un tuteur qui utilise l’intelligence artificielle (IA) peut oublier vos points faibles, surestimer une réponse donnée au hasard, vous noter selon la question qu’il comptait poser ou continuer à vous interroger sur des faits périmés. Une longue conversation ou une application fermée de cartes mémoire peut rendre difficile l’examen de vos progrès dans Git.
 
-StudyState transforme un dépôt Git en système d'étude auditable (`StudyState_Template`) piloté par n'importe quel agent de code. Vous n'étudiez jamais directement dans le modèle lui-même ; vous générez une instance personnelle d'apprenant à partir du moule afin que les futures mises à jour mettent à niveau les scripts sans toucher à vos notes ni à vos scores.
+## Conserver vos résultats à part { #ce-qui-fonctionne-en-pratique }
+
+Créez à partir du modèle commun `StudyState_Template` un dépôt Git personnel utilisable par tout agent de programmation. Étudiez dans votre copie pour pouvoir mettre à jour les scripts sans modifier vos notes ni vos scores.
 
 ```mermaid
 flowchart TD

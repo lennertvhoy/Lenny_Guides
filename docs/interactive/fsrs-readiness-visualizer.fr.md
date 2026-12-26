@@ -1,16 +1,17 @@
 ---
-title: Visualiseur de dégradation mémoire FSRS-5 et de préparation StudyState
+title: "Quand faut-il réviser ?"
 description: Testez une réponse au hasard et comparez trois calendriers de révision à exercices et évaluations identiques.
 ---
 
 # Quand faut-il réviser ? { #laboratoire-interactif-visualiseur-de-degradation-memoire-fsrs-5-et-de-preparation }
 
-Vous cochez la bonne réponse à une question à choix multiple. Saurez-vous appliquer le raisonnement à un autre problème ? Comparez une règle simple et une règle prudente inspirée de [StudyState](../workflows/studystate.md), un outil de planification des révisions, puis essayez trois calendriers. **FSRS-5** (Free Spaced Repetition Scheduler) estime la probabilité de retrouver une réponse un jour donné. Il ne prédit pas votre note à l’examen.
+Vous avez coché la bonne réponse au hasard. Saurez-vous résoudre un autre problème ? Le **rappel** est la probabilité de retrouver la réponse à une date donnée. Le **niveau de préparation** indique si votre travail justifie de passer à la suite.
 
-Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
+La règle simple retient votre dernière réponse. La règle prudente, inspirée du planificateur de révisions [StudyState](../workflows/studystate.md), tient aussi compte de la variété et de l’espacement des exercices. Ces scores sur 100 ne prédisent pas votre note à l’examen.
 
-Les scores sur 100 illustrent deux règles pédagogiques. Seul le rappel exprime une probabilité.
+[Essayez « Un coup de chance »](#fs-app). Changer de règle modifie-t-il aussi la probabilité de rappel estimée par le Free Spaced Repetition Scheduler (FSRS-5) ?
 
+Un navigateur avec JavaScript suffit, sans compte ni installation. Certains résultats sont en anglais.
 
 <div class="fs-lab" id="fs-app">
   <p class="fs-panel-sub" style="margin: 0 0 0.65rem 0; line-height: 1.5;">
@@ -359,6 +360,8 @@ La courbe utilise les 19 paramètres de `fsrs-rs` v2.0.0 issus de [`StudyState_T
 </noscript>
 
 ## Sous le capot : mathématiques FSRS-5 et filtre de StudyState
+
+La date de révision dépend à la fois de l’estimation du rappel et du délai que votre professeur accepte avant de vérifier vos acquis.
 
 **Quel jour choisir ?** Vous révisez le jour 20. Le modèle propose un intervalle de 60 jours. Votre professeur fixe une limite de 30 jours. Calculez les deux dates.
 

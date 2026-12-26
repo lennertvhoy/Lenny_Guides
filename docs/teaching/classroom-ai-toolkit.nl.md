@@ -1,14 +1,18 @@
 ---
-title: AI-toolkit voor de klas
+title: "Wat kunnen leerlingen zonder AI uitleggen?"
 description: Kant-en-klare klasoefeningen, korte mondelinge checks, een beoordelingsrubric met 6 criteria, peer-teaching-vragen en 3 sjablonen voor AI-gebruiksbeleid in vakken waar AI toegelaten is.
 lang: nl
 ---
 
-# AI-toolkit voor de klas
+# Wat kunnen leerlingen zonder AI uitleggen? { #ai-toolkit-voor-de-klas }
 
-Een leerling dient een perfecte oplossing in. Verander één getal en vraag wat er fout zal lopen. Aan het antwoord hoor je meteen wat de leerling begrijpt en waar je de volgende les kunt beginnen. Kies een van de zeven oefeningen, stel een korte mondelinge vraag of pas het beoordelingsschema aan. Pen en papier volstaan om te starten.
+Ook bij een foutloze oplossing wil je weten wat de leerling zelf begrijpt. Verander één voorwaarde en laat de leerling zonder hulp voorspellen wat er verandert. Uit de uitleg hoor je wat je nog moet inoefenen.
 
-## Snelle keuzetabel
+**Met pen en papier** kun je de [variabelenwissel](#2-variabelenwissel) proberen. Er komen 240 mensen in plaats van 120. Er zijn nog altijd twee uitgangen. Raakt iedereen nog binnen acht minuten buiten?
+
+**Nog drie minuten voor de les?** Probeer het [gesprek over de hashtabel](#1-de-drie-keer-waarom-oefening-3-tot-5-minuten) en vergelijk je score met het [beoordelingsschema](#beoordelingsrubric-met-zes-criteria).
+
+## Kies uit zeven oefeningen en vier mondelinge proeven { #snelle-keuzetabel }
 
 | Doel | Oefening / Werkvorm | Tijd | AI-toestemming |
 |---|---|---|---|
@@ -23,8 +27,6 @@ Een leerling dient een perfecte oplossing in. Verander één getal en vraag wat 
 | Transfer onder tijdsdruk | [Koude transfer](#2-de-koude-transfer-5-tot-10-minuten) | 5–10 min | Geen |
 | Stevigheid van argumenten | [Advocaat van de duivel](#3-de-advocaat-van-de-duivel-5-tot-10-minuten) | 5–10 min | Geen |
 | Code of stappenplan nagaan | [Rondleiding](#4-de-rondleiding-5-tot-15-minuten) | 5–15 min | Geen |
-
-**Nog drie minuten voor de les?** Probeer het [gesprek over de hashtabel](#1-de-drie-keer-waarom-oefening-3-tot-5-minuten) en vergelijk je score met het [beoordelingsschema](#beoordelingsrubric-met-zes-criteria).
 
 **Bij de Engelse opname `[EN]`.** AI kan een uitleg aanpassen op basis van feedback. Beoordeel hoe de leerling zelf reageert als je de vraag verandert.
 
@@ -184,6 +186,8 @@ Behoud wat klopt. Citeer vier fouten, benoem het soort fout en verbeter ze met g
 ---
 
 ### 7. Prompt-archeologie
+
+Dezelfde vraag kan verschillende antwoorden opleveren. Herhaal ze eerst voor je besluit dat een andere formulering beter werkt.
 
 Reken op 25–35 minuten met een toegelaten AI-toepassing. Gebruik telkens hetzelfde model, dezelfde instellingen en dit bericht in een nieuwe chat. “Ontwerp van 4 mei. De workshop verschuift van 8 naar 12 mei.”
 

@@ -1,17 +1,18 @@
 ---
-title: Gespreid herhalen met FSRS-5 en StudyState
+title: "Wanneer herhaal je de leerstof?"
 description: Onderzoek een juiste gok en vergelijk drie studieschema’s met dezelfde opdrachten en beoordelingen.
 lang: nl
 ---
 
 # Wanneer herhaal je de leerstof? { #interactief-labo-wanneer-herhaal-je-de-leerstof }
 
-Je kiest het juiste antwoord op een meerkeuzevraag. Kan je dezelfde redenering ook toepassen op een nieuw probleem? Vergelijk een eenvoudige vuistregel met een voorzichtige regel uit dit labo, gebaseerd op de studieplanner [StudyState](../workflows/studystate.md) en probeer daarna drie studieschema’s uit. **FSRS-5** (Free Spaced Repetition Scheduler) schat de kans dat je op een bepaalde dag één antwoord nog weet. Het model voorspelt je examencijfer niet.
+Je gokt juist op een meerkeuzevraag. Kan je ook een nieuw probleem oplossen? Het **geheugenmodel** schat de kans dat je het antwoord op een bepaalde dag nog weet. Uit je werk moet blijken of je **klaar bent om verder te gaan**.
 
-Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
+De eenvoudige regel kijkt alleen naar je laatste antwoord. De voorzichtige regel, gebaseerd op de studieplanner [StudyState](../workflows/studystate.md), houdt ook rekening met afwisseling en spreiding. Geen van beide scores op 100 voorspelt je examencijfer.
 
-De scores op 100 illustreren twee vuistregels. Alleen het percentage geeft een kans weer.
+[Begin met ‘Eén gelukstreffer’](#fs-app). Verandert de schatting van het geheugenmodel (Free Spaced Repetition Scheduler, FSRS-5) als je van regel wisselt?
 
+Je hebt een browser met JavaScript nodig, geen account of installatie. Sommige resultaten zijn in het Engels.
 
 <div class="fs-lab" id="fs-app">
   <p class="fs-panel-sub" style="margin: 0 0 0.65rem 0; line-height: 1.5;">
@@ -360,6 +361,8 @@ De geheugencurve gebruikt de 19 parameters van `fsrs-rs` v2.0.0 uit [`StudyState
 </noscript>
 
 ## Onder de motorkap: FSRS-5-wiskunde & de controle van StudyState
+
+Wanneer je opnieuw oefent, hangt af van wat je nog weet en van hoelang je leerkracht wil wachten om dat na te gaan.
 
 **Welke dag kies je?** Je oefent op dag 20. Het model stelt een tussenpoos van 60 dagen voor. Je leerkracht laat hoogstens 30 dagen tussen twee beurten. Bereken beide datums.
 

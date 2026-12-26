@@ -1,11 +1,11 @@
 ---
-title: Fail-Closed Public Exports & Secret Hygiene
-description: Sanitize a private repo into a clean public GitHub release by staging allowlisted files into an orphan root commit, scrubbing secrets and image metadata, and running a fail-closed audit.
+title: Keep secrets out of a public GitHub release
+description: Prepare a first public GitHub release from approved files, check image metadata and stop the export if a required check fails.
 ---
 
-# Fail-Closed Public Exports & Secret Hygiene
+# Keep secrets out of a public GitHub release { #fail-closed-public-exports-secret-hygiene }
 
-Sanitizing a private working repository into a clean public GitHub release by staging allowlisted files into an **orphan root commit** (a fresh commit with no parent history), scrubbing secrets and binary metadata, and running a fail-closed pre-push audit.
+Deleting a password from a file leaves it in earlier Git commits. For a first public release on GitHub, copy only approved files into a clean folder and start with a single commit that has no parent. Check the files and hidden image metadata. Block publication unless every required check passes.
 
 !!! info "Required CLI tools"
     - **Core export & audit:** `git`, `rsync`, **`gitleaks`** (a fast secret-scanning CLI), `python3`, and Bash 4+ (on macOS, install Bash 4+ via `brew install bash` because Apple ships Bash 3.2, which lacks `shopt -s globstar` used in Section 2).

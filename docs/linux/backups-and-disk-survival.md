@@ -1,11 +1,13 @@
 ---
-title: Encrypted Backups, Btrfs Traps & Disk Survival
-description: Practical Linux backup patterns covering Btrfs subvolume boundaries, per-path gitleaks hold-outs, incremental rclone cryptcheck verification, and safe Git and cache cleanup.
+title: Check what your Linux backup contains
+description: Check an encrypted backup for missing folders, restore a sample file and track free disk space on Linux.
 ---
 
-# Encrypted Backups, Btrfs Traps & Disk-Creep Survival
+# Check what your Linux backup contains { #encrypted-backups-btrfs-traps-disk-creep-survival }
 
-Running secret-checked encrypted cloud backups from Btrfs snapshots without syncing silent empty directories, verifying uploads without multi-hour re-reads, safeguarding Git repos before cleanups, and stopping daily disk creep.
+Why is a full folder empty in your Linux backup? The Btrfs filesystem can treat a folder as a separate tree called a subvolume. A snapshot of the parent subvolume skips that folder’s contents.
+
+**Check for subvolumes before syncing.** An empty folder can cause the sync to delete the remote files. Then restore a sample from the encrypted backup and compare it with the original.
 
 !!! info "Prerequisites"
     Linux on a **Btrfs** (a copy-on-write Linux filesystem) partition with `btrfs-progs`, **Snapper** (for snapshot management), **`rclone`** (configured with a `crypt` remote), **`gitleaks`** (a secret-scanning CLI), and **`docker`** or **`podman`** for the clean-container restore drill. The Git mirroring, restore drill, and disk-trend sections work on any Linux filesystem.

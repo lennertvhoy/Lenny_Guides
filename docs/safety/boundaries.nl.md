@@ -7,7 +7,10 @@ translation_key: safety-boundaries
 
 # Wat mag je agent zelf doen? { #veiligheidsgrenzen-echte-limieten-vs-schijnveiligheid }
 
-Je vraagt een agent om een fout in je code te herstellen. Mag hij de wijziging ook publiceren? Met zes afspraken bepaal je wanneer de agent mag doorwerken, wanneer hij je toestemming nodig heeft en wat hij nooit mag doen.
+Je vraagt een agent om een fout in je code te herstellen. Mag hij de wijziging ook publiceren? **Alleen als je daar uitdrukkelijk toestemming voor geeft.** Een lokale wijziging aan een bestand dat Git volgt, kun je ongedaan maken. Van een gepubliceerd bestand kan iemand al een kopie hebben. Met zes afspraken bepaal je wat de agent zelf mag doen, wanneer hij toestemming nodig heeft en wat hij nooit mag doen.
+
+!!! info "Voor de voorbeelden"
+    Gebruik een programmeeragent die de projectafspraken in `AGENTS.md` leest, Git en `ripgrep` (`rg`) op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
 ## Probleem
 

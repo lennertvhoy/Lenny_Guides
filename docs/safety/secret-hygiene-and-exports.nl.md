@@ -6,7 +6,7 @@ lang: nl
 
 # Code delen zonder wachtwoorden { #publieke-exports-die-falen-bij-twijfel-en-omgaan-met-geheimen }
 
-Je wilt code op GitHub zetten, maar in een oude versie staat nog een wachtwoord. Neem alleen de goedgekeurde bestanden over in een nieuwe Git-commit zonder voorgeschiedenis. Controleer ook de verborgen gegevens in afbeeldingen. Bij twijfel blokkeert de controle de publicatie.
+Je wilt code op GitHub zetten, maar in een oude versie staat nog een wachtwoord. Voor je eerste publieke versie kopieer je alleen de goedgekeurde bestanden naar een lege map. Maak daar een nieuwe Git-commit zonder voorgeschiedenis. Controleer ook de verborgen gegevens in afbeeldingen. Publiceer pas als alle vereiste controles slagen.
 
 !!! info "Wat je nodig hebt in de terminal"
     - **Kern voor export en audit:** `git`, `rsync`, **`gitleaks`** (een programma dat naar wachtwoorden en sleutels zoekt), `python3` en Bash 4+ (op macOS installeer je Bash 4+ via `brew install bash`, want Apple levert Bash 3.2 mee en die mist `shopt -s globstar` uit sectie 2).

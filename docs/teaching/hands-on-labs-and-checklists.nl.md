@@ -1,29 +1,29 @@
 ---
-title: Praktijklessen informatica en checklists
-description: Bereid een les voor die ook zonder internet lukt. Leer hoe je een virtuele machine terugzet, herhaling inplant en nagaat of leerlingen hun oplossing begrijpen.
+title: "Een praktijkles informatica zonder internet"
+description: Oefen een praktijkles zonder internet, herstel de oefenomgeving en ga na of leerlingen hun oplossing kunnen aanpassen.
 lang: nl
 ---
 
-# Praktijklessen informatica en checklists { #praktijklabos-leschecklists }
+# Een praktijkles informatica zonder internet { #praktijklabos-leschecklists }
 
-Bereid je een praktijkles informatica voor? [Test eerst alles zonder netwerk](#preflight). Gebruik een kopie van de leerlingomgeving of een virtuele machine (VM) die je kunt terugzetten. Vermeld op het werkblad alle programma’s en bestanden die de leerlingen nodig hebben.
+Doorloop voor de les [het werkblad zonder internet](#preflight) op een kopie van de leerlingomgeving of op een virtuele machine (VM) die je kunt terugzetten. Vermeld elk programma en bestand dat je nodig hebt. Zo merk je welke stappen alleen lukken omdat je zelf al iets had geïnstalleerd.
 
-Wil je de leerstof later opnieuw inoefenen? FSRS-5 (Free Spaced Repetition Scheduler) berekent wanneer je die het best herhaalt.
+Verander daarna één voorwaarde. Volstaat dezelfde reeks adressen voor dubbel zoveel computers? Laat de leerlingen eerst voorspellen wat er zal gebeuren en dan pas het commando uitvoeren.
 
-## Probleem
+## Wat een geslaagde oefening kan verbergen { #probleem }
 
-Klassieke technische werkbladen lopen op twee voorspelbare manieren vast zodra codingassistenten de klas binnenkomen:
+Let op twee zaken als leerlingen met een AI-assistent programmeren.
 
-1. **Blind kopiëren verbergt ontbrekend inzicht.** Leerlingen kunnen een werkende reeks commando's plakken of een door AI gepolijste uitleg inleveren zonder te weten welke subnetgrens, rechtenflag of aanname het deed werken. Zodra één parameter verandert, valt alles stil.
-2. **Kwetsbare labo-opstellingen begeven het in de les.** Labo's die afhangen van live externe API's, niet-gecachete pakketbronnen of breekbare VM-toestand leggen de hele klas plat wanneer wifi wegvalt of één leerling halverwege een configuratie sloopt.
+1. **Een leerling kan een juiste oplossing kopiëren.** Een werkend commando of een door AI bijgewerkte uitleg vertelt je weinig over wat de leerling weet van netwerkgrenzen of toegangsrechten.
+2. **De oefenomgeving kan uitvallen.** Zonder wifi lukt het niet meer om een ontbrekend pakket op te halen of een externe dienst te bereiken. Na een configuratiefout moet de leerling de VM kunnen terugzetten om verder te werken.
 
-AI gewoon verbieden verandert lesgeven in een politieronde die nog steeds alleen oppervlakkig resultaat meet. De duurzame oplossing is labo's bouwen rond **snappen *waarom***, offline betrouwbaarheid en aantoonbare transfer.
+Zelfs met een verbod op AI moet je nog nagaan wie het gebruikt heeft. In een offline oefening met een gewijzigde voorwaarde kunnen leerlingen tonen waarom hun oplossing werkt en wanneer ze die moeten aanpassen.
 
 ## Wat in de praktijk werkt
 
 ### 1. Bouw eerst het mentale model, daarna pas de formule
 
-Begin met intuïtie voordat je notaties of snelrekentabellen geeft: volg wat een shell, pakketheader of subnetgrens fysiek scheidt voordat je bitmaskers uitrekent. Zodra een leerling kan schetsen waarom een host binnen of buiten een broadcastdomein valt, wordt binair rekenen een controle-instrument in plaats van stampwerk.
+Laat de leerlingen tekenen welke computers een bericht voor iedereen op het lokale netwerk ontvangen. Die groep heet het **broadcastdomein**. Laat ze de grens van het subnet aanduiden en daarna met binaire getallen het adresmasker controleren. Dat kan ook met een commando of de kop van een netwerkpakket. Vraag eerst wat elk onderdeel doet en geef pas daarna een tabel met rekenregels.
 
 ### 2. Laat leerlingen offline werken en hun oefenomgeving herstellen { #2-draai-labos-offline-first-met-veilig-herstel }
 
@@ -31,9 +31,9 @@ Begin met intuïtie voordat je notaties of snelrekentabellen geeft: volg wat een
 - **Lokale AI-demo's als terugval:** Houd bij het demonstreren van AI-werkwijzen in de les altijd een lokaal model of een vooraf opgenomen deterministische trace klaar, zodat de les gewoon doorgaat als externe API's afknijpen of de schoolwifi uitvalt.
 - **VM-snapshots als vangnet:** Maak een propere snapshot vóór elk labo met firewallregels, partities of daemonaanpassingen. Moedig leerlingen aan om configuraties kapot te maken, logs uit te lezen en binnen enkele seconden schoon terug te rollen in plaats van een lesuur te verliezen aan herinstallatie.
 
-### 3. Plan herhalingen met `StudyState` en FSRS-5 { #3-koppel-labos-aan-studystate-en-fsrs-5-gespreid-herhalen }
+### 3. Ga na wat leerlingen later nog weten { #3-koppel-labos-aan-studystate-en-fsrs-5-gespreid-herhalen }
 
-Bewaar lesdoelen, bewijslogs en herhalingswachtrijen in gewone, door Git gevolgde Markdown en YAML met [StudyState](../workflows/studystate.md). StudyState koppelt FSRS-5 gespreid herhalen aan een strenge drempelcontrole zodat één juist antwoord een onderwerp alleen naar `practiced` tilt, nooit meteen naar `confirmed`, en achterstallige herhalingen altijd vóór nieuwe leerstof komen (verken het schema-duel live in de [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)).
+Laat de leerlingen de oefening na een tijdje opnieuw doen, zodat ze de werkwijze uit hun geheugen moeten ophalen. [StudyState](../workflows/studystate.md) houdt leerdoelen, resultaten en herhalingen bij in tekstbestanden (Markdown en YAML) die je met Git beheert. FSRS-5 (Free Spaced Repetition Scheduler) plant de volgende herhaling. Na één juist antwoord krijgt een onderwerp de status `practiced` (geoefend). Voor `confirmed` (bevestigd) is meer bewijs nodig. Herhalingen van vandaag en eerder gaan voor op nieuwe leerstof. [Vergelijk twee herhalingsschema’s](../interactive/fsrs-readiness-visualizer.md).
 
 ### 4. Verander één voorwaarde { #4-maak-opdrachten-inzichtbestendig }
 

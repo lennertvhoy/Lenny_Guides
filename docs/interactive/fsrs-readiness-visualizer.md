@@ -1,16 +1,17 @@
 ---
-title: FSRS-5 Memory Decay & StudyState Readiness Visualizer
+title: "When should you review what you learned?"
 description: Try a lucky guess and compare predicted recall after early, last-minute and spaced reviews with the same tasks and ratings.
 ---
 
 # When should you review what you learned? { #interactive-lab-fsrs-5-memory-decay-readiness-visualizer }
 
-You pick the right answer on a multiple-choice question. Are you ready to use the idea in a new problem? Compare a simple rule with a cautious one inspired by [StudyState](../workflows/studystate.md), a study planner. Then try three revision schedules. **FSRS-5** (Free Spaced Repetition Scheduler) estimates your chance of recalling one answer on a given day. It cannot predict your exam grade.
+A lucky guess on a multiple-choice question tells you little about solving a new problem. **Recall** estimates the chance of remembering one answer on a given day. **Readiness** asks whether your work shows you can move on.
+
+The simple rule scores your last answer. The cautious rule, inspired by the [StudyState](../workflows/studystate.md) study planner, also checks task variety and spacing. Neither score out of 100 predicts your exam grade.
+
+[Start with One Lucky Guess](#fs-app). If you switch rules, will the recall estimate from the Free Spaced Repetition Scheduler (FSRS-5) change too?
 
 Runs in your browser with JavaScript. No account or installation needed.
-
-The scores out of 100 illustrate teaching rules. Only recall is a probability.
-
 
 <div class="fs-lab" id="fs-app">
   <p class="fs-panel-sub" style="margin: 0 0 0.65rem 0; line-height: 1.5;">
@@ -359,6 +360,8 @@ The memory curve uses the 19 parameters of `fsrs-rs` v2.0.0 from [`StudyState_Te
 </noscript>
 
 ## Under the hood: FSRS-5 math & StudyState's gate
+
+A review date depends on both your memory estimate and how long your teacher is willing to wait before checking again.
 
 **Which day would you choose?** You review on day 20. The model estimates a 60-day interval. Your teacher limits gaps to 30 days. Work out both dates.
 

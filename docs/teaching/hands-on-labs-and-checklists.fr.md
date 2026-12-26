@@ -1,28 +1,28 @@
 ---
-title: Travaux pratiques et listes de vérification pédagogiques
-description: Concevoir des TP informatiques hors ligne d'abord, des filets de sécurité par instantanés de VM, des boucles d'étude en répétition espacée et des évaluations à l'épreuve de la copie.
+title: "Préparer un cours pratique hors ligne"
+description: Répétez vos travaux pratiques hors ligne, restaurez l’environnement des élèves et vérifiez si chacun sait adapter sa solution.
 ---
 
-# Travaux pratiques et listes de vérification pédagogiques
+# Préparer un cours pratique hors ligne { #travaux-pratiques-et-listes-de-verification-pedagogiques }
 
-Vous préparez un cours pratique d’informatique ? Commencez par [une répétition hors ligne](#preflight). Utilisez une copie de l’environnement des élèves ou une machine virtuelle (VM) réinitialisable. Indiquez sur la fiche tous les logiciels et fichiers nécessaires.
+Avant les travaux pratiques (TP), [suivez la fiche hors ligne](#preflight) sur une copie de l’environnement des élèves ou une machine virtuelle (VM) réinitialisable. Listez les outils et fichiers nécessaires. Vous repérerez les étapes qui dépendent de vos installations précédentes.
 
-FSRS-5 (Free Spaced Repetition Scheduler) planifie les révisions ultérieures.
+Modifiez ensuite une condition. La même plage d’adresses suffira-t-elle pour deux fois plus de postes ? Demandez aux élèves de se prononcer avant de lancer une commande.
 
-## Problème
+## Ce qu’un exercice réussi peut cacher { #probleme }
 
-Les fiches de TP techniques classiques cassent de deux manières prévisibles dès que les assistants de codage arrivent en classe :
+Quand les élèves programment avec une IA, deux difficultés peuvent passer inaperçues.
 
-1. **Le copier-coller aveugle masque l'absence de modèle mental.** Les apprenants peuvent coller une suite de commandes fonctionnelle ou remettre une explication polie par IA sans savoir quelle limite de sous-réseau, quel drapeau de permissions ou quelle hypothèse la faisait fonctionner. Dès qu'un paramètre change, tout s'arrête.
-2. **Les montages de TP fragiles s'effondrent en conditions de classe.** Les TP qui dépendent d'API externes en direct, de dépôts de paquets non mis en cache ou d'états de VM fragiles bloquent toute la salle dès que le Wi-Fi coupe ou qu'un étudiant casse une configuration à mi-parcours.
+1. **L’élève peut copier une solution correcte.** Une commande qui fonctionne ou une explication soignée grâce à l’IA peut masquer une hypothèse mal comprise sur les limites du réseau ou les droits d’accès.
+2. **L’environnement peut tomber en panne pendant le cours.** Sans connexion, impossible de télécharger un logiciel manquant ou de joindre un service externe. Après une erreur de configuration, l’élève doit pouvoir restaurer la VM pour poursuivre.
 
-Interdire totalement l'IA transforme l'enseignement en jeu de police qui continue à ne mesurer que la surface des rendus. La solution durable consiste à structurer les TP autour de la **compréhension du *pourquoi***, de la fiabilité hors ligne et du transfert vérifiable.
+Interdire l’IA oblige encore à surveiller son usage. Dans un exercice hors ligne où une condition change, les élèves peuvent montrer pourquoi leur solution fonctionne et quand il faut l’adapter.
 
 ## Ce qui fonctionne réellement
 
 ### 1. Construire le modèle mental avant la formule
 
-Commencez par l'intuition avant d'introduire la notation ou les tables de raccourcis : suivez ce qu'un shell, un en-tête de paquet ou une frontière de sous-réseau sépare physiquement avant de calculer des masques binaires. Une fois qu'un apprenant sait esquisser pourquoi un hôte tombe à l'intérieur ou à l'extérieur d'un domaine de diffusion, le calcul binaire devient une étape de vérification plutôt que du par-cœur.
+Faites dessiner les postes qui reçoivent un message adressé à tous sur le réseau local. Cet ensemble forme le **domaine de diffusion**. Faites tracer la limite du sous-réseau, puis vérifier le masque en binaire. Pour une commande ou un en-tête de paquet, demandez aussi le rôle de chaque élément avant de distribuer un tableau de raccourcis.
 
 ### 2. Mener les TP hors ligne d'abord avec restauration sûre
 
@@ -30,9 +30,9 @@ Commencez par l'intuition avant d'introduire la notation ou les tables de raccou
 - **Démos IA en mode local :** Lorsque vous montrez des workflows IA en classe, gardez un modèle local ou une trace déterministe pré-enregistrée sous la main pour que le cours continue si les API externes limitent le débit ou si le Wi-Fi de l'école tombe.
 - **Instantanés de VM comme filets de sécurité :** Prenez un instantané propre avant tout TP touchant aux règles de pare-feu, au partitionnement ou aux démons système. Encouragez les apprenants à casser la configuration, lire les journaux et revenir proprement en arrière en quelques secondes au lieu de perdre une séance en réparation.
 
-### 3. Associer les TP à `StudyState` et aux révisions espacées FSRS-5
+### 3. Vérifier ce que les élèves retiennent dans la durée { #3-associer-les-tp-a-studystate-et-aux-revisions-espacees-fsrs-5 }
 
-Conservez les objectifs du programme, les journaux de preuves et les files de révision dans de simples fichiers Markdown et YAML suivis par Git avec [StudyState](../workflows/studystate.md). StudyState associe la répétition espacée FSRS-5 à un filtre de préparation prudent afin qu'une seule bonne réponse ne promeuve un sujet qu'à `practiced`, jamais `confirmed`, et que les révisions échues passent toujours avant la nouvelle matière (explorez le duel de planification en direct dans le [Visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)).
+Reprenez l’exercice après un délai pour que les élèves retrouvent la méthode de mémoire. [StudyState](../workflows/studystate.md) consigne les objectifs, les résultats et les révisions dans des fichiers texte Markdown et YAML suivis avec Git. FSRS-5 (Free Spaced Repetition Scheduler) planifie la prochaine révision. Une bonne réponse donne le statut `practiced` (travaillé). Il faut d’autres preuves pour atteindre `confirmed` (confirmé). Les révisions du jour et celles en retard passent avant les nouvelles notions. [Comparez deux calendriers de révision](../interactive/fsrs-readiness-visualizer.md).
 
 ### 4. Modifier une contrainte { #4-rendre-les-evaluations-impossibles-a-simuler }
 

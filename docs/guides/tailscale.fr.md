@@ -1,21 +1,21 @@
 ---
-title: Tailscale
-description: Relier vos appareils dans un réseau maillé privé chiffré et exposer sans risque des services locaux limités au loopback via tailscale serve.
+title: Accéder à son ordinateur depuis Android avec Tailscale
+description: Reliez votre téléphone et votre ordinateur sur un réseau privé, vérifiez la connexion à distance et ouvrez une page web locale avec tailscale serve.
 lang: fr
 translation_key: guide-tailscale
 ---
 
-# Tailscale
+# Accéder à son ordinateur depuis Android avec Tailscale { #tailscale }
 
-## Résumé en une phrase
+Vous pouvez consulter un projet sur votre ordinateur depuis votre téléphone Android, même sur le réseau mobile. Connectez les deux appareils à Tailscale avec le même compte. Tailscale chiffre leurs échanges sans qu’il soit nécessaire d’ouvrir un port sur le routeur.
 
-Tailscale relie vos appareils dans un réseau privé chiffré afin que votre téléphone puisse joindre votre machine depuis n'importe où, sans ouvrir de ports sur votre routeur.
+## Comment vérifier la connexion ? { #resume-en-une-phrase }
 
-## Ce que cela fait
+Ouvrez un terminal à distance avec SSH (Secure Shell). Vérifiez le nom du compte et celui de l’ordinateur pour savoir où vos commandes s’exécutent. Dans les exemples, `studybox` désigne l’ordinateur et `student-phone` le téléphone.
 
-Tailscale est un VPN maillé basé sur WireGuard. Il installe un petit démon sur chaque appareil et les réunit dans un réseau privé (« tailnet »). Chaque appareil reçoit une adresse IP stable `100.x.y.z` et, si **MagicDNS** (le DNS automatique des noms d'appareils de Tailscale) est activé, un nom d'hôte court. Tout au long de ce guide, `studybox` désigne l'exemple pour votre ordinateur hôte et `student-phone` celui pour votre téléphone Android. Le trafic entre vos appareils est chiffré de bout en bout, sans adresse IP publique, IP fixe ni redirection de port sur le routeur.
+## Comment le téléphone trouve l’ordinateur { #ce-que-cela-fait }
 
-Pour ce guide, cela signifie que `student-phone` peut se connecter en SSH à `studybox` par Internet comme si les deux appareils étaient posés sur le même bureau.
+Tailscale fonctionne en arrière-plan sur chaque appareil. Les appareils forment un réseau privé virtuel (VPN) appelé *tailnet*. Ce réseau maillé leur permet de communiquer entre eux. WireGuard chiffre les échanges de bout en bout. Chaque appareil reçoit une adresse stable de la forme `100.x.y.z`. Si vous activez **MagicDNS**, vous pouvez aussi utiliser un nom court. Aucune adresse Internet publique ou fixe n’est nécessaire.
 
 ## Quand l'utiliser
 

@@ -5,9 +5,11 @@ description: Choose how to handle a coding task based on privacy, cost and how e
 
 # A script, local AI or cloud AI? { #local-ai-vs-frontier-cloud-practical-routing }
 
-Two projects both have a file called `README.md`. Can your script count both without overwriting one? Try the example with **Python 3 and Bash** on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). No extra packages, graphics card or AI account are needed for the checks.
+Use a script for fixed rules and a local model for private work. For tasks you can share, the table helps you choose a cheaper model for routine work or a more capable one for complex questions.
 
-Use the table to choose a script for fixed rules, a local model for private work, a cheaper model for repetitive tasks or a more capable model for complex problems. Running a model on your graphics processor (GPU) requires compatible hardware. Cloud models require access to a provider.
+A model can label files. Can your script count two files called `README.md`? Check that it uses both project and path.
+
+Run the checks with **Python 3 and Bash** on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL). No extra packages, graphics card or AI account are needed. Running a model on your graphics processor (GPU) requires compatible hardware. Cloud models require access to a provider.
 
 !!! info "How to read the usage figures"
     A token is a piece of text a model reads or writes. The percentages show how much of a coding subscription’s allowance (quota) was used over a rolling five hours or a week. If you pay per token through an application programming interface (API), sending the same text again adds to your bill at the applicable rate.
@@ -72,11 +74,11 @@ flowchart TD
 
 ## Ask for advice without sharing your files { #the-zero-tool-frontier-consultant-pattern }
 
-When you need top-tier architectural judgment without paying the multi-turn tool-loop and MCP schema tax, split the review into three steps (**Pre-Digest -> Isolate -> Verify**):
+A model can reason about a design choice if you describe the rules it must satisfy. A short example can also save you the cost of repeated tool calls and descriptions of tools the model won’t use.
 
-1. **Pre-digest locally:** Use a deterministic script or cheap worker to compress structure, measured metrics, constraints, and open trade-offs into one sanitized brief (zero secrets, PII, internal paths, or private repo names).
+1. **Prepare the question locally.** Use a script or a low-cost assistant to summarize the structure, measurements, constraints and open choices. Remove secrets, personal data, internal paths and private repository names.
 2. **Limit access.** Use a session with tools and connectors disabled. A read-only directory still allows reads. Share only the reviewed text.
-3. **Verify against real code locally:** Hand the resulting advice back to your local coding agent to check every assumption, symbol, and constraint against the actual repository before editing anything.
+3. **Check the advice locally.** Have your local coding assistant verify each assumption, symbol and constraint against the actual code before changing anything.
 
 In measured runs, **3 full architectural consultations cost ~1% of a 5-hour window and ~1% of a weekly window combined (~8.5k to 9k tokens per call)** with zero repo or MCP exposure, compared to burning **15% to 30%** of a rolling window when a max-reasoning model runs live tool loops inside a repository. See [Field Prompting Techniques (#13)](../prompts/field-prompting-techniques.md#13-zero-tool-consultant) for the copy-paste move.
 

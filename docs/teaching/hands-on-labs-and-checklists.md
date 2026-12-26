@@ -1,28 +1,28 @@
 ---
-title: Hands-On Labs & Teaching Checklists
-description: Design offline-first IT classroom labs, VM snapshot safety nets, spaced-repetition study loops, and insight-proof assessments that test real understanding.
+title: "Prepare an IT lab that works offline"
+description: Rehearse a practical lesson offline, restore the student environment and check whether students can adapt a solution after a change.
 ---
 
-# Hands-On Labs & Teaching Checklists
+# Prepare an IT lab that works offline { #hands-on-labs-teaching-checklists }
 
-For teachers preparing a practical IT lesson, start with the [offline rehearsal](#preflight). Use a copy of the student environment or a virtual machine (VM) you can reset. The worksheet should list every tool and file students need.
+Before class, [work through the worksheet offline](#preflight) on a copy of the student setup or a virtual machine (VM) you can reset. List every tool and file students need. This catches steps that only work because you installed something earlier.
 
-FSRS-5 (Free Spaced Repetition Scheduler) schedules later practice.
+Then change one requirement. If the network needs twice as many computers, will the same address range still fit? Ask students to predict the answer before they run a command.
 
-## Problem
+## What a successful run can hide { #problem }
 
-Traditional technical worksheets break in two predictable ways once coding assistants enter the classroom:
+Watch for two problems when students use coding assistants.
 
-1. **Blind copy-paste hides missing mental models.** Learners can paste a working command sequence or submit an AI-polished explanation without knowing which subnet boundary, permissions flag, or assumption made it work. The moment one parameter changes, progress stalls.
-2. **Brittle lab setups collapse under classroom conditions.** Labs depending on live external APIs, uncached package registries, or fragile VM state stall the whole room when Wi-Fi drops or a student breaks a config halfway through.
+1. **Students can copy a correct solution.** A working command or an explanation polished by AI may hide a missed assumption about network boundaries or permissions.
+2. **The setup can fail during class.** A lost connection can block a download or a call to an external service. A single configuration error can leave a student unable to continue unless they can reset the VM.
 
-Banning AI outright turns teaching into a policing loop that still only measures surface output. The durable fix is structuring labs around **understanding *why***, offline reliability, and verifiable transfer.
+A ban on AI still leaves you checking who used it. An offline exercise with a changed requirement lets students show why their solution works and when it needs adjusting.
 
 ## What actually works
 
 ### 1. Build the mental model before the formula
 
-Start with intuition before introducing notation or shortcut tables: trace what a shell, packet header, or subnet boundary physically separates before computing bitmasks. Once a learner can sketch why a host falls inside or outside a broadcast domain, binary math becomes a verification step rather than rote memorization.
+Ask students to draw which computers receive a message sent to everyone on the local network. That group is the **broadcast domain**. Have them mark the subnet boundary, then use binary arithmetic to check the address mask. Use the same approach with a command or a packet header. Ask what each part changes before giving the class a shortcut table.
 
 ### 2. Run labs offline-first with safe recovery
 
@@ -30,9 +30,9 @@ Start with intuition before introducing notation or shortcut tables: trace what 
 - **Local-mode AI demos:** When demonstrating AI workflows in class, keep a local model or pre-recorded deterministic trace ready so the lesson continues if external APIs throttle or school Wi-Fi drops.
 - **VM snapshots as safety nets:** Take a clean snapshot before any lab involving firewall rules, partitioning, or daemon edits. Encourage learners to break configs, inspect logs, and roll back cleanly in seconds rather than losing a session to recovery.
 
-### 3. Pair labs with `StudyState` and FSRS-5 spaced review
+### 3. Check what students remember later { #3-pair-labs-with-studystate-and-fsrs-5-spaced-review }
 
-Keep syllabus targets, evidence logs, and review queues in plain Git-tracked Markdown and YAML using [StudyState](../workflows/studystate.md). StudyState pairs FSRS-5 spaced repetition with a conservative readiness gate so one correct answer promotes a topic only to `practiced`, never `confirmed`, and due reviews always run before new material (explore the schedule duel live in the [FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)).
+Return to the task after a delay so students have to recall the method. [StudyState](../workflows/studystate.md) records goals, evidence and reviews in Markdown and YAML text files tracked with Git. It uses FSRS-5 (Free Spaced Repetition Scheduler) to plan the next review. One correct answer marks a topic `practiced`. It takes further evidence to reach `confirmed`. Reviews due today or earlier come before new material. [Compare two review schedules](../interactive/fsrs-readiness-visualizer.md).
 
 ### 4. Check a change of constraint { #4-make-assessments-insight-proof }
 

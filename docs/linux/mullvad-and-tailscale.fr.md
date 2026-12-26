@@ -1,17 +1,17 @@
 ---
-title: Mullvad VPN et Tailscale sans réponses perdues
-description: Faire cohabiter Mullvad VPN en mode lockdown et un réseau maillé Tailscale sous Linux sans perte de paquets de réponse asymétriques, course de cgroup au démarrage, blocages dual-stack IPv6 ni contournement DNS.
+title: Vérifier le trajet des réponses avec Mullvad et Tailscale
+description: Identifiez le réseau utilisé par Linux pour répondre quand Tailscale atteint un ordinateur mais que le serveur web reste inaccessible.
 ---
 
-# Mullvad VPN et Tailscale sans réponses perdues
+# Vérifier le trajet des réponses avec Mullvad et Tailscale { #mullvad-vpn-et-tailscale-sans-reponses-perdues }
 
-Faire tourner Mullvad VPN avec le mode lockdown activé aux côtés d'un réseau maillé Tailscale sous Linux sans perte de réponses asymétriques, sans course de cgroup au démarrage, sans blocages dual-stack IPv6, sans fuites torrent et sans point de défaillance unique MagicDNS.
+Pourquoi `tailscale ping` fonctionne-t-il alors que le serveur web du même ordinateur ne répond pas ? Tailscale relie vos appareils par un réseau privé. Quand le mode de verrouillage de Mullvad est actif, Linux peut envoyer la réponse du serveur web dans le tunnel chiffré de Mullvad même si le ping passe par Tailscale.
 
 Commencez sur la console locale par les [contrôles en lecture seule](#route-check). Il faut Linux, les droits d’administration, deux réseaux privés virtuels (VPN) configurés et l’autorisation de modifier les routes. Une modification peut couper l’accès distant.
 
 ## Problème
 
-Faire cohabiter un VPN WireGuard commercial (`wg0-mullvad`) doté d'un coupe-circuit strict et un réseau pair-à-pair (`tailscale0`) casse de cinq manières subtiles :
+Mullvad achemine le trafic par un tunnel WireGuard (`wg0-mullvad`). Son coupe-circuit peut bloquer le trafic hors du tunnel. Si vous utilisez aussi le réseau privé de Tailscale (`tailscale0`), vérifiez ces cinq points.
 
 1. **Les connexions entrantes via Tailscale expirent en silence.** `tailscale ping` réussit et `ss` montre bien les services locaux à l'écoute, mais les sessions SSH, serveurs de développement et flux via le tailnet n'achèvent jamais leur poignée de main.
 2. **Une condition de course au démarrage laisse `tailscaled` hors ligne.** Encapsuler `tailscaled` dans `mullvad-exclude` échoue au démarrage si `mullvad-daemon` n'a pas encore créé `/sys/fs/cgroup/net_cls/mullvad-exclusions`. `mullvad-exclude` lance alors silencieusement `tailscaled` hors du groupe d'exclusion, et le coupe-circuit de Mullvad bloque tout le trafic du plan de contrôle.

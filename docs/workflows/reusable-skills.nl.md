@@ -1,23 +1,25 @@
 ---
-title: Instructies voor agents hergebruiken
-description: Bewaar de stappen voor een terugkerende taak in één bestand en test of verschillende programmeerhulpen ermee aan de slag kunnen.
+title: Een beproefde werkwijze hergebruiken
+description: Noteer wanneer een werkwijze past, welke stappen je volgt en hoe je het resultaat controleert. Gebruik dezelfde instructies in verschillende programma’s.
 lang: nl
 ---
 
-# Instructies voor agents hergebruiken { #herbruikbare-skills-skillmd-engineering }
+# Een beproefde werkwijze hergebruiken { #herbruikbare-skills-skillmd-engineering }
 
-Leg je telkens opnieuw uit hoe je een taak aanpakt? Zet de stappen één keer in `SKILL.md`. Zo’n herbruikbare instructie heet een *skill*. Je kunt dezelfde map met instructies, scripts en tests gebruiken in Claude Code, OpenCode, Codex, Gemini en GitHub Copilot CLI (de versie voor de commandoregel).
+Leg je vaak dezelfde taak uit? Noteer wanneer je deze aanpak gebruikt, welke stappen werkten en hoe je het resultaat controleert. Probeer het uit met een klein voorbeeld. Kan iemand anders de stappen volgen en zelf nagaan of het gelukt is?
 
-!!! info "Vereisten en bereik"
-    Vereist Bash en Python 3 met `PyYAML` (`pip install pyyaml`) op Linux, macOS of Windows via WSL (Windows Subsystem for Linux). Voor ontwikkelaars die verschillende agents via de commandoregel aansturen.
+Voor een programmeerassistent heet zo’n herbruikbare werkwijze een **skill**. Zet de instructies in `SKILL.md`. Bewaar in dezelfde map de scripts voor vaste stappen en een korte test.
 
-## Probleem
+!!! info "Wat je nodig hebt"
+    Wie programmeerassistenten via de commandoregel gebruikt, heeft Bash en Python 3 met `PyYAML` (`pip install pyyaml`) nodig op Linux, macOS of Windows via WSL (Windows Subsystem for Linux).
 
-In elke nieuwe sessie opnieuw dezelfde slide-opmaak, buildpipeline of diagnosechecklist uitleggen kost tokens en lokt stille regressies uit. Aparte kopieën bijhouden per coding-**CLI** (command-line interface) veroorzaakt binnen enkele dagen afwijkingen, en kleine YAML-fouten (zoals een dubbele punt zonder aanhalingstekens in de frontmatter) zorgen ervoor dat strikte CLI's een skill geruisloos negeren zonder foutmelding.
+## Waarom kopieën van elkaar gaan verschillen { #probleem }
 
-## Wat in de praktijk werkt
+Als je in elke sessie opnieuw de opmaak van je dia’s, de stappen om software te bouwen of een controlelijst voor foutopsporing uitlegt, neemt dat plaats in en sla je al eens een stap over. Aparte kopieën per programma kunnen na enkele dagen al verschillen. De kop van het bestand gebruikt YAML, een tekstformaat voor gestructureerde gegevens. Eén dubbele punt buiten de aanhalingstekens kan al volstaan om een programma de hele skill te laten overslaan zonder foutmelding.
 
-Bewaar **één canonieke map** per bewezen workflow onder `~/.agents/skills/<naam>/` en stel die via symlinks beschikbaar aan elke agentruntime in plaats van bestanden te kopiëren.
+## Eén map voor verschillende programma’s { #wat-in-de-praktijk-werkt }
+
+Bewaar elke geteste werkwijze in één map onder `~/.agents/skills/<naam>/`. Gebruik waar nodig symbolische koppelingen die naar diezelfde map verwijzen. Het voorbeeld toont hoe dat kan met Claude Code, OpenCode, Codex, Gemini en GitHub Copilot CLI (de versie voor de commandoregel). Kijk na welke mappen jouw versie leest.
 
 ```mermaid
 flowchart TD

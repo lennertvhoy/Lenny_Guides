@@ -105,15 +105,15 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "# Diagnose a Problem",
                 "",
-                "Start from what broke, not from the table of contents. Every row below pairs an observable symptom with the **first deterministic check** to run and links straight to the exact guide section or interactive lab.",
+                "Find your symptom, run the **first check**, then follow the link to the guide or lab.",
                 "",
-                "Measured and reproduced runs carry the date they were recorded (`Measured` or `Reproduced`); general practice guidelines are labeled `Heuristic`.",
+                "The date shows when we measured or reproduced the problem (`Measured` or `Reproduced`). A `Heuristic` is a rule of thumb.",
                 "",
                 "---",
                 "",
             ]
         )
-        headers = ("Symptom", "First check", "Destination", "Evidence")
+        headers = ("Symptom", "First check", "Links", "Evidence")
     elif lang == "nl":
         lines.extend(
             [
@@ -128,15 +128,15 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "# Probleem diagnosticeren",
                 "",
-                "Vertrek vanuit wat stukloopt, niet vanuit een inhoudstafel. Elke rij koppelt een waarneembaar symptoom aan de **eerste controle** en linkt rechtstreeks naar de juiste sectie of het interactieve lab.",
+                "Zoek wat er misloopt, voer de **eerste controle** uit en volg de link naar de gids of het labo.",
                 "",
-                "Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld (`Gemeten` of `Gereproduceerd`); algemene praktijkregels krijgen het label `Vuistregel`.",
+                "Bij `Gemeten` en `Gereproduceerd` staat de datum van de meting of de herhaling. Een `Vuistregel` is algemeen advies.",
                 "",
                 "---",
                 "",
             ]
         )
-        headers = ("Symptoom", "Eerste controle", "Bestemming", "Bewijs")
+        headers = ("Symptoom", "Eerste controle", "Links", "Bewijs")
     elif lang == "fr":
         lines.extend(
             [
@@ -151,15 +151,15 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "# Diagnostiquer un problème",
                 "",
-                "Partez de ce qui ne fonctionne pas, pas de la table des matières. Chaque ligne associe un symptôme observable au **premier contrôle déterministe** à exécuter et renvoie directement vers la bonne section du guide ou le lab interactif.",
+                "Repérez le symptôme, effectuez le **premier contrôle**, puis suivez le lien vers le guide ou le labo.",
                 "",
-                "Les incidents mesurés et reproduits portent la date de leur constat (`Mesuré` ou `Reproduit`) ; les règles générales d'expérience portent l'étiquette `Règle pratique`.",
+                "La date indique quand nous avons mesuré ou reproduit le problème (`Mesuré` ou `Reproduit`). Une `Règle pratique` donne un conseil général.",
                 "",
                 "---",
                 "",
             ]
         )
-        headers = ("Symptôme", "Premier contrôle", "Destination", "Preuve")
+        headers = ("Symptôme", "Premier contrôle", "Liens", "Preuve")
     else:
         raise ValueError(f"Unsupported language: {lang}")
 

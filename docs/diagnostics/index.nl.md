@@ -9,15 +9,15 @@ translation_key: diagnostics-index
 
 # Probleem diagnosticeren
 
-Vertrek vanuit wat stukloopt, niet vanuit een inhoudstafel. Elke rij koppelt een waarneembaar symptoom aan de **eerste controle** en linkt rechtstreeks naar de juiste sectie of het interactieve lab.
+Zoek wat er misloopt, voer de **eerste controle** uit en volg de link naar de gids of het labo.
 
-Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld (`Gemeten` of `Gereproduceerd`); algemene praktijkregels krijgen het label `Vuistregel`.
+Bij `Gemeten` en `Gereproduceerd` staat de datum van de meting of de herhaling. Een `Vuistregel` is algemeen advies.
 
 ---
 
 ## Codingagents { #coding-agents }
 
-| Symptoom | Eerste controle | Bestemming | Bewijs |
+| Symptoom | Eerste controle | Links | Bewijs |
 |---|---|---|---|
 | **Regels verdwijnen midden in een sessie** | Draai dezelfde taak opnieuw zonder en daarna met afdwingende host-hooks (zoals SessionStart/PreToolUse) | [Zeven echte foutpatronen bij AI-agents](../prompts/agent-failure-modes.md#hooks) · [Prompt](../prompts/prompt-patterns.md#17-turn-a-mistake-into-a-permanent-rule) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
 | **Kleine aanpassing vreet enorm veel context** | Vergelijk invoertokens buiten de cache met nieuwe uitvoertokens. Is het verschil groot? Controleer of de chat telkens oude berichten of grote nieuwe bestanden meestuurt. | [Zeven echte foutpatronen bij AI-agents](../prompts/agent-failure-modes.md#resends) · [Prompt](../prompts/prompt-patterns.md#16-clean-turn-100-reset-permission-safe-handoff) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
@@ -27,7 +27,7 @@ Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld
 
 ## Verificatie & oplevering { #verification-shipping }
 
-| Symptoom | Eerste controle | Bestemming | Bewijs |
+| Symptoom | Eerste controle | Links | Bewijs |
 |---|---|---|---|
 | **Lokaal groen, maar stuk op de remote** | Vergelijk de lokale commit met die in een nieuwe kloon. Test ook bij gelijke versies in de kloon of alle benodigde bestanden er zijn. | [Het probleem van gekoppelde controles](../prompts/correlated-verifier-problem.md#delivery) · [Prompt](../prompts/prompt-patterns.md#3-artifact-only-independent-verifier) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
 | **Tests falen op geldige CSV-uitvoer** | Test de assertion op geldige CSV met minimale aanhalingstekens en op CSV waarbij elk veld tussen aanhalingstekens staat | [Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md#brittleness) · [Prompt](../prompts/prompt-patterns.md#18-test-runner-mutation-check) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
@@ -38,7 +38,7 @@ Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld
 
 ## Lokale systemen { #local-systems }
 
-| Symptoom | Eerste controle | Bestemming | Bewijs |
+| Symptoom | Eerste controle | Links | Bewijs |
 |---|---|---|---|
 | **GUI-venster van een agent opent onzichtbaar of kaapt je schermfocus** | Controleer `WAYLAND_DISPLAY` en `HYPRLAND_INSTANCE_SIGNATURE` om te zien op welke compositor het venster opent | [Headless Hyprland-bureaublad](../safety/headless-agent-desktop.md#display) · [Prompt](../prompts/prompt-patterns.md#22-headless-ui-layout-check) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
 | **Lokale AMD-GPU (Linux/ROCm) blijft ongebruikt of loopt vast op VRAM (videogeheugen)** | Controleer de GPU's in `rocminfo` en het vrije VRAM onder `/sys/class/drm/card*/device/mem_info_vram_*` | [Lokale TTS op AMD ROCm & VRAM](../local-ai/rocm-local-tts-and-vram.md#discovery) | <span class="ev-badge ev-measured">Gemeten · 2026-12-13</span> |
@@ -49,7 +49,7 @@ Gemeten en gereproduceerde incidenten dragen de datum waarop ze zijn vastgesteld
 
 ## Onderwijs { #teaching }
 
-| Symptoom | Eerste controle | Bestemming | Bewijs |
+| Symptoom | Eerste controle | Links | Bewijs |
 |---|---|---|---|
 | **Studenten denken dat groene tests gelijkstaan aan juiste code** | Tel hoeveel ingebouwde fouten de testsuite gewoon groen laat blijven | [Halen je tests deze fouten eruit?](../interactive/mutation-testing-lab.md#survivors) · [Prompt](../prompts/prompt-patterns.md#18-test-runner-mutation-check) | <span class="ev-badge ev-reproduced">Gereproduceerd · 2026-12-13</span> |
 | **Lesdemo werkt bij jou maar faalt bij studenten** | Loop het volledige laboblad vooraf door in een lege map of een verse offline VM-snapshot | [Praktijklabo's & checklists](../teaching/hands-on-labs-and-checklists.md#preflight) | <span class="ev-badge ev-heuristic">Vuistregel</span> |

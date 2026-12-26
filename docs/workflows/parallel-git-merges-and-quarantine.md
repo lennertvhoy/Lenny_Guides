@@ -1,23 +1,25 @@
 ---
-title: Parallel Git Merges, Safe Quarantine, and Crash Logs
-description: Test combined Git changes before moving a branch, recover a quarantined script and investigate Linux crashes.
+title: Test a change and keep a way back
+description: Test a merge before updating a branch, keep old scripts recoverable and use Linux logs to investigate crashes.
 ---
 
-# Parallel Git Merges, Safe Quarantine, and Crash Logs
+# Test a change and keep a way back { #parallel-git-merges-safe-quarantine-and-crash-logs }
 
-Integrating branches? Start with [the conditional merge](#object-store-merge). For an old command that a scheduled job might still need, use [script recovery](#quarantine-cleanup). If a process disappeared overnight, check [Linux crash logs](#system-event-logs).
+Test a change separately and keep the working version available. Record what happens so you can trace a failure days later.
 
-!!! info "Scope and prerequisites"
-    - **Git merge and quarantine scripts:** Git 2.38+ (required for `git merge-tree --write-tree`), Bash 4+, and Python 3.11+ with SQLite. Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
-    - On macOS install a recent Bash (`brew install bash`) and use GNU find (`brew install findutils`, substitute `gfind` for `find`).
-    - **Container quarantine:** Optional Docker or Podman CLI (Command-Line Interface).
-    - **System crash and OOM (Out-Of-Memory) logs:** Linux with `systemd` (`journalctl`, `coredumpctl`, optional `systemd-oomd`) and optional Wayland/X11 desktop logging.
+In Git, the version control tool, [test the combined changes](#object-store-merge) and update the branch only if it hasn’t moved. An old script might still serve a scheduled job, so [let the next call restore it](#quarantine-cleanup). If a program stops overnight, [check the Linux logs](#system-event-logs).
 
-## Keep daemon telemetry out of Git
+!!! info "What you need"
+    - For the merge and quarantine scripts, use Git 2.38+ (required for `git merge-tree --write-tree`), Bash 4+ and Python 3.11+ with SQLite on Linux, macOS or Windows via WSL (Windows Subsystem for Linux).
+    - On macOS install a recent Bash (`brew install bash`) and GNU find (`brew install findutils`, substitute `gfind` for `find`).
+    - For container images, optionally use the Docker or Podman command-line interface (CLI).
+    - For crashes and memory shortages (OOM, out of memory), use Linux with `systemd` (`journalctl`, `coredumpctl`, optional `systemd-oomd`). Desktop logging under Wayland or X11 is optional.
 
-Before running parallel coding agents, move all operational telemetry (heartbeats, run logs, timing metrics, and queue status) out of your Git repositories and into a user-private SQLite database such as `~/.local/state/agent-ops/telemetry.db` (`chmod 0600`, meaning owner read/write only, in WAL or Write-Ahead Logging mode).
+## Keep activity logs separate from code { #keep-daemon-telemetry-out-of-git }
 
-When background daemons append status lines to tracked Markdown or JSON files inside a repository, every worker hits dirty working trees, rebase (replaying commits onto a newer base commit) failures, and pointless merge conflicts over timestamps. Reserve Git for source code, documentation, and deliberate human or verified-agent commits.
+If a background service writes timestamps to a file Git tracks, the project looks edited even when nobody changed the code. That can cause merge conflicts or interrupt a *rebase*, when Git replays changes on a newer starting point. Keep Git for code, documentation and deliberate changes made by people or checked after an agent made them.
+
+Before running coding agents in parallel, move status updates, logs, timings and queue information out of tracked Markdown or JSON (structured text) files. A private SQLite database such as `~/.local/state/agent-ops/telemetry.db` can store them. Use `chmod 0600` for owner-only read and write access and WAL (write-ahead logging) mode to log changes before updating the database.
 
 ## Object-store merges with compare-and-swap { #object-store-merge }
 

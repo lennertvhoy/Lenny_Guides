@@ -1,21 +1,21 @@
 ---
-title: Conscious Delegation
+title: "What can you delegate to AI?"
 description: Practical rules for deciding what to delegate to AI, verifying output that looks right, avoiding cognitive debt, and separating real safety limits from fake red tape.
 lang: en
 translation_key: conscious-delegation
 ---
 
-# Conscious Delegation
+# What can you delegate to AI? { #conscious-delegation }
+
+Before handing a task to an AI assistant, pick one case it should accept and one it should reject. **Can you check both yourself?** If you’re unsure, ask for a worked example and try the next one by hand.
+
+**Try it on a report.** Only paid invoices belong in the export. Give the agent paid invoices A and B and unpaid C. Compare the returned identifiers with A and B. A report containing A and C has the right count and still fails.
 
 > *I do not trust my AI agents. That is why they work while I sleep.*
 
 I asked for a router rule that would let two computers reach the management network. The agent’s rule matched 256 source addresses. The command looked right. To spot the error, I had to trace a packet from a third computer that should have been turned away.
 
-That is my first question before handing work to an agent. **Can I name a case that must fail, and show how I would test it?**
-
-**Try it on a report.** Only paid invoices belong in the export. Give the agent paid invoices A and B and unpaid C. Compare the returned identifiers with A and B. A report containing A and C has the right count and still fails.
-
-**Try another address.** Suppose only `10.50.0.5` and `10.50.0.6` are approved. The rule also matches `10.50.0.7`. It covers half the campus `/23`. A match alone cannot tell you whether the packet arrives or times out.
+**Try another address.** Suppose only `10.50.0.5` and `10.50.0.6` have permission. The rule ignores the last number, so it also matches `10.50.0.7`. That range covers half the campus network (`/23`). Other rules and the route still affect whether the packet arrives or times out.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/conscious-delegation.mp3"
@@ -42,7 +42,7 @@ That is my first question before handing work to an agent. **Can I name a case t
 
 ---
 
-## Why "Looks Right" Is Not Verification: The VLAN 50 Walkthrough
+## Which computers does the router let through? { #why-looks-right-is-not-verification-the-vlan-50-walkthrough }
 
 A virtual local area network (VLAN) separates groups of devices on a shared network. Here the human resources department (HR) uses VLAN 50. Only two of its computers should reach VLAN 10, which manages the network. The router’s access control list (ACL) determines who gets through. DHCP assigns network addresses automatically, and NAT translates addresses between networks.
 
@@ -139,18 +139,18 @@ Keep the separation sharp:
 
 ---
 
-## Relocate Your Value
+## Which decisions still need your judgment? { #relocate-your-value }
 
-*"Do not let AI replace your work"* defends typing instead of judgment. Ask two sharper questions instead:
+Once an assistant can write the routine parts, you still decide which work to automate and where to check it. I ask two questions.
 
 1. *What layer of this work can be automated now without lowering quality, raising risk, or removing human responsibility?*
 2. *Once that layer is automated, what new bottleneck appears?*
 
-When boilerplate gets cheap, the bottleneck moves up one rung: scoping clean slices, designing checks that cannot be gamed, spotting subtle drift, and deciding what deserves to be built at all. Automating the lower rung does not shrink human value; it moves it to the point where judgment actually bites.
+When writing standard code takes less time, I spend more of it defining the task, designing checks that expose subtle mistakes and deciding whether the change is worth making.
 
-## Two Starter Prompts to Practice Layer 9
+## Two prompts to prevent repeat mistakes { #two-starter-prompts-to-practice-layer-9 }
 
-In the accompanying handbook, **Layer 9** is the governance layer above everyday coding: instead of hand-patching the same generated output twice, you turn recurring mistakes into enforceable rules and fix the source files that produce the output. Replace the text inside `[square brackets]` with your own mistake or output path before pasting (from the full [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library)).
+If the same error comes back each time you generate a file, add a check that catches it and fix the source. The handbook calls this kind of oversight **Layer 9**. Replace the text in `[square brackets]` with your mistake or file path before using these prompts from the [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library).
 
 ### Turn a Mistake Into a Rule
 

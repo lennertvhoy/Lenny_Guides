@@ -1,18 +1,20 @@
 ---
-title: "Laboratoire de tests par mutation : Vos tests attraperaient-ils ceci ?"
-description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV RFC-4180 conformes, 8 mutants réalistes à défaut unique, 10 assertions sélectionnables, un mode prédiction et la détection de faux positifs fragiles.
+title: "Vos tests repèrent-ils une commande manquante ?"
+description: "Repérez une commande manquante grâce aux tests par mutation tout en acceptant les deux usages valides des guillemets."
 ---
 
 # Vos tests repèrent-ils une commande manquante ? { #laboratoire-interactif-vos-tests-attraperaient-ils-ceci }
 
-Vous vérifiez du code généré qui exporte des valeurs séparées par des virgules (CSV). Deux commandes portent le même numéro de client. L’une disparaît. Le labo démarre avec **Trois contrôles (3/8)**. Choisissez **Test de base seul (0/8)**, puis cochez le contrôle **n° 7**.
+L’export doit garder **toutes les commandes dans l’ordre**. Avec une seule commande, impossible de voir que le programme ne garde que la dernière par client. Quelles données révéleraient cette erreur ?
 
-**1/8 signifie que vous avez repéré la ligne manquante.** Les sept autres erreurs passent encore inaperçues. Le compteur indique combien d’erreurs vos tests détectent.
+Pour tester par mutation, on introduit une erreur par copie du programme. Le score compte les erreurs détectées par les contrôles qui acceptent les deux usages valides des guillemets.
 
-Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. La matrice, le détail des erreurs et les exports restent en partie en anglais.
+[Essayez les tests](#mt-app). Passez de **Trois contrôles (3/8)** à **Test de base seul (0/8)**, puis cochez le contrôle **n° 7**.
+
+Un navigateur avec JavaScript suffit, sans compte ni installation. La matrice, le détail des erreurs et les exports restent en partie en anglais.
 
 ??? info "Test de base et règles de validité du fichier CSV"
-    Le test de base compte les lignes, mais reçoit uniquement `1,ok`. Avec `(7,a), (7,b)`, le comptage détecterait la ligne manquante dans la version M7. Le contrôle n° 7 vérifie aussi que les deux valeurs restent dans le bon ordre.
+    Le code généré exporte des valeurs séparées par des virgules (CSV). Le test de base compte les lignes, mais reçoit uniquement `1,ok`. Avec `(7,a), (7,b)`, le comptage détecterait la ligne manquante dans la version M7. Le contrôle n° 7 vérifie aussi que les deux valeurs restent dans le bon ordre.
 
     Le score indique combien des huit erreurs introduites dans un export de valeurs séparées par des virgules (CSV) vos tests détectent. Chaque version défectueuse est un *mutant*. Un test valide qui détecte l’erreur élimine le mutant. Sinon, le mutant survit.
 
@@ -160,6 +162,8 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
 </div>
 
+Si vous ajoutez uniquement le contrôle n° 7, **1/8** signifie que vous avez repéré la commande manquante. Les sept autres erreurs passent inaperçues.
+
 <noscript markdown="1">
 <div class="admonition info">
 <p class="admonition-title">Matrice de référence statique (JavaScript désactivé)</p>
@@ -181,9 +185,9 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
 ---
 
-## Pourquoi des implémentations valides échouent sur des tests fragiles { #brittleness }
+## Quand deux fichiers différents sont-ils tous les deux valides ? { #brittleness }
 
-Activez **Comparer chaque octet** (ou cochez **#10 Octets exacts**) pour observer le mode d'échec classique en vérification : une suite de tests qui impose **des choix d'implémentation accidentels** au lieu du **contrat réel**.
+Si les règles imposent de conserver les valeurs et l’ordre des lignes, une comparaison octet par octet peut rejeter un fichier valide. Choisissez **Comparer chaque octet** ou cochez **#10 Octets exacts**. Où le test attend-il des guillemets ?
 
 - **Référence A** écrit `id,value\r\n1,alpha\r\n2,"a,b"\r\n`.
 - **Référence B** écrit `"id","value"\r\n"1","alpha"\r\n"2","a,b"\r\n`.
@@ -202,9 +206,9 @@ Relisez le fichier avec un analyseur indépendant. Vérifiez le nombre de cellul
 
 ---
 
-## Pourquoi une intégration continue verte cache des mutants survivants { #survivors }
+## Quelles erreurs échappent au test de base ? { #survivors }
 
-Passez sur **Test de base seul (0/8)** ou activez le **Mode prédiction** avant de cocher les assertions une par une. Chaque mutant (`M1` à `M8`) réussit le contrôle minimal de base (en-tête `id,value` plus nombre de lignes sur `1,ok`), offrant un feu vert rassurant tout en corrompant silencieusement les données en production :
+Pour repérer une erreur, il faut des données qui la déclenchent et un test qui en vérifie les effets. Les huit versions défectueuses (`M1` à `M8`) passent le contrôle de l’en-tête et du nombre de lignes avec `1,ok`. Choisissez **Test de base seul (0/8)** ou activez le **Mode prédiction**. Ajoutez les contrôles un à un et voyez quelles erreurs pourraient encore toucher les utilisateurs.
 
 - **Perte de données silencieuse (`M4`, `M7`) :** Les champs vides finaux disparaissent et les clés dupliquées écrasent les lignes précédentes sans lever aucune exception.
 - **Dérive silencieuse de type ou d'encodage (`M5`, `M6`, `M8`) :** Les zéros initiaux dans les codes postaux ou identifiants (`"007"`), les espaces significatifs (`" x "`) et l'Unicode décomposé (`e\u0301`) mutent sans bruit tant que les assertions ne vérifient pas l'identité stricte des chaînes.

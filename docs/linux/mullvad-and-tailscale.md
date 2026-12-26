@@ -1,17 +1,17 @@
 ---
-title: Mullvad VPN and Tailscale Without Broken Replies
-description: Run Mullvad VPN in lockdown mode alongside a Tailscale mesh on Linux without asymmetric reply drops, boot cgroup races, IPv6 dual-stack stalls, or DNS overrides.
+title: Check the return route with Mullvad and Tailscale
+description: Find out which network Linux uses to reply when Tailscale can reach a computer but its web server times out.
 ---
 
-# Mullvad VPN and Tailscale Without Broken Replies
+# Check the return route with Mullvad and Tailscale { #mullvad-vpn-and-tailscale-without-broken-replies }
 
-Run Mullvad VPN with lockdown mode enabled alongside a Tailscale mesh on Linux without asymmetric reply drops, boot cgroup races, IPv6 dual-stack stalls, torrent leaks, or MagicDNS single points of failure.
+Why does `tailscale ping` work when the web server on the same computer won’t respond? Tailscale connects your devices over a private network. With Mullvad’s lockdown mode on, Linux may send the web server’s reply through Mullvad’s encrypted tunnel even when the ping took the Tailscale route.
 
 Start with the [read-only route checks](#route-check) from a local console. These examples assume Linux, administrator access, two configured virtual private networks (VPNs), and permission to change routing. A change can interrupt remote access.
 
 ## Problem
 
-Running a commercial WireGuard VPN (`wg0-mullvad`) with a strict kill switch next to a peer-to-peer mesh (`tailscale0`) breaks in five subtle ways:
+Mullvad uses WireGuard to carry traffic through its tunnel (`wg0-mullvad`). Its kill switch can block traffic outside the tunnel. Here are five problems to check when you also use Tailscale’s device network (`tailscale0`).
 
 1. **Inbound Tailscale connections time out silently.** `tailscale ping` succeeds and `ss` shows local services listening, yet SSH, dev servers, and streaming ports over the tailnet never finish their handshake.
 2. **Boot race leaves `tailscaled` offline.** Wrapping `tailscaled` in `mullvad-exclude` fails at boot if `mullvad-daemon` has not yet created `/sys/fs/cgroup/net_cls/mullvad-exclusions`. `mullvad-exclude` silently launches `tailscaled` outside the exclusion group, and Mullvad's kill switch drops all control-plane traffic.

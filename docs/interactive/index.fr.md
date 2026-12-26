@@ -8,27 +8,27 @@ translation_key: labs-and-demos
 
 # Laboratoires interactifs
 
-**Tous vos tests passent. Repéreraient-ils une ligne manquante ?** Commencez par le premier labo. Deux lignes ont le même numéro et l’une disparaît à l’export.
+**Les tests passent. Une commande peut-elle disparaître ?** L’export doit garder chaque ligne, même si deux commandes ont le même numéro de client. Un test avec une seule ligne peut manquer cette erreur.
 
 Un navigateur avec JavaScript suffit, sans compte ni installation. Certains résultats sont en anglais. La quatrième expérience nécessite un ordinateur avec une souris.
 
-[Guides compagnons](#guides-compagnons) · [Écouter](#listen) `[EN]`
+[Guides compagnons](#guides-compagnons) · [Guide audio facultatif](#listen) `[EN]`
 
 <div class="lab-directory">
   <a class="lab-entry" href="mutation-testing-lab/">
     <span class="lab-kicker">Labo 01 · Tests par mutation</span>
-    <span class="lab-title">Vos tests repèrent-ils la ligne manquante ?</span>
-    <span class="lab-desc">Choisissez le test de base qui détecte 0 erreur sur 8, puis ajoutez le contrôle 7. Repérez-vous la ligne manquante tout en acceptant les deux fichiers valides ?</span>
+    <span class="lab-title">Vos tests repèrent-ils une commande manquante ?</span>
+    <span class="lab-desc">Pouvez-vous repérer la ligne manquante et accepter les deux fichiers valides ? Choisissez « Test de base seul », qui détecte 0 erreur sur 8, puis ajoutez le contrôle n° 7.</span>
   </a>
   <a class="lab-entry" href="fsrs-readiness-visualizer/">
     <span class="lab-kicker">Labo 02 · Répétition espacée</span>
     <span class="lab-title">Quand réviser ?</span>
-    <span class="lab-desc">Essayez cinq révisions selon deux calendriers. Déplacez la date de l’examen et comparez les probabilités estimées de retrouver la réponse. Vérifiez la date de la dernière révision dans chaque cas.</span>
+    <span class="lab-desc">Quelle est la probabilité de retrouver la réponse ? Choisissez « Comparer trois calendriers ». Gardez cinq révisions, déplacez l’examen et comparez les probabilités. Quand a eu lieu la dernière révision dans chaque cas ?</span>
   </a>
   <a class="lab-entry" href="context-burn-simulator/">
     <span class="lab-kicker">Labo 03 · Coût des échanges</span>
     <span class="lab-title">Combien coûte une longue discussion ?</span>
-    <span class="lab-desc">Un jeton est un fragment de texte traité par le modèle. Faites varier le nombre d’échanges et comparez les coûts estimés en entrée avec l’historique complet et avec un bref résumé.</span>
+    <span class="lab-desc">Renvoyer tout l’historique peut rendre coûteuse même une réponse brève. Comparez une discussion continue avec une reprise tous les 120 tours. Quelles décisions le résumé doit-il conserver ?</span>
   </a>
   <a class="lab-entry" href="https://lennertvhoy.github.io/wayland-raw-accel/" target="_blank" rel="noopener">
     <span class="lab-kicker">Labo 04 · Protocole expérimental [EN]</span>

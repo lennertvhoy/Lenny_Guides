@@ -11,7 +11,7 @@ translation_key: home-index
 
 # Guides { #lenny-guides }
 
-Quand se fier à une IA ? Découvrez comment fonctionne un modèle de langage, puis trouvez une erreur passée inaperçue. Un navigateur suffit.
+Pouvez-vous vous fier à une réponse de l’IA ? Prévoyez ce qu’elle devrait contenir, puis cherchez ce qui manque. Un navigateur suffit.
 
 [Thèmes](#choisissez-votre-question) · [Dépannage](diagnostics/index.md) · [Écouter](#listen) `[EN]`
 
@@ -22,12 +22,12 @@ Quand se fier à une IA ? Découvrez comment fonctionne un modèle de langage, 
 
 <div class="learning-path" markdown="1">
 
-1. [Comment un modèle traite vos mots](essays/turtles-to-silicon.md)
-   Pourquoi « fais plus court » fonctionne-t-il dans une conversation et pas dans une autre ?
+1. [De quel contexte le modèle a-t-il besoin ?](essays/turtles-to-silicon.md)
+   Pourquoi la consigne « Raccourcis-la » fonctionne-t-elle dans une seule des deux discussions ?
 2. [Que vérifier avant de déléguer ?](essays/conscious-delegation.md)
-   Vérifiez pourquoi une règle prévue pour deux postes couvre 256 adresses sources.
+   Une règle pour deux postes couvre 256 adresses. Laquelle testeriez-vous ?
 3. [Essayer le labo de tests](interactive/mutation-testing-lab.md)
-   Activez un contrôle pour détecter la ligne manquante dans un fichier exporté.
+   Il manque une ligne dans le fichier exporté. Quel contrôle le détectera ? Faites le test.
 4. [Pourquoi deux contrôles ratent la même erreur](prompts/correlated-verifier-problem.md)
    Comparez tests visibles et tests cachés dans une étude sur les agents IA.
 
@@ -139,7 +139,7 @@ Comparez deux calendriers de révision, testez un export, estimez le coût d’u
 
 ## Écouter l’introduction { #listen }
 
-**Une réponse courte épuise votre quota.** Comparez [l’entrée hors cache à la sortie générée](prompts/agent-failure-modes.md#resends). Dans un cas, une réponse de 121 tokens (fragments de texte) a demandé environ 38 000 tokens en entrée. Réessayez dans une nouvelle discussion avec un bref résumé. Si l’entrée diminue et que la réponse reste valable, raccourcissez l’historique avant de changer de modèle.
+**Pourquoi une réponse brève peut-elle consommer autant de quota ?** L’application peut renvoyer tout l’historique. Comparez [l’entrée hors cache à la sortie générée](prompts/agent-failure-modes.md#resends). Dans un cas, une réponse de 121 jetons (fragments de texte) a demandé environ 38 000 jetons en entrée. Réessayez dans une nouvelle discussion avec un bref résumé. Si l’entrée diminue et que la réponse reste valable, raccourcissez l’historique avant de changer de modèle.
 
 L’introduction est enregistrée en anglais. Le texte sous le lecteur en est la traduction. Le total des pages inclut les travaux pratiques.
 

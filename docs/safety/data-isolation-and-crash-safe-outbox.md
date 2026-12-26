@@ -1,14 +1,16 @@
 ---
-title: Data Isolation, Door Checks, and Crash-Safe Outbox
-description: Separate personal, employer, and public agent data with 0600 SQLite domains and ATTACH refusal, triage untrusted input without tools, and prevent duplicate external sends using a TTL-aware SQLite outbox.
+title: Separate data and prevent repeat sends
+description: Keep work and personal records in separate SQLite databases, review incoming messages without tools and check what happened after an interrupted send.
 ---
 
-# Data Isolation, Door Checks, and Crash-Safe Outbox
+# Separate data and prevent repeat sends { #data-isolation-door-checks-and-crash-safe-outbox }
 
-Try two independent exercises with invented records. [Check what each database accepts](#domain-isolation), or [recover an interrupted request](#crash-safe-outbox) without contacting a service.
+If an agent searches one database for both work and personal notes, a missing filter can put a work record in a personal reply. Keep the records in separate databases and [test what each accepts](#domain-isolation).
+
+A message can arrive even if its confirmation gets lost. [Check an interrupted send](#crash-safe-outbox) before trying again. Both exercises run independently with invented data and no outside service.
 
 !!! info "Scope and prerequisites"
-    - **Audience and what you build:** Developers running AI agents across personal and work contexts who want physically isolated SQLite stores (with `ATTACH` refusal), a zero-tool prompt-injection triage gate, and a crash-safe SQLite outbox.
+    - **For developers using agents at work and at home.** Block `ATTACH` on each SQLite connection in the example, assess incoming messages without giving the model tools and record outgoing requests in a queue that survives a crash.
     - **Core isolation and outbox code:** Python 3.11+ standard library with SQLite (`sqlite3`). Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
     - **Optional OS-level sandboxing:** Linux with `bubblewrap` (`bwrap`, an unprivileged Linux namespace sandbox) to restrict filesystem visibility per domain; the example below wraps `memory_mcp.py` from [Shared SQLite Memory MCP (Model Context Protocol) Server](../local-ai/shared-sqlite-memory-mcp.md) (or any local worker binary).
     - **Optional employer browser isolation:** A dedicated read-only or draft-only browser profile with manual human login (zero stored **MFA**, or Multi-Factor Authentication, or **SSO**, or Single Sign-On, credentials).
@@ -226,7 +228,7 @@ if __name__ == "__main__":
 
 ## Outbound, inbound, and employer door checks { #door-checks }
 
-Data enters and leaves a tower through three doors. Guard each door with a different mechanism.
+Who wrote the text, and what can the agent do with it? A request in an incoming email carries no authority to run a command. Review it without tools. Before publishing, check what the files would reveal. In a work account, keep the agent to reading and preparing drafts.
 
 ### 1. Outbound door: scrubbing private notes into public guides
 
@@ -268,9 +270,11 @@ When an automation needs to read your work calendar or prepare draft replies in 
 
 ## Crash-safe outbox for external actions { #crash-safe-outbox }
 
-**Recovery exercise.** Start here with `outbox.py` and `test_outbox.py` below. No other module is needed. Predict how many extra sends each test makes. After two hours, a confirmed action needs zero. A confirmed absence allows one attempt with the identical key, target and payload. After 25 hours, pause before looking up the key. An inconclusive lookup stays in `NEEDS_CHECK`.
+Save each request in a local outbox before sending it. If the agent crashes before recording a reply, the outbox tells you which request to check with the service. Only the service can confirm whether it went through.
 
 This simulation assumes one worker, a reliable clock, a read-only lookup that distinguishes completion from absence, and a service that deduplicates even concurrent requests for the full 24 hours. Count from the first attempt. Allow for lookup time, network delay and clock error. Without those guarantees, pause and check the service’s durable records. A timeout or an ordinary `404` proves nothing about completion.
+
+**Recovery exercise.** Start here with `outbox.py` and `test_outbox.py` below. No other module is needed. Predict how many extra sends each test makes. After two hours, a confirmed action needs zero. A confirmed absence allows one attempt with the identical key, target and payload. After 25 hours, pause before looking up the key. An inconclusive lookup stays in `NEEDS_CHECK`.
 
 ### The banking-app analogy
 

@@ -1,21 +1,21 @@
 ---
-title: Délégation consciente
+title: "Que déléguer à l’IA ?"
 description: Règles pratiques pour décider quoi déléguer à l'IA, vérifier une sortie qui semble correcte, éviter la dette cognitive et distinguer les vraies limites de sécurité de la bureaucratie factice.
 lang: fr
 translation_key: conscious-delegation
 ---
 
-# Délégation consciente
+# Que déléguer à l’IA ? { #delegation-consciente }
+
+Avant de confier une tâche à une IA, choisissez un cas à accepter et un autre à rejeter. **Pouvez-vous vérifier les deux vous-même ?** En cas de doute, demandez un exemple détaillé et traitez le suivant vous-même.
+
+**Essayez avec des factures.** Seules les factures réglées doivent figurer dans le rapport. A et B sont payées, C reste à payer. Comparez les références obtenues à A et B. Un rapport qui contient A et C a le bon nombre de lignes et reste faux.
 
 > *Je ne fais pas confiance à mes agents IA. C'est précisément pour cela qu'ils travaillent pendant que je dors.*
 
 J’ai demandé une règle de routage qui autorise deux ordinateurs à accéder au réseau d’administration. La règle de l’agent autorisait 256 adresses sources. La commande semblait correcte. Pour repérer l’erreur, j’ai dû suivre le trajet d’un paquet envoyé par un troisième ordinateur qui aurait dû être bloqué.
 
-Avant de déléguer, je me pose une question. **Puis-je décrire un cas qui doit échouer et montrer comment le tester ?**
-
-**Essayez avec des factures.** Seules les factures réglées doivent figurer dans le rapport. A et B sont payées, C reste à payer. Comparez les références obtenues à A et B. Un rapport qui contient A et C a le bon nombre de lignes et reste faux.
-
-**Essayez une autre adresse.** Supposons que seuls `10.50.0.5` et `10.50.0.6` soient autorisés. La règle accepte aussi `10.50.0.7`. Elle couvre la moitié du sous-réseau `/23` du campus. Cela ne suffit pas pour prédire si le paquet arrivera ou si le délai expirera.
+**Testez une troisième adresse.** Supposons que seuls `10.50.0.5` et `10.50.0.6` soient autorisés. La règle ignore le dernier nombre et accepte donc aussi `10.50.0.7`. Elle couvre la moitié du réseau du campus (`/23`). Les autres règles et le trajet du paquet influent aussi sur son arrivée avant l’expiration du délai.
 
 <section class="lvh-audio-guide"
   data-src="/Lenny_Guides/assets/audio/conscious-delegation.mp3"
@@ -42,7 +42,7 @@ Avant de déléguer, je me pose une question. **Puis-je décrire un cas qui doit
 
 ---
 
-## Pourquoi « avoir l'air juste » n'est pas une vérification : le cas VLAN 50
+## Quels ordinateurs le routeur laisse-t-il passer ? { #pourquoi-avoir-lair-juste-nest-pas-une-verification-le-cas-vlan-50 }
 
 Un réseau local virtuel (VLAN) sépare des groupes d’appareils sur un même réseau. Les ressources humaines (RH) utilisent le VLAN 50. Seuls deux ordinateurs de ce service doivent accéder au réseau d’administration, le VLAN 10. La liste de contrôle d’accès (ACL) du routeur détermine qui peut passer. DHCP attribue les adresses automatiquement et NAT traduit les adresses entre réseaux.
 
@@ -139,18 +139,18 @@ Gardez une séparation nette :
 
 ---
 
-## Déplacer votre valeur
+## Quelles décisions vous reviennent encore ? { #deplacer-votre-valeur }
 
-*« Ne laissez pas l'IA remplacer votre travail »* défend la frappe au clavier au lieu du jugement. Posez plutôt deux questions plus précises :
+Même si un assistant prend en charge les tâches répétitives, vous décidez quoi automatiser et où vérifier le résultat. Je me pose deux questions.
 
 1. *Quelle couche de ce travail peut être automatisée dès maintenant sans baisser la qualité, augmenter le risque ni retirer la responsabilité humaine ?*
 2. *Une fois cette couche automatisée, quel nouveau goulet d'étranglement apparaît ?*
 
-Quand le code répétitif devient bon marché, le goulet d'étranglement monte d'un échelon : découper des tranches nettes, concevoir des contrôles impossibles à tromper, repérer les dérives discrètes et décider ce qui mérite d'exister. Automatiser l'échelon inférieur ne réduit pas la valeur humaine ; cela la déplace là où le jugement compte vraiment.
+Quand la rédaction du code courant prend moins de temps, je peux mieux délimiter la tâche, concevoir des contrôles qui révèlent les erreurs discrètes et décider si la modification en vaut la peine.
 
-## Deux prompts de départ pour pratiquer la couche 9
+## Deux consignes pour éviter de répéter une erreur { #deux-prompts-de-depart-pour-pratiquer-la-couche-9 }
 
-Dans le manuel compagnon, la **couche 9** est la couche de gouvernance au-dessus du codage quotidien : au lieu de retoucher deux fois à la main la même sortie générée, vous transformez les erreurs récurrentes en règles applicables et corrigez les fichiers sources qui produisent la sortie. Remplacez le texte entre `[crochets]` par votre propre erreur ou chemin avant de coller (extrait de la bibliothèque complète [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`).
+Si la même erreur revient chaque fois que vous générez un fichier, ajoutez un contrôle pour la repérer et corrigez la source. Le manuel appelle ce travail de supervision la **couche 9**. Remplacez le texte entre `[crochets]` par votre erreur ou le chemin du fichier. Ces consignes proviennent de la bibliothèque [Governing AI Agents Prompt Library](https://lennertvhoy.github.io/governing-ai-agents/#prompt-library) `[EN]`.
 
 ### Transformer une erreur en règle
 

@@ -1,17 +1,18 @@
 ---
-title: Queue Scheduling, Quota Bands, and Anti-Stall Monitoring
-description: Detect old probes, jobs running too long and stalled queues with Python and SQLite. Use actual quota windows to schedule work.
+title: How to tell if a queue is stuck
+description: Check how long approved jobs wait and how many results have been verified. Schedule new work using the quota available.
 ---
 
-# Queue Scheduling, Quota Bands, and Anti-Stall Monitoring
+# How to tell if a queue is stuck { #queue-scheduling-quota-bands-and-anti-stall-monitoring }
 
-Detect stalled agent queues even when every daemon health check is green, route automated work by real provider quota windows instead of arbitrary daily caps, and keep notifications calm so alerts actually get read.
+A scheduler can run while work stands still. Track how long the oldest approved job has waited to start. Count today’s independently verified completions. If the wait grows while that count stays flat, look for a blockage.
 
-!!! info "Scope and prerequisites"
-    - Build a command-line monitor. The quota bands and notification budgets below are policy examples. The SQL query reports categories for review.
-    - **Runtime:** Python 3.11+ standard library with SQLite (`sqlite3`), plus optional `sqlite3` CLI for running the category-cap query directly. Works on Linux, macOS, and Windows via WSL (Windows Subsystem for Linux).
-    - **Schedulers:** Optional cron or Linux `systemd` user timers for periodic queue checks.
-    - **Audience:** Developers and operators running background AI agents, recurring automation jobs, or multi-model task queues.
+This command-line tool helps developers and operators monitor recurring jobs and queues shared by several artificial intelligence (AI) models. Plan work around the provider’s actual quota per period and limit repeat alerts.
+
+!!! info "What you need"
+    - Python 3.11+ with SQLite (`sqlite3`) in the standard library on Linux, macOS or Windows via WSL (Windows Subsystem for Linux).
+    - Optionally, use cron or Linux `systemd` user timers for periodic checks. The `sqlite3` command-line tool can run the database query (SQL, Structured Query Language) directly to flag categories for review.
+    - The quota bands and notification limits are examples of policy.
 
 ## Problem: when a green dashboard hides a 92% frozen queue
 
