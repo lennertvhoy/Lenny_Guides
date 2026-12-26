@@ -1260,6 +1260,50 @@
       inspector: root.querySelector("#mt-inspector")
     };
 
+    // Keep translated controls separate from the stable assertion IDs used by saved links.
+    var copy = {
+      nl: {
+        checks: [
+          "Een komma blijft in dezelfde cel", "Alle aanhalingstekens blijven behouden",
+          "Een regeleinde behoudt beide tekens", "Een leeg laatste veld blijft een aparte cel",
+          "Het nummer 007 behoudt beide nullen", "Spaties voor en na de tekst blijven staan",
+          "Beide rijen met hetzelfde nummer blijven in de juiste volgorde",
+          "De letter e en het losse accent blijven apart", "Test je eigen CSV-bestand",
+          "Vergelijk elke byte met voorbeeld A"
+        ],
+        naive: "De basistest telt de rijen in een bestand met maar één rij. Vink controle #7 aan om twee rijen met hetzelfde nummer te testen.",
+        partial: "Drie controles vinden fouten met komma’s, aanhalingstekens en nullen vooraan. Kies Alleen de basistest om opnieuw te beginnen.",
+        brittle: "Controle #10 keurt ook een geldig bestand af en telt daarom niet mee.",
+        full: "Alle acht fouten gevonden. Beide geldige bestanden slagen voor de tests.",
+        custom: "Zelf gekozen controles", found: "Gevonden", rejected: "Uitgesloten",
+        active: "Actief", score: "van de fouten gevonden", missing: "Gemiste fouten",
+        noExclusions: "Geen controles uitgesloten", accepted: "Beide geldige bestanden goedgekeurd", invalid: "Geldig bestand afgekeurd",
+        duplicates: "Je hebt de ontbrekende rij gevonden. Zeven andere fouten blijven onopgemerkt.",
+        hint: "Kies een rode rij in de tabel om een gemiste fout te bekijken.",
+        prediction: "Voorspel welke fouten je tests zullen missen.", reveal: "Voer de tests uit"
+      },
+      fr: {
+        checks: [
+          "La virgule reste dans la même cellule", "Tous les guillemets sont conservés",
+          "Le saut de ligne conserve ses deux caractères", "Le dernier champ vide garde sa cellule",
+          "Le numéro 007 conserve ses deux zéros", "Les espaces avant et après le texte restent en place",
+          "Les deux lignes de même identifiant restent dans le bon ordre",
+          "Le e et son accent restent séparés", "Tester votre propre fichier CSV",
+          "Comparer chaque octet à l’exemple A"
+        ],
+        naive: "Le test de base compte les lignes dans un fichier qui en contient une seule. Cochez le contrôle n° 7 pour tester deux lignes de même identifiant.",
+        partial: "Trois contrôles détectent les erreurs de virgules, de guillemets et de zéros initiaux. Choisissez Test de base seul pour repartir de zéro.",
+        brittle: "Le contrôle n° 10 rejette un fichier valide et ne compte donc pas dans le résultat.",
+        full: "Les huit erreurs ont été détectées. Les deux fichiers valides passent les tests.",
+        custom: "Contrôles choisis", found: "Détectées", rejected: "Exclu",
+        active: "Actif", score: "des erreurs détectées", missing: "Erreurs manquées",
+        noExclusions: "Aucun contrôle exclu", accepted: "Les deux fichiers valides sont acceptés", invalid: "Fichier valide rejeté",
+        duplicates: "Vous avez repéré la ligne manquante. Sept autres erreurs passent encore inaperçues.",
+        hint: "Choisissez une ligne rouge du tableau pour examiner une erreur manquée.",
+        prediction: "Prévoyez les erreurs qui échapperont aux tests.", reveal: "Lancez les tests"
+      }
+    }[document.documentElement.lang];
+
     var lastReport = null;
 
     function buildAssertionList() {
@@ -1281,7 +1325,7 @@
 
         var title = document.createElement("span");
         title.className = "mt-assert-title";
-        title.textContent = "#" + a.num + " · " + a.label;
+        title.textContent = "#" + a.num + " · " + (copy ? copy.checks[a.num - 1] : a.label);
 
         var preview = document.createElement("span");
         preview.className = "mt-assert-preview";
@@ -1453,9 +1497,9 @@
         pBtns[pi].setAttribute("aria-pressed", pBtns[pi].getAttribute("data-preset") === state.preset ? "true" : "false");
       }
       if (state.preset && PRESETS[state.preset]) {
-        els.presetCaption.textContent = PRESETS[state.preset].caption;
+        els.presetCaption.textContent = copy ? copy[state.preset] : PRESETS[state.preset].caption;
       } else {
-        els.presetCaption.textContent =
+        els.presetCaption.textContent = copy ? copy.custom + " · " + state.selected.length :
           "Custom assertion set (" + state.selected.length + " selected" +
           (report.falsePositives.length ? ", " + report.falsePositives.length + " excluded as brittle false positive" : "") + ").";
       }
@@ -1479,17 +1523,17 @@
             badge.textContent = "";
             badge.className = "mt-assert-badge";
           } else if (report.excludedIds[aid]) {
-            badge.textContent = "EXCLUDED · FP";
+            badge.textContent = copy ? copy.rejected : "EXCLUDED · FP";
             badge.className = "mt-assert-badge mt-assert-badge--danger";
           } else if (veiled) {
-            badge.textContent = "ACTIVE";
+            badge.textContent = copy ? copy.active : "ACTIVE";
             badge.className = "mt-assert-badge mt-assert-badge--accent";
           } else {
             var killsHere = 0;
             for (var km = 0; km < report.mutants.length; km++) {
               if (!report.mutants[km].cells[aid].passed) killsHere += 1;
             }
-            badge.textContent = "KILLS " + killsHere;
+            badge.textContent = (copy ? copy.found + " " : "KILLS ") + killsHere;
             badge.className = "mt-assert-badge " + (killsHere > 0 ? "mt-assert-badge--good" : "mt-assert-badge--muted");
           }
         }
@@ -1539,7 +1583,22 @@
       els.kpiRefCard.setAttribute("data-tone", refsOk ? "good" : "danger");
 
       // Diagnosis banner
-      if (report.falsePositives.length > 0) {
+      if (copy) {
+        var excluded = report.falsePositives.length;
+        var remaining = report.survivors.length;
+        var onlyDuplicate = state.selected.length === 1 && state.selected[0] === "a7_dupes";
+        els.kpiKillsSub.textContent = veiled ? copy.reveal : report.scorePct + "% " + copy.score;
+        els.kpiSurvSub.textContent = veiled ? copy.prediction : report.survivors.map(function (m) {
+          return m.code;
+        }).join(", ");
+        els.kpiFpSub.textContent = excluded ? copy.invalid : copy.noExclusions;
+        els.kpiRefVal.textContent = Number(report.refA.allSelectedPassed) + Number(report.refB.allSelectedPassed) + " / 2";
+        els.kpiRefSub.textContent = refsOk ? copy.accepted : copy.invalid;
+        els.banner.setAttribute("data-tone", veiled ? "accent" : excluded ? "danger" : remaining ? "warn" : "good");
+        els.banner.textContent = veiled ? copy.prediction : excluded ? copy.brittle :
+          onlyDuplicate && report.kills === 1 ? copy.duplicates :
+          remaining ? copy.missing + " · " + remaining + ". " + copy.hint : copy.full;
+      } else if (report.falsePositives.length > 0) {
         els.banner.setAttribute("data-tone", "danger");
         els.banner.innerHTML =
           '<span class="mt-banner-tag">FALSE POSITIVE EXCLUDED</span>' +

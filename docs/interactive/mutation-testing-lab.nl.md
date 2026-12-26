@@ -6,11 +6,11 @@ lang: nl
 
 # Interactief labo: Halen je tests deze fouten eruit?
 
-Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt er één. Het labo start met **Gedeeltelijke suite (3/8)**. Kies de basistest **Naïeve groene CI (0/8)** en vink **#7** aan.
+Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt er één. Het labo start met **Drie controles (3/8)**. Kies **Alleen de basistest (0/8)** en vink **#7** aan.
 
 **1/8 betekent dat je de ontbrekende rij hebt opgespoord.** De zeven andere fouten blijven onopgemerkt. De teller geeft aan hoeveel fouten je tests vinden.
 
-Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
+Dit labo werkt in je browser met JavaScript, zonder account of installatie. De matrix, de technische uitleg per fout en de exports zijn deels Engelstalig.
 
 ??? info "Hoe de basistest werkt en hoe een geldig CSV-bestand eruitziet"
     De basistest telt de rijen, maar krijgt alleen `1,ok` als invoer. Met `(7,a), (7,b)` zou hij de ontbrekende rij in versie M7 wél opmerken. Controle #7 kijkt ook na of beide waarden in de juiste volgorde staan.
@@ -28,10 +28,10 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. Somm
 
   <div class="mt-presets-bar" role="group" aria-label="Testsuite-voorbeelden">
     <span class="mt-eyebrow">Suites:</span>
-    <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Naïeve groene CI (0/8)</button>
-    <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Gedeeltelijke suite (3/8)</button>
-    <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Broze byte-matcher</button>
-    <button type="button" class="mt-preset-btn" data-preset="full" aria-pressed="false">Volledige semantische suite (8/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Alleen de basistest (0/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Drie controles (3/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Vergelijk elke byte</button>
+    <button type="button" class="mt-preset-btn" data-preset="full" aria-pressed="false">Alle acht controles (8/8)</button>
     <button type="button" class="mt-pred-switch" id="mt-pred-toggle" role="switch" aria-checked="false">
       <span class="mt-pred-dot" aria-hidden="true"></span>
       <span>Voorspelmodus</span>
@@ -50,12 +50,12 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. Somm
 
   <div class="mt-kpis" aria-live="polite">
     <div class="mt-kpi" id="mt-kpi-kills" data-tone="warn">
-      <span class="mt-kpi-label">Gevangen / 8</span>
+      <span class="mt-kpi-label">Gevonden fouten / 8</span>
       <span class="mt-kpi-val" id="mt-kpi-kills-val">&mdash;</span>
       <span class="mt-kpi-sub" id="mt-kpi-kills-sub">Alleen geldige semantische assertions</span>
     </div>
     <div class="mt-kpi" id="mt-kpi-surv" data-tone="danger">
-      <span class="mt-kpi-label">Overlevende mutanten</span>
+      <span class="mt-kpi-label">Gemiste fouten</span>
       <span class="mt-kpi-val" id="mt-kpi-surv-val">&mdash;</span>
       <span class="mt-kpi-sub" id="mt-kpi-surv-sub">Bugs die ongemerkt door CI glippen</span>
     </div>
@@ -79,8 +79,8 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. Somm
   <div class="mt-workbench">
     <div class="mt-panel">
       <div class="mt-panel-head">
-        <span class="mt-panel-title">Kiesbare assertions (#1–#10)</span>
-        <span class="mt-panel-sub">Basisrooktest draait altijd</span>
+        <span class="mt-panel-title">Kies je controles (#1–#10)</span>
+        <span class="mt-panel-sub">De basistest loopt altijd mee</span>
       </div>
       <div class="mt-assert-list" id="mt-assert-list"></div>
 
@@ -162,7 +162,7 @@ Dit labo werkt in je browser met JavaScript, zonder account of installatie. Somm
 
 ## Waarom geldige implementaties falen op broze tests { #brittleness }
 
-Zet **Broze byte-matcher** aan (of schakel **#10 Exacte bytes** in) om een klassiek verificatieprobleem te zien: een testsuite die **toevallige implementatiekeuzes** afdwingt in plaats van het **echte contract**.
+Zet **Vergelijk elke byte** aan (of schakel **#10 Exacte bytes** in) om een klassiek verificatieprobleem te zien: een testsuite die **toevallige implementatiekeuzes** afdwingt in plaats van het **echte contract**.
 
 - **Referentie A** schrijft `id,value\r\n1,alpha\r\n2,"a,b"\r\n`.
 - **Referentie B** schrijft `"id","value"\r\n"1","alpha"\r\n"2","a,b"\r\n`.
@@ -178,13 +178,13 @@ Beide uitvoerbestanden parsen onder strikt RFC-4180 naar exact dezelfde matrix `
 
 ## Waarom groene CI overlevende mutanten verbergt { #survivors }
 
-Schakel naar **Naïeve groene CI (0/8)** of zet **Voorspelmodus** aan voordat je assertions één voor één inschakelt. Elke afzonderlijke mutant (`M1` tot en met `M8`) slaagt voor de basisrooktest (`id,value`-kopregel plus rijtelling op `1,ok`) en levert een geruststellend groene build af terwijl productiedata geruisloos verminkt wordt:
+Schakel naar **Alleen de basistest (0/8)** of zet **Voorspelmodus** aan voordat je assertions één voor één inschakelt. Elke afzonderlijke mutant (`M1` tot en met `M8`) slaagt voor de basisrooktest (`id,value`-kopregel plus rijtelling op `1,ok`) en levert een geruststellend groene build af terwijl productiedata geruisloos verminkt wordt:
 
 - **Stil dataverlies (`M4`, `M7`):** Lege eindvelden verdwijnen en dubbele sleutels overschrijven eerdere rijen zonder enige foutmelding.
 - **Stille type- of coderingsverschuiving (`M5`, `M6`, `M8`):** Voorloopnullen in postcodes of ID's (`"007"`), betekenisvolle spaties (`" x "`) en gedecomponeerde Unicode (`e\u0301`) veranderen geruisloos tenzij assertions strikte stringidentiteit controleren.
 - **Beschadigde vervolgsystemen (`M1`, `M2`, `M3`):** Ongequote komma's verschuiven kolommen, half ontsnapte aanhalingstekens breken strikte parsers en samengevouwen CRLF-tekens veranderen controlesommen in meerregelige velden.
 
-Zowel bij **klassikale beoordelingen** als in **software-ontwikkeling met AI** betekent "alle tests zijn geslaagd" pas iets naast de vraag: ***welke concrete fouten zouden deze suite rood hebben gemaakt?*** Overlevende mutanten tellen maakt van vaag vertrouwen een toetsbare score.
+Zowel bij **klassikale beoordelingen** als in **software-ontwikkeling met AI** betekent "alle tests zijn geslaagd" pas iets naast de vraag: ***welke concrete fouten zouden deze suite rood hebben gemaakt?*** Gemiste fouten tellen maakt van vaag vertrouwen een toetsbare score.
 
 ## Verder lezen
 

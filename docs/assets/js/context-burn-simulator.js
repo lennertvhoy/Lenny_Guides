@@ -4,8 +4,8 @@
  *   - ~600,000 fresh uncached input tokens = 1% weekly quota window
  *   - ~240,000 fresh uncached input tokens = 1% rolling 5-hour quota window
  *   - 623-turn monolith: ~153.1M fresh input, 408:1 I/O ratio
- *   - 11 parallel frontier forks: 11% -> 89% 5h window in 70 minutes
- *   - 9 parallel frontier forks + 15m gauge lag: 12% -> 98% blind overshoot
+ *   - 11 agents running the same model at once: 11% -> 89% 5h window in 70 minutes
+ *   - 9 agents running the same model at once + 15m gauge lag: 12% -> 98% blind overshoot
  */
 (function () {
   "use strict";
@@ -39,7 +39,7 @@
       view: "cumulative"
     },
     forks11: {
-      label: "11 Parallel Flagship Sub-Agents",
+      label: "11 agents using the same model",
       turns: 46,
       basePrompt: 14500,
       mcpServers: 2,
@@ -468,12 +468,20 @@
     return out;
   }
 
+  // Keep the chart and its pointer coordinates in the same units on phones.
+  function chartWidth(svg) {
+    var width = Math.min(680, Math.max(260, svg.clientWidth || 680));
+    svg.setAttribute("viewBox", "0 0 " + width + " 270");
+    return width;
+  }
+
   function renderCumulativeChart(svg, sim, state) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    var W = 680;
+    var W = chartWidth(svg);
+    var compact = W < 500;
     var H = 270;
-    var pad = { top: 20, right: 56, bottom: 34, left: 56 };
+    var pad = { top: 31, right: 56, bottom: 34, left: 56 };
     var plotW = W - pad.left - pad.right;
     var plotH = H - pad.top - pad.bottom;
 
@@ -526,20 +534,20 @@
         x: pad.left - 8,
         y: (yPos + 3.5).toFixed(1),
         "text-anchor": "end",
-        "font-size": 10,
+        "font-size": 12,
         fill: "var(--cb-axis)"
       }, fmtCompactTokens(tokVal)));
       svg.appendChild(svgEl("text", {
         x: pad.left + plotW + 8,
         y: (yPos + 3.5).toFixed(1),
         "text-anchor": "start",
-        "font-size": 10,
+        "font-size": 12,
         fill: "var(--cb-axis)"
       }, Math.round(pctVal) + "%"));
     }
 
     // X-axis ticks (Turns)
-    var xTicks = 5;
+    var xTicks = compact ? 2 : 5;
     for (var xi = 0; xi <= xTicks; xi++) {
       var tVal = Math.max(1, Math.round(1 + ((totalTurns - 1) * xi) / xTicks));
       var xPos = xForTurn(tVal);
@@ -555,7 +563,7 @@
         x: xPos.toFixed(1),
         y: pad.top + plotH + 17,
         "text-anchor": "middle",
-        "font-size": 10,
+        "font-size": 12,
         fill: "var(--cb-axis)"
       }, "T" + tVal));
     }
@@ -565,27 +573,27 @@
       x: pad.left,
       y: 12,
       "text-anchor": "start",
-      "font-size": 9.5,
+      "font-size": 11,
       "font-weight": 700,
       fill: "var(--cb-axis)"
-    }, "CUMULATIVE FRESH INPUT"));
+    }, compact ? "Input tokens" : "CUMULATIVE FRESH INPUT"));
 
     svg.appendChild(svgEl("text", {
       x: pad.left + plotW,
       y: 12,
       "text-anchor": "end",
-      "font-size": 9.5,
+      "font-size": 11,
       "font-weight": 700,
       fill: "var(--cb-axis)"
-    }, "WEEKLY QUOTA (600k = 1%)"));
+    }, compact ? "Weekly %" : "WEEKLY QUOTA (600k = 1%)"));
 
     svg.appendChild(svgEl("text", {
       x: pad.left + plotW / 2,
       y: H - 3,
       "text-anchor": "middle",
-      "font-size": 9.5,
+      "font-size": 11,
       fill: "var(--cb-axis)"
-    }, "Session Turn Index (hover or tap chart to inspect)"));
+    }, compact ? "Turn · tap to inspect" : "Session Turn Index (hover or tap chart to inspect)"));
 
     // 60% Caution & 90% Hard Hold reference lines
     if (CAUTION_PCT < yMaxPct) {
@@ -616,10 +624,10 @@
       svg.appendChild(svgEl("text", {
         x: pad.left + 6,
         y: (yGate - 4).toFixed(1),
-        "font-size": 9.5,
+        "font-size": 11,
         "font-weight": 700,
         fill: "var(--cb-accent)"
-      }, "90% HARD HOLD GATE"));
+      }, compact ? "90% stop" : "90% HARD HOLD GATE"));
     }
 
     // Build sampled coordinates for both curves
@@ -777,9 +785,10 @@
   function renderFiveHourChart(svg, sim, state) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    var W = 680;
+    var W = chartWidth(svg);
+    var compact = W < 500;
     var H = 270;
-    var pad = { top: 20, right: 52, bottom: 34, left: 52 };
+    var pad = { top: 31, right: 52, bottom: 34, left: 52 };
     var plotW = W - pad.left - pad.right;
     var plotH = H - pad.top - pad.bottom;
 
@@ -826,13 +835,13 @@
         x: pad.left - 8,
         y: (y + 3.5).toFixed(1),
         "text-anchor": "end",
-        "font-size": 10,
+        "font-size": 12,
         fill: "var(--cb-axis)"
       }, v + "%"));
     }
 
     // X-axis ticks (Minutes)
-    var xSteps = 4;
+    var xSteps = compact ? 2 : 4;
     for (var xi = 0; xi <= xSteps; xi++) {
       var mVal = Math.round((duration * xi) / xSteps);
       var xPos = xForMin(mVal);
@@ -848,7 +857,7 @@
         x: xPos.toFixed(1),
         y: pad.top + plotH + 17,
         "text-anchor": "middle",
-        "font-size": 10,
+        "font-size": 12,
         fill: "var(--cb-axis)"
       }, mVal + "m"));
     }
@@ -857,10 +866,10 @@
       x: pad.left,
       y: 12,
       "text-anchor": "start",
-      "font-size": 9.5,
+      "font-size": 11,
       "font-weight": 700,
       fill: "var(--cb-axis)"
-    }, "5-HOUR ROLLING QUOTA WINDOW (%)"));
+    }, compact ? "5h quota" : "5-HOUR ROLLING QUOTA WINDOW (%)"));
 
     var forksRounded = Math.max(1, Math.round(state.forks));
     var lagRounded = Math.max(0, Math.round(state.lagMin));
@@ -869,18 +878,18 @@
       x: pad.left + plotW,
       y: 12,
       "text-anchor": "end",
-      "font-size": 9.5,
+      "font-size": 11,
       "font-weight": 700,
       fill: "var(--cb-axis)"
-    }, forksRounded + " FORK" + (forksRounded > 1 ? "S" : "") + " · " + lagRounded + "m METER LAG"));
+    }, compact ? lagRounded + "m lag" : forksRounded + " AGENT" + (forksRounded > 1 ? "S" : "") + " · " + lagRounded + "m METER LAG"));
 
     svg.appendChild(svgEl("text", {
       x: pad.left + plotW / 2,
       y: H - 3,
       "text-anchor": "middle",
-      "font-size": 9.5,
+      "font-size": 11,
       fill: "var(--cb-axis)"
-    }, "Elapsed Minutes (hover or tap chart to inspect lag gap)"));
+    }, compact ? "Minutes · tap to inspect" : "Elapsed Minutes (hover or tap chart to inspect lag gap)"));
 
     // 90% Hard Hold line + 100% Lockout line
     svg.appendChild(svgEl("line", {
@@ -895,10 +904,10 @@
     svg.appendChild(svgEl("text", {
       x: pad.left + 6,
       y: (yHold - 4).toFixed(1),
-      "font-size": 9.5,
+      "font-size": 11,
       "font-weight": 700,
       fill: "var(--cb-accent)"
-    }, "90% HARD HOLD GATE"));
+    }, compact ? "90% stop" : "90% HARD HOLD GATE"));
 
     if (100 <= yMax) {
       var yLock = yForPct(100);
@@ -987,10 +996,10 @@
         x: calloutX.toFixed(1),
         y: Math.max(pad.top + 12, cy - 8).toFixed(1),
         "text-anchor": "end",
-        "font-size": 9.5,
+        "font-size": 11,
         "font-weight": 700,
         fill: "var(--cb-danger)"
-      }, noteText));
+      }, compact ? fh.holdCrossMin + "m" : noteText));
     }
 
     // Crosshair
@@ -1074,9 +1083,10 @@
   function renderHeadToHeadChart(svg, curveA, curveB, state, pinnedLabel) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-    var W = 680;
+    var W = chartWidth(svg);
+    var compact = W < 500;
     var H = 270;
-    var pad = { top: 20, right: 56, bottom: 34, left: 56 };
+    var pad = { top: 31, right: 56, bottom: 34, left: 56 };
     var plotW = W - pad.left - pad.right;
     var plotH = H - pad.top - pad.bottom;
 
@@ -1115,16 +1125,16 @@
       }));
       svg.appendChild(svgEl("text", {
         x: pad.left - 8, y: (yPos + 3.5).toFixed(1), "text-anchor": "end",
-        "font-size": 10, fill: "var(--cb-axis)"
+        "font-size": 12, fill: "var(--cb-axis)"
       }, fmtCompactTokens(pctVal * WEEKLY_TOKENS_PER_PCT)));
       svg.appendChild(svgEl("text", {
         x: pad.left + plotW + 8, y: (yPos + 3.5).toFixed(1), "text-anchor": "start",
-        "font-size": 10, fill: "var(--cb-axis)"
+        "font-size": 12, fill: "var(--cb-axis)"
       }, Math.round(pctVal) + "%"));
     }
 
     // X-axis ticks
-    var xTicks = 5;
+    var xTicks = compact ? 2 : 5;
     for (var xi = 0; xi <= xTicks; xi++) {
       var tVal = Math.max(1, Math.round(1 + ((len - 1) * xi) / xTicks));
       var xPos = xForIdx(tVal - 1);
@@ -1134,21 +1144,21 @@
       }));
       svg.appendChild(svgEl("text", {
         x: xPos.toFixed(1), y: pad.top + plotH + 17, "text-anchor": "middle",
-        "font-size": 10, fill: "var(--cb-axis)"
+        "font-size": 12, fill: "var(--cb-axis)"
       }, "T" + tVal));
     }
 
     svg.appendChild(svgEl("text", {
-      x: pad.left, y: 12, "text-anchor": "start", "font-size": 9.5, "font-weight": 700, fill: "var(--cb-axis)"
-    }, pinnedLabel ? "HEAD-TO-HEAD (CURVE A PINNED)" : "HEAD-TO-HEAD: LIVE LOOP VS ZERO-TOOL"));
+      x: pad.left, y: 12, "text-anchor": "start", "font-size": 11, "font-weight": 700, fill: "var(--cb-axis)"
+    }, compact ? "Input tokens" : pinnedLabel ? "HEAD-TO-HEAD (CURVE A PINNED)" : "HEAD-TO-HEAD: LIVE LOOP VS ZERO-TOOL"));
 
     svg.appendChild(svgEl("text", {
-      x: pad.left + plotW, y: 12, "text-anchor": "end", "font-size": 9.5, "font-weight": 700, fill: "var(--cb-axis)"
-    }, "WEEKLY QUOTA EQ."));
+      x: pad.left + plotW, y: 12, "text-anchor": "end", "font-size": 11, "font-weight": 700, fill: "var(--cb-axis)"
+    }, compact ? "Weekly %" : "WEEKLY QUOTA EQ."));
 
     svg.appendChild(svgEl("text", {
-      x: pad.left + plotW / 2, y: H - 3, "text-anchor": "middle", "font-size": 9.5, fill: "var(--cb-axis)"
-    }, "Turn Index (hover to compare Curve A vs Curve B)"));
+      x: pad.left + plotW / 2, y: H - 3, "text-anchor": "middle", "font-size": 11, fill: "var(--cb-axis)"
+    }, compact ? "Turn · tap to compare" : "Turn Index (hover to compare Curve A vs Curve B)"));
 
     if (HARD_HOLD_PCT < yMaxPct) {
       var yGate = yForPct(HARD_HOLD_PCT);
@@ -1209,7 +1219,7 @@
         x: (crossX + labelDx).toFixed(1),
         y: (pad.top + 13).toFixed(1),
         "text-anchor": labelAnchor,
-        "font-size": 9.5,
+        "font-size": 11,
         "font-weight": 700,
         fill: "var(--cb-good)"
       }, "Crossover T" + (crossoverIdx + 1)));
@@ -1285,7 +1295,7 @@
         tone: "danger",
         tag: "BLIND OVERSHOOT",
         html:
-          "With <strong>" + forksR + " parallel frontier forks</strong> and a <strong>" + lagR + "-minute</strong> gauge lag, actual 5h burn crosses the <strong>90% Hard Hold</strong> at minute " + fh.holdCrossMin +
+          "With <strong>" + forksR + " agents running the same model at once</strong> and a <strong>" + lagR + "-minute</strong> gauge lag, actual 5h burn crosses the <strong>90% Hard Hold</strong> at minute " + fh.holdCrossMin +
           " while the stale provider meter still reads <strong>" + fh.holdCrossLaggedVal.toFixed(0) + "%</strong>. Cap concurrent frontier waves at <code>&lt;=3</code>, enforce two-timestamp freshness checks, and offload bulk workers to a cheap lane."
       };
     }
@@ -1294,9 +1304,9 @@
     if (forksR >= 4 && offloadR < 40 && fh.endFiveH >= 75) {
       return {
         tone: "danger",
-        tag: "FORK MULTIPLIER",
+        tag: "SHARED QUOTA",
         html:
-          "<strong>" + forksR + " inheriting frontier forks</strong> drive the 5h window from <strong>" + fh.startQ + "% to " + fh.endFiveH.toFixed(1) + "%</strong> in " + fh.duration + " minutes (" + fmtTokens(active.totalWeighted) + " fresh input). Routing 75%+ of bulk worker tasks to a cheap lane drops the same burst to <strong>" + fh.endSafeFiveH.toFixed(1) + "%</strong>."
+          "<strong>" + forksR + " agents run the same model at once.</strong> They share one five-hour quota. Together they raise usage from <strong>" + fh.startQ + "% to " + fh.endFiveH.toFixed(1) + "%</strong> in " + fh.duration + " minutes (" + fmtTokens(active.totalWeighted) + " fresh input). Using a cheaper model for at least 75% of routine tasks lowers usage to <strong>" + fh.endSafeFiveH.toFixed(1) + "%</strong>."
       };
     }
 
@@ -1481,7 +1491,7 @@
         Math.round(state.mcpServers) + " (" + (mcpAdd > 0 ? "+" + (mcpAdd / 1000).toFixed(1) + "k / +" + mcpPct + "%" : "lean") + ")";
       el.readouts.growthPerTurn.textContent = (state.growthPerTurn / 1000).toFixed(2) + "k / turn";
       el.readouts.thinkingPct.textContent = Math.round(state.thinkingPct) + "% (" + thinkingTierLabel(state.thinkingPct) + ")";
-      el.readouts.forks.textContent = Math.round(state.forks) + (Math.round(state.forks) === 1 ? " session" : " forks");
+      el.readouts.forks.textContent = Math.round(state.forks) + (Math.round(state.forks) === 1 ? " agent" : " agents");
       el.readouts.cheapOffload.textContent = Math.round(state.cheapOffload) + "% bulk";
       el.readouts.lagMin.textContent = Math.round(state.lagMin) + " min";
       if (el.inLagInline) el.inLagInline.value = String(Math.round(state.lagMin));
@@ -1936,6 +1946,13 @@
     });
 
     render();
+    var lastWidth = el.svg.clientWidth;
+    new ResizeObserver(function () {
+      if (el.svg.clientWidth !== lastWidth) {
+        lastWidth = el.svg.clientWidth;
+        render();
+      }
+    }).observe(el.svg);
   }
 
   function bindDocumentObservable() {

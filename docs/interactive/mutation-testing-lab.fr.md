@@ -5,11 +5,11 @@ description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV R
 
 # Laboratoire interactif : Vos tests attraperaient-ils ceci ?
 
-Deux lignes ont le même identifiant. Une disparaît à l’export. Le labo démarre avec **Suite partielle (3/8)**. Choisissez le test de base **IC verte naïve (0/8)**, puis cochez le contrôle **n° 7**.
+Deux lignes ont le même identifiant. Une disparaît à l’export. Le labo démarre avec **Trois contrôles (3/8)**. Choisissez **Test de base seul (0/8)**, puis cochez le contrôle **n° 7**.
 
 **1/8 signifie que vous avez repéré la ligne manquante.** Les sept autres erreurs passent encore inaperçues. Le compteur indique combien d’erreurs vos tests détectent.
 
-Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
+Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. La matrice, le détail des erreurs et les exports restent en partie en anglais.
 
 ??? info "Test de base et règles de validité du fichier CSV"
     Le test de base compte les lignes, mais reçoit uniquement `1,ok`. Avec `(7,a), (7,b)`, le comptage détecterait la ligne manquante dans la version M7. Le contrôle n° 7 vérifie aussi que les deux valeurs restent dans le bon ordre.
@@ -27,10 +27,10 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
   <div class="mt-presets-bar" role="group" aria-label="Préréglages de suites de tests">
     <span class="mt-eyebrow">Suites :</span>
-    <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">IC verte naïve (0/8)</button>
-    <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Suite partielle (3/8)</button>
-    <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Comparateur d'octets fragile</button>
-    <button type="button" class="mt-preset-btn" data-preset="full" aria-pressed="false">Suite sémantique complète (8/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="naive" aria-pressed="false">Test de base seul (0/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="partial" aria-pressed="true">Trois contrôles (3/8)</button>
+    <button type="button" class="mt-preset-btn" data-preset="brittle" aria-pressed="false">Comparer chaque octet</button>
+    <button type="button" class="mt-preset-btn" data-preset="full" aria-pressed="false">Les huit contrôles (8/8)</button>
     <button type="button" class="mt-pred-switch" id="mt-pred-toggle" role="switch" aria-checked="false">
       <span class="mt-pred-dot" aria-hidden="true"></span>
       <span>Mode prédiction</span>
@@ -49,12 +49,12 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
   <div class="mt-kpis" aria-live="polite">
     <div class="mt-kpi" id="mt-kpi-kills" data-tone="warn">
-      <span class="mt-kpi-label">Tués / 8</span>
+      <span class="mt-kpi-label">Erreurs détectées / 8</span>
       <span class="mt-kpi-val" id="mt-kpi-kills-val">—</span>
       <span class="mt-kpi-sub" id="mt-kpi-kills-sub">Assertions sémantiques valides uniquement</span>
     </div>
     <div class="mt-kpi" id="mt-kpi-surv" data-tone="danger">
-      <span class="mt-kpi-label">Mutants survivants</span>
+      <span class="mt-kpi-label">Erreurs manquées</span>
       <span class="mt-kpi-val" id="mt-kpi-surv-val">—</span>
       <span class="mt-kpi-sub" id="mt-kpi-surv-sub">Défauts passant l'IC sans alerte</span>
     </div>
@@ -78,8 +78,8 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
   <div class="mt-workbench">
     <div class="mt-panel">
       <div class="mt-panel-head">
-        <span class="mt-panel-title">Assertions sélectionnables (#1 à #10)</span>
-        <span class="mt-panel-sub">Le test de base minimal tourne toujours</span>
+        <span class="mt-panel-title">Choisissez vos contrôles (1 à 10)</span>
+        <span class="mt-panel-sub">Le test de base reste actif</span>
       </div>
       <div class="mt-assert-list" id="mt-assert-list"></div>
 
@@ -161,7 +161,7 @@ Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni 
 
 ## Pourquoi des implémentations valides échouent sur des tests fragiles { #brittleness }
 
-Activez **Comparateur d'octets fragile** (ou cochez **#10 Octets exacts**) pour observer le mode d'échec classique en vérification : une suite de tests qui impose **des choix d'implémentation accidentels** au lieu du **contrat réel**.
+Activez **Comparer chaque octet** (ou cochez **#10 Octets exacts**) pour observer le mode d'échec classique en vérification : une suite de tests qui impose **des choix d'implémentation accidentels** au lieu du **contrat réel**.
 
 - **Référence A** écrit `id,value\r\n1,alpha\r\n2,"a,b"\r\n`.
 - **Référence B** écrit `"id","value"\r\n"1","alpha"\r\n"2","a,b"\r\n`.
@@ -177,7 +177,7 @@ Les deux sorties s'analysent exactement en la même matrice `[["id","value"], ["
 
 ## Pourquoi une intégration continue verte cache des mutants survivants { #survivors }
 
-Passez sur **IC verte naïve (0/8)** ou activez le **Mode prédiction** avant de cocher les assertions une par une. Chaque mutant (`M1` à `M8`) réussit le contrôle minimal de base (en-tête `id,value` plus nombre de lignes sur `1,ok`), offrant un feu vert rassurant tout en corrompant silencieusement les données en production :
+Passez sur **Test de base seul (0/8)** ou activez le **Mode prédiction** avant de cocher les assertions une par une. Chaque mutant (`M1` à `M8`) réussit le contrôle minimal de base (en-tête `id,value` plus nombre de lignes sur `1,ok`), offrant un feu vert rassurant tout en corrompant silencieusement les données en production :
 
 - **Perte de données silencieuse (`M4`, `M7`) :** Les champs vides finaux disparaissent et les clés dupliquées écrasent les lignes précédentes sans lever aucune exception.
 - **Dérive silencieuse de type ou d'encodage (`M5`, `M6`, `M8`) :** Les zéros initiaux dans les codes postaux ou identifiants (`"007"`), les espaces significatifs (`" x "`) et l'Unicode décomposé (`e\u0301`) mutent sans bruit tant que les assertions ne vérifient pas l'identité stricte des chaînes.

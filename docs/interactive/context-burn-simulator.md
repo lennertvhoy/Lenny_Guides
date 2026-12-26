@@ -30,12 +30,12 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
       <span class="cb-preset-sub">153.1M input tokens · 408:1 I/O · measured baseline</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11 Parallel Flagship Sub-Agents</span>
-      <span class="cb-preset-sub">11 inheriting forks · 11% → 89% 5h window in 70m</span>
+      <span class="cb-preset-title">11 agents using the same model</span>
+      <span class="cb-preset-sub">11 agents share one quota · 11% → 89% 5h window in 70m</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
       <span class="cb-preset-title">Stale Quota Gauge (15m lag)</span>
-      <span class="cb-preset-sub">9 frontier forks · blind past 90% hold gate</span>
+      <span class="cb-preset-sub">9 parallel agents · blind past 90% hold gate</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
       <span class="cb-preset-title">Pre-Digested Brief vs Live Tool Loop</span>
@@ -164,11 +164,11 @@ For the postmortems and routing rules behind these numbers, see [Seven Real AI A
 
     <div class="cb-ctrl">
       <div class="cb-ctrl-top">
-        <label class="cb-ctrl-label" for="cb-in-forks">Parallel Frontier Forks</label>
+        <label class="cb-ctrl-label" for="cb-in-forks">Agents using the same model</label>
         <span class="cb-ctrl-val" id="cb-val-forks">1 session</span>
       </div>
       <input class="cb-range" id="cb-in-forks" type="range" min="1" max="16" step="1" value="1">
-      <span class="cb-ctrl-hint">Sub-agents inheriting the flagship model multiply 5h window burn linearly.</span>
+      <span class="cb-ctrl-hint">Each agent runs a separate chat. All of them use the same five-hour quota.</span>
     </div>
 
     <div class="cb-ctrl">
@@ -280,8 +280,8 @@ The split preset starts with 12,000 tokens. Without resets or cheaper processing
 | Scenario | Workload Shape | Fresh Input Burn | I/O Ratio | Quota Impact | Structural Takeaway |
 |---|---|---:|---:|---:|---|
 | **Long Unbounded Chat (623 turns)** | 623 turns, 14.5k base + 3 MCP (+13.5k), 0.70k/turn growth, no checkpoints | `153.1M` | `408 : 1` | `2.55x weekly cap (255.1%)` | Quadratic history replay dominates; cutting reasoning `max → high` saves only ~8% |
-| **11 Parallel Flagship Sub-Agents** | 11 inheriting frontier forks, 46 turns/fork, 2 MCP servers, 70 min burst | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` turns fan-out into an 11&times; multiplier; split lane keeps same burst under 35% |
-| **Stale Quota Gauge (15m lag)** | 9 frontier forks, 50 turns/fork, 3 MCP servers, 15-min stale gauge (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Crosses 90% Hard Hold at 19m while 15m lagged gauge still reads 25.4% |
+| **11 agents using the same model** | 11 agents using the same model, 46 turns each, 2 MCP servers, 70 min burst | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` turns fan-out into an 11&times; multiplier; split lane keeps same burst under 35% |
+| **Stale Quota Gauge (15m lag)** | 9 parallel agents, 50 turns/fork, 3 MCP servers, 15-min stale gauge (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Crosses 90% Hard Hold at 19m while 15m lagged gauge still reads 25.4% |
 | **Pre-Digested Brief vs Live Tool Loop** | 160 turns, 2 isolated zero-tool consultant calls (10k each) + cheap local execution vs live repo loop | `0.4M` vs `13.4M` | `140 : 1` (A) | `0.7%` vs `22.3%` wk | Isolating judgment into brief-only calls skips MCP/history replay (~30&times; leaner after early crossover) |
 | **Guarded Reset + Cheap-Lane Split** | 623 turns, lean 12k base, 0 idle MCP, `120t / 6M` guard + 75% cheap-lane offload | `10.8M` eq. | `29 : 1` | `18.0%` weekly | **92.4% saved** against the matching 143.1M baseline (13.2&times; the split cost) |
 </noscript>

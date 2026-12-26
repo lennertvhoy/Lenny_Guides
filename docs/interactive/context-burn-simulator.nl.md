@@ -36,7 +36,7 @@ Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven ech
     </button>
     <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
       <span class="cb-preset-title">Vertraagde quotameter (15m vertraging)</span>
-      <span class="cb-preset-sub">9 frontier-forks · blind voorbij 90%-stopgrens</span>
+      <span class="cb-preset-sub">9 gelijktijdige agents · blind voorbij 90%-stopgrens</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="consultant" aria-pressed="false">
       <span class="cb-preset-title">Voorbereide samenvatting vs. live tool-lus</span>
@@ -165,11 +165,11 @@ Voor de incidentanalyses en routeringsregels achter deze cijfers, zie [Zeven ech
 
     <div class="cb-ctrl">
       <div class="cb-ctrl-top">
-        <label class="cb-ctrl-label" for="cb-in-forks">Parallelle frontier-forks</label>
+        <label class="cb-ctrl-label" for="cb-in-forks">Agents die hetzelfde model gebruiken</label>
         <span class="cb-ctrl-val" id="cb-val-forks">1 sessie</span>
       </div>
       <input class="cb-range" id="cb-in-forks" type="range" min="1" max="16" step="1" value="1">
-      <span class="cb-ctrl-hint">Subagents die het topmodel overerven vermenigvuldigen het 5u-verbruik lineair.</span>
+      <span class="cb-ctrl-hint">Elke agent voert een eigen gesprek. Alle gesprekken tellen mee voor hetzelfde quotum van vijf uur.</span>
     </div>
 
     <div class="cb-ctrl">
@@ -282,7 +282,7 @@ Het scenario met een goedkoper model begint met 12.000 tokens. Zonder herstarts 
 |---|---|---:|---:|---:|---|
 | **Lange onbegrensde chat (623 beurten)** | 623 beurten, 14,5k basis + 3 MCP (+13,5k), 0,70k/beurt groei, geen checkpoints | `153.1M` | `408 : 1` | `2.55x weeklimiet (255.1%)` | Kwadratisch herverzenden overheerst; redeneren verlagen van `max → high` bespaart slechts ~8% |
 | **11 agents met hetzelfde model** | 11 agents met hetzelfde model, elk 46 beurten, 2 MCP-servers, piek van 70 min | `18.7M` | `61 : 1` | `11% → 89.0%` 5u | `inherit` maakt van opschaling een factor 11&times;; gesplitste verwerking houdt die piek onder 35% |
-| **Vertraagde quotameter (15m vertraging)** | 9 frontier-forks, 50 beurten/fork, 3 MCP-servers, 15m vertraagde meter (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5u | Overschrijdt de harde stopgrens van 90% na 19m terwijl de meter nog 25,4% toont |
+| **Vertraagde quotameter (15m vertraging)** | 9 gelijktijdige agents, 50 beurten/fork, 3 MCP-servers, 15m vertraagde meter (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5u | Overschrijdt de harde stopgrens van 90% na 19m terwijl de meter nog 25,4% toont |
 | **Voorbereide samenvatting vs. live tool-lus** | 160 beurten, 2 geïsoleerde toolloze consultant-calls (elk 10k) + goedkope lokale uitvoering vs. live repo-lus | `0.4M` vs `13.4M` | `140 : 1` (A) | `0.7%` vs `22.3%` wk | Oordeelsvorming isoleren in losse samenvattings-calls vermijdt MCP- en geschiedenisherhaling (~30&times; zuiniger na het vroege omslagpunt) |
 | **Herstarten en een goedkoper model inschakelen** | 623 beurten, slanke 12k basis, 0 ongebruikte MCP, `120t / 6M`-limiet + 75% goedkope laag | `10.8M` eq. | `29 : 1` | `18.0%` per week | **92,4% bespaard** tegenover 143,1 miljoen voor dezelfde taak (13,2&times; het verbruik) |
 </noscript>
