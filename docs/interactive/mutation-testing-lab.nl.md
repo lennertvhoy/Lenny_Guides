@@ -6,21 +6,21 @@ lang: nl
 
 # Interactief labo: Halen je tests deze fouten eruit?
 
-Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt de eerste rij. Welke test merkt dat op? Kies **Naïeve groene CI** (continue integratie) en vink daarna controle **#7** voor dubbele nummers aan.
-
-De basistest telt de rijen, maar krijgt alleen `1,ok` als invoer. Met `(7,a), (7,b)` zou hij de ontbrekende rij in versie M7 wél opmerken. Controle #7 kijkt ook na of beide waarden in de juiste volgorde staan.
-
-De score geeft aan hoeveel van de acht ingebouwde fouten je vindt in een programma dat gegevens uitvoert met komma’s als scheidingsteken (CSV). Elke versie met één fout heet een *mutant*. Als een geldige test de fout vindt, is de mutant uitgeschakeld. Anders overleeft hij.
+Twee rijen hebben hetzelfde nummer. Bij de export verdwijnt er één. Kies **Naïeve groene CI** (continue integratie) en vink **#7** aan. De score toont hoeveel van de acht foutieve versies (*mutanten*) je tests herkennen.
 
 Dit labo werkt in je browser met JavaScript, zonder account of installatie. Sommige resultaten verschijnen in het Engels.
 
-**Exporter-contract:** UTF-8, komma als scheidingsteken, `id,value`-kopregel, CRLF (`\r\n`) regeleinden, strikt tekstbehoud (inclusief gedecomponeerde Unicode **NFD**-vormen zoals `e` + combinerend accent `\u0301` voor `é`) en dubbele ID's toegestaan in invoervolgorde.
+??? info "Hoe de basistest werkt en hoe een geldig CSV-bestand eruitziet"
+    De basistest telt de rijen, maar krijgt alleen `1,ok` als invoer. Met `(7,a), (7,b)` zou hij de ontbrekende rij in versie M7 wél opmerken. Controle #7 kijkt ook na of beide waarden in de juiste volgorde staan.
 
-- **Referentie A** zet aanhalingstekens minimaal (alleen rond velden met `,`, `"`, `\r` of `\n`, en verdubbelt `"` binnenin).
-- **Referentie B** zet aanhalingstekens rond elk veld onvoorwaardelijk (en verdubbelt ook `"` binnenin).
+    De score geeft aan hoeveel van de acht ingebouwde fouten je vindt in een programma dat gegevens uitvoert met komma’s als scheidingsteken (CSV). Elke versie met één fout heet een *mutant*. Als een geldige test de fout vindt, is de mutant uitgeschakeld. Anders overleeft hij.
 
-Elke assertion draait eerst tegen **beide geldige referenties**. Elke check die Referentie A of Referentie B afkeurt, krijgt het label **bros fout-positief** en telt niet mee voor je mutatiescore.
+    **Exporter-contract:** UTF-8, komma als scheidingsteken, `id,value`-kopregel, CRLF (`\r\n`) regeleinden, strikt tekstbehoud (inclusief gedecomponeerde Unicode **NFD**-vormen zoals `e` + combinerend accent `\u0301` voor `é`) en dubbele ID's toegestaan in invoervolgorde.
 
+    - **Referentie A** zet aanhalingstekens minimaal (alleen rond velden met `,`, `"`, `\r` of `\n`, en verdubbelt `"` binnenin).
+    - **Referentie B** zet aanhalingstekens rond elk veld onvoorwaardelijk (en verdubbelt ook `"` binnenin).
+
+    Elke assertion draait eerst tegen **beide geldige referenties**. Elke check die Referentie A of Referentie B afkeurt, krijgt het label **bros fout-positief** en telt niet mee voor je mutatiescore.
 
 <div class="mt-wrap" id="mt-app" role="region" aria-label="Mutation Testing Lab: Halen je tests deze fouten eruit?">
 
@@ -100,8 +100,13 @@ Elke assertion draait eerst tegen **beide geldige referenties**. Elke check die 
         <span class="mt-panel-title">Live vangstmatrix (klik op een rij of cel om te inspecteren)</span>
         <span class="mt-panel-sub">Onafhankelijke strikte RFC-4180-parser</span>
       </div>
-      <div class="mt-svg-scroll">
-        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="img" aria-label="Vangstmatrix voor mutatietesten"></svg>
+      <div class="mt-matrix-nav">
+        <button type="button" class="mt-preset-btn" data-matrix-start aria-controls="mt-matrix-svg">← Resultaten</button>
+        <button type="button" class="mt-preset-btn" data-matrix-shift="-1" aria-controls="mt-matrix-svg">← Vorige</button>
+        <button type="button" class="mt-preset-btn" data-matrix-shift="1" aria-controls="mt-matrix-svg">Volgende →</button>
+      </div>
+      <div class="mt-svg-scroll" tabindex="0" role="region" aria-label="Schuif naar de controles 1 tot 10">
+        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="group" aria-label="Vangstmatrix voor mutatietesten"></svg>
       </div>
       <div class="mt-matrix-legend" aria-hidden="true">
         <span><span class="mt-pill mt-pill--good">OK</span> Geldige referentie geslaagd</span>

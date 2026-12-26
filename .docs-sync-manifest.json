@@ -137,7 +137,7 @@
       "translations": {
         "fr": {
           "path": "docs/interactive/context-burn-simulator.fr.md",
-          "sha256": "d579220e805b703c863ff3bfcc8e0f271c372fc36561d6d9c342786b6ed58698"
+          "sha256": "47a20f4afb6b7a99166b21d483ec30bdd328554dc82b639eb196c13b9d7191ce"
         },
         "nl": {
           "path": "docs/interactive/context-burn-simulator.nl.md",
@@ -172,15 +172,15 @@
       }
     },
     "docs/interactive/mutation-testing-lab.md": {
-      "sha256": "7b056777fc68d680edd639de182c635ef9c6d19b8c31eebf43d20a0345807c20",
+      "sha256": "a9e06f5cdc2b1c057fb86b4651872a67ec5024a6aa72a43f1b16de6eab62edc0",
       "translations": {
         "fr": {
           "path": "docs/interactive/mutation-testing-lab.fr.md",
-          "sha256": "8dab90f6a7ab255755d2a18b28555368e8b049d32a4f570a86574a04d8b47535"
+          "sha256": "2429fb9f0d507f7199ae43ce17008cb7743a25e7e0e8157dea0243e4978ab2b9"
         },
         "nl": {
           "path": "docs/interactive/mutation-testing-lab.nl.md",
-          "sha256": "53406f388f5ed1030d0f18907e5d371654f428e22c49ce9aca0c376e2764f4b2"
+          "sha256": "7049f5c2e31d3e9c54463bd6ab331d3f69f662a180220b261e4e52792c21195d"
         }
       }
     },
@@ -516,6 +516,6 @@
     "fr"
   ],
   "repo_kind": "lenny_guides",
-  "updated_at": "2026-12-26T07:40:46Z",
+  "updated_at": "2026-12-26T07:56:01Z",
   "version": 1
 }

@@ -926,12 +926,13 @@
 
     var labelW = 148;
     var cellW = 44;
-    var cellH = 26;
+    var cellH = 34;
     var headerH = 32;
     var statusW = 76;
     var padX = 8;
     var padY = 8;
     var gapAfterRefs = 8;
+    var checksX = padX + labelW + statusW + 8;
 
     var W = padX * 2 + labelW + cols.length * cellW + statusW + 8;
     var H = padY * 2 + headerH + rowsMeta.length * cellH + gapAfterRefs;
@@ -951,7 +952,7 @@
 
     for (var c = 0; c < cols.length; c++) {
       var col = cols[c];
-      var cx = padX + labelW + c * cellW;
+      var cx = checksX + c * cellW;
       var isColSel = col.id === "smoke" || Boolean(selSet[col.id]);
       var isExcluded = Boolean(report.excludedIds[col.id]);
 
@@ -981,7 +982,7 @@
     }
 
     svg.appendChild(svgEl("text", {
-      x: padX + labelW + cols.length * cellW + statusW / 2 + 4,
+      x: padX + labelW + statusW / 2 + 4,
       y: padY + 20,
       "text-anchor": "middle",
       class: "mt-svg-head"
@@ -1010,8 +1011,7 @@
         class: "mt-svg-row",
         "data-inspect": rm.id,
         role: "button",
-        tabindex: "0",
-        "aria-label": "Inspect " + rm.label
+        tabindex: "0"
       });
 
       rowGroup.appendChild(svgEl("rect", {
@@ -1027,14 +1027,14 @@
 
       rowGroup.appendChild(svgEl("text", {
         x: padX + 6,
-        y: ry + 17,
+        y: ry + cellH / 2 + 4,
         class: "mt-svg-row-label" + (rm.kind === "ref" ? " mt-svg-row-label--ref" : "")
       }, rm.label));
 
       // Matrix cells
       for (var ci = 0; ci < cols.length; ci++) {
         var colDef = cols[ci];
-        var cellX = padX + labelW + ci * cellW + 3;
+        var cellX = checksX + ci * cellW + 3;
         var cellY = ry + 3;
         var bw = cellW - 6;
         var bh = cellH - 6;
@@ -1108,17 +1108,17 @@
 
         rowGroup.appendChild(svgEl("text", {
           x: cellX + bw / 2,
-          y: cellY + 13.5,
+          y: cellY + bh / 2 + 3.5,
           "text-anchor": "middle",
-          "font-size": 8.5,
+          "font-size": 10,
           "font-weight": 700,
           fill: txtFill,
           "pointer-events": "none"
         }, txt));
       }
 
-      // Verdict pill on right
-      var vx = padX + labelW + cols.length * cellW + 6;
+      // Keep the verdict beside the label on narrow screens
+      var vx = padX + labelW + 6;
       var vFill = "var(--mt-surface)";
       var vStroke = "var(--mt-border)";
       var vTxt = "—";
@@ -1160,14 +1160,15 @@
       }));
       rowGroup.appendChild(svgEl("text", {
         x: vx + (statusW - 4) / 2,
-        y: ry + 16.5,
+        y: ry + cellH / 2 + 3.5,
         "text-anchor": "middle",
-        "font-size": 8.5,
+        "font-size": 10,
         "font-weight": 700,
         fill: vTxtFill,
         "pointer-events": "none"
       }, vTxt));
 
+      rowGroup.setAttribute("aria-label", "Inspect " + rm.label + ", " + vTxt);
       svg.appendChild(rowGroup);
     }
 
@@ -1447,7 +1448,7 @@
       var veiled = state.predictionMode && !state.revealed;
 
       // Preset buttons
-      var pBtns = root.querySelectorAll(".mt-preset-btn");
+      var pBtns = root.querySelectorAll(".mt-preset-btn[data-preset]");
       for (var pi = 0; pi < pBtns.length; pi++) {
         pBtns[pi].setAttribute("aria-pressed", pBtns[pi].getAttribute("data-preset") === state.preset ? "true" : "false");
       }
@@ -1573,8 +1574,28 @@
     buildAssertionList();
 
     // Events
+    var scroller = root.querySelector(".mt-svg-scroll");
+    var matrixNav = root.querySelector(".mt-matrix-nav");
+    function updateMatrixNav() {
+      var end = scroller.scrollWidth - scroller.clientWidth;
+      matrixNav.hidden = end <= 1;
+      matrixNav.querySelector("[data-matrix-start]").disabled = scroller.scrollLeft < 1;
+      matrixNav.querySelector('[data-matrix-shift="-1"]').disabled = scroller.scrollLeft < 1;
+      matrixNav.querySelector('[data-matrix-shift="1"]').disabled = scroller.scrollLeft >= end - 1;
+    }
+    matrixNav.addEventListener("click", function (ev) {
+      var button = ev.target.closest("button");
+      if (!button) return;
+      var direction = Number(button.dataset.matrixShift);
+      if (direction) scroller.scrollLeft += direction * (scroller.clientWidth - 48);
+      else scroller.scrollLeft = 0;
+      updateMatrixNav();
+    });
+    scroller.addEventListener("scroll", updateMatrixNav);
+    new ResizeObserver(updateMatrixNav).observe(scroller);
+
     root.addEventListener("click", function (ev) {
-      var presetBtn = ev.target.closest(".mt-preset-btn");
+      var presetBtn = ev.target.closest(".mt-preset-btn[data-preset]");
       if (presetBtn) {
         var pk = presetBtn.getAttribute("data-preset");
         var p = PRESETS[pk];
@@ -1615,6 +1636,7 @@
           state.inspectedId = row.getAttribute("data-inspect");
           state.inspectedAssertion = null;
           render();
+          els.svg.querySelector('[data-inspect="' + state.inspectedId + '"]').focus({ preventScroll: true });
         }
       }
     });

@@ -496,21 +496,21 @@
 .mt-matrix-svg {
   display: block;
   width: 100%;
-  min-width: 580px;
+  min-width: 732px;
   height: auto;
   user-select: none;
 }
 
 .mt-svg-head {
   font-family: var(--mt-mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   fill: var(--mt-muted);
 }
 
 .mt-svg-col {
   font-family: var(--mt-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   fill: var(--mt-muted);
 }
@@ -529,7 +529,7 @@
 
 .mt-svg-row-label {
   font-family: var(--mt-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   fill: var(--mt-fg);
 }
@@ -645,4 +645,29 @@
   .mt-pred-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.mt-matrix-nav:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-bottom: .45rem;
+}
+
+.mt-matrix-nav button {
+  min-height: 2rem;
+  padding-inline: .35rem;
+}
+
+.mt-matrix-nav button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.mt-svg-scroll {
+  scrollbar-color: var(--mt-accent) var(--mt-bg);
+}
+
+.mt-svg-scroll:focus-visible {
+  outline: 2px solid var(--mt-accent);
 }

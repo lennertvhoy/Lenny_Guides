@@ -5,21 +5,21 @@ description: Laboratoire interactif dans le navigateur avec 2 exportateurs CSV R
 
 # Laboratoire interactif : Vos tests attraperaient-ils ceci ?
 
-Deux lignes ont le même identifiant. La première disparaît à l’export. Quel test le détecterait ? Choisissez **IC verte naïve** (intégration continue), puis cochez le contrôle **n° 7** des identifiants en double.
-
-Le test de base compte les lignes, mais reçoit uniquement `1,ok`. Avec `(7,a), (7,b)`, le comptage détecterait la ligne manquante dans la version M7. Le contrôle n° 7 vérifie aussi que les deux valeurs restent dans le bon ordre.
-
-Le score indique combien des huit erreurs introduites dans un export de valeurs séparées par des virgules (CSV) vos tests détectent. Chaque version défectueuse est un *mutant*. Un test valide qui détecte l’erreur élimine le mutant. Sinon, le mutant survit.
+Deux lignes ont le même identifiant. Une ligne disparaît à l’export. Choisissez **IC verte naïve** (intégration continue), puis cochez le contrôle **n° 7**. Le score indique combien des huit versions défectueuses (*mutants*) vos tests détectent.
 
 Ce laboratoire fonctionne dans votre navigateur avec JavaScript, sans compte ni installation. Certains résultats s’affichent en anglais.
 
-**Contrat de l'exportateur :** UTF-8, séparateur virgule, en-tête `id,value`, fins de ligne CRLF (`\r\n`), préservation stricte des chaînes (y compris les formes Unicode décomposées **NFD** telles que `e` + accent combinant `\u0301` pour `é`) et identifiants dupliqués autorisés dans l'ordre d'entrée.
+??? info "Test de base et règles de validité du fichier CSV"
+    Le test de base compte les lignes, mais reçoit uniquement `1,ok`. Avec `(7,a), (7,b)`, le comptage détecterait la ligne manquante dans la version M7. Le contrôle n° 7 vérifie aussi que les deux valeurs restent dans le bon ordre.
 
-- **Référence A** met des guillemets de façon minimale (uniquement pour les champs contenant `,`, `"`, `\r` ou `\n`, en doublant les `"` internes).
-- **Référence B** entoure chaque champ de guillemets sans exception (en doublant aussi les `"` internes).
+    Le score indique combien des huit erreurs introduites dans un export de valeurs séparées par des virgules (CSV) vos tests détectent. Chaque version défectueuse est un *mutant*. Un test valide qui détecte l’erreur élimine le mutant. Sinon, le mutant survit.
 
-Chaque assertion s'exécute d'abord sur **les deux références valides**. Toute vérification qui rejette soit la Référence A soit la Référence B est signalée comme un **faux positif fragile** et exclue de votre score de mutation.
+    **Contrat de l'exportateur :** UTF-8, séparateur virgule, en-tête `id,value`, fins de ligne CRLF (`\r\n`), préservation stricte des chaînes (y compris les formes Unicode décomposées **NFD** telles que `e` + accent combinant `\u0301` pour `é`) et identifiants dupliqués autorisés dans l'ordre d'entrée.
 
+    - **Référence A** met des guillemets de façon minimale (uniquement pour les champs contenant `,`, `"`, `\r` ou `\n`, en doublant les `"` internes).
+    - **Référence B** entoure chaque champ de guillemets sans exception (en doublant aussi les `"` internes).
+
+    Chaque assertion s'exécute d'abord sur **les deux références valides**. Toute vérification qui rejette soit la Référence A soit la Référence B est signalée comme un **faux positif fragile** et exclue de votre score de mutation.
 
 <div class="mt-wrap" id="mt-app" role="region" aria-label="Laboratoire de tests par mutation : Vos tests attraperaient-ils ceci ?">
 
@@ -99,8 +99,13 @@ Chaque assertion s'exécute d'abord sur **les deux références valides**. Toute
         <span class="mt-panel-title">Matrice des détections en direct (cliquez sur une ligne ou cellule)</span>
         <span class="mt-panel-sub">Analyseur RFC-4180 strict indépendant</span>
       </div>
-      <div class="mt-svg-scroll">
-        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="img" aria-label="Matrice de détection des tests par mutation"></svg>
+      <div class="mt-matrix-nav">
+        <button type="button" class="mt-preset-btn" data-matrix-start aria-controls="mt-matrix-svg">← Résultats</button>
+        <button type="button" class="mt-preset-btn" data-matrix-shift="-1" aria-controls="mt-matrix-svg">← Précédent</button>
+        <button type="button" class="mt-preset-btn" data-matrix-shift="1" aria-controls="mt-matrix-svg">Suivant →</button>
+      </div>
+      <div class="mt-svg-scroll" tabindex="0" role="region" aria-label="Faire défiler les contrôles 1 à 10">
+        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="group" aria-label="Matrice de détection des tests par mutation"></svg>
       </div>
       <div class="mt-matrix-legend" aria-hidden="true">
         <span><span class="mt-pill mt-pill--good">OK</span> Référence valide réussie</span>

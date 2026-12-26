@@ -232,7 +232,7 @@
 {%- endif -%}
 {%- set eco_current = eco_sections | selectattr('0', 'equalto', eco_active) | first -%}
 <!-- lvh-ecosystem-bar:start -->
-<nav class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.2" data-lvh-active="{{ eco_active }}">
+<nav id="guide-top" class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.2" data-lvh-active="{{ eco_active }}">
   <div class="lvh-eco-inner">
     <div class="lvh-eco-left">
       <a class="lvh-eco-home" href="https://lennertvhoy.github.io/" aria-label="lennertvhoy.github.io Home">
@@ -339,6 +339,7 @@
     <div class="lvh-eco-footer-head">
       <a class="lvh-eco-footer-brand" href="https://lennertvhoy.github.io/">{{ eco_footer_brand }}</a>
       <div class="lvh-eco-footer-quick">
+        <a href="#guide-top">↑ {{ "Naar boven" if eco_is_nl else "Haut de page" if eco_is_fr else "Back to top" }}</a>
         <a href="https://lennertvhoy.github.io/">{{ eco_footer_home }}</a>
         <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents{% if eco_locale != 'en' %} [EN]{% endif %}</a>
         <a href="https://lennertvhoy.github.io/field-notes/tor-routed-agent/">Tor-Routed Agent{% if eco_locale != 'en' %} [EN]{% endif %}</a>
@@ -365,4 +366,13 @@
     <script src="{{ 'assets/vendor/mermaid.min.js' | url }}"></script>
   {% endif %}
   {{ super() }}
+{% endblock %}
+
+{% block config %}
+  {# Search locations are relative to the language root. Worker assets remain shared. #}
+  {% if i18n_page_locale in ['nl', 'fr'] %}
+    {{ super() | replace('"base": "' ~ base_url ~ '"', '"base": "' ~ base_url ~ '/' ~ i18n_page_locale ~ '/"') }}
+  {% else %}
+    {{ super() }}
+  {% endif %}
 {% endblock %}

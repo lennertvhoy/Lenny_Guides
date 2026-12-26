@@ -30,8 +30,8 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
       <span class="cb-preset-sub">153,1 millions de jetons en entrée · 408 par jeton en sortie</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="forks11" aria-pressed="false">
-      <span class="cb-preset-title">11 sous-agents phares en parallèle</span>
-      <span class="cb-preset-sub">11 forks par héritage · fenêtre 5h de 11% → 89% en 70 min</span>
+      <span class="cb-preset-title">11 agents en parallèle</span>
+      <span class="cb-preset-sub">11 agents sur le même modèle · de 11 % à 89 % du quota de 5 h en 70 min</span>
     </button>
     <button type="button" class="cb-preset-btn" data-preset="lag9" aria-pressed="false">
       <span class="cb-preset-title">Jauge de quota en retard (15 min)</span>
@@ -51,7 +51,7 @@ Pour les autopsies d'incidents et les règles de routage derrière ces chiffres,
     <div class="cb-kpi" id="cb-kpi-tokens" data-tone="danger">
       <span class="cb-kpi-label">Total des tokens en entrée</span>
       <span class="cb-kpi-val" id="cb-kpi-tokens-val">153.1M</span>
-      <span class="cb-kpi-sub" id="cb-kpi-tokens-sub">vs voie gardée et répartie</span>
+      <span class="cb-kpi-sub" id="cb-kpi-tokens-sub">Comparaison avec le scénario de redémarrage</span>
     </div>
     <div class="cb-kpi" id="cb-kpi-io" data-tone="danger">
       <span class="cb-kpi-label">Ratio Entrée : Sortie</span>
@@ -280,7 +280,7 @@ Le scénario avec modèle moins cher commence avec 12 000 jetons. Sans redémarr
 | Scénario | Forme de charge | Entrée fraîche consommée | Ratio E/S | Impact quota | Leçon structurelle |
 |---|---|---:|---:|---:|---|
 | **Long chat sans limite (623 tours)** | 623 tours, 14,5k de base + 3 MCP (+13,5k), croissance 0,70k/tour, sans point de reprise | `153.1M` | `408 : 1` | `2.55x plafond hebdo (255.1%)` | La relecture quadratique de l'historique domine ; passer le raisonnement de `max` à `high` n'économise que ~8% |
-| **11 sous-agents phares en parallèle** | 11 forks phares par héritage, 46 tours/fork, 2 serveurs MCP, rafale de 70 min | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` transforme l'essaimage en multiplicateur 11&times; ; une voie séparée garde la même rafale sous 35% |
+| **11 agents en parallèle** | 11 agents sur le même modèle, 46 tours chacun, 2 serveurs MCP, rafale de 70 min | `18.7M` | `61 : 1` | `11% → 89.0%` 5h | `inherit` transforme l'essaimage en multiplicateur 11&times; ; une voie séparée garde la même rafale sous 35% |
 | **Jauge de quota en retard (15 min)** | 9 forks phares, 50 tours/fork, 3 serveurs MCP, jauge retardée de 15 min (20 min) | `20.6M` | `76 : 1` | `12% → 97.8%` 5h | Franchit l'arrêt strict à 90% à la 19e min pendant que la jauge retardée de 15 min affiche encore 25,4% |
 | **Brief synthétisé vs boucle d'outils en direct** | 160 tours, 2 appels consultant isolés sans outil (10k chacun) + exécution locale économique vs boucle live | `0.4M` vs `13.4M` | `140 : 1` (A) | `0.7%` vs `22.3%` hebdo | Isoler le jugement dans des appels sur brief évite la relecture MCP/historique (~30&times; plus sobre après le croisement initial) |
 | **Redémarrage et modèle moins cher** | 623 tours, base sobre 12k, 0 MCP inactif, garde `120t / 6M` + 75% délesté en voie économique | `10.8M` éq. | `29 : 1` | `18.0%` hebdo | **92,4 % d’économie** par rapport aux 143,1 millions pour la même tâche (13,2 fois le coût) |

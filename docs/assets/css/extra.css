@@ -1117,3 +1117,61 @@ html.lvh-spotlight-open {
     animation: none;
   }
 }
+
+/* Wrap long commands and live examples without changing copied text. */
+.md-typeset pre > code,
+.md-typeset pre.fs-yaml-pre,
+.md-typeset pre.cb-config-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Stack each diagnostic row on small screens so evidence stays with the check. */
+@media screen and (max-width: 48em) {
+  .md-typeset:has(#coding-agents) {
+    --check-label: "First check";
+    --guide-label: "Guide";
+    --evidence-label: "Evidence";
+  }
+
+  .md-typeset:has(#coding-agents):lang(nl) {
+    --check-label: "Eerste controle";
+    --guide-label: "Gids";
+    --evidence-label: "Bewijs";
+  }
+
+  .md-typeset:has(#coding-agents):lang(fr) {
+    --check-label: "Premier contrôle";
+    --evidence-label: "Preuve";
+  }
+
+  .md-typeset:has(#coding-agents) :is(.md-typeset__table, table:not([class]), tbody, tr, td) {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .md-typeset:has(#coding-agents) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .md-typeset:has(#coding-agents) td:first-child {
+    background: var(--lvh-iris-soft);
+  }
+
+  .md-typeset:has(#coding-agents) td::before {
+    display: block;
+    font-weight: 600;
+    margin-bottom: .1rem;
+  }
+
+  .md-typeset:has(#coding-agents) td:nth-child(2)::before { content: var(--check-label); }
+  .md-typeset:has(#coding-agents) td:nth-child(3)::before { content: var(--guide-label); }
+  .md-typeset:has(#coding-agents) td:nth-child(4)::before { content: var(--evidence-label); }
+}

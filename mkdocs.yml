@@ -25,7 +25,6 @@ theme:
   features:
     - navigation.tabs
     - navigation.sections
-    - navigation.top
     - search.suggest
     - search.highlight
     - content.code.copy
@@ -67,10 +66,14 @@ extra_javascript:
   - assets/js/mutation-testing-lab.js
   - assets/js/audio-companion.js
 
+hooks:
+  - scripts/local_search.py
+
 plugins:
   - search
   - i18n:
       docs_structure: suffix
+      reconfigure_search: false
       fallback_to_default: true
       languages:
         - locale: en

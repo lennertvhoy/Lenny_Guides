@@ -5,21 +5,21 @@ description: Interactive browser mutation-testing lab with 2 valid RFC-4180 CSV 
 
 # Interactive Lab: Would Your Tests Catch This?
 
-Two rows have the same identifier. Your export silently drops the first one. Which test would catch that? Start with **Naive Green CI** (continuous integration), then select check **#7** for duplicate identifiers.
-
-The basic test counts rows, but its only input is `1,ok`. A row count on `(7,a), (7,b)` would catch the missing row in mutant M7. Check #7 also verifies that both values survive in order.
-
-The score counts how many of eight deliberate bugs your tests detect in an exporter for comma-separated values (CSV). Each faulty copy is a *mutant*. A test *kills* it by detecting the bug. A mutant *survives* if no valid test detects it.
+Two rows share an identifier. One disappears on export. Pick **Naive Green CI** (continuous integration), then enable check **#7**. The score counts how many of eight faulty exporters (*mutants*) your tests catch.
 
 Runs in your browser with JavaScript. No account or installation needed.
 
-**Exporter contract:** UTF-8, comma delimiter, `id,value` header, CRLF (`\r\n`) record terminators, strict string preservation (including decomposed Unicode **NFD** forms such as `e` + combining accent `\u0301` for `é`), and duplicate IDs permitted in input order.
+??? info "How the basic test works and what a valid CSV file looks like"
+    The basic test counts rows, but its only input is `1,ok`. A row count on `(7,a), (7,b)` would catch the missing row in mutant M7. Check #7 also verifies that both values survive in order.
 
-- **Reference A** quotes minimally (only fields containing `,`, `"`, `\r`, or `\n`, doubling embedded `"`).
-- **Reference B** quotes every field unconditionally (also doubling embedded `"`).
+    The score counts how many of eight deliberate bugs your tests detect in an exporter for comma-separated values (CSV). Each faulty copy is a *mutant*. A test *kills* it by detecting the bug. A mutant *survives* if no valid test detects it.
 
-Every assertion runs against **both valid references first**. Any check that rejects either Reference A or Reference B is flagged as a **brittle false positive** and excluded from your mutation score.
+    **Exporter contract:** UTF-8, comma delimiter, `id,value` header, CRLF (`\r\n`) record terminators, strict string preservation (including decomposed Unicode **NFD** forms such as `e` + combining accent `\u0301` for `é`), and duplicate IDs permitted in input order.
 
+    - **Reference A** quotes minimally (only fields containing `,`, `"`, `\r`, or `\n`, doubling embedded `"`).
+    - **Reference B** quotes every field unconditionally (also doubling embedded `"`).
+
+    Every assertion runs against **both valid references first**. Any check that rejects either Reference A or Reference B is flagged as a **brittle false positive** and excluded from your mutation score.
 
 <div class="mt-wrap" id="mt-app" role="region" aria-label="Mutation Testing Lab: Would Your Tests Catch This?">
 
@@ -99,8 +99,13 @@ Every assertion runs against **both valid references first**. Any check that rej
         <span class="mt-panel-title">Live Kill-Matrix (Click any row or cell to inspect)</span>
         <span class="mt-panel-sub">Independent strict RFC-4180 parser</span>
       </div>
-      <div class="mt-svg-scroll">
-        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="img" aria-label="Mutation testing kill matrix"></svg>
+      <div class="mt-matrix-nav">
+        <button type="button" class="mt-preset-btn" data-matrix-start aria-controls="mt-matrix-svg">← Verdicts</button>
+        <button type="button" class="mt-preset-btn" data-matrix-shift="-1" aria-controls="mt-matrix-svg">← Previous</button>
+        <button type="button" class="mt-preset-btn" data-matrix-shift="1" aria-controls="mt-matrix-svg">Next →</button>
+      </div>
+      <div class="mt-svg-scroll" tabindex="0" role="region" aria-label="Scroll for checks 1 to 10">
+        <svg id="mt-matrix-svg" class="mt-matrix-svg" role="group" aria-label="Mutation testing kill matrix"></svg>
       </div>
       <div class="mt-matrix-legend" aria-hidden="true">
         <span><span class="mt-pill mt-pill--good">OK</span> Valid reference passed check</span>
