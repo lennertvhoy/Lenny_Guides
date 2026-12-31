@@ -48,6 +48,17 @@ def check_mutation(page, base, lang):
     expect(page.locator("#mt-kpi-kills-val")).to_have_text("3 / 8")
     page.click("#mt-pred-toggle")
     page.fill("#mt-quote-field", 'a"b')
+    # The button is translated. Every hint must point to the control people actually see.
+    grade = page.locator("#mt-pred-run")
+    expect(grade).to_be_visible()
+    label = grade.inner_text().strip()
+    assert label
+    for target in ("#mt-banner", "#mt-inspector", "#mt-kpi-kills-sub"):
+        hint = page.locator(target)
+        expect(hint).to_be_visible()
+        expect(hint).to_contain_text(label)
+    assert label in page.get_attribute("#mt-matrix-svg", "aria-label")
+    fits(page)
     feedback = page.inner_text("#mt-quote-result")
     page.fill("#mt-quote-field", 'a"b"c')
     assert feedback != page.inner_text("#mt-quote-result")

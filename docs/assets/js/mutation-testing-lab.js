@@ -916,7 +916,7 @@
     return el;
   }
 
-  function renderMatrixSvg(svg, report, state) {
+  function renderMatrixSvg(svg, report, state, predictionHint) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
 
     var cols = [{ id: "smoke", label: "SMK", title: "Baseline CI Smoke" }].concat(
@@ -1193,7 +1193,7 @@
     svg.setAttribute(
       "aria-label",
       veiled
-        ? "Prediction mode active: select mutants you think will survive, then click Run Suite."
+        ? predictionHint
         : "Mutation testing kill matrix: " + report.kills + " of 8 mutants killed, " +
           report.survivors.length + " surviving, " + report.falsePositives.length + " false positive assertions excluded."
     );
@@ -1293,6 +1293,14 @@
       inspector: root.querySelector("#mt-inspector")
     };
 
+    // Use the label on the actual grading button in every language.
+    var gradeLabel = els.predRunBtn.textContent.trim();
+    var predictionHint = t(
+      'Select the faults you think your tests will miss. Then choose “' + gradeLabel + '”.',
+      'Duid de fouten aan die je tests volgens jou zullen missen. Kies dan ‘' + gradeLabel + '’.',
+      'Sélectionnez les erreurs qui devraient échapper aux tests, puis choisissez « ' + gradeLabel + ' ».'
+    );
+
     // Keep translated controls separate from the stable assertion IDs used by saved links.
     var copy = {
       nl: {
@@ -1313,7 +1321,7 @@
         noExclusions: "Geen controles uitgesloten", accepted: "Beide geldige bestanden goedgekeurd", invalid: "Geldig bestand afgekeurd",
         duplicates: "Je hebt de ontbrekende rij gevonden. Zeven andere fouten blijven onopgemerkt.",
         hint: "Kies een rode rij in de tabel om een gemiste fout te bekijken.",
-        prediction: "Voorspel welke fouten je tests zullen missen.", reveal: "Voer de tests uit"
+        prediction: predictionHint, reveal: "Kies ‘" + gradeLabel + "’ om je score te zien."
       },
       fr: {
         checks: [
@@ -1333,7 +1341,7 @@
         noExclusions: "Aucun contrôle exclu", accepted: "Les deux fichiers valides sont acceptés", invalid: "Fichier valide rejeté",
         duplicates: "Vous avez repéré la ligne manquante. Sept autres erreurs passent encore inaperçues.",
         hint: "Choisissez une ligne rouge du tableau pour examiner une erreur manquée.",
-        prediction: "Prévoyez les erreurs qui échapperont aux tests.", reveal: "Lancez les tests"
+        prediction: predictionHint, reveal: "Pour afficher le score, choisissez « " + gradeLabel + " »."
       }
     }[document.documentElement.lang];
 
@@ -1442,8 +1450,14 @@
       var veiled = state.predictionMode && !state.revealed;
       if (veiled) {
         els.inspector.innerHTML =
-          '<div class="mt-insp-head"><strong>Prediction Mode Active</strong><span class="mt-pill mt-pill--accent">Veiled</span></div>' +
-          '<p class="mt-insp-note">Click the mutants you expect to survive your selected assertions above, then click <strong>Run Suite &amp; Grade</strong> to reveal the kill matrix and failing inputs.</p>';
+          '<div class="mt-insp-head"><strong>' + t("Prediction mode", "Voorspellen", "Prévisions") +
+          '</strong><span class="mt-pill mt-pill--accent">' + t("Results hidden", "Resultaten verborgen", "Résultats masqués") +
+          '</span></div><p class="mt-insp-note"></p>';
+        els.inspector.querySelector(".mt-insp-note").textContent = predictionHint + " " + t(
+          "The table will show which tests caught each fault and which inputs failed.",
+          "De tabel toont welke tests elke fout vonden en bij welke invoer het misliep.",
+          "Le tableau indiquera les tests qui ont détecté chaque erreur et les données qui ont provoqué l’échec."
+        );
         return;
       }
 
@@ -1653,7 +1667,7 @@
       // Summary KPIs
       if (veiled) {
         els.kpiKillsVal.textContent = "? / 8";
-        els.kpiKillsSub.textContent = "Run Suite to reveal mutation score";
+        els.kpiKillsSub.textContent = "Choose “" + gradeLabel + "” to see the mutation score.";
         els.kpiKillsCard.setAttribute("data-tone", "accent");
         els.kpiSurvVal.textContent = "?";
         els.kpiSurvSub.textContent = "Mark predicted survivors above";
@@ -1706,7 +1720,8 @@
         els.banner.setAttribute("data-tone", "accent");
         els.banner.innerHTML =
           '<span class="mt-banner-tag">PREDICTION MODE</span>' +
-          'Select which mutants you expect to survive your ' + state.selected.length + ' checked assertion' + (state.selected.length === 1 ? '' : 's') + ', then click <strong>Run Suite &amp; Grade</strong>.';
+          'Select the faults you expect your ' + state.selected.length + ' chosen check' + (state.selected.length === 1 ? '' : 's') +
+          ' to miss. Then choose <strong>' + escapeHtml(gradeLabel) + '</strong>.';
       } else if (report.kills === 0) {
         els.banner.setAttribute("data-tone", "danger");
         els.banner.innerHTML =
@@ -1734,7 +1749,7 @@
       }
 
       // SVG kill-matrix + First Failing Input Inspector
-      renderMatrixSvg(els.svg, report, state);
+      renderMatrixSvg(els.svg, report, state, predictionHint);
       renderInspector(report);
       if (!veiled && state.inspectedId === "refB" && report.excludedIds.a10_exact_bytes) {
         var reminder = document.createElement("p");
