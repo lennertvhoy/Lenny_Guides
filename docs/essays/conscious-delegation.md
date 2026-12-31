@@ -7,11 +7,19 @@ translation_key: conscious-delegation
 
 # What can you delegate to AI? { #conscious-delegation }
 
+I sometimes find it easier to explain what I want once I’ve seen a draft that misses the point. The first version of my website was a perfectly good portfolio. As soon as I saw it, I realised I wanted a notebook where people could try the experiments themselves.
+
+That’s a useful way to learn, even if you’ve never done the work before. The decision changes when someone else is going to rely on the result. If the assistant leaves something out, how will you know?
+
 Before handing a task to an AI assistant, pick one case it should accept and one it should reject. **Can you check both yourself?** If you’re unsure, ask for a worked example and try the next one by hand.
 
 **Try it on a report.** Only paid invoices belong in the export. Give the agent paid invoices A and B and unpaid C. Compare the returned identifiers with A and B. A report containing A and C has the right count and still fails.
 
+The two rows are easy to count. To spot the mistake, you need to know which invoices were paid. It’s worth keeping that distinction in mind whenever the report gets too long to check by eye. I want to be able to trace the result back to a record the assistant can’t quietly change.
+
 > *I do not trust my AI agents. That is why they work while I sleep.*
+
+An AI agent is an assistant that can choose steps and use tools to carry out a task. I’m comfortable leaving it to work if I can limit what it’s allowed to do and check the result independently. The trick is knowing what to check. A network rule taught me how easily I could miss something by testing only what should work.
 
 I asked for a router rule that would let two computers reach the management network. The agent’s rule matched 256 source addresses. The command looked right. To spot the error, I had to trace a packet from a third computer that should have been turned away.
 
@@ -59,21 +67,23 @@ A router may flag a missing interface. It cannot infer which two computers you m
 
 ---
 
-## The Five-Question Map Test
+## Five questions to check your understanding { #the-five-question-map-test }
 
-Before delegating any non-trivial task to AI, check whether you hold a working **Map**: your own internal model of what good output looks like, how it fails, and how to check it without asking another **LLM** (large language model).
+I call the picture you carry in your head a **map** of the task. Before I leave an important job to an assistant, I want to know what a good result looks like, where a mistake could slip through and how I’d catch it without asking another large language model (LLM) to decide for me.
 
-Answer all five questions honestly:
+I use this five-question map test to decide what to practise. In question 3, I use five repetitions as a rule of thumb. I haven’t measured how much practice someone needs. Try answering all five honestly for a task of your own.
 
 | # | Map Test Question | If the answer is NO |
 |---|-------------------|---------------------|
-| 1 | Can you describe what "good" looks like in two plain sentences? | Do it manually first. |
-| 2 | Can you name three common ways this task fails? | Do it manually first. |
-| 3 | Have you completed a similar task manually at least five times? | Do it manually first. |
-| 4 | Can you spot an AI error here without consulting another model? | Do it manually first. |
-| 5 | Would you stake your reputation on your ability to verify the output? | Do it manually first. |
+| 1 | Can you describe what "good" looks like in two plain sentences? | Do the task yourself first, then describe the result. |
+| 2 | Can you name three common ways this task fails? | Work through a case by hand and look for three ways to get it wrong. |
+| 3 | Have you completed a similar task manually at least five times? | Practise by hand on a few different cases. I aim for five. |
+| 4 | Can you spot an AI error here without consulting another model? | Check a worked example by hand before handing over the task. |
+| 5 | Would you stake your reputation on your ability to verify the output? | Do the work yourself and trace each decision back to its source. |
 
-Delegating without a working Map is not delegation; it is gambling. When you answer "no," keep AI in a tutor or sparring-partner role while you execute the work manually until you can verify errors yourself.
+Doing the same job five times won’t tell me whether the sixth result is right. If I answer “no” anywhere, I work through the task myself with the assistant as a tutor or a partner to challenge my reasoning. Handing it the decision while I still can’t recognise a mistake would be a gamble.
+
+Try the network example again with two different addresses. Can you pick the third computer that would expose an overly broad rule? That’s the part worth practising, even if you let the assistant type the commands.
 
 ---
 
@@ -93,7 +103,7 @@ flowchart TD
 ```
 
 1. **Never outsource human accountability.** Medical, legal, safety-critical sign-off, grading finality, and irreversible outbound commitments stay human.
-2. **Never delegate without a working Map.** Build manual fluency before handing execution to a model.
+2. **Practise the decision yourself.** Before handing over the work, make sure your map of the task is good enough to find a mistake without relying on the assistant that made it.
 3. **Protect core capabilities with Co-Do or DIY.** Use AI to test hypotheses and edge cases while you steer the architecture and trace every step.
 4. **Delegate bounded, verifiable work, and check it blind.** Mechanical refactors, inventories, draft tests, and log triage belong on cheaper **worker lanes** (fast, low-cost model tiers dedicated to narrow tasks) with narrow file scopes and an independent verifier that sees only files, diffs, and command output, never the worker's story.
 
@@ -103,9 +113,9 @@ Why insist on external checks? In real overnight runs and controlled handoff tes
 
 ## Cognitive Debt Check { #cognitive-debt-check }
 
-**Cognitive debt** is the gap between what you can ship with AI and what you actually understand. Small amounts are normal; unmonitored debt compounds quietly when you accept code you cannot trace, stop exercising core manual skills, or let verification decay into rubber-stamping.
+When I let an assistant write code I can’t follow, I can finish something today that I may struggle to fix tomorrow. That gap between what I can deliver with AI and what I understand is called **cognitive debt**. A little is normal. It can grow quietly if I stop practising the difficult parts or start accepting changes after a quick glance.
 
-Run this quick check once a month. If two or more items feel uncomfortably familiar, pause delegation on that task and repay the gap:
+I’d try this once a month. If you recognise two or more of these signs, take that part of the task back for a while and practise it yourself.
 
 - [ ] You shipped output this week that you could not explain line by line without re-reading the chat.
 - [ ] You fixed a bug by regenerating from scratch instead of finding the root cause.
@@ -127,7 +137,7 @@ Run this quick check once a month. If two or more items feel uncomfortably famil
 
 ## The Other Trap: Fake Red Tape
 
-Distrusting agents does not mean burying them under bureaucracy nobody requested.
+I want to spend that practice time on decisions I might get wrong. Clicking “yes” every time an assistant prepares another draft gives me very little practice at anything. An unnecessary request for permission can also leave a job waiting all day.
 
 When agents are left to invent their own safety guardrails, they routinely confuse *doing nothing* with *being safe*: adding unrequested dry-run modes, invented daily task caps, or "prepare-only, ask the user first" switches that stall real work (see [Failure Mode #3](../prompts/agent-failure-modes.md#safety-theater)).
 
@@ -141,12 +151,12 @@ Keep the separation sharp:
 
 ## Which decisions still need your judgment? { #relocate-your-value }
 
-Once an assistant can write the routine parts, you still decide which work to automate and where to check it. I ask two questions.
+Once I’ve decided which steps the assistant can handle, I want a simpler way to follow the work. I can check the list of paid invoices without watching a program read every line. I still need to see where each entry came from and be able to correct it. That leaves me with two questions.
 
 1. *What layer of this work can be automated now without lowering quality, raising risk, or removing human responsibility?*
 2. *Once that layer is automated, what new bottleneck appears?*
 
-When writing standard code takes less time, I spend more of it defining the task, designing checks that expose subtle mistakes and deciding whether the change is worth making.
+When writing standard code takes less time, I spend more of it defining the task, designing checks that expose subtle mistakes and deciding whether the change is worth making. If I can explain why invoice C doesn’t belong and show the record that settles it, I can let an assistant prepare a long report with a good deal more confidence.
 
 ## Two prompts to prevent repeat mistakes { #two-starter-prompts-to-practice-layer-9 }
 

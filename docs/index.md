@@ -11,7 +11,7 @@ translation_key: home-index
 
 # Guides { #lenny-guides }
 
-Can you trust an AI answer? Predict what it should include, then check what it missed. All you need is a browser.
+How do you know when you can trust an AI answer? It helps to decide what you’d expect before you see it. Try the four examples here and check what the assistant missed. All you need is a browser.
 
 [Topics](#start-with-a-question) · [Troubleshooting](diagnostics/index.md) · [Listen](#listen)
 

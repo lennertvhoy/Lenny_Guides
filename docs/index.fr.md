@@ -11,7 +11,7 @@ translation_key: home-index
 
 # Guides { #lenny-guides }
 
-Pouvez-vous vous fier à une réponse de l’IA ? Prévoyez ce qu’elle devrait contenir, puis cherchez ce qui manque. Un navigateur suffit.
+Quand peut-on se fier à une réponse de l’IA ? Avant de la lire, demandez-vous ce qu’elle devrait contenir. Essayez les quatre exemples et cherchez ce que l’assistant a oublié. Un navigateur suffit.
 
 [Thèmes](#choisissez-votre-question) · [Dépannage](diagnostics/index.md) · [Écouter](#listen) `[EN]`
 

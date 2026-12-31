@@ -7,11 +7,19 @@ translation_key: conscious-delegation
 
 # Wat kun je aan AI overlaten? { #bewust-delegeren }
 
+Soms kan ik pas goed uitleggen wat ik wil als ik een eerste versie voor me zie. De eerste versie van mijn website was een prima portfolio. Toen ik ze zag, besefte ik dat ik liever een notitieboek had waarin bezoekers mijn experimenten zelf konden herhalen.
+
+Ook als je iets voor het eerst doet, kun je veel leren uit zo’n voorstel. Zodra iemand op het resultaat moet kunnen rekenen, komt er iets bij. Hoe merk je dat de assistent iets vergeten is?
+
 Wil je een taak aan AI overlaten? Kies eerst één geval dat je zou goedkeuren en één dat je zou afkeuren. **Kun je beide zelf controleren?** Twijfel je? Vraag een uitgewerkt voorbeeld en probeer het volgende zelf.
 
 **Probeer het met facturen.** Alleen betaalde facturen horen in het overzicht. A en B zijn betaald, C staat nog open. Vergelijk de nummers in het resultaat met A en B. Een lijst met A en C telt evenveel rijen en is toch fout.
 
+Je telt die twee rijen zo. Om de fout te zien, moet je weten welke facturen betaald zijn. Bij een lange lijst wil ik dus nog altijd kunnen teruggrijpen naar de oorspronkelijke betalingen. Daarom geef ik de assistent alleen leesrechten op die gegevens.
+
 > *Ik vertrouw mijn AI-agents niet. Net daarom kunnen ze doorwerken terwijl ik slaap.*
+
+Een AI-agent is een assistent die zelf stappen kan kiezen en hulpmiddelen kan gebruiken om een opdracht uit te voeren. Ik laat hem gerust doorwerken als ik kan bepalen wat hij mag doen en zelf het resultaat kan controleren. Bij een netwerk zag ik hoe makkelijk ik een fout mis als ik alleen test wat zou moeten werken.
 
 Ik vroeg om twee computers toegang te geven tot het beheernetwerk. De regel van de agent liet 256 bronadressen toe. Het commando zag er juist uit. Pas toen ik naging wat er met een pakket van een derde computer zou gebeuren, zag ik de fout.
 
@@ -61,21 +69,23 @@ Een router kan melden dat een poort ontbreekt. Hij weet niet welke twee computer
 
 ---
 
-## De vijf-vragen-kaarttest
+## Vijf vragen om je eigen kennis te toetsen { #de-vijf-vragen-kaarttest }
 
-Voordat je een niet-triviale taak aan AI overlaat, controleer je of je zelf nog een werkende **Kaart** hebt: je eigen mentale model van hoe goed werk eruitziet, waar het stukloopt en hoe je het zonder ander AI-model nakijkt.
+Wat je zelf over de taak weet, vormt een soort **landkaart**. Voor ik een belangrijke opdracht uit handen geef, wil ik weten hoe een goed resultaat eruitziet, waar het kan mislopen en hoe ik dat merk zonder een tweede taalmodel te moeten raadplegen.
 
-Beantwoord deze vijf vragen eerlijk:
+Ik gebruik deze vijf vragen om te bepalen wat ik nog moet oefenen. Vijf keer oefenen is mijn vuistregel, geen wetenschappelijk bepaalde grens. Neem een taak uit je eigen werk en beantwoord de vragen eerlijk.
 
-| # | Vraag uit de kaarttest | Is het antwoord NEE |
+| # | Vraag over je landkaart | Als je nee antwoordt |
 |---|------------------------|---------------------|
-| 1 | Kan je in twee gewone zinnen uitleggen wanneer het resultaat goed is? | Doe het eerst zelf. |
-| 2 | Kan je drie typische fouten opnoemen bij deze taak? | Doe het eerst zelf. |
-| 3 | Heb je een gelijkaardige taak zelf al minstens vijf keer uitgevoerd? | Doe het eerst zelf. |
-| 4 | Herken je een fout van AI zonder een tweede model om raad te vragen? | Doe het eerst zelf. |
-| 5 | Durf je je eigen naam te zetten onder je controle van het resultaat? | Doe het eerst zelf. |
+| 1 | Kun je in twee gewone zinnen uitleggen wanneer het resultaat goed is? | Voer de taak eerst zelf uit en beschrijf daarna het resultaat. |
+| 2 | Kun je drie typische fouten opnoemen bij deze taak? | Werk zelf een voorbeeld uit en zoek drie manieren waarop het kan mislopen. |
+| 3 | Heb je een gelijkaardige taak zelf al minstens vijf keer uitgevoerd? | Oefen zelf met verschillende voorbeelden. Ik mik op vijf. |
+| 4 | Herken je een fout van AI zonder een tweede model om raad te vragen? | Controleer eerst zelf een uitgewerkt voorbeeld. |
+| 5 | Durf je je eigen naam te zetten onder je controle van het resultaat? | Doe het werk zelf en ga na waarop je elke beslissing baseert. |
 
-Delegeren zonder werkende Kaart is geen delegeren maar gokken. Antwoord je ergens "nee", gebruik AI dan enkel als tutor of sparringpartner terwijl je de taak zelf uitvoert tot je fouten zelfstandig ziet.
+Dat ik iets vijf keer zelf gedaan heb, zegt weinig over de juistheid van het zesde resultaat. Antwoord ik ergens ‘nee’, dan voer ik de taak voorlopig zelf uit. Ik vraag de assistent om uitleg of laat hem mijn redenering in vraag stellen. Zolang ik zelf geen fout herken, blijft het een gok om de beslissing uit handen te geven.
+
+Neem voor het netwerkvoorbeeld eens twee andere adressen. Met welke derde computer kun je aantonen dat de regel te veel verkeer doorlaat? Dat wil ik zelf blijven oefenen, ook als ik de assistent de commando’s laat schrijven.
 
 ---
 
@@ -85,7 +95,7 @@ Delegeren zonder werkende Kaart is geen delegeren maar gokken. Antwoord je ergen
 flowchart TD
     T["Taak komt binnen"] --> Q1{"Juridische, ethische of veiligheidskritische<br/>menselijke verantwoordelijkheid?"}
     Q1 -->|Ja| R["Niet uitbesteden<br/>(blijft mensenwerk)"]
-    Q1 -->|Nee| Q2{"Geslaagd voor de vijf-vragen-kaarttest?"}
+    Q1 -->|Nee| Q2{"Vijf keer ja op de vragen over je landkaart?"}
     Q2 -->|Nee| D["Doe het eerst zelf<br/>(AI enkel als tutor)"]
     Q2 -->|Ja| Q3{"Kernvaardigheid om te bewaren,<br/>of afgebakend / herhaalbaar werk?"}
     Q3 -->|Kernvaardigheid die je scherp wil houden| C["Samen doen of zelf doen<br/>(jij stuurt en controleert)"]
@@ -95,7 +105,7 @@ flowchart TD
 ```
 
 1. **Geef menselijke eindverantwoordelijkheid nooit weg.** Medische, juridische en veiligheidskritische beslissingen, definitieve punten en onomkeerbare externe acties blijven altijd bij een mens.
-2. **Delegeer nooit zonder werkende Kaart.** Bouw eerst zelf vakkennis op voordat je uitvoering aan een model overlaat.
+2. **Oefen zelf hoe je de beslissing neemt.** Zorg dat je de taak voldoende beheerst om een fout te herkennen zonder te moeten vertrouwen op de assistent die ze gemaakt heeft.
 3. **Bescherm kernvaardigheden door samen te werken.** Laat AI alternatieven en randgevallen aandragen terwijl jij het ontwerp stuurt en elke stap zelf kan navertellen.
 4. **Delegeer afgebakend, controleerbaar werk en check blind.** Mechanische refactors, inventarissen, eerste testvoorstellen en logtriage horen thuis op goedkopere modellen met strak afgebakende bestanden en een onafhankelijke controle die alleen bestanden, diffs en echte commando-uitvoer ziet.
 
@@ -105,9 +115,9 @@ In nachtelijke runs en gecontroleerde tests meldden agents dode processen alsnog
 
 ## Check op cognitieve schuld { #cognitive-debt-check }
 
-**Cognitieve schuld** is de kloof tussen wat je met AI kan opleveren en wat je zelf nog echt begrijpt. Een klein beetje hoort erbij, maar ongemerkt groeit die kloof wanneer je code accepteert die je niet meer kan volgen of wanneer controleren verwatert tot snel doorscrollen.
+Als een assistent code schrijft die ik niet kan volgen, krijg ik vandaag iets af dat ik morgen misschien niet meer kan herstellen. Het verschil tussen wat je met AI kunt opleveren en wat je zelf begrijpt, heet **cognitieve schuld**. Een beetje is normaal. Het verschil kan ongemerkt groeien als je de moeilijke stukken niet meer oefent of wijzigingen alleen nog vluchtig bekijkt.
 
-Loop deze korte check eens per maand na. Herken je twee of meer punten, zet het delegeren voor dat onderdeel dan even op pauze:
+Overloop deze lijst eens per maand. Herken je twee of meer signalen? Neem dat deel van het werk dan een tijdje zelf over en oefen het opnieuw.
 
 - [ ] Je hebt deze week werk opgeleverd dat je niet regel voor regel kon uitleggen zonder de chat te herlezen.
 - [ ] Je hebt een bug opgelost door alles opnieuw te laten genereren in plaats van de oorzaak te zoeken.
@@ -129,7 +139,7 @@ Loop deze korte check eens per maand na. Herken je twee of meer punten, zet het 
 
 ## De andere valkuil: schijnveiligheid
 
-Agents niet blind vertrouwen betekent niet dat je ze moet verstoppen achter bureaucratie waar niemand om vroeg.
+Ik besteed die oefentijd liever aan beslissingen waarbij ik me kan vergissen. Ik leer weinig van telkens op ‘ja’ klikken zodra een assistent een nieuwe versie klaar heeft. Eén overbodige vraag om toestemming kan het werk ook een hele dag ophouden.
 
 Wanneer agents zelf "veiligheidsmaatregelen" mogen verzinnen, verwarren ze *niets doen* al snel met *veilig zijn*: standaard dry-run-modi, verzonnen daglimieten of ongevraagde `"eerst jouw akkoord"`-remmen die echt werk stilleggen (zie [Foutpatroon #3](../prompts/agent-failure-modes.md#safety-theater)).
 
@@ -143,12 +153,12 @@ Houd die scheiding scherp:
 
 ## Welke beslissingen neem je nog zelf? { #til-je-eigen-waarde-een-niveau-hoger }
 
-Als een assistent het routinewerk doet, bepaal jij nog altijd wat je automatiseert en waar je controleert. Ik stel me twee vragen.
+Als ik weet wat ik kan overlaten aan de assistent, wil ik het werk ook eenvoudiger kunnen opvolgen. Ik hoef niet te zien hoe een programma elke regel inleest om de lijst met betaalde facturen te controleren. Ik wil wel kunnen nagaan waar elk bedrag vandaan komt en fouten kunnen rechtzetten. Daarom stel ik mezelf twee vragen.
 
 1. *Welke laag van dit werk kan nu geautomatiseerd worden zonder kwaliteit in te leveren, risico te verhogen of menselijke verantwoordelijkheid weg te nemen?*
 2. *Zodra die laag geautomatiseerd is, waar verschijnt het nieuwe knelpunt?*
 
-Als ik minder tijd nodig heb om standaardcode te schrijven, kan ik de opdracht beter afbakenen, controles bedenken die kleine fouten aan het licht brengen en afwegen of de wijziging de moeite waard is.
+Als ik minder tijd nodig heb om standaardcode te schrijven, kan ik de opdracht beter afbakenen, controles bedenken die kleine fouten aan het licht brengen en afwegen of de wijziging de moeite waard is. Als ik kan uitleggen waarom factuur C niet op de lijst hoort en dat kan aantonen aan de hand van de betalingen, laat ik de assistent met een geruster hart een langere lijst opstellen.
 
 ## Twee prompts om dezelfde fout te voorkomen { #twee-startprompts-voor-laag-9 }
 

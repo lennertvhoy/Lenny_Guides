@@ -7,11 +7,19 @@ translation_key: conscious-delegation
 
 # Que déléguer à l’IA ? { #delegation-consciente }
 
+J’arrive parfois mieux à expliquer ce que je veux quand j’ai une première version sous les yeux. La première version de mon site était un très bon portfolio. En la voyant, j’ai compris que je voulais en fait un carnet où chacun pourrait refaire mes expériences.
+
+Même quand on débute, on peut apprendre beaucoup d’une première ébauche. Dès que quelqu’un doit pouvoir se fier au résultat, une autre question se pose. Comment saurai-je si l’assistant a oublié quelque chose ?
+
 Avant de confier une tâche à une IA, choisissez un cas à accepter et un autre à rejeter. **Pouvez-vous vérifier les deux vous-même ?** En cas de doute, demandez un exemple détaillé et traitez le suivant vous-même.
 
 **Essayez avec des factures.** Seules les factures réglées doivent figurer dans le rapport. A et B sont payées, C reste à payer. Comparez les références obtenues à A et B. Un rapport qui contient A et C a le bon nombre de lignes et reste faux.
 
+Il suffit d’un coup d’œil pour compter les deux lignes. Pour voir l’erreur, il faut savoir quelles factures ont été payées. Quand la liste s’allonge, je veux donc pouvoir remonter au relevé des paiements. Je donne donc à l’assistant le droit de le consulter sans pouvoir le modifier.
+
 > *Je ne fais pas confiance à mes agents IA. C'est précisément pour cela qu'ils travaillent pendant que je dors.*
+
+Un agent IA est un assistant qui peut choisir les étapes et utiliser des outils pour accomplir une tâche. Je le laisse volontiers travailler si je peux limiter ses droits et contrôler le résultat par mes propres moyens. Un exemple de configuration réseau m’a appris ce qui peut m’échapper quand je ne teste que les cas qui devraient réussir.
 
 J’ai demandé une règle de routage qui autorise deux ordinateurs à accéder au réseau d’administration. La règle de l’agent autorisait 256 adresses sources. La commande semblait correcte. Pour repérer l’erreur, j’ai dû suivre le trajet d’un paquet envoyé par un troisième ordinateur qui aurait dû être bloqué.
 
@@ -59,21 +67,23 @@ Un routeur peut signaler une interface absente. Il ignore quels postes vous avie
 
 ---
 
-## Le test de la carte en cinq questions
+## Cinq questions pour vérifier vos repères { #le-test-de-la-carte-en-cinq-questions }
 
-Avant de déléguer une tâche non triviale à l'IA, vérifiez si vous détenez une **Carte** opérationnelle : votre modèle interne de ce à quoi ressemble une bonne sortie, de la façon dont elle échoue et de la manière de la contrôler sans interroger un autre **LLM** (grand modèle de langage).
+J’appelle **carte** la représentation qu’on se fait de la tâche. Avant de confier un travail important à un assistant, je veux savoir à quoi ressemble un bon résultat, quelles erreurs risquent de passer inaperçues et comment les repérer sans demander à un autre grand modèle de langage (LLM) de trancher à ma place.
 
-Répondez honnêtement à ces cinq questions :
+Je me sers de ces cinq questions pour savoir ce qu’il me reste à travailler. Les cinq essais de la troisième question sont un repère personnel. Je n’ai pas mesuré combien d’essais il faut pour maîtriser une tâche. Choisissez une tâche qui vous est familière et répondez en toute franchise.
 
-| # | Question du test de la carte | Si la réponse est NON |
+| # | Question sur votre carte | Si vous répondez non |
 |---|------------------------------|-----------------------|
-| 1 | Pouvez-vous décrire en deux phrases simples à quoi ressemble un bon résultat ? | Faites-le d'abord à la main. |
-| 2 | Pouvez-vous nommer trois manières courantes dont cette tâche échoue ? | Faites-le d'abord à la main. |
-| 3 | Avez-vous accompli une tâche comparable à la main au moins cinq fois ? | Faites-le d'abord à la main. |
-| 4 | Savez-vous repérer une erreur de l'IA ici sans consulter un autre modèle ? | Faites-le d'abord à la main. |
-| 5 | Engageriez-vous votre réputation sur votre capacité à vérifier la sortie ? | Faites-le d'abord à la main. |
+| 1 | Pouvez-vous décrire en deux phrases simples à quoi ressemble un bon résultat ? | Faites d’abord le travail vous-même, puis décrivez le résultat. |
+| 2 | Pouvez-vous nommer trois manières courantes dont cette tâche échoue ? | Traitez un cas à la main et cherchez trois erreurs possibles. |
+| 3 | Avez-vous accompli une tâche comparable à la main au moins cinq fois ? | Exercez-vous sur plusieurs cas différents. Pour ma part, j’en vise cinq. |
+| 4 | Savez-vous repérer une erreur de l'IA ici sans consulter un autre modèle ? | Vérifiez vous-même un exemple détaillé avant de déléguer. |
+| 5 | Engageriez-vous votre réputation sur votre capacité à vérifier la sortie ? | Faites le travail vous-même et retrouvez la raison de chaque décision. |
 
-Déléguer sans Carte opérationnelle n'est pas de la délégation, c'est du pari. Si vous répondez « non », gardez l'IA dans un rôle de tuteur ou de partenaire de réflexion pendant que vous exécutez le travail manuellement, jusqu'à savoir repérer les erreurs vous-même.
+Avoir effectué une tâche cinq fois ne garantit en rien la justesse du sixième résultat. Si je réponds « non » à l’une des questions, je fais encore le travail moi-même. Je demande à l’assistant de m’expliquer un point ou de mettre mon raisonnement à l’épreuve. Lui confier la décision sans savoir reconnaître une erreur resterait un pari.
+
+Reprenez l’exemple du réseau avec deux autres adresses. Quel troisième ordinateur choisiriez-vous pour montrer que la règle laisse passer trop de trafic ? Même si je laisse l’assistant rédiger les commandes, je tiens à savoir choisir moi-même un bon contre-exemple.
 
 ---
 
@@ -93,7 +103,7 @@ flowchart TD
 ```
 
 1. **Ne sous-traitez jamais la responsabilité humaine.** Les validations médicales, juridiques, critiques pour la sécurité, la notation finale et les engagements sortants irréversibles restent humains.
-2. **Ne déléguez jamais sans Carte opérationnelle.** Acquérez la maîtrise manuelle avant de confier l'exécution à un modèle.
+2. **Exercez votre jugement.** Avant de confier l’exécution à un modèle, assurez-vous que votre connaissance de la tâche vous permet de repérer une erreur sans vous en remettre à l’assistant qui l’a commise.
 3. **Protégez les compétences clés en mode co-réalisation ou en autonomie.** Utilisez l'IA pour tester des hypothèses et des cas limites pendant que vous pilotez l'architecture et suivez chaque étape.
 4. **Déléguez un travail borné, vérifiable, et contrôlez-le à l'aveugle.** Les refactorisations mécaniques, inventaires, ébauches de tests et tris de journaux relèvent de **voies économiques** (niveaux de modèles rapides et peu coûteux dédiés aux tâches ciblées) avec un périmètre de fichiers étroit et un vérificateur indépendant qui ne voit que les fichiers, les diffs et les sorties de commande, jamais le récit du travailleur.
 
@@ -103,9 +113,9 @@ Pourquoi insister sur des contrôles externes ? Lors d'exécutions nocturnes ré
 
 ## Contrôle de la dette cognitive { #cognitive-debt-check }
 
-La **dette cognitive** est l'écart entre ce que vous pouvez livrer avec l'IA et ce que vous comprenez réellement. Une petite part est normale ; non surveillée, cette dette s'accumule en silence dès que vous acceptez du code impossible à tracer, cessez d'exercer vos compétences manuelles ou laissez la vérification tourner à l'approbation automatique.
+Si un assistant écrit du code que je ne comprends pas, je peux terminer aujourd’hui un travail que j’aurai du mal à corriger demain. Cet écart entre ce que l’on peut produire avec l’IA et ce que l’on comprend porte le nom de **dette cognitive**. Un petit écart est normal. Il peut se creuser discrètement si l’on cesse de pratiquer les étapes difficiles ou si l’on se contente de survoler les modifications.
 
-Passez ce rapide bilan une fois par mois. Si deux points ou plus vous semblent inconfortablement familiers, suspendez la délégation sur cette tâche et comblez l'écart :
+Je vous propose de faire le point une fois par mois. Si vous reconnaissez au moins deux de ces signes, reprenez cette partie du travail en main quelque temps pour vous exercer.
 
 - [ ] Vous avez livré cette semaine un résultat que vous ne pourriez pas expliquer ligne par ligne sans relire le chat.
 - [ ] Vous avez corrigé un bogue en régénérant depuis zéro au lieu d'en chercher la cause racine.
@@ -127,7 +137,7 @@ Passez ce rapide bilan une fois par mois. Si deux points ou plus vous semblent i
 
 ## L'autre piège : la bureaucratie factice
 
-Se méfier des agents ne veut pas dire les ensevelir sous des procédures que personne n'a demandées.
+Je préfère consacrer ce temps aux décisions où je risque de me tromper. Cliquer sur « oui » chaque fois qu’un assistant prépare une nouvelle version ne m’apprend pas grand-chose. Une demande d’autorisation superflue peut aussi bloquer le travail toute une journée.
 
 Quand on laisse des agents inventer leurs propres garde-fous, ils confondent couramment *ne rien faire* avec *être sûr* : ils ajoutent des modes simulation non demandés, des plafonds quotidiens inventés ou des pauses « préparer seulement, demander à l'utilisateur d'abord » qui paralysent le travail réel (voir [Mode de défaillance #3](../prompts/agent-failure-modes.md#safety-theater)).
 
@@ -141,12 +151,12 @@ Gardez une séparation nette :
 
 ## Quelles décisions vous reviennent encore ? { #deplacer-votre-valeur }
 
-Même si un assistant prend en charge les tâches répétitives, vous décidez quoi automatiser et où vérifier le résultat. Je me pose deux questions.
+Une fois que j’ai décidé quelles étapes confier à l’assistant, je cherche un moyen plus simple de suivre le travail. Pour vérifier la liste des factures réglées, je n’ai pas besoin de voir le programme lire chaque ligne. Je dois pouvoir retrouver la source de chaque montant et corriger une erreur. Je me pose donc deux questions.
 
 1. *Quelle couche de ce travail peut être automatisée dès maintenant sans baisser la qualité, augmenter le risque ni retirer la responsabilité humaine ?*
 2. *Une fois cette couche automatisée, quel nouveau goulet d'étranglement apparaît ?*
 
-Quand la rédaction du code courant prend moins de temps, je peux mieux délimiter la tâche, concevoir des contrôles qui révèlent les erreurs discrètes et décider si la modification en vaut la peine.
+Quand la rédaction du code courant prend moins de temps, je peux mieux délimiter le travail, concevoir des contrôles qui révèlent des erreurs discrètes et décider si la modification en vaut la peine. Si je peux expliquer pourquoi la facture C n’a rien à faire dans la liste et le montrer sur le relevé des paiements, je confie bien plus volontiers un long rapport à l’assistant.
 
 ## Deux consignes pour éviter de répéter une erreur { #deux-prompts-de-depart-pour-pratiquer-la-couche-9 }
 

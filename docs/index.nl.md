@@ -11,7 +11,7 @@ translation_key: home-index
 
 # Gidsen { #lenny-guides }
 
-Klopt het antwoord van de AI? Bedenk vooraf wat erin moet staan en kijk wat er ontbreekt. Een browser volstaat.
+Wanneer kun je op een antwoord van AI vertrouwen? Bedenk eerst wat er volgens jou in moet staan. Probeer de vier voorbeelden en kijk wat de assistent over het hoofd ziet. Een browser volstaat.
 
 [Onderwerpen](#kies-je-vraag) · [Hulp](diagnostics/index.md) · [Luister](#listen) `[EN]`
 
