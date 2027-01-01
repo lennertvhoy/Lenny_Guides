@@ -276,28 +276,28 @@
       }
     },
     "docs/prompts/agent-failure-modes.md": {
-      "sha256": "1e0253f8dec8526459adb34cb68a152bad15454a7736fd838595894b113332ea",
+      "sha256": "d6024551532d27feac067e3637fb61b636fc5ed072467979ce2d6b46fbe0b98d",
       "translations": {
         "fr": {
           "path": "docs/prompts/agent-failure-modes.fr.md",
-          "sha256": "e9b7a9937757d8f667d06f9d30cc70ae5c8e7aa865ac80fdab633984c341dc5e"
+          "sha256": "03f58bd31cbfbe7a92c850e8be4ae969b1ed23064db8da14b085fd45d96277f1"
         },
         "nl": {
           "path": "docs/prompts/agent-failure-modes.nl.md",
-          "sha256": "5d2ba658ea90d046e8b1e6b89905ee356c2b86a540e6f7a7e0f165681103cf56"
+          "sha256": "31845621f41fcd0b74bf8bebd941c6a0c739d791563329209418e74f03a6abf0"
         }
       }
     },
     "docs/prompts/correlated-verifier-problem.md": {
-      "sha256": "0dc29654c24cc53906002ef0d229c28bae5e8a33218a7871465af92bb86ea829",
+      "sha256": "42783067fd83ebb7e973735c2fb3ec15d8bd3149fab83b30f65abaa13db0dbe8",
       "translations": {
         "fr": {
           "path": "docs/prompts/correlated-verifier-problem.fr.md",
-          "sha256": "755c54623027cfaa310882ca78bacaa40fec9a406b3eb85c7f94b81ab8f185d3"
+          "sha256": "7d7556a361664f40fbc8a1071bf5a106c15c53eec52fe460b3afa7b5dfdc1492"
         },
         "nl": {
           "path": "docs/prompts/correlated-verifier-problem.nl.md",
-          "sha256": "b347a42d8964a0e465b24e9ef1f237208e12e5fe3193dce3cf4bb65f9470fe73"
+          "sha256": "3df94b28d2d17d08d6b3b6faba944d99e92adac2b5b3ee723a557f7d9a3c4c35"
         }
       }
     },
@@ -484,15 +484,15 @@
       }
     },
     "docs/workflows/wave-orchestration.md": {
-      "sha256": "7cefe186f246f937a951cdf0a900e5a58c6f09e7ce3bf80898e7eddbbfdba3aa",
+      "sha256": "84b57421247138ce644d791c8530de91986797e6e0247e4c223b27a7ddaf96a0",
       "translations": {
         "fr": {
           "path": "docs/workflows/wave-orchestration.fr.md",
-          "sha256": "de73043f1f4e63526b2ffd999cf4b14d40b9862eddf2ebf935c25fcb79ae5587"
+          "sha256": "f480f69fdd59d1cd0f8015d43026f5d59b28600bf742be500554208f7725f026"
         },
         "nl": {
           "path": "docs/workflows/wave-orchestration.nl.md",
-          "sha256": "b4e70a862fa974e44a84543f078359ba2d2d6eb338042cf94bb8175033933b86"
+          "sha256": "251e947e85a04122773971ebcff8dad409d434c09bb96a55443593f0c9be8952"
         }
       }
     },
