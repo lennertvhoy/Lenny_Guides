@@ -25,7 +25,7 @@ Quand peut-on se fier à une réponse de l’IA ? Avant de la lire, demandez-vou
 1. [De quel contexte le modèle a-t-il besoin ?](essays/turtles-to-silicon.md)
    Pourquoi la consigne « Raccourcis-la » fonctionne-t-elle dans une seule des deux discussions ?
 2. [Que vérifier avant de déléguer ?](essays/conscious-delegation.md)
-   Une règle pour deux postes couvre 256 adresses. Laquelle testeriez-vous ?
+   Une règle réseau censée autoriser deux postes couvre 256 adresses : comment un troisième révèle-t-il l’erreur ?
 3. [Essayer le labo de tests](interactive/mutation-testing-lab.md)
    Il manque une ligne dans le fichier exporté. Quel contrôle le détectera ? Faites le test.
 4. [Pourquoi deux contrôles ratent la même erreur](prompts/correlated-verifier-problem.md)

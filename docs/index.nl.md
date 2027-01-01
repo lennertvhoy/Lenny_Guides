@@ -25,7 +25,7 @@ Wanneer kun je op een antwoord van AI vertrouwen? Bedenk eerst wat er volgens jo
 1. [Welke context heeft een taalmodel nodig?](essays/turtles-to-silicon.md)
    Waarom lukt “Maak het korter” maar in één van de twee gesprekken?
 2. [Wat controleer je voor je een taak uitbesteedt?](essays/conscious-delegation.md)
-   Een regel voor twee computers geldt voor 256 adressen. Welk adres test je?
+   Een netwerkregel voor slechts twee computers laat 256 adressen door—welk derde adres legt de fout bloot?
 3. [Probeer het testlabo](interactive/mutation-testing-lab.md)
    Welke controle vindt de ontbrekende rij in de export? Probeer het uit.
 4. [Waarom missen twee controles dezelfde fout?](prompts/correlated-verifier-problem.md)

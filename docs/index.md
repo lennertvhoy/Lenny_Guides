@@ -25,7 +25,7 @@ How do you know when you can trust an AI answer? It helps to decide what you’d
 1. [What context does a model need?](essays/turtles-to-silicon.md)
    Why does “Make it shorter” work in one chat and fail in another?
 2. [What to check before you delegate](essays/conscious-delegation.md)
-   A rule for two computers matches 256 addresses. Which one would you test?
+   A network rule meant to allow only two computers matches 256 addresses—how would a third expose the mistake?
 3. [Try the testing lab](interactive/mutation-testing-lab.md)
    Which check would catch a missing row in an export? Try it.
 4. [Why two checks can miss the same bug](prompts/correlated-verifier-problem.md)
