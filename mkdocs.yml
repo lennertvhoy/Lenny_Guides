@@ -67,6 +67,7 @@ extra_javascript:
 
 hooks:
   - scripts/local_search.py
+  - scripts/delegation_reading.py
 
 plugins:
   - search
