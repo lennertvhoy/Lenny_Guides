@@ -25,7 +25,7 @@ Quand peut-on se fier à une réponse de l’IA ? Avant de la lire, demandez-vou
 1. [De quel contexte le modèle a-t-il besoin ?](essays/turtles-to-silicon.md)
    Pourquoi la consigne « Raccourcis-la » fonctionne-t-elle dans une seule des deux discussions ?
 2. [Que vérifier avant de déléguer ?](essays/conscious-delegation.md)
-   Une règle réseau censée autoriser deux postes couvre 256 adresses : comment un troisième révèle-t-il l’erreur ?
+   Vous voulez autoriser deux ordinateurs. La règle couvre 256 adresses. Que se passe-t-il si vous essayez avec un troisième ordinateur ?
 3. [Essayer le labo de tests](interactive/mutation-testing-lab.md)
    Il manque une ligne dans le fichier exporté. Quel contrôle le détectera ? Faites le test.
 4. [Pourquoi deux contrôles ratent la même erreur](prompts/correlated-verifier-problem.md)
@@ -45,7 +45,9 @@ Quand peut-on se fier à une réponse de l’IA ? Avant de la lire, demandez-vou
 
 - [Ce que les tests cachés ont révélé](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]`
 - [Sept incidents mesurés](prompts/agent-failure-modes.md)
-- [Guide de supervision des agents de programmation](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` — commencez par le [chapitre 9 : ce qui reste humain quand l’IA écrit le code](https://lennertvhoy.github.io/governing-ai-agents/#ch9) `[EN]` ou le [guide simple du chapitre 10](https://lennertvhoy.github.io/governing-ai-agents/#ch10) `[EN]`
+- [Quand l’IA écrit le code, que reste-t-il à décider ? (chapitre 9)](https://lennertvhoy.github.io/governing-ai-agents/#ch9) `[EN]`
+- [Confier une première tâche à un assistant (chapitre 10)](https://lennertvhoy.github.io/governing-ai-agents/#ch10) `[EN]`
+- [Le guide complet pour superviser les agents IA](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
 
 </div>
 
@@ -136,6 +138,8 @@ Quand peut-on se fier à une réponse de l’IA ? Avant de la lire, demandez-vou
 ## Laboratoires interactifs
 
 Comparez deux calendriers de révision, testez un export, estimez le coût d’une conversation ou essayez une courbe d’accélération de souris. [Ouvrez les quatre labos](interactive/index.md) dans votre navigateur avec JavaScript, sans compte.
+
+[Parcours de lecture et sources](https://lennertvhoy.github.io/Lenny_Guides/reference/) `[EN]`
 
 ## Écouter l’introduction { #listen }
 

@@ -14,7 +14,7 @@ Juist gegokt? Plan je **volgende herhaling** op basis van je eerdere antwoorden 
 Voor de demo in je browser hoef je niets te installeren. Voor je eigen notities heb je een agent die code kan uitvoeren, Git en Python 3.10+ met PyYAML nodig. De voorbeelden gebruiken Bash op Linux, macOS of Windows met het Windows-subsysteem voor Linux (WSL).
 
 !!! tip "Probeer het in je browser"
-    Vergelijk blokken met gespreid herhalen in het [labo over geheugencurves](../interactive/fsrs-readiness-visualizer.md). Hoe groot is de geschatte kans dat je het antwoord op de examendag nog weet? Schuif de datum tot 365 dagen op en kijk waarom je na één juiste gok op `practiced` blijft staan. De demo gebruikt de berekeningen uit `StudyState_Template/scripts/review_state.py`.
+    Kies **Eén gelukstreffer** in het [labo over herhalen](../interactive/fsrs-readiness-visualizer.md). Bij de voorzichtige regel zie je **onzeker · 55 (geoefend)**. In het bestand heet die status `practiced`. Je gaf één juist antwoord. Hoe toon je aan dat je morgen een andere opgave aankan? Vergelijk blokken met gespreid herhalen en schuif de examendatum tot 365 dagen op. Het labo rekent zoals `StudyState_Template/scripts/review_state.py`.
 
 ## Wat een tutor kan vergeten { #probleem }
 
@@ -32,7 +32,7 @@ flowchart TD
     select -->|"3. praktijk / conceptueel"| lab["Labo, diagram of papieren oefening"]
     select -->|"4. geoefende examenvaardigheid"| exam["Examenvraag"]
     select -->|"5. overig"| ret["Actief ophalen / zelf uitleggen"]
-    rev & fresh & lab & exam & ret --> grade["Strenge beoordeling:<br/>1 goed antwoord -> practiced (nooit confirmed)"]
+    rev & fresh & lab & exam & ret --> grade["Strenge beoordeling:<br/>1 juist antwoord → geoefend<br/>(nog niet bevestigd)"]
     grade -->|"zwak of terugval"| fsrs["Werk FSRS-5 stabiliteit & interval bij"]
     grade --> record["Leg bewijs + status vast<br/>& schrijf volgende actie"]
 ```
@@ -112,7 +112,7 @@ PY
 
 </details>
 
-Probeer het [labo over herhalen](../interactive/fsrs-readiness-visualizer.md). Je gokt één keer juist en slaat de geplande herhaling over. Beheers je de stof nu beter? Daar is geen bewijs voor. De eerste poging levert hoogstens `practiced` op. Beantwoord de openstaande vraag, los op een andere dag een nieuwe opgave op en leg je werkwijze uit. Het labo houdt ook rekening met de spreiding, de stabiliteit en de geschatte kans op herinneren op de examendag.
+Probeer het [labo over herhalen](../interactive/fsrs-readiness-visualizer.md). Je gokt één keer juist en slaat de geplande herhaling over. Beheers je de stof nu beter? Daar is geen bewijs voor. Na de eerste poging staat er hoogstens ‘geoefend’ (`practiced` in het bestand). Beantwoord de openstaande vraag, los op een andere dag een nieuwe opgave op en leg je werkwijze uit. Het labo houdt ook rekening met de spreiding, de stabiliteit en de geschatte kans op herinneren op de examendag.
 
 ### Vaste prioriteitsvolgorde en compacte opstart
 

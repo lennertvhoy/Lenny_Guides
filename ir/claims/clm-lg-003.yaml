@@ -1,11 +1,16 @@
 id: clm-lg-003
-statement: Every interactive lab includes a mutation or model verification suite alongside
-  the browser UI.
+statement: Browser tests exercise the order export, the review schedule and the chat cost estimate. The mouse experiment
+  is a separate site.
 kind: invariant
 transferability: general
 reliability: ast_verified
 source_refs:
 - path: scripts/test_fsrs_mutation_labs.py
-  selector: functions
-  sha256: 5ed43beb8478ab366da9827a350a34e8b38878bb588ede2153cabf94b5797078
+  selector: functions.check_mutation|functions.check_fsrs
+  sha256: 0cecddc1f30d0f07f85de7b88ea0aea3ec87c0043163a9f37ad340fc21d30c11
+  selection: The checks for the order export and the review schedule.
+- path: scripts/test_context_burn.py
+  selector: functions.exercise
+  sha256: bdd0f5f16e969f52aa6f3c125d125532da47ec2fb53a26b5951e3430f1ef5f3e
+  selection: The checks for the chat cost simulator.
 last_verified: '2027-01-01'

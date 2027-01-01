@@ -1,0 +1,76 @@
+# Reviewed examples, bound to the exact surrounding text.
+essays/conscious-delegation/index.html:
+  context_sha256: 87362401130063596f6e05f173d687127aca20a918c0ec00ccd3410314772737
+  reason: The classroom router exercise compares two permitted source addresses with an invented third and its subnet.
+fr/essays/conscious-delegation/index.html:
+  context_sha256: ef2939080589a2261e82bfe676daa5cf6f627be44edbfac11d3a88d618b9df67
+  reason: The classroom router exercise compares two permitted source addresses with an invented third and its subnet.
+fr/guides/tailscale/index.html:
+  context_sha256: 120f4a4878d6dbed20d3ddf6f1b7292f4cbdcebc93042fead5361db54b6ba0f9
+  reason: The example prompts for a password interactively. The auth variable stores the HTTP status code returned by a probe.
+    No password is embedded.
+fr/linux/mullvad-and-tailscale/index.html:
+  context_sha256: d1be68156a1f69a6f6125ee9244e7f038c05f7733acf07acf809a8cb38182e4f
+  reason: A sample peer address and a placeholder network suffix illustrate route selection.
+fr/safety/data-isolation-and-crash-safe-outbox/index.html:
+  context_sha256: 4137544151833e1967bd27ef3e443ff059e59d76652db053aaa0dc7f55720cf5
+  reason: The exercise inserts a variable into test input. The variable name is not a credential.
+fr/safety/headless-agent-desktop/index.html:
+  context_sha256: 3b8dc3e76d3e68fa2be80d46b56855e5589aa8ca402715ebaece1003cee90b2a
+  reason: These are example display names for a virtual desktop.
+fr/safety/secret-hygiene-and-exports/index.html:
+  context_sha256: 909f7359d039e9fcf4656b2177521530b661ffe5a286c8ab4fe6f2091fe84916
+  reason: The lesson illustrates private network ranges, home placeholders and matching rules. It contains no credential value.
+fr/workflows/reusable-skills/index.html:
+  context_sha256: 04f4a89d13b75954c9958e24666e42727dc6821d1149a2212881dcf5643d832a
+  reason: The example describes a generic home directory placeholder.
+fr/workflows/templates-and-checklists/index.html:
+  context_sha256: 2597fd3fff86be22784cda931747f46d74d10053a15db4ee6a16724be58fbeb8
+  reason: The example describes a generic home directory placeholder.
+guides/tailscale/index.html:
+  context_sha256: 120f4a4878d6dbed20d3ddf6f1b7292f4cbdcebc93042fead5361db54b6ba0f9
+  reason: The example prompts for a password interactively. The auth variable stores the HTTP status code returned by a probe.
+    No password is embedded.
+linux/mullvad-and-tailscale/index.html:
+  context_sha256: b8724b3daea2fc78e112723284db41ed31570a4bb9272a70050b78c94fb01bc9
+  reason: A sample peer address and a placeholder network suffix illustrate route selection.
+nl/essays/conscious-delegation/index.html:
+  context_sha256: d38a3ed72eb66f2a36f7ab88ebe0aad398e6aa09bd47d79ac8f8144a4a397acc
+  reason: The classroom router exercise compares two permitted source addresses with an invented third and its subnet.
+nl/guides/tailscale/index.html:
+  context_sha256: ef564d0e436637aaf24bb64d70992076d3b341c9db5e74fb50bb703acfa9f707
+  reason: The example prompts for a password interactively. The auth variable stores the HTTP status code returned by a probe.
+    No password is embedded.
+nl/linux/mullvad-and-tailscale/index.html:
+  context_sha256: 8bf5417472474bb3e8f07568ffa2d5fe221c6a670dd5a99d3d3eca27efdf950d
+  reason: A sample peer address and a placeholder network suffix illustrate route selection.
+nl/safety/data-isolation-and-crash-safe-outbox/index.html:
+  context_sha256: 4137544151833e1967bd27ef3e443ff059e59d76652db053aaa0dc7f55720cf5
+  reason: The exercise inserts a variable into test input. The variable name is not a credential.
+nl/safety/headless-agent-desktop/index.html:
+  context_sha256: 49843acc5b051e37bfb77bdc5c25df819f269dfac2efa9c1fb0774b9b98ae3f2
+  reason: These are example display names for a virtual desktop.
+nl/safety/secret-hygiene-and-exports/index.html:
+  context_sha256: 83792f95acbdabd85ba1ace0008e9b122f3e34001b263303bce1381e17fbeb0c
+  reason: The lesson illustrates private network ranges, home placeholders and matching rules. It contains no credential value.
+nl/workflows/reusable-skills/index.html:
+  context_sha256: 68cd1d4738b094dabca075fb7a28a329cb249ab2e7ba2e546042cfe996ea9785
+  reason: The example describes a generic home directory placeholder.
+nl/workflows/templates-and-checklists/index.html:
+  context_sha256: 47e7d98f595ef5388689c21ee3a4db47a3b4e64ad2cf12fd27cde2aa1838f950
+  reason: The example describes a generic home directory placeholder.
+safety/data-isolation-and-crash-safe-outbox/index.html:
+  context_sha256: 4137544151833e1967bd27ef3e443ff059e59d76652db053aaa0dc7f55720cf5
+  reason: The exercise inserts a variable into test input. The variable name is not a credential.
+safety/headless-agent-desktop/index.html:
+  context_sha256: b4dd469abfdfa1f026330ef4bf0654302df8306433d32fe5365c1dda37748ee6
+  reason: These are example display names for a virtual desktop.
+safety/secret-hygiene-and-exports/index.html:
+  context_sha256: 3865fe7632f5504b27b409a977cf771f52ac9677f4af428a4c5d2273a8c2778f
+  reason: The lesson illustrates private network ranges, home placeholders and matching rules. It contains no credential value.
+workflows/reusable-skills/index.html:
+  context_sha256: 09363794c6c08fd49516befe0b24f8504d1cd368b88f4636d3a16d44a27eb456
+  reason: The example describes a generic home directory placeholder.
+workflows/templates-and-checklists/index.html:
+  context_sha256: d5d523a74f9ee1ba23e215be47e08eb34f556b83526b1abced0ecda2ab6a38d6
+  reason: The example describes a generic home directory placeholder.

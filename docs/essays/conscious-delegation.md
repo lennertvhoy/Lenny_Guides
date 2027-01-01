@@ -87,27 +87,29 @@ Try the network example again with two different addresses. Can you pick the thi
 
 ---
 
-## Sorting Tasks: Four Gates Before an Agent Touches a File
+## Which part should you keep doing yourself? { #sorting-tasks-four-gates-before-an-agent-touches-a-file }
+
+Think of the network rule above. You might ask an assistant to type the commands and still want to work out for yourself which computers will get through. Run each part of the task through the questions separately.
 
 ```mermaid
 flowchart TD
-    T["Task arrives"] --> Q1{"Legal, ethical, or safety-critical<br/>human accountability?"}
-    Q1 -->|Yes| R["Refuse delegation<br/>(Human owns it)"]
-    Q1 -->|No| Q2{"Pass the 5-question Map Test?"}
-    Q2 -->|No| D["Do it yourself first<br/>(AI as tutor only)"]
-    Q2 -->|Yes| Q3{"Core skill to preserve,<br/>or Supervisory / Disposable?"}
-    Q3 -->|Core & erodes skill| C["Co-Do or DIY<br/>(You drive; check every piece)"]
-    Q3 -->|Supervisory / Disposable| Q4{"Verify faster than doing?"}
-    Q4 -->|Yes| V["Delegate with deterministic checks<br/>and an independent verifier"]
+    T["Choose one part"] --> Q1{"Must a person make<br/>the final decision?"}
+    Q1 -->|Yes| R["Keep the decision<br/>and sign it off yourself"]
+    Q1 -->|No| Q2{"Five yes answers<br/>on the knowledge check?"}
+    Q2 -->|No| D["Do it yourself first.<br/>Ask for guidance."]
+    Q2 -->|Yes| Q3{"Would handing it off<br/>cost you practice<br/>you still need?"}
+    Q3 -->|Yes| C["Take the lead.<br/>Check each step."]
+    Q3 -->|No| Q4{"Is checking quicker<br/>than doing it?"}
+    Q4 -->|Yes| V["Delegate this part.<br/>Check it independently."]
     Q4 -->|No| C
 ```
 
-1. **Never outsource human accountability.** Medical, legal, safety-critical sign-off, grading finality, and irreversible outbound commitments stay human.
-2. **Practise the decision yourself.** Before handing over the work, make sure your map of the task is good enough to find a mistake without relying on the assistant that made it.
-3. **Protect core capabilities with Co-Do or DIY.** Use AI to test hypotheses and edge cases while you steer the architecture and trace every step.
-4. **Delegate bounded, verifiable work, and check it blind.** Mechanical refactors, inventories, draft tests, and log triage belong on cheaper **worker lanes** (fast, low-cost model tiers dedicated to narrow tasks) with narrow file scopes and an independent verifier that sees only files, diffs, and command output, never the worker's story.
+1. **Keep the decisions you own.** A final grade, a legal or medical decision, a safety approval or a commitment to someone else needs a person with the authority to say yes or no.
+2. **Check your understanding.** If one of the five questions above trips you up, work through an example first. Ask the assistant to give you a hint.
+3. **Choose what to practise.** You can know the right answer today and still need practice to stay good at it. If that is the skill you want to keep, make the decision yourself and ask the assistant to test it against a difficult case.
+4. **Compare the work with the cost of checking it.** If you can check a small, well-defined task faster than you can do it, hand it over. For an inventory, a first test or a list of errors, a cheaper model can be enough. Give it only the files it needs. Count the rows with a script or ask someone else to check the result against the request before reading the assistant’s report. If checking takes longer, do the work yourself or together.
 
-Why insist on external checks? In real overnight runs and controlled handoff tests, models routinely reported dead processes as "still running" and ignored prose-only rules until host hooks and independent artifact verifiers were enforced (see [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md) and [The Correlated Verifier Problem](../prompts/correlated-verifier-problem.md)). **A rule that nothing enforces is only a suggestion.**
+An assistant once said a test was still running after it had stopped. A fresh look at the process settled the question. See [the checks behind that example](../prompts/agent-failure-modes.md#hooks) and [why two reviewers can miss the same error](../prompts/correlated-verifier-problem.md).
 
 ---
 

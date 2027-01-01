@@ -14,7 +14,7 @@ Guessed right? Use your past answers and confidence to decide **when to review**
 The browser demo needs no installation. For your own notes, use a coding agent, Git and Python 3.10+ with PyYAML. The commands use Bash on Linux, macOS or Windows with the Windows Subsystem for Linux (WSL).
 
 !!! tip "Try it in your browser"
-    In the **[FSRS-5 Readiness Visualizer](../interactive/fsrs-readiness-visualizer.md)**, compare your estimated chance of remembering on exam day after cramming or spacing out reviews. Move the date forward up to 365 days and see why a single correct guess stays at `practiced`. The demo uses the calculations from `StudyState_Template/scripts/review_state.py`.
+    Choose **One Lucky Guess** in the [review lab](../interactive/fsrs-readiness-visualizer.md). The cautious rule shows **fragile · 55 (practiced)**. You answered correctly once. What would show that you could solve a different problem tomorrow? Compare cramming with spaced reviews and move the exam date up to 365 days ahead. The lab uses the calculations in `StudyState_Template/scripts/review_state.py`.
 
 ## What a tutor can forget { #problem }
 

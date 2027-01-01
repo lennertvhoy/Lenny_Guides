@@ -15,7 +15,7 @@ For developers working with coding agents. The examples use Git, Python 3.11+ an
 
 ## What gets lost between sessions? { #problem }
 
-A coding agent can report success when the unit tests pass or `git status` shows no pending changes. It may also lose a requirement during **compaction**, when a long conversation is automatically summarised to fit the space available. Even standing instructions in `AGENTS.md` can fade from view over many turns (see [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
+A coding agent can report success when the unit tests pass or `git status` shows no pending changes. It may also lose a requirement during **compaction**, when a long conversation is automatically summarised to fit the space available. Even standing instructions in `AGENTS.md` can fade from view over many turns (see [how to check a forgotten instruction](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
 ## Keep the goal and the evidence in four files { #what-actually-works }
 

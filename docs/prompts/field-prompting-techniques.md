@@ -41,19 +41,19 @@ If you listen to the recording, pause at each problem and decide what to send. T
   <p>Include any relevant error message after removing private details. Keep the theory about the cache out of that first request. The next person can now test the observation and form an independent explanation.</p>
 </details>
 
-Across **1,600 local transcripts** from one developer's work across three coding-agent **CLIs** (command-line interfaces), after filtering out automated worker briefs and tool payloads to isolate **129 interactive human sessions (566 human turns)**, the length distribution is sharp:
+I looked at 1,600 transcripts from one developer’s work with three command-line tools for coding assistants. After I set aside automated requests and tool output, 129 conversations remained. The developer wrote 566 messages in those conversations.
 
-- **Median human steering turn:** **17 words** (mean 135.3 words, pulled upward by pasted specs and logs).
-- **48.1%** of turns are **15 words or fewer**; **77.4%** are **60 words or fewer**.
-- **36 sessions** ran 3+ human turns; **19 deep sessions** ran 10+ turns (max 41).
+- The median message had **17 words**. Pasted instructions and logs raised the average to 135.3.
+- **48.1%** of messages had at most **15 words**, and **77.4%** had at most **60**.
+- In **36 conversations**, the developer wrote at least three messages. In **19**, they wrote at least ten. The longest exchange had 41.
 
 For a new task, start with an [opening prompt](prompt-patterns.md). For a correction, copy just the instruction in the box. Add any missing paths or constraints. The five-minute drills below each box show what to check.
 
 ---
 
-## Quick-Reference Cockpit Table
+## Which instruction fits your situation? { #quick-reference-cockpit-table }
 
-Pick what is going wrong in your terminal right now and use the matching move.
+Pick a situation below. The link takes you to a short instruction and a way to check the result.
 
 | Situation | Instruction |
 |---|---|
@@ -74,25 +74,27 @@ Pick what is going wrong in your terminal right now and use the matching move.
 | A diagnosis may bias the reviewer | [15. Pass on observations](#15-unbiased-raw-observations-dump) |
 | The draft repeats itself | [16. Decide what to keep](#16-salvage-or-cut-editorial-prune) |
 
-### Observed Frequency in the 129-Session Corpus
+### How often each approach came up { #observed-frequency-in-the-129-session-corpus }
 
-| Steering habit | Mapped techniques | Matching turns | Share of turns | Distinct sessions |
+The first row means that 87 of the 566 messages concerned tool choice or usage limits. Those messages came from 46 separate conversations. The counts describe how one person worked. They don’t tell you which approach works best.
+
+| What the developer asked for | Examples | Messages | Share of 566 | Conversations |
 |---|---|---:|---:|---:|
-| Live budget & capability-matched model steering | [#12](#12-live-budget-steering) | 87 | 15.4% | 46 |
-| Visual proof, live demo & real-run forcing | [#3](#3-forced-demo-trap) | 79 | 14.0% | 61 |
-| Anti-red-tape authority flips & autonomy grants | [#5](#5-authority-flip) | 44 | 7.8% | 27 |
-| Fresh-eyes sanity checks & adversarial re-audits | [#4](#4-error-class-escalation), [#6](#6-fresh-eyes-escalation) | 44 | 7.8% | 31 |
-| Multi-agent waves, meta-prompts & clean handoffs | [#1](#1-one-big-prompt), [#2](#2-recon-then-synthesis), [#11](#11-consolidate-and-switch-mode) | 41 | 7.2% | 22 |
-| Mid-flight snapbacks & causal pushback | [#4](#4-error-class-escalation), [#9](#9-blast-radius-snapback) | 38 | 6.7% | 27 |
-| Upstream immunity capture (templates, rules, scripts) | [#10](#10-upstream-immunity-capture) | 36 | 6.4% | 29 |
-| Editorial voice, anti-slop & taste steering | [#7](#7-editorial-snapback) | 33 | 5.8% | 19 |
-| Anti-brittleness & minimum blast-radius scoping | [#8](#8-anti-brittleness-pass), [#9](#9-blast-radius-snapback) | 29 | 5.1% | 20 |
-| Session archaeology & prior-state lookup | [#11](#11-consolidate-and-switch-mode) | 17 | 3.0% | 12 |
+| Choose a model to fit the task and the remaining budget | [12. Choose tools by task](#12-live-budget-steering){ .technique-link } | 87 | 15.4% | 46 |
+| Show the result working | [3. Show the working interface](#3-forced-demo-trap){ .technique-link } | 79 | 14.0% | 61 |
+| Finish work that was already authorised | [5. Finish authorised work](#5-authority-flip){ .technique-link } | 44 | 7.8% | 27 |
+| Ask for a second check | [4. Find related mistakes](#4-error-class-escalation){ .technique-link }<br>[6. Get a fresh diagnosis](#6-fresh-eyes-escalation){ .technique-link } | 44 | 7.8% | 31 |
+| Split the job and hand over the results | [1. Prepare the next task](#1-one-big-prompt){ .technique-link }<br>[2. Separate inspection from editing](#2-recon-then-synthesis){ .technique-link }<br>[11. Record what is verified](#11-consolidate-and-switch-mode){ .technique-link } | 41 | 7.2% | 22 |
+| Correct a mistaken assumption | [4. Find related mistakes](#4-error-class-escalation){ .technique-link }<br>[9. Limit the change](#9-blast-radius-snapback){ .technique-link } | 38 | 6.7% | 27 |
+| Prevent the same mistake next time | [10. Prevent a recurrence](#10-upstream-immunity-capture){ .technique-link } | 36 | 6.4% | 29 |
+| Keep the author’s wording and intent | [7. Explain the decision](#7-editorial-snapback){ .technique-link } | 33 | 5.8% | 19 |
+| Limit changes and check side effects | [8. Test failure paths](#8-anti-brittleness-pass){ .technique-link }<br>[9. Limit the change](#9-blast-radius-snapback){ .technique-link } | 29 | 5.1% | 20 |
+| Look up a previous decision | [11. Record what is verified](#11-consolidate-and-switch-mode){ .technique-link } | 17 | 3.0% | 12 |
 
-*Note: **Technique #13 ([Zero-Tool Frontier Consultant](#13-zero-tool-consultant))** and **Techniques #14 to #16** were added after the original 129-session three-CLI audit, so they do not have rows in the historical frequency table above.*
+*I added [asking for advice without giving tool access](#13-zero-tool-consultant) and techniques 14–16 after this count. Their frequency is unknown.*
 
-!!! info "Follow-up 966-prompt mine across four coding CLIs (Antigravity, OpenCode, Claude Code, Codex)"
-    The follow-up counted 966 distinct prompts after removing private details (474 Antigravity, 246 OpenCode, 222 Claude Code, 24 Codex). The median was 16 words and the mean 23. Of these prompts, 48.9% had at most 15 words and 72.4% at most 30. Examples 14–16 draw on this sample.
+!!! info "What changed in a second sample of 966 messages?"
+    The second sample covered 966 distinct messages with private details removed (474 Antigravity, 246 OpenCode, 222 Claude Code, 24 Codex). The median was 16 words and the mean 23. Of these prompts, 48.9% had at most 15 words and 72.4% at most 30. Examples 14–16 draw on this sample.
 
 ---
 

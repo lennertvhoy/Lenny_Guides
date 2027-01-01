@@ -1,27 +1,28 @@
 id: lg-reference
-title: Tier-1 Reference & Provenance
+title: Check the guide sources
 quadrant: reference
-audience: cold_student
+audience: first_time_reader
 prerequisites:
-- lg-diagnostics
+- lg-workflows
 canonical_terms:
-- term: selector hash
-  aliases_banned:
-  - manual changelog
-claim_ids: &id001
+- term: language edition
+  aliases_banned: []
+claim_ids:
 - clm-lg-001
 - clm-lg-002
 - clm-lg-003
-learning_objective: Verify exact source bindings behind generated diagnostics and
-  site metadata.
+learning_objective: See how the language editions are built and which exercises have browser tests.
 page_path: ./
 visual_plan:
   engine: graphviz
-  purpose: Show Tier-1 Reference & Provenance
-  must_represent_claims: *id001
+  purpose: Show which reading prepares you for this topic.
+  must_represent_claims:
+  - clm-lg-001
+  - clm-lg-002
+  - clm-lg-003
 assessment_probes:
-- q: What role does Tier-1 Reference & Provenance serve in this site?
+- q: How do the three diagnostic lists stay aligned?
   expected_concept_edge:
-  - lg_reference
-  - supports
-  - cold_reader
+  - translations
+  - share
+  - symptom_list

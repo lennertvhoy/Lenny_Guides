@@ -1,12 +1,25 @@
 id: clm-lg-001
-statement: Lenny Guides builds from mkdocs.yml with Material theme, local search,
-  and EN/NL/FR i18n support.
+statement: The guide site uses the Material theme, local search and three language editions. The same project handover
+  guide is available in all three.
 kind: fact
 transferability: general
 reliability: ast_verified
 source_refs:
 - path: mkdocs.yml
-  selector: site_name|site_url
-  sha256: 63eda58e6f3c543ba4ef4f93f929ad45cf733f30a7b89fc3aa6432691426bd88
+  selector: site_name|theme.name|plugins
+  sha256: 317b9432a3477eb65d94315af02edd1fb740d3e2b544e0a957707270f7a3d63d
+  selection: The site name, theme, search and language settings.
+- path: docs/workflows/projectstate.md
+  selector: headings
+  sha256: cf293655beda0f52c63a179596b6b7a6c9b4adb23c97754a84b85252d4157e1e
+  selection: Section headings in the English guide.
+- path: docs/workflows/projectstate.nl.md
+  selector: headings
+  sha256: 71516f39f3cbca1a5687292cdd3f6b6cc5f02db9a4dced4bf28e358850d0a2b5
+  selection: Section headings in the Dutch guide.
+- path: docs/workflows/projectstate.fr.md
+  selector: headings
+  sha256: ceaa669da6c04a5a221eccd85b08eb92505c0cb1b05a27af070fc969cf0202da
+  selection: Section headings in the French guide.
 last_verified: '2027-01-01'
 adr_ref: docs/adr/0001-two-tier-docs.yaml

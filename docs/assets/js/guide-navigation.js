@@ -96,6 +96,65 @@
     });
   }
 
+  // The right-hand contents panel is independent of the left chapter selector.
+  // Material measures from the top of the browser. Account for the fixed header
+  // and the gap above a heading, including after a font or disclosure changes.
+  const panel = document.querySelector(".md-sidebar--secondary");
+  const article = document.querySelector("article.md-content__inner");
+  const masthead = document.querySelector(".md-header");
+  if (panel && article) {
+    const links = Array.from(panel.querySelectorAll('a[href^="#"]'), link => ({
+      link,
+      heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))
+    })).filter(entry => entry.heading && article.contains(entry.heading));
+    let frame = 0;
+    let current = null;
+    function updateReadingPosition() {
+      frame = 0;
+      if (!panel.getClientRects().length) return;
+      const start = Math.max(0, masthead?.getBoundingClientRect().bottom || 0);
+      const nearTop = start + Math.min(115, window.innerHeight * .15);
+      let active = null;
+      let firstVisible = null;
+      for (const {link, heading} of links) {
+        const rect = heading.getBoundingClientRect();
+        if (!rect.height) continue;
+        if (rect.bottom <= start) {
+          active = link;
+          continue;
+        }
+        if (rect.top <= nearTop) firstVisible = link;
+        break;
+      }
+      active = firstVisible || active;
+      if (current === active) return;
+      current?.removeAttribute("aria-current");
+      current = active;
+      current?.setAttribute("aria-current", "location");
+      // Scroll only the contents column. Leave keyboard focus and the page alone.
+      const pane = panel.querySelector(".md-sidebar__scrollwrap");
+      if (current && pane && !panel.matches(":hover, :focus-within")) {
+        const box = current.getBoundingClientRect();
+        const bounds = pane.getBoundingClientRect();
+        if (box.bottom > bounds.bottom - 8) pane.scrollTop += box.bottom - bounds.bottom + 16;
+        else if (box.top < bounds.top + 32) pane.scrollTop -= bounds.top + 48 - box.top;
+      }
+    }
+    function queuePosition() {
+      if (!frame) frame = requestAnimationFrame(updateReadingPosition);
+    }
+    if (links.length) {
+      panel.dataset.position = "reading";
+      window.addEventListener("scroll", queuePosition, {passive: true});
+      window.addEventListener("resize", queuePosition);
+      window.addEventListener("pageshow", queuePosition);
+      window.addEventListener("hashchange", queuePosition);
+      if (window.ResizeObserver) new ResizeObserver(queuePosition).observe(article);
+      document.fonts?.ready.then(queuePosition);
+      queuePosition();
+    }
+  }
+
   // Keep the source table and use its translated headings when rows stack.
   for (const table of document.querySelectorAll("article:has(.lesson-index):not(:has(#coding-agents)) table:not([class])")) {
     if (!table.tHead || !table.tBodies.length) continue;

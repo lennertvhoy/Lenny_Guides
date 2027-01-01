@@ -1,25 +1,24 @@
 id: lg-diagnostics
-title: Diagnostic Lookup
+title: Find a first check
 quadrant: howto
-audience: cold_student
+audience: first_time_reader
 prerequisites:
 - lg-workflows
 canonical_terms:
-- term: symptom table
-  aliases_banned:
-  - faq wall
-claim_ids: &id001
+- term: symptom
+  aliases_banned: []
+claim_ids:
 - clm-lg-002
-learning_objective: Jump directly from an observed failure symptom to the first verifying
-  test.
+learning_objective: Choose the symptom that matches your problem and follow the link to the relevant guide.
 page_path: ../diagnostics/
 visual_plan:
   engine: graphviz
-  purpose: Show Diagnostic Lookup
-  must_represent_claims: *id001
+  purpose: Show which reading prepares you for this topic.
+  must_represent_claims:
+  - clm-lg-002
 assessment_probes:
-- q: What role does Diagnostic Lookup serve in this site?
+- q: What comes after choosing a symptom?
   expected_concept_edge:
-  - lg_diagnostics
-  - supports
-  - cold_reader
+  - symptom
+  - leads_to
+  - first_check

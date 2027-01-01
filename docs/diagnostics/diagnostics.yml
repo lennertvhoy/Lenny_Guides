@@ -9,15 +9,15 @@ symptoms:
     group_en: Coding Agents
     group_nl: Codingagents
     group_fr: Agents de code
-    symptom_en: Rules disappear mid-session
-    symptom_nl: Regels verdwijnen midden in een sessie
-    symptom_fr: Les règles disparaissent en milieu de session
-    check_en: Replay the same task with host-level enforcement hooks (e.g., SessionStart/PreToolUse) toggled off vs. on
-    check_nl: Draai dezelfde taak opnieuw zonder en daarna met afdwingende host-hooks (zoals SessionStart/PreToolUse)
-    check_fr: Relancez la même tâche en désactivant puis en réactivant les hooks d'exécution au niveau de l'hôte (par ex. SessionStart/PreToolUse)
-    destination_en: Seven Real AI Agent Failure Modes
-    destination_nl: Zeven echte foutpatronen bij AI-agents
-    destination_fr: Sept pannes réelles d'agents IA
+    symptom_en: "The assistant forgets an instruction"
+    symptom_nl: "De assistent vergeet een afspraak"
+    symptom_fr: "L’assistant oublie une consigne"
+    check_en: "Ask the assistant to start each task with TODO. Add a task later in the chat. Does the new line still start with TODO?"
+    check_nl: "Vraag de assistent om elke taak met TODO te beginnen. Voeg later in het gesprek een taak toe. Begint die regel nog met TODO?"
+    check_fr: "Demandez à l’assistant de commencer chaque tâche par TODO. Ajoutez une tâche plus tard. La nouvelle ligne commence-t-elle toujours par TODO ?"
+    destination_en: "Seven mistakes AI agents make"
+    destination_nl: "Zeven fouten die AI-agents maken"
+    destination_fr: "Sept erreurs des agents IA"
     target: prompts/agent-failure-modes.md
     anchor: hooks
     prompt_anchor: 17-turn-a-mistake-into-a-permanent-rule
@@ -29,15 +29,15 @@ symptoms:
     group_en: Coding Agents
     group_nl: Codingagents
     group_fr: Agents de code
-    symptom_en: Tiny edit consumes huge context
-    symptom_nl: Kleine aanpassing vreet enorm veel context
-    symptom_fr: Une modification mineure consomme un contexte énorme
-    check_en: Compare uncached input tokens with new output tokens. A large gap warrants checking repeated context. New files can also add input.
-    check_nl: Vergelijk invoertokens buiten de cache met nieuwe uitvoertokens. Is het verschil groot? Controleer of de chat telkens oude berichten of grote nieuwe bestanden meestuurt.
-    check_fr: Comparez les tokens en entrée hors cache et en sortie. Un grand écart peut venir de messages répétés ou de nouveaux fichiers volumineux.
-    destination_en: Seven Real AI Agent Failure Modes
-    destination_nl: Zeven echte foutpatronen bij AI-agents
-    destination_fr: Sept pannes réelles d'agents IA
+    symptom_en: "A small edit uses up a lot of your allowance"
+    symptom_nl: "Een kleine wijziging verbruikt veel van je tegoed"
+    symptom_fr: "Une petite modification consomme une grande partie du quota"
+    check_en: "Repeat the edit in a new chat with a short summary. Compare the amount of input and check whether the result still works."
+    check_nl: "Herhaal de wijziging in een nieuw gesprek met een korte samenvatting. Vergelijk hoeveel tekst je meestuurt en controleer of het resultaat nog klopt."
+    check_fr: "Refaites la modification avec un bref résumé dans une nouvelle conversation. Comparez le volume de texte envoyé et vérifiez le résultat."
+    destination_en: "Seven mistakes AI agents make"
+    destination_nl: "Zeven fouten die AI-agents maken"
+    destination_fr: "Sept erreurs des agents IA"
     target: prompts/agent-failure-modes.md
     anchor: resends
     prompt_anchor: 16-clean-turn-100-reset-permission-safe-handoff
@@ -49,15 +49,15 @@ symptoms:
     group_en: Coding Agents
     group_nl: Codingagents
     group_fr: Agents de code
-    symptom_en: Isolated review model asks for full repo access
-    symptom_nl: Afgeschermd reviewmodel vraagt toegang tot de hele repository
-    symptom_fr: Un modèle de revue isolé réclame l'accès complet au dépôt
-    check_en: Check whether your sanitized architecture brief included exact schemas, constraints, and measurements
-    check_nl: Kijk na of je opgeschoonde samenvatting van de architectuur de nodige schema's, grenzen en meetcijfers bevatte
-    check_fr: Vérifiez que votre synthèse d'architecture assainie contenait bien les schémas exacts, les contraintes et les mesures
-    destination_en: Local vs. Cloud Routing
-    destination_nl: Lokaal vs. cloud kiezen
-    destination_fr: Routage local vs cloud
+    symptom_en: "A reviewer asks for access to all the code"
+    symptom_nl: "Een beoordelaar vraagt toegang tot alle code"
+    symptom_fr: "La personne qui vérifie le travail demande tout le code"
+    check_en: "Ask which fact is missing. Give a small invented input and the expected result. Can the reviewer now explain the decision?"
+    check_nl: "Vraag welk gegeven ontbreekt. Geef een verzonnen voorbeeld en het verwachte resultaat. Kan de beoordelaar nu uitleggen waarop de beslissing berust?"
+    check_fr: "Demandez quelle information manque. Donnez un exemple fictif avec le résultat attendu. La personne peut-elle expliquer la décision ?"
+    destination_en: "A script, local AI or cloud AI?"
+    destination_nl: "Een script, lokale AI of de cloud?"
+    destination_fr: "Un script, une IA locale ou le cloud ?"
     target: local-ai/local-vs-cloud-routing.md
     anchor: zero-tool
     evidence_level: Measured
@@ -68,15 +68,15 @@ symptoms:
     group_en: Coding Agents
     group_nl: Codingagents
     group_fr: Agents de code
-    symptom_en: Dashboard is green while approved tasks sit stuck
-    symptom_nl: Dashboard staat op groen terwijl goedgekeurde taken blijven staan
-    symptom_fr: Le tableau de bord est au vert alors que des tâches approuvées restent bloquées
-    check_en: Check the oldest approved wait and verified completions since 00:00 UTC. Zero after a scheduled run means no verified finish today. A positive count can still hide a stuck job.
-    check_nl: Hoelang wacht de oudste goedgekeurde taak? Tel de gecontroleerde taken die sinds 00:00 UTC klaar zijn. Nul na de geplande beurt betekent dat er vandaag nog geen resultaat bevestigd is. Ook als er taken klaar zijn, kan de oudste nog vastzitten.
-    check_fr: Relevez l’attente la plus longue après approbation et les tâches terminées et vérifiées depuis 00:00 UTC. Zéro après le passage prévu indique qu’aucun résultat n’a été validé aujourd’hui. Un total positif peut masquer une tâche bloquée.
-    destination_en: Queue Scheduling & Anti-Stall Health
-    destination_nl: Wachtrijbeheer & vastlopers opsporen
-    destination_fr: Files d'attente & détection des blocages
+    symptom_en: "The dashboard looks healthy but approved jobs wait"
+    symptom_nl: "Alles lijkt in orde, maar goedgekeurde taken blijven wachten"
+    symptom_fr: "Tout semble fonctionner, mais les tâches autorisées restent en attente"
+    check_en: "Compare the oldest approved wait with the number of verified results since midnight UTC (Coordinated Universal Time). A growing wait can hide a stalled task."
+    check_nl: "Kijk hoe lang de oudste goedgekeurde taak wacht. Tel de gecontroleerde resultaten sinds middernacht in wereldtijd (UTC). Loopt de wachttijd verder op?"
+    check_fr: "Vérifiez depuis quand la plus ancienne tâche autorisée attend. Comptez les résultats vérifiés depuis minuit en temps universel coordonné (UTC). L’attente augmente-t-elle ?"
+    destination_en: "How to tell if a queue is stuck"
+    destination_nl: "Zit je wachtrij vast?"
+    destination_fr: "La file d’attente est-elle bloquée ?"
     target: workflows/queue-scheduling-and-anti-stall.md
     anchor: anti-stall-metrics
     prompt_anchor: 25-audit-a-green-setup-for-stalls-sort-backlog-by-quota-band
@@ -88,15 +88,15 @@ symptoms:
     group_en: Coding Agents
     group_nl: Codingagents
     group_fr: Agents de code
-    symptom_en: Chat keeps looping after two failed fix attempts
-    symptom_nl: Chat blijft in rondjes draaien na twee mislukte fixes
-    symptom_fr: La conversation tourne en rond après deux correctifs ratés
-    check_en: Stop patching in the same thread and hand only the raw error log and relevant file paths to a fresh zero-history session
-    check_nl: Stop met patchen in dezelfde chat en geef enkel de ruwe foutlog en betrokken bestanden aan een verse sessie zonder chatgeschiedenis
-    check_fr: Arrêtez de corriger dans le même fil et transmettez uniquement le journal d'erreur brut et les chemins des fichiers concernés à une session vierge sans historique
-    destination_en: Field Prompting Techniques
-    destination_nl: Korte bijstuurprompts uit de praktijk
-    destination_fr: Techniques de pilotage en cours de session
+    symptom_en: "Two attempted fixes leave the same error"
+    symptom_nl: "Na twee pogingen krijg je nog dezelfde fout"
+    symptom_fr: "La même erreur persiste après deux tentatives"
+    check_en: "Give a fresh session the error and a small example with private details removed. Ask which observation would rule out the first explanation."
+    check_nl: "Geef in een nieuw gesprek de foutmelding en een klein voorbeeld zonder privégegevens. Vraag welke vaststelling de eerste verklaring zou weerleggen."
+    check_fr: "Dans une nouvelle conversation, donnez l’erreur et un petit exemple sans données privées. Quelle observation permettrait d’écarter la première explication ?"
+    destination_en: "16 ways to steer a coding assistant mid-task"
+    destination_nl: "Je AI-assistent bijsturen met 16 voorbeelden"
+    destination_fr: "16 façons de guider un assistant en cours de tâche"
     target: prompts/field-prompting-techniques.md
     anchor: 6-fresh-eyes-escalation
     prompt_anchor: 16-clean-turn-100-reset-permission-safe-handoff
@@ -108,15 +108,15 @@ symptoms:
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
     group_fr: Vérification & livraison
-    symptom_en: Green locally, broken remotely
-    symptom_nl: Lokaal groen, maar stuk op de remote
-    symptom_fr: Vert en local, cassé sur le dépôt distant
-    check_en: Compare local and cloned commit IDs. Even if they match, run tests in the fresh clone to catch missing local dependencies.
-    check_nl: Vergelijk de lokale commit met die in een nieuwe kloon. Test ook bij gelijke versies in de kloon of alle benodigde bestanden er zijn.
-    check_fr: Comparez les identifiants des commits local et cloné. Même en cas d’égalité, lancez les tests dans le nouveau clone pour repérer les dépendances manquantes.
-    destination_en: The Correlated Verifier Problem
-    destination_nl: Het probleem van gekoppelde controles
-    destination_fr: Le problème des vérificateurs corrélés
+    symptom_en: "It works on my machine but fails for someone else"
+    symptom_nl: "Bij mij werkt het, bij iemand anders niet"
+    symptom_fr: "Le programme fonctionne chez moi mais pas chez les autres"
+    check_en: "Get a fresh copy of the same version and follow the setup instructions. Note the first missing file, dependency or setting."
+    check_nl: "Haal dezelfde versie opnieuw op in een lege map en volg de installatiegids. Noteer welk bestand, programma of welke instelling als eerste ontbreekt."
+    check_fr: "Récupérez la même version dans un dossier vide et suivez le guide. Notez le premier fichier, logiciel ou réglage manquant."
+    destination_en: "Why two checks can miss the same bug"
+    destination_nl: "Waarom twee controles dezelfde fout missen"
+    destination_fr: "Pourquoi deux contrôles peuvent manquer la même erreur"
     target: prompts/correlated-verifier-problem.md
     anchor: delivery
     prompt_anchor: 3-artifact-only-independent-verifier
@@ -128,15 +128,15 @@ symptoms:
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
     group_fr: Vérification & livraison
-    symptom_en: Valid CSV output fails tests
-    symptom_nl: Tests falen op geldige CSV-uitvoer
-    symptom_fr: Une sortie CSV valide fait échouer les tests
-    check_en: Run the assertion against both minimal-quoting and always-quoted valid CSV outputs
-    check_nl: Test de assertion op geldige CSV met minimale aanhalingstekens en op CSV waarbij elk veld tussen aanhalingstekens staat
-    check_fr: Exécutez l'assertion à la fois sur un CSV valide à guillemets minimaux et sur un CSV où chaque champ est entouré de guillemets
-    destination_en: Would Your Tests Catch This?
-    destination_nl: Halen je tests deze fouten eruit?
-    destination_fr: Vos tests repéreraient-ils ceci ?
+    symptom_en: "A correct spreadsheet export fails a test"
+    symptom_nl: "Een juiste export uit een rekenblad slaagt niet voor de test"
+    symptom_fr: "Un export correct du tableur échoue au test"
+    check_en: "Try two valid comma-separated files (CSV), one with quotes around every value. If only one passes, check whether the task actually requires that exact format."
+    check_nl: "Probeer twee geldige bestanden met door komma’s gescheiden waarden (CSV). Zet in één bestand alle waarden tussen aanhalingstekens. Moet het resultaat er echt precies zo uitzien?"
+    check_fr: "Essayez deux fichiers de valeurs séparées par des virgules (CSV). Dans le premier, entourez chaque valeur de guillemets. La consigne exige-t-elle vraiment cette présentation ?"
+    destination_en: "Would your tests catch a missing order?"
+    destination_nl: "Merken je tests dat er een bestelling ontbreekt?"
+    destination_fr: "Vos tests repèrent-ils une commande manquante ?"
     target: interactive/mutation-testing-lab.md
     anchor: brittleness
     prompt_anchor: 18-test-runner-mutation-check
@@ -148,15 +148,15 @@ symptoms:
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
     group_fr: Vérification & livraison
-    symptom_en: Two reviewers miss the identical defect
-    symptom_nl: Twee reviewers missen exact dezelfde fout
-    symptom_fr: Deux relecteurs manquent exactement le même défaut
-    check_en: Check whether both reviewers read the same narrative or fixture instead of inspecting artifacts independently
-    check_nl: Ga na of beide reviewers hetzelfde verslag of dezelfde testdata lazen in plaats van los de bestanden te bekijken
-    check_fr: Vérifiez si les deux relecteurs ont lu le même résumé ou utilisé le même jeu de test au lieu d'inspecter les fichiers indépendamment
-    destination_en: The Correlated Verifier Problem
-    destination_nl: Het probleem van gekoppelde controles
-    destination_fr: Le problème des vérificateurs corrélés
+    symptom_en: "Two reviewers miss the same mistake"
+    symptom_nl: "Twee beoordelaars missen dezelfde fout"
+    symptom_fr: "Deux personnes passent à côté de la même erreur"
+    check_en: "Let someone check the finished work against the original request without seeing the first review. Compare what each reviewer tested."
+    check_nl: "Laat iemand het resultaat met de oorspronkelijke opdracht vergelijken zonder de eerste beoordeling te lezen. Wat heeft elk van beiden nagekeken?"
+    check_fr: "Faites vérifier le résultat à partir de la consigne initiale, sans montrer la première analyse. Comparez les points vérifiés."
+    destination_en: "Why two checks can miss the same bug"
+    destination_nl: "Waarom twee controles dezelfde fout missen"
+    destination_fr: "Pourquoi deux contrôles peuvent manquer la même erreur"
     target: prompts/correlated-verifier-problem.md
     anchor: anchoring
     prompt_anchor: 19-blind-raw-diff-code-review
@@ -168,15 +168,15 @@ symptoms:
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
     group_fr: Vérification & livraison
-    symptom_en: Test runner exits green while silently skipping new tests
-    symptom_nl: Testrunner eindigt groen maar slaat nieuwe tests stilletjes over
-    symptom_fr: L'exécuteur de tests sort au vert tout en ignorant silencieusement les nouveaux tests
-    check_en: Plant a failing assertion in the new test. Run the usual command. That specific failure proves execution. Still green? Check discovery, filters and skips. Undo the change.
-    check_nl: Laat de nieuwe test bewust falen. Voer het gewone commando uit. Zie je die fout? Dan liep de test. Alles groen? Kijk of de test gevonden, geselecteerd en uitgevoerd is. Maak de wijziging ongedaan.
-    check_fr: Provoquez un échec dans le nouveau test et relancez la commande habituelle. Cet échec précis confirme son exécution. Toujours vert ? Vérifiez la détection, les filtres et les tests ignorés. Annulez la modification.
-    destination_en: The Correlated Verifier Problem
-    destination_nl: Het probleem van gekoppelde controles
-    destination_fr: Le problème des vérificateurs corrélés
+    symptom_en: "The test suite passes even when a new test should fail"
+    symptom_nl: "Alle tests slagen, zelfs wanneer de nieuwe test moet mislukken"
+    symptom_fr: "Les tests réussissent alors que le nouveau devrait échouer"
+    check_en: "In a disposable copy, make the new test fail on purpose. Run the usual command. If that failure never appears, check which tests ran. Undo the change."
+    check_nl: "Laat de nieuwe test opzettelijk mislukken in een kopie. Voer de gewone testopdracht uit. Zie je de fout niet? Kijk welke tests gestart zijn. Maak de wijziging ongedaan."
+    check_fr: "Dans une copie, faites échouer le nouveau test exprès. Relancez la commande habituelle. Si l’échec manque, vérifiez quels tests ont été exécutés. Annulez la modification."
+    destination_en: "Why two checks can miss the same bug"
+    destination_nl: "Waarom twee controles dezelfde fout missen"
+    destination_fr: "Pourquoi deux contrôles peuvent manquer la même erreur"
     target: prompts/correlated-verifier-problem.md
     anchor: test-runner-check
     prompt_anchor: 18-test-runner-mutation-check
@@ -187,15 +187,15 @@ symptoms:
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
     group_fr: Vérification & livraison
-    symptom_en: Public README, guide, or diagram confuses a first-time reader
-    symptom_nl: Publieke README, gids of schema is onduidelijk voor nieuwe lezers
-    symptom_fr: Un README, un guide ou un schéma public déroute un nouveau lecteur
-    check_en: Run a zero-context cold-reader check for undefined acronyms, missing prerequisites, unrunnable commands, and private tool leaks
-    check_nl: Loop de tekst zonder voorkennis na op onverklaarde afkortingen, ontbrekende vereisten, niet-werkende commando's en lokale toolnamen
-    check_fr: Effectuez une relecture sans contexte préalable pour repérer les sigles non expliqués, les prérequis manquants, les commandes non exécutables et les noms d'outils locaux
-    destination_en: Starter Templates & Checklists
-    destination_nl: Startsjablonen & checklists
-    destination_fr: Modèles de départ & checklists
+    symptom_en: "A new reader gets lost in a guide"
+    symptom_nl: "Een nieuwe lezer loopt vast in de gids"
+    symptom_fr: "Un lecteur se perd dans le guide"
+    check_en: "Hand someone the page without an introduction. Ask what it helps them do, what they need and how they will recognise success. Note the first guess."
+    check_nl: "Laat iemand de pagina zonder uitleg lezen. Waarvoor dient ze, wat heb je nodig en waaraan zie je dat het gelukt is? Noteer waar de lezer moet gokken."
+    check_fr: "Donnez la page sans explication. À quoi sert-elle, que faut-il prévoir et comment vérifier le résultat ? Notez où la personne doit deviner."
+    destination_en: "Passing work to the next person"
+    destination_nl: "Je werk doorgeven"
+    destination_fr: "Comment passer le relais ?"
     target: workflows/templates-and-checklists.md
     anchor: cold-reader-gate
     prompt_anchor: 20-four-point-cold-reader-public-text-audit
@@ -206,15 +206,15 @@ symptoms:
     group_en: Verification & Shipping
     group_nl: Verificatie & oplevering
     group_fr: Vérification & livraison
-    symptom_en: Agent crashes mid-request and risks sending duplicate messages or API writes
-    symptom_nl: Agent crasht midden in een verzending met risico op dubbele berichten of API-calls
-    symptom_fr: Un agent plante en cours d'envoi au risque de dupliquer des messages ou des appels API
-    check_en: Inspect rows stuck in `PENDING` or `NEEDS_CHECK` state and verify remote state read-only inside the idempotency-key retention window before any retry
-    check_nl: Bekijk rijen met status `PENDING` of `NEEDS_CHECK` en controleer de status op de server read-only binnen de geldigheidsduur van de idempotency-sleutel voor je iets opnieuw verstuurt
-    check_fr: Inspectez les lignes bloquées en état `PENDING` ou `NEEDS_CHECK` et vérifiez l'état distant en lecture seule dans la fenêtre de validité de la clé d'idempotence avant toute nouvelle tentative
-    destination_en: Data Isolation & Crash-Safe Outboxes
-    destination_nl: Gegevens scheiden & crashbestendige outbox
-    destination_fr: Isolation des données & file d'envoi fiable
+    symptom_en: "An interrupted request might be sent twice"
+    symptom_nl: "Een onderbroken aanvraag dreigt twee keer te vertrekken"
+    symptom_fr: "Une demande interrompue risque de partir deux fois"
+    check_en: "Look up the original reference at the receiving end without sending anything again. If you cannot tell whether it arrived, keep the status unknown."
+    check_nl: "Zoek bij de ontvanger de oorspronkelijke referentie op zonder de aanvraag opnieuw te versturen. Weet je niet of ze aankwam? Laat de status op onbekend staan."
+    check_fr: "Cherchez la référence initiale chez le destinataire sans renvoyer la demande. Si la réception est incertaine, gardez le statut inconnu."
+    destination_en: "Separate data and prevent repeat sends"
+    destination_nl: "Hou werk en privé gescheiden"
+    destination_fr: "Séparer les données et éviter les doubles envois"
     target: safety/data-isolation-and-crash-safe-outbox.md
     anchor: crash-safe-outbox
     prompt_anchor: 24-crash-safe-outbox-recovery-zero-tool-inbound-triage
@@ -226,15 +226,15 @@ symptoms:
     group_en: Local Systems
     group_nl: Lokale systemen
     group_fr: Systèmes locaux
-    symptom_en: GUI agent window opens invisibly or steals desktop focus
-    symptom_nl: GUI-venster van een agent opent onzichtbaar of kaapt je schermfocus
-    symptom_fr: La fenêtre graphique d'un agent s'ouvre de façon invisible ou vole le focus du bureau
-    check_en: Inspect `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` to confirm which compositor receives the window
-    check_nl: Controleer `WAYLAND_DISPLAY` en `HYPRLAND_INSTANCE_SIGNATURE` om te zien op welke compositor het venster opent
-    check_fr: Inspectez `WAYLAND_DISPLAY` et `HYPRLAND_INSTANCE_SIGNATURE` pour confirmer quel compositeur reçoit la fenêtre
-    destination_en: Headless Hyprland Desktop for GUI Agents
-    destination_nl: Headless Hyprland-bureaublad
-    destination_fr: Bureau Hyprland sans écran
+    symptom_en: "An app opens on the wrong desktop"
+    symptom_nl: "Een toepassing opent op het verkeerde bureaublad"
+    symptom_fr: "Une application s’ouvre sur le mauvais bureau"
+    check_en: "On Linux, compare the display name used by the launcher with the one for the separate desktop. They should match before the assistant opens a window."
+    check_nl: "Vergelijk in Linux de schermnaam waarmee je het programma start met die van het aparte bureaublad. Ze moeten overeenkomen voor de assistent een venster opent."
+    check_fr: "Sous Linux, comparez le nom d’affichage du lanceur à celui du bureau séparé. Ils doivent correspondre avant que l’assistant ouvre une fenêtre."
+    destination_en: "A separate desktop for your AI agent"
+    destination_nl: "Een apart bureaublad voor je agent"
+    destination_fr: "Un bureau séparé pour votre agent IA"
     target: safety/headless-agent-desktop.md
     anchor: display
     prompt_anchor: 22-headless-ui-layout-check
@@ -246,15 +246,15 @@ symptoms:
     group_en: Local Systems
     group_nl: Lokale systemen
     group_fr: Systèmes locaux
-    symptom_en: Local AMD GPU (Linux/ROCm) remains idle or hits VRAM (video memory) contention
-    symptom_nl: Lokale AMD-GPU (Linux/ROCm) blijft ongebruikt of loopt vast op VRAM (videogeheugen)
-    symptom_fr: Un GPU AMD local (Linux/ROCm) reste inactif ou sature la VRAM (mémoire vidéo)
-    check_en: Check `rocminfo` GPU devices and free GPU memory under `/sys/class/drm/card*/device/mem_info_vram_*`
-    check_nl: Controleer de GPU's in `rocminfo` en het vrije VRAM onder `/sys/class/drm/card*/device/mem_info_vram_*`
-    check_fr: Vérifiez les GPU détectés par `rocminfo` et la mémoire vidéo libre sous `/sys/class/drm/card*/device/mem_info_vram_*`
-    destination_en: ROCm Local TTS & VRAM
-    destination_nl: Lokale TTS op AMD ROCm & VRAM
-    destination_fr: Synthèse vocale locale ROCm & VRAM
+    symptom_en: "A local model leaves the graphics card idle"
+    symptom_nl: "Een lokaal model gebruikt de grafische kaart niet"
+    symptom_fr: "Le modèle local n’utilise pas la carte graphique"
+    check_en: "On Linux with AMD’s ROCm software installed, run rocminfo. Check that the card appears and that enough video memory is free to load the model."
+    check_nl: "Werk je op Linux met de ROCm-software van AMD? Gebruik rocminfo. Staat je kaart in de lijst en is er genoeg videogeheugen vrij voor het model?"
+    check_fr: "Sous Linux avec le logiciel ROCm d’AMD, lancez rocminfo. Vérifiez que la carte apparaît et qu’il reste assez de mémoire vidéo pour le modèle."
+    destination_en: "Read text aloud on an AMD graphics card"
+    destination_nl: "Tekst voorlezen met een AMD-kaart"
+    destination_fr: "Lire un texte à voix haute sur une carte AMD"
     target: local-ai/rocm-local-tts-and-vram.md
     anchor: discovery
     evidence_level: Measured
@@ -265,15 +265,15 @@ symptoms:
     group_en: Local Systems
     group_nl: Lokale systemen
     group_fr: Systèmes locaux
-    symptom_en: MCP (Model Context Protocol) server works only in an interactive shell
-    symptom_nl: MCP-server (Model Context Protocol) werkt alleen in een interactieve shell
-    symptom_fr: Un serveur MCP (Model Context Protocol) ne fonctionne que dans un shell interactif
-    check_en: Compare `PATH` and `XDG_RUNTIME_DIR` in the non-interactive launcher against your login shell
-    check_nl: Vergelijk `PATH` en `XDG_RUNTIME_DIR` van de niet-interactieve launcher met je gewone shell
-    check_fr: Comparez `PATH` et `XDG_RUNTIME_DIR` dans le lanceur non interactif avec ceux de votre shell de connexion
-    destination_en: Zero-Dep MCP Servers
-    destination_nl: MCP-servers in standaard-Python
-    destination_fr: Serveurs MCP sans dépendances
+    symptom_en: "A tool only starts from a terminal"
+    symptom_nl: "Een hulpmiddel start alleen in een terminal"
+    symptom_fr: "Un outil démarre uniquement depuis le terminal"
+    check_en: "Compare where the terminal and the launcher look for programs. If the launcher cannot find the command, check its search path first."
+    check_nl: "Vergelijk waar de terminal en het startprogramma naar programma’s zoeken. Vindt het startprogramma de opdracht niet? Controleer dan eerst het zoekpad."
+    check_fr: "Comparez les dossiers où le terminal et le lanceur cherchent les programmes. Si le lanceur ne trouve pas la commande, vérifiez son chemin de recherche."
+    destination_en: "Connect Krita to AI with Python"
+    destination_nl: "Koppel Krita aan AI met Python"
+    destination_fr: "Relier Krita à une IA avec Python"
     target: local-ai/building-zero-dep-mcp-servers.md
     anchor: environment
     prompt_anchor: 5-read-only-runtime-triage
@@ -285,15 +285,15 @@ symptoms:
     group_en: Local Systems
     group_nl: Lokale systemen
     group_fr: Systèmes locaux
-    symptom_en: Cleanup script deleted a rarely used script or container image still needed later
-    symptom_nl: Opruimactie verwijderde een weinig gebruikt script of een containerimage dat later nog nodig bleek
-    symptom_fr: Un script de nettoyage a supprimé un script rarement utilisé ou une image de conteneur encore nécessaire
-    check_en: Check your quarantine folder or backup mirror first, then verify untouched scripts move to a 14-day quarantine with auto-restoring stubs and container images are checked against pinned digests
-    check_nl: Kijk eerst in je quarantainemap of back-up, en controleer daarna of ongebruikte scripts 14 dagen in quarantaine gaan met een klein herstelscript en of containerimages vergeleken worden met vastgelegde digests
-    check_fr: Vérifiez d'abord votre dossier de quarantaine ou votre sauvegarde, puis contrôlez que les scripts inutilisés passent en quarantaine 14 jours avec un stub de restauration automatique et que les images sont comparées aux digests épinglés
-    destination_en: Safe Parallel Merges & Quarantine
-    destination_nl: Veilige parallelle merges & quarantaine
-    destination_fr: Fusions parallèles sûres & quarantaine
+    symptom_en: "Cleanup removed something I still need"
+    symptom_nl: "Na een opruimbeurt ontbreekt een bestand of programma"
+    symptom_fr: "Un fichier ou un programme a disparu après le nettoyage"
+    check_en: "Pause cleanup. Look for the last working copy in temporary storage or a backup. Test the restored copy separately before replacing anything."
+    check_nl: "Pauzeer de opruimtaak. Zoek de laatste werkende versie in de tijdelijke opslag of een back-up. Test de herstelde kopie apart voor je iets vervangt."
+    check_fr: "Suspendez le nettoyage. Cherchez une version fonctionnelle dans le stockage temporaire ou une sauvegarde. Testez la copie restaurée à part avant tout remplacement."
+    destination_en: "Test a change and keep a way back"
+    destination_nl: "Wijzigingen terugdraaien"
+    destination_fr: "Pouvoir revenir en arrière"
     target: workflows/parallel-git-merges-and-quarantine.md
     anchor: quarantine-cleanup
     prompt_anchor: 23-object-store-merge-14-day-quarantine
@@ -304,15 +304,15 @@ symptoms:
     group_en: Local Systems
     group_nl: Lokale systemen
     group_fr: Systèmes locaux
-    symptom_en: Parallel agent merge clobbered dirty edits or broke combined code after a clean text merge
-    symptom_nl: Parallelle merge overschreef lokale wijzigingen of maakte de samengevoegde code stuk na een conflictloze merge
-    symptom_fr: Une fusion d'agents parallèles a écrasé des modifications locales ou cassé le code combiné après une fusion sans conflit
-    check_en: Build the merged tree with `git merge-tree --write-tree`, run full combined tests in a detached worktree, and advance the branch with compare-and-swap
-    check_nl: Bouw de merge met `git merge-tree --write-tree`, draai de volledige testsuite in een aparte worktree en schuif de branch pas daarna op
-    check_fr: Construisez l'arbre fusionné avec `git merge-tree --write-tree`, lancez toute la suite de tests dans un worktree détaché et n'avancez la branche qu'ensuite en compare-and-swap
-    destination_en: Safe Parallel Merges & Quarantine
-    destination_nl: Veilige parallelle merges & quarantaine
-    destination_fr: Fusions parallèles sûres & quarantaine
+    symptom_en: "Two changes work alone but fail together"
+    symptom_nl: "Twee wijzigingen werken apart, maar niet samen"
+    symptom_fr: "Deux modifications fonctionnent séparément mais échouent ensemble"
+    check_en: "Keep your unfinished edits. Combine the two changes in a separate copy and run the test that passed on each version. Record the first difference."
+    check_nl: "Bewaar je eigen wijzigingen. Voeg beide aanpassingen samen in een aparte kopie. Herhaal de test die op elke versie apart slaagde. Noteer het eerste verschil."
+    check_fr: "Gardez vos modifications en cours. Réunissez les deux changements dans une copie séparée et rejouez le test réussi sur chaque version. Notez la première différence."
+    destination_en: "Test a change and keep a way back"
+    destination_nl: "Wijzigingen terugdraaien"
+    destination_fr: "Pouvoir revenir en arrière"
     target: workflows/parallel-git-merges-and-quarantine.md
     anchor: object-store-merge
     prompt_anchor: 23-object-store-merge-14-day-quarantine
@@ -323,15 +323,15 @@ symptoms:
     group_en: Local Systems
     group_nl: Lokale systemen
     group_fr: Systèmes locaux
-    symptom_en: Deleted secret still shows up inside local SQLite search database
-    symptom_nl: Verwijderd wachtwoord of token blijft leesbaar in de lokale SQLite-zoekdatabase
-    symptom_fr: Un secret supprimé réapparaît dans la base de recherche SQLite locale
-    check_en: Delete the row, run `VACUUM` and `PRAGMA wal_checkpoint(TRUNCATE)`, then scan the database and WAL (Write-Ahead Log) files with `strings`
-    check_nl: Verwijder de rij, draai `VACUUM` en `PRAGMA wal_checkpoint(TRUNCATE)` en doorzoek daarna de database en WAL-bestanden (Write-Ahead Log) met `strings`
-    check_fr: Supprimez la ligne, lancez `VACUUM` et `PRAGMA wal_checkpoint(TRUNCATE)`, puis inspectez la base et les fichiers WAL (Write-Ahead Log) avec `strings`
-    destination_en: Shared SQLite Memory & Session Brief MCP
-    destination_nl: Gedeeld SQLite-geheugen via MCP
-    destination_fr: Mémoire SQLite partagée via MCP
+    symptom_en: "A deleted value still appears in search"
+    symptom_nl: "Een gewiste waarde blijft in de zoekresultaten staan"
+    symptom_fr: "Une valeur supprimée apparaît encore dans la recherche"
+    check_en: "Use an invented marker in a disposable copy of the search database. Remove the test entry, then check both the results and the stored files for that marker."
+    check_nl: "Gebruik een verzonnen zoekterm in een kopie van de databank. Wis de proefinvoer en kijk of je de term nog terugvindt in de zoekresultaten of de bestanden."
+    check_fr: "Utilisez une valeur fictive dans une copie de la base de recherche. Supprimez cette entrée et cherchez la valeur dans les résultats et les fichiers."
+    destination_en: "Search project notes across AI tools"
+    destination_nl: "Je notities doorzoeken met AI"
+    destination_fr: "Retrouver ses notes avec l’IA"
     target: local-ai/shared-sqlite-memory-mcp.md
     anchor: sqlite-vacuum
     evidence_level: Heuristic
@@ -342,15 +342,15 @@ symptoms:
     group_en: Teaching
     group_nl: Onderwijs
     group_fr: Enseignement
-    symptom_en: Students equate green tests with correctness
-    symptom_nl: Studenten denken dat groene tests gelijkstaan aan juiste code
-    symptom_fr: Les étudiants assimilent des tests verts à du code correct
-    check_en: Count surviving mutants after running the test suite against deliberate injected bugs
-    check_nl: Tel hoeveel ingebouwde fouten de testsuite gewoon groen laat blijven
-    check_fr: Comptez le nombre de mutants survivants après exécution de la suite de tests contre des bogues injectés volontairement
-    destination_en: Would Your Tests Catch This?
-    destination_nl: Halen je tests deze fouten eruit?
-    destination_fr: Vos tests repéreraient-ils ceci ?
+    symptom_en: "Students think a passing test proves the whole program works"
+    symptom_nl: "Cursisten denken dat één geslaagde test het hele programma bewijst"
+    symptom_fr: "Un test réussi semble prouver que tout fonctionne"
+    check_en: "Try the basic test in the order lab. It accepts a file that has lost an order. Add a check that compares both rows and see which error it catches."
+    check_nl: "Probeer de basistest in het labo met bestellingen. Die aanvaardt een bestand waarin een bestelling ontbreekt. Voeg een controle op beide rijen toe. Welke fout vind je nu?"
+    check_fr: "Essayez le test de base du labo des commandes. Il accepte un fichier qui a perdu une commande. Ajoutez un contrôle des deux lignes. Quelle erreur détecte-t-il ?"
+    destination_en: "Would your tests catch a missing order?"
+    destination_nl: "Merken je tests dat er een bestelling ontbreekt?"
+    destination_fr: "Vos tests repèrent-ils une commande manquante ?"
     target: interactive/mutation-testing-lab.md
     anchor: survivors
     prompt_anchor: 18-test-runner-mutation-check
@@ -362,15 +362,15 @@ symptoms:
     group_en: Teaching
     group_nl: Onderwijs
     group_fr: Enseignement
-    symptom_en: Classroom demo fails on a student machine
-    symptom_nl: Lesdemo werkt bij jou maar faalt bij studenten
-    symptom_fr: Une démo de cours échoue sur le poste d'un étudiant
-    check_en: Replay the full lab sheet from an empty directory or fresh offline VM snapshot before class
-    check_nl: Loop het volledige laboblad vooraf door in een lege map of een verse offline VM-snapshot
-    check_fr: Rejouez toute la fiche de TP avant le cours depuis un dossier vide ou un instantané de VM hors ligne propre
-    destination_en: Hands-On Labs & Checklists
-    destination_nl: Praktijklabo's & checklists
-    destination_fr: Travaux pratiques & checklists
+    symptom_en: "The classroom demo fails on another computer"
+    symptom_nl: "De demonstratie werkt niet op de computer van een cursist"
+    symptom_fr: "La démonstration échoue sur un autre ordinateur"
+    check_en: "Try the worksheet on a clean practice machine without your saved settings. Record the first step that needs an extra file, account or connection."
+    check_nl: "Volg het werkblad op een oefencomputer zonder je eigen instellingen. Noteer de eerste stap waarvoor je een extra bestand, account of verbinding nodig hebt."
+    check_fr: "Suivez la fiche sur un poste sans vos réglages. Notez la première étape qui exige un fichier, un compte ou une connexion supplémentaire."
+    destination_en: "Prepare an IT lab that works offline"
+    destination_nl: "Een praktijkles informatica zonder internet"
+    destination_fr: "Préparer un cours pratique hors ligne"
     target: teaching/hands-on-labs-and-checklists.md
     anchor: preflight
     evidence_level: Heuristic

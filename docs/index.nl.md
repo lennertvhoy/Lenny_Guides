@@ -25,7 +25,7 @@ Wanneer kun je op een antwoord van AI vertrouwen? Bedenk eerst wat er volgens jo
 1. [Welke context heeft een taalmodel nodig?](essays/turtles-to-silicon.md)
    Waarom lukt “Maak het korter” maar in één van de twee gesprekken?
 2. [Wat controleer je voor je een taak uitbesteedt?](essays/conscious-delegation.md)
-   Een netwerkregel voor slechts twee computers laat 256 adressen door—welk derde adres legt de fout bloot?
+   Je wilt twee computers toegang geven. De regel laat 256 adressen toe. Wat gebeurt er als je het met een derde computer probeert?
 3. [Probeer het testlabo](interactive/mutation-testing-lab.md)
    Welke controle vindt de ontbrekende rij in de export? Probeer het uit.
 4. [Waarom missen twee controles dezelfde fout?](prompts/correlated-verifier-problem.md)
@@ -45,7 +45,9 @@ Wanneer kun je op een antwoord van AI vertrouwen? Bedenk eerst wat er volgens jo
 
 - [Wat de verborgen tests aan het licht brachten](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]`
 - [Zeven fouten uit de praktijk](prompts/agent-failure-modes.md)
-- [Handboek voor wie AI-agents aanstuurt](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` — begin bij [hoofdstuk 9: wat menselijk blijft als AI code schrijft](https://lennertvhoy.github.io/governing-ai-agents/#ch9) `[EN]` of bij het [eenvoudige stappenplan in hoofdstuk 10](https://lennertvhoy.github.io/governing-ai-agents/#ch10) `[EN]`
+- [Wat blijft mensenwerk als AI de code schrijft? (hoofdstuk 9)](https://lennertvhoy.github.io/governing-ai-agents/#ch9) `[EN]`
+- [Je eerste opdracht met een assistent (hoofdstuk 10)](https://lennertvhoy.github.io/governing-ai-agents/#ch10) `[EN]`
+- [Het volledige handboek voor wie AI-agents aanstuurt](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
 
 </div>
 
@@ -136,6 +138,8 @@ Wanneer kun je op een antwoord van AI vertrouwen? Bedenk eerst wat er volgens jo
 ## Interactieve labs
 
 Vergelijk studieschema’s, test een exportbestand, schat de kosten van een chat of probeer muisversnelling uit. [Ontdek de vier labo’s](interactive/index.md) in je browser met JavaScript. Je hebt geen account nodig.
+
+[Leeswijzer en bronnen](https://lennertvhoy.github.io/Lenny_Guides/reference/) `[EN]`
 
 ## Beluister de inleiding { #listen }
 

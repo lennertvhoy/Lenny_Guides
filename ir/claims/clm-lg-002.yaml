@@ -1,12 +1,13 @@
 id: clm-lg-002
-statement: Troubleshooting entries in diagnostics.yml drive generated EN/NL/FR lookup
-  pages deterministically.
+statement: The troubleshooting pages use one list of symptoms and first checks, with separate wording for English,
+  Dutch and French.
 kind: invariant
 transferability: general
 reliability: ast_verified
 source_refs:
 - path: scripts/gen_diagnostics.py
-  selector: functions
-  sha256: e441cfa8c5a4e460d2ae91dbb045b40ef7890b59da6f7bf3a57ef87f4810c66b
+  selector: functions.load_diagnostics|functions.render_markdown
+  sha256: ca0e729275af7d0cb848f91e8fb2612309c3c884db475ac627dc1c2fcef8b365
+  selection: The code that reads the symptom list and builds each translated page.
 last_verified: '2027-01-01'
 adr_ref: docs/adr/0001-two-tier-docs.yaml

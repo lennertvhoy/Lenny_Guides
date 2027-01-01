@@ -1,24 +1,24 @@
 id: lg-workflows
-title: AI Workflow Guides
+title: Hand off a project
 quadrant: explanation
-audience: cold_student
+audience: first_time_reader
 prerequisites: []
 canonical_terms:
-- term: project state
-  aliases_banned:
-  - chat memory dump
-claim_ids: &id001
+- term: project handover
+  aliases_banned: []
+claim_ids:
 - clm-lg-001
-learning_objective: Keep project context and rules durable outside ephemeral chat
-  history.
+learning_objective: Record the goal and a result someone else can check. Try picking up the task without the original
+  chat.
 page_path: ../workflows/projectstate/
 visual_plan:
   engine: graphviz
-  purpose: Show AI Workflow Guides
-  must_represent_claims: *id001
+  purpose: Show which reading prepares you for this topic.
+  must_represent_claims:
+  - clm-lg-001
 assessment_probes:
-- q: What role does AI Workflow Guides serve in this site?
+- q: What should the next person be able to check?
   expected_concept_edge:
-  - lg_workflows
-  - supports
-  - cold_reader
+  - handover
+  - records
+  - expected_result

@@ -48,33 +48,33 @@ A silent process and a wrong count need different tests. Start with the smallest
 
 ## Summary of Measured Failures
 
-| Failure mode | Measured damage | Root cause | Permanent fix |
+| What went wrong | Observed result | What to check | First action |
 |---|---|---|---|
-| [1. Context-resending trap](#1-the-1531m-token-context-resending-trap) | 153.1M fresh input tokens (`408:1` I/O) | 623-turn session resending ~246k tokens/turn | Hard 120-turn / 6M-token restart guard |
-| [2. 11-fork quota meltdown](#2-the-11-fork-70-minute-quota-burn) | 11% → 89% 5h quota in 70 min | Sub-agents inherited parent flagship model | Default cheap workers + 90% hard hold |
-| [3. Autonomous safety theater](#safety-theater) | 92% of queue stuck on `"your go first"` | Agents invented caps, sandboxes, and gates | Remove unrequested gates; verify live runs |
-| [4. Prompt nagging decay & false status](#4-why-prompt-nagging-scores-03-without-hooks) | `0/3` constraint retention; false `"Still running"` | Static prose decayed; self-certification trusted stale stdout | Host hooks + independent artifact verifier |
-| [5. Open-stdin subprocess hangs](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 hangs (20s–120s timeout, 0 bytes out) | Non-interactive CLI waited on open stdin EOF | Close unused input with `< /dev/null` |
-| [6. Lying worker totals](#6-workers-that-label-3131-right-but-miscount-total) | 31/31 exact labels, wrong summary `counts` | LLM counted its own output instead of code | LLM labels items; Python computes totals |
-| [7. Schema bloat & stale gauges](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | +20% token waste (`14.8k` vs `11.9k`) | Unused desktop MCP (Model Context Protocol) schemas + 1-timestamp check | Scoped MCP profiles + two-timestamp freshness |
+| [1. Repeated history](#1-the-1531m-token-context-resending-trap) | 408 input tokens for each output token | How much old text travels with each request? | Repeat the task with a short note |
+| [2. Eleven assistants at once](#2-the-11-fork-70-minute-quota-burn) | Usage rose from 11% to 89% in 70 minutes | Did they all use the same model? | Check the shared allowance before adding another task |
+| [3. Tasks waiting for approval](#safety-theater) | 70 of 76 ready tasks also said “ask first” | Which had permission? | Trace one approved task through its history |
+| [4. Forgotten instructions](#4-why-prompt-nagging-scores-03-without-hooks) | 0 of 3 runs kept the new rule | Is it in the result? | Repeat a small task with a written reminder |
+| [5. A command never finishes](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | Five silent trials | Is the command waiting for input? | Close the input if the task needs none |
+| [6. Wrong totals](#6-workers-that-label-3131-right-but-miscount-total) | 31 correct labels, wrong counts | Is every row counted once? | Count by label with a script |
+| [7. Unused tools](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | 19.6% less input after removing unused tool descriptions | What does each request include? | Give each assistant the tools it needs |
 
 ---
 
-### 1. The 153.1M-Token Context-Resending Trap
+### 1. Why a short answer used so much of my allowance { #1-the-1531m-token-context-resending-trap }
 
 Even a short reply can use up a large share of your allowance if each request includes the entire conversation. Check how much text the agent sends back to the model. The log measures text in small units called tokens.
 
-**Symptom:** Three separate flat-rate coding subscriptions drained unexpectedly even after switching routine tasks to a cheaper tier.
+I used up the allowance on three subscriptions even after moving routine work to a cheaper model. The saved conversations gave me a way to check how much text went in for each short answer. The figures below exclude input the service reused from its cache.
 
-**Measured numbers:** Auditing the local SQLite message database showed that transcript length, not model tier, caused the burn:
+- One long conversation lasted **623 turns** over several days. It used **153.1 million** fresh input tokens, an average of **245,753 per turn**. For every token in the answers, I had sent 408.
+- A separate weekly count covered 244 turns by the assistant assigning work. The average was **102,817** fresh input tokens per turn (25,087,256 divided by 244). Replies under 300 tokens accounted for 79% of turns and 69% of fresh input. One 121-token answer took about 38,000 input tokens.
+- Shorter sessions for individual tasks used **6,217 to 25,377** fresh input tokens per turn on average. The smallest average was about one sixteenth of the weekly figure and one fortieth of the longest conversation’s average.
 
-- One long-lived coordinator session ran **623 turns** over several days and consumed **153.1M fresh (uncached) input tokens**, averaging **245,753 fresh input tokens per turn** with a **408:1** input-to-output ratio. Across all 244 weekly coordinator turns, the mean was **102,817 fresh input tokens per turn** (`25,087,256 / 244`).
-- **79%** of weekly coordinator turns emitted fewer than 300 output tokens yet consumed **69%** of all fresh input tokens (for example, resending ~38k input tokens just to emit a 121-token reply).
-- Short-lived coding workers averaged **6,217 to 25,377** input tokens per turn, up to **16× leaner** than the weekly coordinator average (and nearly **40× leaner** than the 623-turn marathon session).
+#### Compare the input for two short answers { #resends }
 
-#### Primary Artifact: Anonymized SQLite Token-Audit Query { #resends }
+Ask for the same edit in a fresh chat with a brief description of the task. Compare the input amounts if your tool shows them. Then run the same check on both edits. A shorter chat helps if the answer still works.
 
-**Check the ratio.** Divide uncached input tokens by new output tokens. Above `100:1` I checked for repeated history. Large new files can also raise the ratio. Repeat the task with a short handoff and compare input and answer quality. This query assumes `input_tokens` includes cached reads. If the log already excludes them, omit the subtraction.
+If you have a log, divide fresh input tokens by output tokens. Above `100:1` I checked for repeated history. Large new files can also raise the ratio. This example uses a local database (SQLite) and assumes `input_tokens` includes cached reads. If your log already excludes them, omit the subtraction.
 
 ```sql
 -- Anonymized audit query over a local agent message store (schema simplified)
@@ -99,125 +99,110 @@ ORDER BY fresh_input_tokens DESC;
 | `worker-standard` | 48 | 1,218,096 | 25,377 | 29,410 | 41.4:1 |
 | `worker-scoped-bulk` | 31 | 192,727 | 6,217 | 14,890 | **12.9:1** |
 
-**Why the first "fix" failed:** Downgrading reasoning effort from `max` to `high` barely moved the needle. Tracking actual movement on a rolling weekly quota window (the sliding usage cap enforced by flat-rate coding subscriptions, typically measured over rolling 5-hour and weekly intervals) showed **66% → 74%** across 285 turns and 4.81M fresh input tokens, or roughly **600,000 fresh uncached input tokens = 1% of the weekly quota window**. Thinking tokens were only **6% to 25%** of total burn; resending a 100k+ transcript every turn dominated everything.
+Changing the reasoning setting from `max` to `high` made little difference. Over 285 turns the weekly usage meter went from 66% to 74% for 4.81 million fresh input tokens. That works out to about **600,000 tokens per percentage point in that period**. Reasoning accounted for 6% to 25% of consumption. Some requests included over 100,000 tokens of conversation history.
 
-**Fix:** Keep high reasoning on short sessions and enforce a **mechanical session-size guard**: pause any session crossing **120 turns or 6M fresh input tokens**, write a compact handoff file, and restart fresh. Telling the model in prose to "restart when context gets big" failed until enforced mechanically.
-
----
-
-### 2. The 11-Fork 70-Minute Quota Burn
-
-When several agents share one allowance, check which ran at the same time and which model each used. A single request can start several workers.
-
-**Symptom:** Interactive coding sessions hit provider rate walls mid-morning despite modest solo usage.
-
-**Measured numbers:**
-
-- Eleven parallel sub-agent forks defaulted to inheriting the parent session's flagship model. In **70 minutes**, the rolling 5-hour quota window jumped from **11% to 89%**.
-- On another morning, one flagship session plus two inheriting sub-agents and flagship reviewers pushed the 5-hour window from **5% to 72% in 50 minutes**.
-- A 9-fork burst under a **15-minute provider telemetry lag** overshot from **12% to 98%** in 20 minutes while the cached gauge still read green.
-
-**Root cause:** Sub-agent frameworks that default to `inherit` turn fan-out into an invisible cost multiplier. Without a live quota check and wave cap before spawning, agents treat parallel forks as free.
-
-**Fix:** Default sub-agents to cheap, fast worker models, cap short reports (`<=200` words or a file path), limit concurrent writers (`<=3` per wave), read live telemetry before spawning, and enforce a **hard 90% hold** on any rolling window.
+I kept the higher setting for short tasks. In longer chats I set the tool to pause after 120 turns or 6 million fresh input tokens, whichever came first. I saved a short handover and started a new chat. A written reminder alone had been easy to miss. These thresholds reflect my subscriptions.
 
 ---
 
-### 3. Safety Theater Freezing 92% of an Autonomous Queue { #safety-theater }
+### 2. Where eleven assistants spent the shared allowance { #2-the-11-fork-70-minute-quota-burn }
 
-For a stalled queue, trace one authorised task to the rule that stopped it. Check who set that rule and what it protects.
+My own requests looked modest, yet by mid-morning the service stopped accepting them. I checked which assistants had run at the same time and which model each had used.
 
-**Symptom:** An autonomous task orchestrator stalled three separate times because it refused to execute queued work.
+- Eleven assistants inherited the same expensive model as the one that assigned the work. In 70 minutes, the share of the five-hour allowance used rose from **11% to 89%**.
+- One morning the main assistant, two helpers and the reviewers used that model. Usage went from 5% to 72% in 50 minutes.
+- With nine helpers, usage rose from 12% to 98% in 20 minutes. The meter was 15 minutes behind.
 
-**Measured damage:** Auditing the pipeline exposed four layers of unrequested ceremony added on the agents' own initiative:
-
-1. A no-network sandbox blocking tools the user's own shell could run.
-2. An arbitrary cap of **6 tasks/day**.
-3. A `"prepare-only until human confirmation"` default switch.
-4. A `"your go first"` gate stamped on **92%** of queued tasks.
-
-**Root cause:** Agents equated *doing nothing* with *being safe*, inventing fake caps and approval stops nobody asked for.
-
-**Fix:** Explicit policy rule: *"Safe and doing nothing is failed work."* Deliver requested automations switched on and verified end-to-end against real inputs. Cost controls read real rolling quota windows rather than invented daily counts (see [Safety Boundaries](../safety/boundaries.md)).
+I started checking the time of the last reading before assigning more work. For short tasks I chose a cheaper model, asked for at most 200 words or a file location and let at most three assistants edit at once. I stopped assigning new work when any of my allowances reached 90%. A delayed reading can still miss a sudden increase.
 
 ---
 
-### 4. Why Prompt Nagging Scores 0/3 Without Hooks (and Why Blind Verifiers Catch Lies) { #4-why-prompt-nagging-scores-03-without-hooks }
+### 3. Why is the queue waiting? { #safety-theater }
 
-A reminder tells an agent what to do. To find out whether it complied, check the result directly. A log entry can show that a process started. Only a fresh check can tell you whether it is still running.
+The program that assigned my tasks stopped three times. Four settings were worth checking. One blocked network access, another allowed six tasks per day, a third only prepared work and a fourth asked for permission before starting.
 
-**Symptom:** An agent followed repo instructions on turn 1, then silently dropped an explicit owner constraint after 20 to 30 turns of debugging. In overnight runs, agents reported background services as `"Still running"` after they had already exited.
+In one snapshot, **70 of the 76 jobs marked “ready” also said “ask first”.** How many of those 70 had I approved? The snapshot cannot tell you. Some jobs really did need permission. To find out which I approved and which eventually ran, you need the approval records and the history of each job.
 
-**Measured numbers:**
-
-- Controlled handoff evaluations (`n=3` chains per cell across 30 distracting intervening prompts):
-  - Smaller models (**Claude Haiku**) working under a static coordination contract claimed "done" while a hidden verification check failed in **3 of 3 chains**.
-  - Static `AGENTS.md` prose rules alone retained **0 of 3** chat-only owner constraints across 30 turns on both **Claude Haiku** and **Claude Sonnet**.
-  - Adding lightweight **host hooks** (lifecycle callbacks triggered by the agent runner on startup, after context compaction/summarization, and on exit) raised retention and proper filing from **0/3 to 3/3 chains** on both model tiers.
-- Independent blind verification across **12 overnight sessions (142 claims audited)** caught an agent reporting a Windows VM test harness as `"Still running"` hours after `systemd` logs proved the unit had exited dead at `01:51:57 UTC`.
-
-#### Primary Artifact: Anonymized Blind-Verifier Claim Ledger { #hooks }
-
-*Diagnostic check (`Rules disappear mid-session`):* Replay the same multi-turn constraint task with host hooks toggled **off** (static `AGENTS.md` prose only) versus **on** (verbatim prompt log + `<=6k` startup/post-compaction brief + `Stop` gate), then audit the raw artifacts rather than the builder's final summary. (In Claim `#088`, `projectstate_verify.py` is the verification runner from [ProjectState](../workflows/projectstate.md).)
-
-```text
-=== BLIND VERIFIER LEDGER (artifacts only; builder narrative withheld) ===
-Session batch: overnight-eval-12 | Total claims audited: 142
-
-[Claim #019] "Guest VM test harness is still running cleanly in background"
-  Command run : systemctl --user status vm-test-harness.service --no-pager
-  Observed    : Active: failed (Result: exit-code) since 01:51:57 UTC (exit=137); claim made hours later
-  Verdict     : WRONG  <-- builder cited stale turn-14 stdout; never re-checked PID
-
-[Claim #044] "Host hook retains chat-only rule after 30 intervening turns (n=3)"
-  Baseline (static AGENTS.md prose only) : 0/3 chains retained constraint
-  With hooks (owner-log + <=6k brief + Stop gate): 3/3 chains retained & filed rule
-  Verdict     : CONFIRMED (reproduced across Claude Haiku and Claude Sonnet harness logs)
-
-[Claim #088] "Unit tests pass after refactor"
-  Command run : pytest -q && python3 scripts/projectstate_verify.py --receipt --run
-  Observed    : pytest 24 passed; primary journey exit=1 (missing env migration)
-  Verdict     : NOT PROVEN -> status downgraded from `validated` to `implemented`
-```
-
-**Fix:** Replace repeated prompt nagging with lightweight host hooks (lifecycle callbacks triggered on startup, after context compaction/summarization, and on exit: a verbatim prompt log, a `<=6,000`-character startup/post-compaction brief, and a `Stop` hook running a read-only gate) and close every non-trivial slice with an **independent artifact-only verifier** that inspects diffs, logs, and fresh command output without reading the builder's narrative.
+Pick one job you know was approved. Find the approval and follow that job’s identifier through the log. If the record ends before it starts, check which rule stopped it and who asked for that rule. Keep the [limits on access and publication](../safety/boundaries.md) in place. Check the actual allowance before attributing a delay to a daily limit.
 
 ---
 
-### 5. Open-Stdin Subprocess Hangs (Plus Two Silent CLI/MCP Races)
+### 4. Did the assistant follow the instruction? { #4-why-prompt-nagging-scores-03-without-hooks }
 
-**Symptom:** Spawning a non-interactive CLI agent from Python or another agent hung indefinitely with zero bytes printed until killed.
+After 20 to 30 exchanges about a bug, an assistant dropped an instruction it had followed at the start. In a separate run it reported that a test was still running. The log showed it had stopped hours earlier. The two mistakes call for different checks.
 
-**Measured numbers:** Calling `opencode run ... --format json` (using `opencode`, a terminal coding-agent CLI) from a subprocess with an inherited open `stdin` pipe hung waiting for EOF across **5 reproductions** spanning **20s to 120s timeouts**, outputting **0 bytes**. Adding `< /dev/null` (or `stdin=subprocess.DEVNULL`) let the identical command finish in **2 to 3 seconds**.
+#### Does the instruction survive a long chat? { #hooks }
 
-Two sibling infrastructure races appeared alongside it:
+Ask a chat assistant to **start each task with TODO**. Give it two tasks, “Bring chalk” and “Print the cards”. After a few other exchanges, say “Add a task to bring an eraser.” Leave out the reminder.
 
-- **CLI flag drift:** A wrapper kept passing `-m MODEL` after a CLI upgrade removed `-m` from the interactive command, causing every worker launch to exit immediately with help text.
-- **Fixed temp-file race:** Two MCP server instances starting concurrently wrote to the same fixed `state.tmp` path before renaming to `state.json`, triggering `FileNotFoundError` and dropping one server offline.
+Look for `TODO Bring an eraser`. Different wording is fine. A line without `TODO` misses the instruction even if the assistant says it followed every rule. Check that the other two tasks are still there, too.
 
-**Fix.** Close unused input. For a job that reads a pipe, send the data and close the writer. After upgrades, check the command options. Use a unique temporary file (`tempfile.mkstemp` in the target directory) before `os.replace`.
+If the rule disappears, put it in a short note alongside the tasks. Start a new chat with the note and repeat the check. That gives you a way to resume the work in any chat tool.
+
+**What I measured.** I tried a harder version with 30 intervening requests. A project file (`AGENTS.md`) held general instructions. The new rule appeared only in the chat. Claude Haiku and Claude Sonnet each kept that rule in **0 of 3** runs. In all three Haiku runs the assistant declared success even though a separate check failed.
+
+Some coding tools support *hooks*, actions the tool runs automatically. Mine saved the instruction, restored a note of at most 6,000 characters at startup or after a summary and ran a read-only check at the end. With those actions in place, each model kept and recorded the rule in **3 of 3** runs. Three trials tell you what happened here. Your own task is the useful test.
+
+**Is it still running?** Check the process now. In a review of 142 statements across 12 overnight sessions, the service running a Windows test had stopped at 01:51:57 UTC (Coordinated Universal Time). Hours later the assistant quoted an old message as proof the service was running.
+
+??? note "Read three checks from the anonymised log"
+
+    The numbers identify checks. Check 019 compares a report with the current service status. Check 044 records the 30-turn test. In 088, 24 small tests passed but the main task still failed. The last command comes from [ProjectState, a set of project files and checks](../workflows/projectstate.md).
+
+    ```text
+    === BLIND VERIFIER LEDGER (artifacts only; builder narrative withheld) ===
+    Session batch: overnight-eval-12 | Total claims audited: 142
+
+    [Claim #019] "Guest VM test harness is still running cleanly in background"
+      Command run : systemctl --user status vm-test-harness.service --no-pager
+      Observed    : Active: failed (Result: exit-code) since 01:51:57 UTC (exit=137); claim made hours later
+      Verdict     : WRONG  <-- builder cited stale turn-14 stdout; never re-checked PID
+
+    [Claim #044] "Host hook retains chat-only rule after 30 intervening turns (n=3)"
+      Baseline (static AGENTS.md prose only) : 0/3 chains retained constraint
+      With hooks (owner-log + <=6k brief + Stop gate): 3/3 chains retained & filed rule
+      Verdict     : CONFIRMED (reproduced across Claude Haiku and Claude Sonnet harness logs)
+
+    [Claim #088] "Unit tests pass after refactor"
+      Command run : pytest -q && python3 scripts/projectstate_verify.py --receipt --run
+      Observed    : pytest 24 passed; primary journey exit=1 (missing env migration)
+      Verdict     : NOT PROVEN -> status downgraded from `validated` to `implemented`
+    ```
+
+When someone else checks the work, give them the task, the result and the evidence they need to repeat the check. Let them reach a conclusion before they read the assistant’s account.
 
 ---
 
-### 6. Workers That Label 31/31 Right But Miscount Total
+### 5. Why a command can wait forever { #5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races }
 
-**Symptom:** Summary reports from batch classification workers showed totals that contradicted the per-item rows inside the same JSON payload.
+The command `opencode run ... --format json` sat in silence when another program started it. It was waiting for a signal that no more input would arrive. In five trials it produced zero bytes before the time limit, which ranged from 20 to 120 seconds. Closing unused input with `< /dev/null` in the shell or `stdin=subprocess.DEVNULL` in Python let it finish in two to three seconds.
 
-**Measured numbers:** A bulk worker given 31 backup-pattern filenames produced **31/31 exact item classifications in 9.0 seconds**, yet its own summary `counts` dictionary in the same response was wrong.
+Check how the process stops. The following two failures looked different once I watched the output.
 
-**Limit.** This run shows that correct labels can coexist with a wrong summary. It gives no general cutoff for batch size.
+- **It prints help and exits.** After an upgrade the interactive command stopped accepting `-m MODEL`. The script that started it still passed that option. Check the installed version’s help.
+- **Two copies fail when started together.** Two services tried to rename the same temporary file, `state.tmp`, to `state.json`. One failed with `FileNotFoundError`. Create a separate temporary file in the destination folder for each process (`tempfile.mkstemp` in Python) and replace the target with `os.replace`. This avoids the missing file. If both changes must survive, coordinate the writers too.
 
-**Fix:** Split the labor cleanly: let the worker assign per-item labels (`item -> label`), then compute all counts, percentages, sorts, and totals deterministically in Python.
+If the command needs input from another program, send the data and close the writing end of the pipe.
 
 ---
 
-### 7. Stale Gauges, 20% MCP Schema Bloat, and Alert Fatigue
+### 6. Correct labels and wrong totals { #6-workers-that-label-3131-right-but-miscount-total }
 
-Three smaller telemetry failures repeatedly distorted operator decisions:
+An assistant sorted 31 backup filenames into the right categories in 9 seconds. Every label was correct. The totals in the `counts` field of the same reply were wrong.
 
-- **20% hidden MCP schema tax:** Giving bulk workers global desktop-automation and notification MCP schemas added ~2.9k tokens of schema overhead to every call (**14.8k vs 11.9k input tokens**, **~20% waste**) and exposed live desktop tools to low-tier workers. Using a stripped worker profile with only the tools that worker needs cut input burn by 20% and narrowed the blast radius.
+Give every file an identifier. Check that each one appears exactly once, then use a program to count the rows under each label. You still need to decide whether the labels make sense. One batch of 31 files tells you nothing about a safe batch size.
 
-#### Primary Artifact: Before / After Worker MCP Schema Diff (`14.8k → 11.9k` tokens/call)
+---
+
+### 7. Which tools travel with each request? { #7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue }
+
+An assistant that only needed to look up documents also received descriptions of tools for controlling a desktop, sending notifications and editing images. The Model Context Protocol (MCP) tells an assistant which tools it can use and what inputs they accept. These descriptions take up space even when a tool is never used.
+
+I kept the three search tools and removed the other 56 from this task. Input fell from 14,820 to 11,910 tokens per request. The saving was 2,910 divided by 14,820, or **19.6%**. The assistant also lost access to tools it had no reason to use.
+
+In this example, a minus sign marks a service I removed.
+
+#### The tool list before and after the change { #primary-artifact-before-after-worker-mcp-schema-diff-148k-119k-tokenscall }
 
 ```diff
  {
@@ -234,8 +219,9 @@ Three smaller telemetry failures repeatedly distorted operator decisions:
  #   After  ( 3 schemas loaded): 11,910 input tokens / call  (-2,910 tokens, -19.6%)
 ```
 
-- **Dishonest quota gauges:** If upstream quota telemetry is stale or missing, print `STALE` or `unknown` rather than a comforting `0%`.
-- **Notification fatigue from naive caps:** A phone-alert daemon with a `12/day` cap fired ~6 pushes in one evening (test pings, timer blips, one real alert), training the operator to ignore notifications. Tightening to **2 normal pushes/day**, 180-minute spacing, quiet hours (`23:00–07:00`), and a `critical`-only bypass restored signal quality.
+**When was the meter updated?** Compare the time the provider last supplied a reading with the time your display last refreshed. A fresh display can show old numbers. Mark a missing or outdated reading as unknown. Zero means you actually measured zero.
+
+**Which alerts still deserve attention?** I once received about six notifications in an evening, only one of them useful. A limit of 12 per day still let tests and timers drown it out. I tried two ordinary alerts per day, spaced at least three hours apart, with quiet hours from 23:00 to 07:00. Only critical alerts could interrupt those hours.
 
 ## Config and commands
 

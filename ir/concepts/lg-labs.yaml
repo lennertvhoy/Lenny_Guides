@@ -1,25 +1,24 @@
 id: lg-labs
-title: Interactive Verification Labs
+title: Run an experiment
 quadrant: tutorial
-audience: cold_student
+audience: first_time_reader
 prerequisites:
-- lg-workflows
+- lg-diagnostics
 canonical_terms:
-- term: mutation test
-  aliases_banned:
-  - fake quiz
-claim_ids: &id001
+- term: test case
+  aliases_banned: []
+claim_ids:
 - clm-lg-003
-learning_objective: Prove whether a test suite catches deliberate faults in a sandboxed
-  model.
+learning_objective: Try a faulty order export, compare study schedules or estimate the cost of a long chat.
 page_path: ../interactive/
 visual_plan:
   engine: graphviz
-  purpose: Show Interactive Verification Labs
-  must_represent_claims: *id001
+  purpose: Show which reading prepares you for this topic.
+  must_represent_claims:
+  - clm-lg-003
 assessment_probes:
-- q: What role does Interactive Verification Labs serve in this site?
+- q: What can go wrong when two orders share a customer number?
   expected_concept_edge:
-  - lg_labs
-  - supports
-  - cold_reader
+  - export
+  - can_drop
+  - order

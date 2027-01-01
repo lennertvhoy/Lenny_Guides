@@ -25,7 +25,7 @@ How do you know when you can trust an AI answer? It helps to decide what you’d
 1. [What context does a model need?](essays/turtles-to-silicon.md)
    Why does “Make it shorter” work in one chat and fail in another?
 2. [What to check before you delegate](essays/conscious-delegation.md)
-   A network rule meant to allow only two computers matches 256 addresses—how would a third expose the mistake?
+   A rule meant for two computers covers 256 addresses. Try a third computer to see why the difference matters.
 3. [Try the testing lab](interactive/mutation-testing-lab.md)
    Which check would catch a missing row in an export? Try it.
 4. [Why two checks can miss the same bug](prompts/correlated-verifier-problem.md)
@@ -45,7 +45,9 @@ How do you know when you can trust an AI answer? It helps to decide what you’d
 
 - [What the hidden tests caught](https://lennertvhoy.github.io/field-notes/harness-benchmark/)
 - [Seven failures I measured](prompts/agent-failure-modes.md)
-- [Handbook for supervising coding agents](https://lennertvhoy.github.io/governing-ai-agents/) — start with [Chapter 9: what stays human when AI writes the code](https://lennertvhoy.github.io/governing-ai-agents/#ch9) or the [Chapter 10 starter guide](https://lennertvhoy.github.io/governing-ai-agents/#ch10)
+- [What stays human when AI writes the code? (Chapter 9)](https://lennertvhoy.github.io/governing-ai-agents/#ch9)
+- [Try your first task with an assistant (Chapter 10)](https://lennertvhoy.github.io/governing-ai-agents/#ch10)
+- [Read the full guide to supervising AI agents](https://lennertvhoy.github.io/governing-ai-agents/)
 
 </div>
 
@@ -136,6 +138,8 @@ How do you know when you can trust an AI answer? It helps to decide what you’d
 ## Interactive Labs
 
 Compare revision schedules, test an exporter, estimate chat costs or try a mouse acceleration curve. [Explore the four labs](interactive/index.md) in a browser with JavaScript. No account needed.
+
+[Reading paths and sources](https://lennertvhoy.github.io/Lenny_Guides/reference/)
 
 ## Listen to the introduction { #listen }
 

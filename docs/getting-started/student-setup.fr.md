@@ -7,7 +7,7 @@ translation_key: student-setup
 
 # Préparer son ordinateur pour le cours { #configuration-etudiant }
 
-Lancez votre assistant de programmation IA dans `tmux`. Vous pourrez fermer le terminal et reprendre la même session plus tard. Avec un téléphone Android, vous pouvez aussi vérifier à distance si la tâche est terminée. Prévoyez **45 minutes** pour l’installation.
+Comment retrouver une tâche si vous fermez le terminal en plein travail ? Le programme `tmux` garde la session ouverte pour que vous puissiez la reprendre. Avec un téléphone Android, vous pouvez aussi vérifier à distance si la tâche est terminée. Prévoyez **45 minutes** pour l’installation.
 
 ## Ce que vous allez mettre en place
 
@@ -19,18 +19,18 @@ Lancez votre assistant de programmation IA dans `tmux`. Vous pourrez fermer le t
 
 ## Avant de commencer
 
-Vous aurez besoin de :
+Choisissez les parties qui vous servent. Vous pouvez effectuer tout l’exercice sur un seul ordinateur.
 
-- Un ordinateur sous Linux, macOS ou WSL (Windows Subsystem for Linux).
-- Un téléphone Android (facultatif si vous travaillez uniquement sur ordinateur portable).
-- Un compte GitHub ou GitLab.
-- Un compte Tailscale gratuit (connexion via GitHub, Google, Microsoft ou e-mail).
-- Un compte de fournisseur de modèles IA ou d'API pour votre agent de codage (par exemple un compte OpenCode, Anthropic ou OpenAI).
+- **Sur l’ordinateur.** Utilisez Linux, macOS ou Ubuntu sous WSL 2 sur Windows. Pour garder un historique local avec Git, vous pouvez travailler sans compte GitHub ou GitLab.
+- **Pour l’étape 4.** Utilisez un modèle local déjà disponible dans OpenCode ou connectez-vous à un fournisseur de modèles. Un modèle hébergé peut exiger un compte ou une clé d’accès et entraîner des frais.
+- **Pour l’accès à distance.** Utilisez un téléphone Android et connectez-vous à Tailscale sur les deux appareils. Si vous travaillez uniquement sur l’ordinateur, vous pouvez passer la connexion à distance, l’étape 2 et les étapes 5 à 7.
 
 !!! warning "N'exposez pas SSH sur Internet"
     Utilisez Tailscale ou votre réseau local. N'ouvrez jamais le port 22 sur votre routeur pour cette configuration.
 
 ## 1. Installer Git, SSH et `tmux` sur l'hôte
+
+Sur un seul ordinateur, installez Git, `curl` et `tmux` pour votre système. Passez le serveur SSH et les commandes de démarrage et de vérification du serveur. Continuez à l’étape 3. Les commandes complètes ci-dessous prévoient aussi la connexion depuis le téléphone.
 
 ### Windows avec Ubuntu dans WSL 2
 
@@ -113,20 +113,21 @@ Raccourcis clés de `tmux` :
 
 ## 4. Installer un agent de codage
 
-Ce guide utilise **OpenCode** (un agent de codage IA en terminal ; Claude Code et OpenAI Codex CLI fonctionnent de manière similaire dans `tmux`) :
+Cet exemple utilise **OpenCode**, un assistant de programmation qui fonctionne dans le terminal. Si vous en utilisez déjà un autre, ouvrez-le dans votre session `tmux` et vérifiez le modèle choisi.
 
-```bash
-curl -fsSL https://opencode.ai/install | bash
-```
-
-Lancez-le dans l'un de vos volets `tmux` :
+Pour OpenCode, suivez les [consignes d’installation pour votre ordinateur](https://opencode.ai/docs/) `[EN]`. Sous Windows, exécutez les commandes Linux dans Ubuntu. Après l’installation, ouvrez un nouveau volet du terminal pour que le programme soit accessible. Vérifiez son emplacement avant de le lancer.
 
 ```bash
 cd ~/Projects/my-project
-opencode
+command -v opencode && opencode
 ```
 
-Au premier lancement, suivez l'assistant à l'écran pour vous connecter à votre fournisseur IA (ou saisir votre clé API) et choisir votre modèle par défaut.
+Choisissez le modèle avant de confier une tâche à l’assistant.
+
+- **Modèle local.** Si [Ollama fonctionne avec un modèle disponible](https://opencode.ai/docs/providers/#ollama) `[EN]`, ouvrez `/models` et sélectionnez ce modèle sous Ollama. Cette option ne nécessite aucun compte en ligne. Si le modèle manque, vérifiez qu’Ollama fonctionne sur le même ordinateur et que vous avez téléchargé un modèle capable de générer du texte.
+- **Modèle hébergé.** Choisissez votre fournisseur avec `/connect` et suivez ses consignes de connexion. Choisissez ensuite le modèle dans `/models`. Vérifiez le prix avant votre première demande.
+
+Faites un essai dans le dossier d’exercice vide. Demandez « Dans quel dossier sommes-nous ? Affiche le chemin sans modifier les fichiers. » Dans un autre volet ouvert sur le même dossier, lancez `pwd` et comparez les chemins. S’ils diffèrent, ouvrez le bon dossier avant de demander des modifications.
 
 ## 5. Configurer Termux sur Android
 
@@ -197,22 +198,22 @@ Au lieu d'éparpiller des notes dans des historiques de chat, gardez l'état du 
 
 ```text
 my-project/
-  PROJECT.md          # Goal, scope, and non-goals
-  STATE.yaml          # Current slice (bounded task), status, blockers, next step
-  AGENTS.md           # Repo rules and verification commands
-  evidence/           # Receipts and command outputs proving work passed
+  PROJECT.md          # Objectif, périmètre et exclusions
+  STATE.yaml          # Tâche en cours, état, blocages et suite
+  AGENTS.md           # Règles du projet et commandes de contrôle
+  evidence/           # Traces et résultats des contrôles
 ```
 
 **Pour les cours et la préparation d'examens ([StudyState](../workflows/studystate.md)) :**
 
 ```text
 my-course/
-  PROJECT.md                # Course scope, goals, and exam date
-  state/STUDYSTATE_MODE.yaml # Separates template from your personal learner repo
-  state/SKILL_MAP.yaml      # Topics, skills, and readiness status
-  reviews/REVIEW_STATE.yaml # FSRS-5 spaced-repetition review dates and intervals
-  AGENTS.md                 # Tutor rules (no giving away answers before recall)
-  evidence/                 # Dated recall checks and lab evidence
+  PROJECT.md                # Programme, objectifs et date de l’examen
+  state/STUDYSTATE_MODE.yaml # Distingue le modèle de votre propre dossier
+  state/SKILL_MAP.yaml      # Sujets, compétences et état de préparation
+  reviews/REVIEW_STATE.yaml # Dates et intervalles de révision avec FSRS-5
+  AGENTS.md                 # Laisser l’étudiant essayer avant de répondre
+  evidence/                 # Exercices et vérifications datés
 ```
 
 Règle pratique : chaque nouvelle session d'agent lit d'abord `PROJECT.md`, `STATE.yaml` (ou `state/SKILL_MAP.yaml` et `reviews/REVIEW_STATE.yaml` dans `StudyState`), et `AGENTS.md`, puis met à jour l'état et `evidence/` avant d'affirmer que le travail est terminé.

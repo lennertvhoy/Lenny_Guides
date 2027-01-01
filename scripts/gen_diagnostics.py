@@ -96,7 +96,7 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
             [
                 "---",
                 "title: Diagnose a Problem",
-                f"description: Symptom-first diagnostic index mapping {count} concrete agent, verification, Linux/ROCm, and teaching failures to their first check and exact guide section.",
+                f"description: Find a first check for {count} problems with AI assistants, Linux and classroom exercises.",
                 "lang: en",
                 "translation_key: diagnostics-index",
                 "---",
@@ -107,19 +107,19 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "Find your symptom, run the **first check**, then follow the link to the guide or lab.",
                 "",
-                "The date shows when we measured or reproduced the problem (`Measured` or `Reproduced`). A `Heuristic` is a rule of thumb.",
+                "The date refers to the original observation. The first check is a short exercise you can try. A heuristic is a rule of thumb.",
                 "",
                 "---",
                 "",
             ]
         )
-        headers = ("Symptom", "First check", "Links", "Evidence")
+        headers = ("Symptom", "First check", "Links", "Observation")
     elif lang == "nl":
         lines.extend(
             [
                 "---",
                 "title: Probleem diagnosticeren",
-                f"description: Symptoomgerichte diagnose-index die {count} concrete agent-, verificatie-, Linux/ROCm- en onderwijsproblemen koppelt aan de eerste controle en exacte sectie.",
+                f"description: Vind een eerste controle voor {count} problemen met AI-assistenten, Linux en oefeningen in de les.",
                 "lang: nl",
                 "translation_key: diagnostics-index",
                 "---",
@@ -130,19 +130,19 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "Zoek wat er misloopt, voer de **eerste controle** uit en volg de link naar de gids of het labo.",
                 "",
-                "Bij `Gemeten` en `Gereproduceerd` staat de datum van de meting of de herhaling. Een `Vuistregel` is algemeen advies.",
+                "De datum hoort bij de oorspronkelijke waarneming. De eerste controle is een korte oefening. Een vuistregel geeft je een vertrekpunt.",
                 "",
                 "---",
                 "",
             ]
         )
-        headers = ("Symptoom", "Eerste controle", "Links", "Bewijs")
+        headers = ("Symptoom", "Eerste controle", "Links", "Waarneming")
     elif lang == "fr":
         lines.extend(
             [
                 "---",
                 "title: Diagnostiquer un problème",
-                f"description: Index de diagnostic par symptôme associant {count} pannes concrètes d'agents, de vérification, de systèmes Linux/ROCm et d'enseignement à leur premier contrôle et à la bonne section.",
+                f"description: Trouvez une première vérification pour {count} problèmes liés aux assistants IA, à Linux et aux exercices en classe.",
                 "lang: fr",
                 "translation_key: diagnostics-index",
                 "---",
@@ -153,13 +153,13 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
                 "",
                 "Repérez le symptôme, effectuez le **premier contrôle**, puis suivez le lien vers le guide ou le labo.",
                 "",
-                "La date indique quand nous avons mesuré ou reproduit le problème (`Mesuré` ou `Reproduit`). Une `Règle pratique` donne un conseil général.",
+                "La date correspond à l’observation initiale. Le premier contrôle est un exercice à essayer. Une règle pratique vous donne un point de départ.",
                 "",
                 "---",
                 "",
             ]
         )
-        headers = ("Symptôme", "Premier contrôle", "Liens", "Preuve")
+        headers = ("Symptôme", "Premier contrôle", "Liens", "Observation")
     else:
         raise ValueError(f"Unsupported language: {lang}")
 
@@ -200,7 +200,7 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
             [
                 "---",
                 "",
-                "*Generated deterministically from [`docs/diagnostics/diagnostics.yml`](https://github.com/lennertvhoy/Lenny_Guides/blob/main/docs/diagnostics/diagnostics.yml). CI verifies zero drift between YAML, English, Dutch, French, and destination anchors.*",
+                "[See the list of symptoms and checks in all three languages](https://github.com/lennertvhoy/Lenny_Guides/blob/main/docs/diagnostics/diagnostics.yml).",
                 "",
             ]
         )
@@ -209,7 +209,7 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
             [
                 "---",
                 "",
-                "*Automatisch en reproduceerbaar opgebouwd uit [`docs/diagnostics/diagnostics.yml`](https://github.com/lennertvhoy/Lenny_Guides/blob/main/docs/diagnostics/diagnostics.yml) `[EN]`. CI controleert automatisch dat YAML, Engels, Nederlands, Frans en alle sectielinks exact gelijk lopen.*",
+                "[Bekijk de problemen en controles in de drie talen [EN]](https://github.com/lennertvhoy/Lenny_Guides/blob/main/docs/diagnostics/diagnostics.yml).",
                 "",
             ]
         )
@@ -218,7 +218,7 @@ def render_markdown(entries: list[dict[str, Any]], lang: str) -> str:
             [
                 "---",
                 "",
-                "*Généré de manière déterministe depuis [`docs/diagnostics/diagnostics.yml`](https://github.com/lennertvhoy/Lenny_Guides/blob/main/docs/diagnostics/diagnostics.yml) `[EN]`. L'intégration continue vérifie l'absence d'écart entre le YAML, l'anglais, le néerlandais, le français et les ancres de destination.*",
+                "[Consulter les problèmes et les contrôles dans les trois langues [EN]](https://github.com/lennertvhoy/Lenny_Guides/blob/main/docs/diagnostics/diagnostics.yml).",
                 "",
             ]
         )

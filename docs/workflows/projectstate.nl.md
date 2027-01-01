@@ -15,7 +15,7 @@ Voor ontwikkelaars die met programmeerassistenten werken. De voorbeelden gebruik
 
 ## Wat gaat er tussen sessies verloren? { #probleem }
 
-Een agent kan een taak al als klaar beschouwen zodra de afzonderlijke tests slagen of `git status` geen wijzigingen meer toont. Als een lang gesprek automatisch wordt samengevat om plaats te maken (*compaction*), kan er een vereiste wegvallen. Ook vaste afspraken in `AGENTS.md` raken na verloop van tijd uit beeld (zie [Failure Mode #4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
+Een agent kan een taak al als klaar beschouwen zodra de afzonderlijke tests slagen of `git status` geen wijzigingen meer toont. Als een lang gesprek automatisch wordt samengevat om plaats te maken (*compaction*), kan er een vereiste wegvallen. Ook vaste afspraken in `AGENTS.md` raken na verloop van tijd uit beeld (zie [hoe je een vergeten afspraak opspoort](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
 ## Bewaar het doel en de resultaten in vier bestanden { #wat-in-de-praktijk-werkt }
 

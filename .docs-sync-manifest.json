@@ -52,18 +52,18 @@
   "canonical_locale": "en",
   "files": {
     "docs/diagnostics/diagnostics.yml": {
-      "sha256": "499a96eb0ed8be00c8f25cc91bd9d4a89d8d2154123339b3db1f184d06680499"
+      "sha256": "c3827e272c21f3fac47fc142b2b580ccff25e936f1734d59a6d3b56378355f21"
     },
     "docs/essays/conscious-delegation.md": {
-      "sha256": "519263279850085414334b1c9cb1da16fd900399795802c840987d7770f5c176",
+      "sha256": "24a3f0a68bd7cea50463da2535b9b0d636eac04d28ef95e18f8aaf783f842ca7",
       "translations": {
         "fr": {
           "path": "docs/essays/conscious-delegation.fr.md",
-          "sha256": "06ee94493e05b43ad974c7769a9318aedb03d488015c91a5bccbd02c6198c960"
+          "sha256": "8a56818a37db4d55c4836242af4c965d1589bbec5c102a671199bc0731b06ca2"
         },
         "nl": {
           "path": "docs/essays/conscious-delegation.nl.md",
-          "sha256": "e8c171cb258ba0f503bb7c25a40d95151d6b44fb207cb68f72a4fc304c229d8e"
+          "sha256": "89917ab7ae3fa75d94b11cf2fb94608f85c072e573fbfefcbd359b994bd3b88b"
         }
       }
     },
@@ -81,15 +81,15 @@
       }
     },
     "docs/getting-started/student-setup.md": {
-      "sha256": "9735314b7dc4061c5fb4be0da2c90a815b2ce380b23bf506cf0d6eec5ecd38b5",
+      "sha256": "c27be30739353b36cda5f570adb988910743a452c5e9435d2e7467ce6a6603af",
       "translations": {
         "fr": {
           "path": "docs/getting-started/student-setup.fr.md",
-          "sha256": "797667be070108bf30f14dc66bcecc744542693e2fe0ac3a44e5b88a72b1cc14"
+          "sha256": "0153d38a1c4c0003c5551ea71dd8705d9bfe8ae4c575694a68ee97cd6c26a3d9"
         },
         "nl": {
           "path": "docs/getting-started/student-setup.nl.md",
-          "sha256": "31a95e8abff5f28a3f79aa682d63644dc5ace299e00778df3d4273d246ce7e52"
+          "sha256": "a2864e6b090d942d9f8ba7a248f5083dd26534eae7889c59d86922bb4f791247"
         }
       }
     },
@@ -120,15 +120,15 @@
       }
     },
     "docs/index.md": {
-      "sha256": "9c4ef18a4e8172569276927c8b05ec7793ddce7ce050a27f8b327af62daaf13f",
+      "sha256": "25ac1be86fbe9ff455f5c9b90b05cb3110569627ea6374a2a3a8bd4e4c8e2f53",
       "translations": {
         "fr": {
           "path": "docs/index.fr.md",
-          "sha256": "1ba6422e99cf7bbb4cc7c97799d88c7e9e25d4b4616198afa1d7064c5dbad6d7"
+          "sha256": "12c346bc59d8b105de91ecca7824710d824becfa139acfc81f5d85842326736a"
         },
         "nl": {
           "path": "docs/index.nl.md",
-          "sha256": "259f660bb1016ffa0a502484425ecbf9a812ac2098d0d2d0431deaa6fa2dc06d"
+          "sha256": "614d0fdf8ad2bb687fb6bfd05ae2fc001703980d34344a049a117ac2f0dd53e4"
         }
       }
     },
@@ -276,15 +276,15 @@
       }
     },
     "docs/prompts/agent-failure-modes.md": {
-      "sha256": "319d6784511f0ed746b68f31435d029f3bf8ac747ab8982ddd42e37b41027717",
+      "sha256": "1e0253f8dec8526459adb34cb68a152bad15454a7736fd838595894b113332ea",
       "translations": {
         "fr": {
           "path": "docs/prompts/agent-failure-modes.fr.md",
-          "sha256": "8b470bb69fbbc0008656679e962da6b01ba75152ce8882b4400ddcc64bf148cc"
+          "sha256": "e9b7a9937757d8f667d06f9d30cc70ae5c8e7aa865ac80fdab633984c341dc5e"
         },
         "nl": {
           "path": "docs/prompts/agent-failure-modes.nl.md",
-          "sha256": "d3a6796c3828cd2742b752449c28de8c486fe28ac57686f126d804053fc94bba"
+          "sha256": "5d2ba658ea90d046e8b1e6b89905ee356c2b86a540e6f7a7e0f165681103cf56"
         }
       }
     },
@@ -302,15 +302,15 @@
       }
     },
     "docs/prompts/field-prompting-techniques.md": {
-      "sha256": "35111d816c56f73a114671a277c1b6a9b1f93618536dc055fd7354e3575ffa71",
+      "sha256": "78add6ff0ad6da87ad596fdc22dd06abc7f14b4b6f42560c62c853a659fe3517",
       "translations": {
         "fr": {
           "path": "docs/prompts/field-prompting-techniques.fr.md",
-          "sha256": "e79655b68b41a679bab3c83cb6950935df530b0e5811e8a9ffdb004a3080d03b"
+          "sha256": "ef58d6213ce5b70b30123bac335614ce32e09d547fb5b229eb2f41af8cf42cb5"
         },
         "nl": {
           "path": "docs/prompts/field-prompting-techniques.nl.md",
-          "sha256": "9386fc4073d309a5b341d6ec4442b800aa06f082894aa06b85d7e0b3c12fc822"
+          "sha256": "5ab2a8c879b8083e6881cb9980fc5f6afa5255c32c0ebe0adbd8d32fce3a3ecb"
         }
       }
     },
@@ -419,15 +419,15 @@
       }
     },
     "docs/workflows/projectstate.md": {
-      "sha256": "58682dde0c8a2241a6b16d1cb6929d00516c6f086ecdfbf3453b1f8a2a79e52c",
+      "sha256": "e332406194819500cfdb1369833632ceac71f9f09e7015343673f64ef418e87a",
       "translations": {
         "fr": {
           "path": "docs/workflows/projectstate.fr.md",
-          "sha256": "e2f091f3545caf1adb766b2ed123f93605a7a1c0cad53ad92c9f189e14a7a92a"
+          "sha256": "22f09fc4143261379dd6fcc168b4ff2d79e2cf44fa8ed8583bd52f9785fee545"
         },
         "nl": {
           "path": "docs/workflows/projectstate.nl.md",
-          "sha256": "33c4f07800ad98f0443d570024edb5c7c259256ef71d6600a2a0acc1df9e2474"
+          "sha256": "afe4c8625c6a4b2ba3ea9534de017d6c1c02b52dd8105c72ac2a4cdf3ff4186c"
         }
       }
     },
@@ -458,15 +458,15 @@
       }
     },
     "docs/workflows/studystate.md": {
-      "sha256": "4f4223f0dc399cbf1f945677a09c81f241189b847d882973ce0444a96d79a256",
+      "sha256": "993e57d4f91cc71f5c4636bb3862232d1e8e138034e1bcbeb7de6ccd38865330",
       "translations": {
         "fr": {
           "path": "docs/workflows/studystate.fr.md",
-          "sha256": "bb8ffe26db7f2b837a2a6b1632d281399cc70123f4afc597224ea000dd613501"
+          "sha256": "a65b8cd46e31e2d7870de3c5d190a3df61785fc3005737902ad063cfaf8e8b5f"
         },
         "nl": {
           "path": "docs/workflows/studystate.nl.md",
-          "sha256": "fa6236498a844107efbe1adad6f7442b304a27b6fd236936ce1eb51621d9b8dc"
+          "sha256": "d894573f3894251ccf450126812410b1e82755a58c71c91cf867b17887475db8"
         }
       }
     },

@@ -89,27 +89,29 @@ Neem voor het netwerkvoorbeeld eens twee andere adressen. Met welke derde comput
 
 ---
 
-## Vier vragen voordat een agent een bestand aanraakt
+## Welk deel blijf je zelf doen? { #vier-vragen-voordat-een-agent-een-bestand-aanraakt }
+
+Denk terug aan de netwerkregel. Je kan de assistent de opdrachten laten intikken en toch zelf willen uitzoeken welke computers toegang krijgen. Doorloop de vragen voor elk deel van de taak apart.
 
 ```mermaid
 flowchart TD
-    T["Taak komt binnen"] --> Q1{"Juridische, ethische of veiligheidskritische<br/>menselijke verantwoordelijkheid?"}
-    Q1 -->|Ja| R["Niet uitbesteden<br/>(blijft mensenwerk)"]
-    Q1 -->|Nee| Q2{"Vijf keer ja op de vragen over je landkaart?"}
-    Q2 -->|Nee| D["Doe het eerst zelf<br/>(AI enkel als tutor)"]
-    Q2 -->|Ja| Q3{"Kernvaardigheid om te bewaren,<br/>of afgebakend / herhaalbaar werk?"}
-    Q3 -->|Kernvaardigheid die je scherp wil houden| C["Samen doen of zelf doen<br/>(jij stuurt en controleert)"]
-    Q3 -->|Afgebakend / herhaalbaar| Q4{"Sneller te controleren dan zelf doen?"}
-    Q4 -->|Ja| V["Delegeer met vaste checks<br/>en een onafhankelijke controle"]
+    T["Kies één deel"] --> Q1{"Moet een mens de<br/>eindbeslissing nemen?"}
+    Q1 -->|Ja| R["Beslis zelf en geef<br/>zelf je akkoord"]
+    Q1 -->|Nee| Q2{"Vijf keer ja op<br/>de kennisvragen?"}
+    Q2 -->|Nee| D["Probeer het eerst zelf.<br/>Vraag een tip."]
+    Q2 -->|Ja| Q3{"Mis je dan oefening<br/>die je nog nodig hebt?"}
+    Q3 -->|Ja| C["Neem zelf de leiding.<br/>Controleer elke stap."]
+    Q3 -->|Nee| Q4{"Gaat nakijken sneller<br/>dan zelf doen?"}
+    Q4 -->|Ja| V["Geef dit deel uit handen.<br/>Controleer het apart."]
     Q4 -->|Nee| C
 ```
 
-1. **Geef menselijke eindverantwoordelijkheid nooit weg.** Medische, juridische en veiligheidskritische beslissingen, definitieve punten en onomkeerbare externe acties blijven altijd bij een mens.
-2. **Oefen zelf hoe je de beslissing neemt.** Zorg dat je de taak voldoende beheerst om een fout te herkennen zonder te moeten vertrouwen op de assistent die ze gemaakt heeft.
-3. **Bescherm kernvaardigheden door samen te werken.** Laat AI alternatieven en randgevallen aandragen terwijl jij het ontwerp stuurt en elke stap zelf kan navertellen.
-4. **Delegeer afgebakend, controleerbaar werk en check blind.** Mechanische refactors, inventarissen, eerste testvoorstellen en logtriage horen thuis op goedkopere modellen met strak afgebakende bestanden en een onafhankelijke controle die alleen bestanden, diffs en echte commando-uitvoer ziet.
+1. **Hou de eindbeslissing in eigen handen.** Bij een definitief cijfer, een juridische of medische beslissing, een veiligheidscontrole of een belofte aan iemand anders moet een bevoegd persoon ja of nee kunnen zeggen.
+2. **Toets je kennis.** Blijf je bij een van de vijf vragen hierboven steken? Werk dan eerst zelf een voorbeeld uit. Vraag de assistent om een tip.
+3. **Kies wat je wil blijven oefenen.** Je kan vandaag het juiste antwoord kennen en toch oefening nodig hebben om het te blijven kunnen. Neem die beslissing zelf. Laat de assistent een lastig geval bedenken om je antwoord te toetsen.
+4. **Vergelijk de tijd om iets te maken met de tijd om het na te kijken.** Kan je een kleine, duidelijk omschreven taak sneller nakijken dan uitvoeren? Geef ze dan uit handen. Voor een inventaris, een eerste test of een lijst met fouten volstaat soms een goedkoper model. Geef het alleen de nodige bestanden. Tel de rijen met een script of laat iemand het resultaat met de opdracht vergelijken voor die het verslag van de assistent leest. Duurt de controle langer, doe het werk dan zelf of samen.
 
-In nachtelijke runs en gecontroleerde tests meldden agents dode processen alsnog als "nog actief" en vergaten ze regels uit pure tekstprompts zodra host-hooks en onafhankelijke checks ontbraken (zie [Zeven echte foutpatronen bij AI-agents](../prompts/agent-failure-modes.md) en [Het probleem van gekoppelde controles](../prompts/correlated-verifier-problem.md)). **Een regel die nergens afgedwongen wordt, is hoogstens een suggestie.**
+Een assistent meldde ooit dat een test nog liep terwijl die al gestopt was. Even het proces nakijken gaf uitsluitsel. Lees [hoe je dat zelf kan controleren](../prompts/agent-failure-modes.md#hooks) en [waarom twee beoordelaars dezelfde fout kunnen missen](../prompts/correlated-verifier-problem.md).
 
 ---
 

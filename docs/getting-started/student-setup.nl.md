@@ -7,7 +7,7 @@ translation_key: student-setup
 
 # Je computer instellen voor de les { #studentenopstelling }
 
-Start je AI-programmeerassistent in `tmux`. Zo kun je de terminal sluiten en later in dezelfde sessie verder werken. Met een Android-gsm kun je ook onderweg nagaan of de opdracht klaar is. Reken op **45 minuten** om alles in te stellen.
+Met `tmux` blijft je programmeerassistent in een aparte terminalsessie draaien. Zo kun je de terminal sluiten en later in dezelfde sessie verder werken. Met een Android-gsm kun je ook onderweg nagaan of de opdracht klaar is. Reken op **45 minuten** om alles in te stellen.
 
 ## Wat stel je in? { #wat-je-gaat-opzetten }
 
@@ -19,16 +19,18 @@ Start je AI-programmeerassistent in `tmux`. Zo kun je de terminal sluiten en lat
 
 ## Voordat je begint
 
-Je hebt nodig:
+Kies wat je nodig hebt. Je kan de hele oefening op één computer doen.
 
-- Een computer met Linux, macOS of WSL (verderop in deze gids gebruiken we `studybox` als voorbeeldnaam voor die machine).
-- Een Android-gsm (optioneel als je enkel op een laptop werkt).
-- Een GitHub- of GitLab-account, een gratis Tailscale-account en (voor stap 4) een API-sleutel of abonnement bij een AI-aanbieder naar keuze (of een lokaal model).
+- **Op je computer.** Gebruik Linux, macOS of Ubuntu in WSL 2 op Windows. Voor een lokale versiegeschiedenis met Git heb je geen account bij GitHub of GitLab nodig.
+- **Voor stap 4.** Gebruik een lokaal model dat al beschikbaar is in OpenCode of maak verbinding met een AI-aanbieder. Voor een model bij een aanbieder heb je soms een account of toegangssleutel nodig. Het gebruik kan geld kosten.
+- **Voor toegang met je gsm.** Gebruik een Android-gsm en meld je op beide toestellen aan bij Tailscale. Werk je alleen op je computer? Dan mag je de aanmelding op afstand, stap 2 en de stappen 5 tot en met 7 overslaan.
 
 !!! warning "Zet SSH nooit open op het publieke internet"
     Gebruik Tailscale of je eigen lokale netwerk. Stel op je router geen poortdoorschakeling in voor poort 22.
 
 ## 1. Installeer Git, SSH en `tmux` op je host
+
+Werk je alleen op je computer? Installeer Git, `curl` en `tmux` voor je systeem. Sla de SSH-server over, ook de opdrachten die de server starten en controleren. Ga daarna naar stap 3. De volledige opdrachten hieronder voorzien ook de toegang met je gsm.
 
 ### Windows met Ubuntu in WSL 2
 
@@ -92,7 +94,7 @@ Installeer [Tailscale](https://tailscale.com/download) `[EN]`, open de app en me
 
 ## 3. Start een blijvende `tmux`-werkruimte
 
-Met `tmux` blijven builds, shells en codingagents gewoon doorlopen wanneer je terminal sluit of je gsm wisselt tussen wifi en 4G.
+Met `tmux` blijven je opdrachten en je programmeerassistent doorlopen wanneer je terminal sluit of je gsm wisselt tussen wifi en 4G.
 
 Maak eerst een projectmap aan met Git en start daarin een benoemde sessie:
 
@@ -113,18 +115,21 @@ Handige `tmux`-sneltoetsen:
 
 ## 4. Installeer een coding agent
 
-Voorbeeld met OpenCode:
+Dit voorbeeld gebruikt **OpenCode**, een programmeerassistent in de terminal. Werk je al met een andere assistent in de terminal? Open die dan in je `tmux`-sessie en kijk welk model je gebruikt.
 
-```bash
-curl -fsSL https://opencode.ai/install | bash
-```
-
-Start de agent in een van je `tmux`-panelen:
+Volg voor OpenCode de [installatiestappen voor je computer](https://opencode.ai/docs/) `[EN]`. Gebruik onder Windows de Linux-opdrachten in Ubuntu. Open na de installatie een nieuw terminalpaneel, zodat het programma gevonden wordt. Controleer waar het staat en start het op.
 
 ```bash
 cd ~/Projects/mijn-project
-opencode
+command -v opencode && opencode
 ```
+
+Kies het model voor je de assistent een taak geeft.
+
+- **Lokaal model.** Draait [Ollama met een beschikbaar model](https://opencode.ai/docs/providers/#ollama) `[EN]` op je computer? Open `/models` en kies daar het model onder Ollama. Je hebt hiervoor geen cloudaccount nodig. Ontbreekt het model? Controleer of Ollama op dezelfde computer draait en of je een model hebt gedownload dat tekst kan schrijven.
+- **Model bij een aanbieder.** Kies de aanbieder met `/connect` en volg de aanmeldinstructies. Kies daarna het model met `/models`. Kijk eerst na wat een opdracht kost.
+
+Probeer het uit in de lege oefenmap. Vraag “In welke map werken we? Toon het pad en laat de bestanden ongemoeid.” Voer in een ander paneel in dezelfde map `pwd` uit. Vergelijk de paden. Verschillen ze? Open dan eerst de juiste map voor je iets laat wijzigen.
 
 ## 5. Stel Termux in op Android
 
@@ -189,7 +194,7 @@ Druk op `Ctrl+B` en daarna op `d` om los te koppelen. Typ `exit` om de verbindin
 
 ## 8. Voeg `ProjectState` of `StudyState` toe aan je repo
 
-Verspreid je voortgang niet over losse chatvensters, maar bewaar ze in vier vaste platte bestanden onder Git in de root van je repository:
+Bewaar je voortgang in gewone tekstbestanden in de hoofdmap van je project. Kies hieronder de indeling voor je softwareproject of je studieplan. Git houdt de wijzigingen bij.
 
 **Voor softwareprojecten ([ProjectState](../workflows/projectstate.md)):**
 
@@ -213,7 +218,7 @@ mijn-vak/
   evidence/                  # Gedateerde oefenchecks en labobewijzen
 ```
 
-Basisregel: elke nieuwe agentsessie leest eerst `PROJECT.md`, `STATE.yaml` (of `state/SKILL_MAP.yaml` en `reviews/REVIEW_STATE.yaml` in `StudyState`) en `AGENTS.md`, en werkt de status plus `evidence/` bij voordat ze iets als klaar meldt.
+Laat de assistent bij elk nieuw gesprek eerst `PROJECT.md`, `STATE.yaml` en `AGENTS.md` lezen. Voor `StudyState` gebruik je `state/SKILL_MAP.yaml` en `reviews/REVIEW_STATE.yaml` in plaats van `STATE.yaml`. Kijk zelf na wat er veranderd is. Bewaar de uitkomst van je controle in `evidence/` en werk de stand van zaken bij.
 
 ## 9. Eerste volledige praktijkopdracht
 

@@ -450,6 +450,8 @@ article.md-typeset > blockquote {
   }
 
   .md-typeset pre > .md-clipboard {
+    min-width: 32px;
+    min-height: 32px;
     color: var(--md-default-fg-color--light);
   }
 
@@ -726,7 +728,15 @@ article.md-typeset > blockquote {
 
 .md-typeset .guide-row ul li { margin: 0; padding: 0; }
 .md-typeset .guide-row a:not(.headerlink) { display: inline-block; padding-block: .1rem; }
-.md-typeset .guide-row li:has(> code) { display: flex; align-items: baseline; gap: .3rem; }
+.md-typeset .guide-row li:has(> code):not(:has(a ~ a)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: .55rem;
+  align-items: baseline;
+}
+.md-typeset .guide-row li:has(a ~ a) a { display: inline; }
+.md-typeset .guide-row li { padding-block: .2rem; }
+.md-typeset .guide-row li code { white-space: nowrap; }
 .md-typeset .guide-row li code, .md-typeset .guide-intro code, .md-typeset:has(.lab-directory) > p:has(+ .lab-directory) code {
   color: var(--md-default-fg-color--light);
   background: none;
@@ -1057,7 +1067,7 @@ html.lvh-spotlight-open {
 
 .lvh-spotlight-stage {
   flex: 1 1 auto;
-  min-height: 16rem;
+  min-height: 0;
   overflow: auto;
   padding: 1.5rem 1.75rem;
   background-color: var(--md-default-bg-color);
@@ -1178,18 +1188,18 @@ html.lvh-spotlight-open {
   .md-typeset:has(#coding-agents) {
     --check-label: "First check";
     --guide-label: "Guide";
-    --evidence-label: "Evidence";
+    --evidence-label: "Observation";
   }
 
   .md-typeset:has(#coding-agents):lang(nl) {
     --check-label: "Eerste controle";
     --guide-label: "Gids";
-    --evidence-label: "Bewijs";
+    --evidence-label: "Waarneming";
   }
 
   .md-typeset:has(#coding-agents):lang(fr) {
     --check-label: "Premier contrôle";
-    --evidence-label: "Preuve";
+    --evidence-label: "Observation";
   }
 
   .md-typeset:has(#coding-agents) :is(.md-typeset__table, table:not([class]), tbody, tr, td) {
@@ -1533,4 +1543,47 @@ article:has(.lesson-index) table:not([class]) { font-size: .75rem; line-height: 
 /* Keep the Dutch compound intact and searchable at phone widths. */
 @media screen and (max-width: 560px) {
   .md-typeset h1#kopieerklare-promptpatronen { font-size: min(1.75rem, 8.35vw); }
+}
+
+/* Each link in the comparison table is a separate destination, including on touch screens. */
+.md-typeset td a.technique-link {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  line-height: 1.4;
+  padding-block: .35rem;
+  white-space: normal;
+}
+
+/* The reading panel follows the heading at the top of the usable viewport. */
+.md-sidebar--secondary[data-position] .md-nav__link:not([aria-current]):not(:hover):not(:focus) {
+  color: var(--md-default-fg-color--light);
+  font-weight: 400;
+}
+.md-sidebar--secondary[data-position] .md-nav__link[aria-current="location"] {
+  color: var(--lvh-rose);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .21em;
+}
+.lvh-zoom-instruction {
+  flex-shrink: 0;
+  margin: 0;
+  padding: .55rem 1rem;
+  background: var(--md-default-bg-color);
+  border-bottom: 1px solid var(--editorial-border);
+  font: .8rem/1.45 var(--md-text-font);
+  overflow-wrap: break-word;
+  color: var(--md-default-fg-color);
+}
+.lvh-zoom-instruction[hidden] { display: none; }
+
+/* Give each frequency label enough space for its longest word. The phone
+   layout shows the original headings above the values of each record. */
+@media screen and (min-width:40.01em) {
+  .md-typeset table:not([class]):has(.technique-link) :is(td, th) {
+    padding-inline: .5rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
 }

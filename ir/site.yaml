@@ -1,0 +1,13 @@
+title: Lenny Guides
+summary: Choose a practical guide or try a test in your browser. The guides are available in English, Dutch and French.
+  The labs need JavaScript and no account.
+out: docs/reference
+home: ../
+back_label: ← Lenny Guides
+palette: pastel
+nav:
+  Diagnostics: ../diagnostics/
+  Labs: ../interactive/
+  Home: https://lennertvhoy.github.io/
+canonical_url: https://lennertvhoy.github.io/Lenny_Guides/reference/
+source_base: https://github.com/lennertvhoy/Lenny_Guides/blob/main/

@@ -41,19 +41,19 @@ Si vous écoutez l’enregistrement en anglais, faites une pause à chaque probl
   <p>Joignez les éventuels messages d’erreur utiles après avoir retiré les données privées. Gardez votre hypothèse sur le cache pour plus tard. La personne peut maintenant vérifier l’observation et chercher sa propre explication.</p>
 </details>
 
-Sur **1 600 transcriptions locales** issues du travail d'un développeur avec trois CLI d'agents de code, après filtrage des consignes automatisées de workers et des retours d'outils pour isoler **129 sessions humaines interactives (566 tours humains)**, la distribution de longueur est nette :
+J’ai examiné 1 600 transcriptions du travail d’un développeur qui utilisait trois assistants de programmation en ligne de commande. Après avoir écarté les requêtes automatiques et les réponses des outils, il restait 129 conversations et 566 messages du développeur.
 
-- **Tour de guidage humain médian :** **17 mots** (moyenne de 135,3 mots, tirée vers le haut par les spécifications et journaux collés).
-- **48,1 %** des tours font **15 mots ou moins** ; **77,4 %** font **60 mots ou moins**.
-- **36 sessions** ont compté au moins 3 tours humains ; **19 sessions approfondies** ont compté 10 tours ou plus (max 41).
+- La longueur médiane était de **17 mots**. Les consignes et les journaux copiés dans les messages ont porté la moyenne à 135,3 mots.
+- **48,1 %** des messages comptaient au plus **15 mots**, et **77,4 %** au plus **60**.
+- Dans **36 conversations**, le développeur a écrit au moins trois messages. Dans **19**, il en a écrit au moins dix. Le maximum était de 41.
 
 Pour une nouvelle tâche, choisissez une [consigne initiale](prompt-patterns.md). Pour rectifier le tir, copiez la consigne encadrée. Ajoutez les chemins ou contraintes manquants. Les exercices de cinq minutes sous chaque encadré servent à vérifier le résultat.
 
 ---
 
-## Tableau de bord rapide
+## Quelle consigne choisir ? { #tableau-de-bord-rapide }
 
-Repérez ce qui déraille dans votre terminal maintenant et appliquez la manœuvre correspondante.
+Repérez la situation qui vous concerne. Le lien mène à une consigne courte et à une façon de vérifier le résultat.
 
 | Situation | Consigne |
 |---|---|
@@ -74,24 +74,26 @@ Repérez ce qui déraille dans votre terminal maintenant et appliquez la manœuv
 | Une hypothèse influence le diagnostic | [15. Transmettre les observations](#15-unbiased-raw-observations-dump) |
 | Le texte se répète | [16. Choisir les passages utiles](#16-salvage-or-cut-editorial-prune) |
 
-### Fréquence observée dans le corpus des 129 sessions
+### À quelle fréquence ces demandes reviennent-elles ? { #frequence-observee-dans-le-corpus-des-129-sessions }
 
-| Habitude de guidage | Techniques associées | Tours correspondants | Part des tours | Sessions distinctes |
+Dans la première ligne, 87 des 566 messages portent sur le choix d’un outil ou une limite d’utilisation. Ils proviennent de 46 conversations. Ces chiffres décrivent le travail d’une seule personne. Ils ne permettent pas de conclure qu’une méthode est plus efficace.
+
+| Demande du développeur | Exemples | Messages | Part des 566 | Conversations |
 |---|---|---:|---:|---:|
-| Pilotage en direct du budget et modèle adapté à la tâche | [#12](#12-live-budget-steering) | 87 | 15,4 % | 46 |
-| Preuve visuelle, démo réelle et exécution forcée | [#3](#3-forced-demo-trap) | 79 | 14,0 % | 61 |
-| Inversions d'autorité et octrois d'autonomie anti-bureaucratie | [#5](#5-authority-flip) | 44 | 7,8 % | 27 |
-| Contrôles à œil neuf et ré-audits contradictoires | [#4](#4-error-class-escalation), [#6](#6-fresh-eyes-escalation) | 44 | 7,8 % | 31 |
-| Vagues multi-agents, méta-prompts et passations propres | [#1](#1-one-big-prompt), [#2](#2-recon-then-synthesis), [#11](#11-consolidate-and-switch-mode) | 41 | 7,2 % | 22 |
-| Rappels en vol et recalibrage causal | [#4](#4-error-class-escalation), [#9](#9-blast-radius-snapback) | 38 | 6,7 % | 27 |
-| Capture d'immunité en amont (modèles, règles, scripts) | [#10](#10-upstream-immunity-capture) | 36 | 6,4 % | 29 |
-| Voix éditoriale, anti-remplissage et tenue stylistique | [#7](#7-editorial-snapback) | 33 | 5,8 % | 19 |
-| Anti-fragilité et rayon d'impact minimal | [#8](#8-anti-brittleness-pass), [#9](#9-blast-radius-snapback) | 29 | 5,1 % | 20 |
-| Archéologie de session et vérification d'état antérieur | [#11](#11-consolidate-and-switch-mode) | 17 | 3,0 % | 12 |
+| Choisir un modèle adapté à la tâche et au budget restant | [12. Choisir les outils](#12-live-budget-steering){ .technique-link } | 87 | 15,4 % | 46 |
+| Montrer le résultat en situation | [3. Montrer le fonctionnement](#3-forced-demo-trap){ .technique-link } | 79 | 14,0 % | 61 |
+| Terminer une tâche déjà autorisée | [5. Réaliser le travail convenu](#5-authority-flip){ .technique-link } | 44 | 7,8 % | 27 |
+| Demander une seconde vérification | [4. Rechercher les erreurs similaires](#4-error-class-escalation){ .technique-link }<br>[6. Demander un avis neuf](#6-fresh-eyes-escalation){ .technique-link } | 44 | 7,8 % | 31 |
+| Répartir le travail et transmettre les résultats | [1. Préparer la suite](#1-one-big-prompt){ .technique-link }<br>[2. Séparer lecture et correction](#2-recon-then-synthesis){ .technique-link }<br>[11. Consigner les faits vérifiés](#11-consolidate-and-switch-mode){ .technique-link } | 41 | 7,2 % | 22 |
+| Corriger une hypothèse erronée | [4. Rechercher les erreurs similaires](#4-error-class-escalation){ .technique-link }<br>[9. Limiter la correction](#9-blast-radius-snapback){ .technique-link } | 38 | 6,7 % | 27 |
+| Éviter de répéter la même erreur | [10. Prévenir la récidive](#10-upstream-immunity-capture){ .technique-link } | 36 | 6,4 % | 29 |
+| Respecter le style et l’intention de l’auteur | [7. Expliquer la décision](#7-editorial-snapback){ .technique-link } | 33 | 5,8 % | 19 |
+| Limiter les modifications et en vérifier les effets | [8. Tester les échecs](#8-anti-brittleness-pass){ .technique-link }<br>[9. Limiter la correction](#9-blast-radius-snapback){ .technique-link } | 29 | 5,1 % | 20 |
+| Retrouver une décision antérieure | [11. Consigner les faits vérifiés](#11-consolidate-and-switch-mode){ .technique-link } | 17 | 3,0 % | 12 |
 
-*Remarque : la **technique #13 ([Consultant frontalier sans outil](#13-zero-tool-consultant))** et les **techniques #14 à #16** ont été ajoutées après l'audit initial des 129 sessions sur trois CLI ; elles ne figurent donc pas dans le tableau historique des fréquences ci-dessus.*
+*J’ai ajouté [la demande de conseil sans accès aux outils](#13-zero-tool-consultant) et les techniques 14 à 16 après ce décompte. Leur fréquence reste inconnue.*
 
-!!! info "Analyse complémentaire de 966 prompts sur quatre CLI de code (Antigravity, OpenCode, Claude Code, Codex)"
+!!! info "Qu’apprend-on d’un second échantillon de 966 messages ?"
     Le second échantillon regroupe 966 consignes distinctes après retrait des données privées (474 Antigravity, 246 OpenCode, 222 Claude Code, 24 Codex). La médiane est de 16 mots et la moyenne de 23. Parmi elles, 48,9 % comptent au plus 15 mots et 72,4 % au plus 30. Les exemples 14 à 16 proviennent de cet échantillon.
 
 ---

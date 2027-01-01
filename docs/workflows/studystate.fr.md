@@ -14,7 +14,7 @@ Vous avez deviné juste ? Vos réponses et votre degré de confiance aident à d
 La démonstration en ligne ne nécessite aucune installation. Pour vos notes, il faut un agent de programmation, Git et Python 3.10+ avec PyYAML. Les exemples utilisent Bash sous Linux, macOS ou Windows avec le sous-système Windows pour Linux (WSL).
 
 !!! tip "Essayez dans votre navigateur"
-    Dans le **[visualiseur de préparation FSRS-5](../interactive/fsrs-readiness-visualizer.md)**, comparez vos chances estimées de retrouver la réponse le jour de l’examen après un bachotage ou des révisions espacées. Avancez la date de 365 jours au maximum et voyez pourquoi une seule bonne réponse laisse le statut à `practiced`. La démonstration reprend les calculs de `StudyState_Template/scripts/review_state.py`.
+    Choisissez **Un coup de chance** dans le [simulateur de révision](../interactive/fsrs-readiness-visualizer.md). La règle prudente affiche **fragile · 55 (travaillé)**. Dans le fichier, ce statut s’appelle `practiced`. Vous avez donné une bonne réponse. Comment montrer que vous pourriez résoudre un autre problème demain ? Comparez le bachotage et les révisions espacées. Vous pouvez avancer la date de l’examen de 365 jours au maximum. Le simulateur reprend les calculs de `StudyState_Template/scripts/review_state.py`.
 
 ## Ce qu’un tuteur peut oublier { #probleme }
 
@@ -32,7 +32,7 @@ flowchart TD
     select -->|"3. pratique / conceptuel"| lab["TP, schéma ou exercice papier"]
     select -->|"4. compétence d'examen pratiquée"| exam["Question type examen"]
     select -->|"5. sinon"| ret["Rappel actif / réexplication"]
-    rev & fresh & lab & exam & ret --> grade["Notation prudente :<br/>1 bonne réponse -> practiced (jamais confirmed)"]
+    rev & fresh & lab & exam & ret --> grade["Notation prudente :<br/>1 bonne réponse → travaillé<br/>(pas encore confirmé)"]
     grade -->|"faible ou oubli"| fsrs["Mettre à jour stabilité & intervalle FSRS-5"]
     grade --> record["Consigner preuve + état touché<br/>& écrire la prochaine action"]
 ```
@@ -112,7 +112,7 @@ PY
 
 </details>
 
-Essayez le [simulateur de révision](../interactive/fsrs-readiness-visualizer.md). Vous tombez juste une fois puis sautez la révision prévue. La maîtrise progresse-t-elle ? Non. La première réponse donne au mieux `practiced` et le report n’apporte aucune preuve. Faites la révision, puis résolvez un autre problème un autre jour et expliquez votre méthode. Le simulateur tient aussi compte de l’espacement, de la stabilité et du rappel estimé le jour de l’examen.
+Essayez le [simulateur de révision](../interactive/fsrs-readiness-visualizer.md). Vous tombez juste une fois puis sautez la révision prévue. La maîtrise progresse-t-elle ? Non. La première réponse donne au mieux « travaillé » (`practiced` dans le fichier). Le report ne prouve rien de plus. Faites la révision, puis résolvez un autre problème un autre jour et expliquez votre méthode. Le simulateur tient aussi compte de l’espacement, de la stabilité et du rappel estimé le jour de l’examen.
 
 ### Sélection d'activité auditable et démarrage par pack de contexte
 

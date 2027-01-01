@@ -15,7 +15,7 @@ Pour les développeurs qui utilisent des agents de programmation. Les exemples n
 
 ## Que risque-t-on de perdre entre deux sessions ? { #probleme }
 
-Un agent peut déclarer une tâche terminée dès que les tests unitaires passent ou que `git status` n’indique plus de modifications. Quand une longue conversation est résumée automatiquement pour libérer de la place (*compaction*), une contrainte peut disparaître. Au fil des échanges, même les consignes permanentes d’`AGENTS.md` peuvent passer inaperçues (voir [Mode d'échec n°4](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
+Un agent peut déclarer une tâche terminée dès que les tests unitaires passent ou que `git status` n’indique plus de modifications. Quand une longue conversation est résumée automatiquement pour libérer de la place (*compaction*), une contrainte peut disparaître. Au fil des échanges, même les consignes permanentes d’`AGENTS.md` peuvent passer inaperçues (voir [comment vérifier une consigne oubliée](../prompts/agent-failure-modes.md#4-why-prompt-nagging-scores-03-without-hooks)).
 
 ## Conserver l’objectif et les preuves dans quatre fichiers { #ce-qui-fonctionne-vraiment }
 

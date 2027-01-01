@@ -87,27 +87,29 @@ Reprenez l’exemple du réseau avec deux autres adresses. Quel troisième ordin
 
 ---
 
-## Trier les tâches : quatre filtres avant qu'un agent ne touche un fichier
+## Quelle partie garder pour vous ? { #trier-les-taches-quatre-filtres-avant-quun-agent-ne-touche-un-fichier }
+
+Reprenez la règle réseau. Vous pouvez confier la saisie des commandes à l’assistant et vouloir déterminer vous-même quels ordinateurs auront accès au réseau. Posez-vous les questions pour chaque partie de la tâche.
 
 ```mermaid
 flowchart TD
-    T["La tâche arrive"] --> Q1{"Responsabilité humaine juridique,<br/>éthique ou critique pour la sécurité ?"}
-    Q1 -->|Oui| R["Refuser la délégation<br/>(reste à la charge d'un humain)"]
-    Q1 -->|Non| Q2{"Réussit le test de la carte<br/>en 5 questions ?"}
-    Q2 -->|Non| D["Faites-le vous-même d'abord<br/>(IA uniquement comme tuteur)"]
-    Q2 -->|Oui| Q3{"Compétence clé à préserver,<br/>ou travail d'encadrement / jetable ?"}
-    Q3 -->|Compétence clé qui s'érode| C["Co-réaliser ou faire soi-même<br/>(vous pilotez et vérifiez chaque pièce)"]
-    Q3 -->|Encadrement / jetable| Q4{"Vérifier plus vite que faire ?"}
-    Q4 -->|Oui| V["Déléguer avec contrôles déterministes<br/>et vérificateur indépendant"]
+    T["Choisissez une partie"] --> Q1{"La décision finale<br/>revient-elle à une<br/>personne ?"}
+    Q1 -->|Oui| R["Gardez la décision<br/>et validez vous-même"]
+    Q1 -->|Non| Q2{"Cinq réponses positives<br/>au test de connaissances ?"}
+    Q2 -->|Non| D["Essayez vous-même.<br/>Demandez un indice."]
+    Q2 -->|Oui| Q3{"Déléguer vous priverait-il<br/>d’un exercice encore<br/>nécessaire ?"}
+    Q3 -->|Oui| C["Gardez la main.<br/>Vérifiez chaque étape."]
+    Q3 -->|Non| Q4{"Est-il plus rapide<br/>de vérifier que de faire ?"}
+    Q4 -->|Oui| V["Déléguez cette partie.<br/>Vérifiez séparément."]
     Q4 -->|Non| C
 ```
 
-1. **Ne sous-traitez jamais la responsabilité humaine.** Les validations médicales, juridiques, critiques pour la sécurité, la notation finale et les engagements sortants irréversibles restent humains.
-2. **Exercez votre jugement.** Avant de confier l’exécution à un modèle, assurez-vous que votre connaissance de la tâche vous permet de repérer une erreur sans vous en remettre à l’assistant qui l’a commise.
-3. **Protégez les compétences clés en mode co-réalisation ou en autonomie.** Utilisez l'IA pour tester des hypothèses et des cas limites pendant que vous pilotez l'architecture et suivez chaque étape.
-4. **Déléguez un travail borné, vérifiable, et contrôlez-le à l'aveugle.** Les refactorisations mécaniques, inventaires, ébauches de tests et tris de journaux relèvent de **voies économiques** (niveaux de modèles rapides et peu coûteux dédiés aux tâches ciblées) avec un périmètre de fichiers étroit et un vérificateur indépendant qui ne voit que les fichiers, les diffs et les sorties de commande, jamais le récit du travailleur.
+1. **Gardez les décisions qui vous reviennent.** Une note définitive, une décision juridique ou médicale, une validation de sécurité ou un engagement envers quelqu’un exige une personne habilitée à dire oui ou non.
+2. **Vérifiez vos connaissances.** Une des cinq questions vous pose problème ? Traitez d’abord un exemple vous-même. Demandez un indice à l’assistant.
+3. **Choisissez ce que vous voulez continuer à pratiquer.** Même si vous connaissez la réponse aujourd’hui, vous pouvez encore avoir besoin de vous exercer. Prenez alors la décision vous-même et demandez à l’assistant de vous proposer un cas difficile pour la mettre à l’épreuve.
+4. **Comparez le temps de vérification au temps de réalisation.** Si une petite tâche bien définie est plus rapide à vérifier qu’à faire, déléguez-la. Un modèle moins coûteux peut suffire pour un inventaire, un premier test ou une liste d’erreurs. Donnez-lui uniquement les fichiers nécessaires. Comptez les lignes avec un script ou demandez à une autre personne de comparer le résultat à la consigne avant de lire le rapport de l’assistant. Si la vérification prend plus de temps, faites le travail vous-même ou à deux.
 
-Pourquoi insister sur des contrôles externes ? Lors d'exécutions nocturnes réelles et de tests de relais contrôlés, des modèles ont régulièrement déclaré « toujours actifs » des processus arrêtés et ignoré des règles purement textuelles tant que des hooks sur l'hôte et des vérificateurs d'artefacts indépendants n'étaient pas imposés (voir [Sept modes de défaillance réels des agents IA](../prompts/agent-failure-modes.md) et [Le problème du vérificateur corrélé](../prompts/correlated-verifier-problem.md)). **Une règle que rien n'impose n'est qu'une suggestion.**
+Un assistant a indiqué qu’un test tournait encore alors qu’il était déjà arrêté. Une vérification du processus a permis de trancher. Voici [comment refaire ce contrôle](../prompts/agent-failure-modes.md#hooks) et [pourquoi deux personnes peuvent manquer la même erreur](../prompts/correlated-verifier-problem.md).
 
 ---
 

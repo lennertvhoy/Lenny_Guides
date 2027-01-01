@@ -1,35 +1,37 @@
-{% extends "main.html" %}
-
-{# The shared language menu otherwise inherits the last article's links. #}
-{% set homes = [
-  dict(lang="en", name="English", link="/Lenny_Guides/"),
-  dict(lang="nl", name="Nederlands", link="/Lenny_Guides/nl/"),
-  dict(lang="fr", name="Français", link="/Lenny_Guides/fr/")
-] %}
-{% set i18n_page_locale = config.theme.language %}
-{# Keep the original storage scope when main.html appends the search locale. #}
-{% set config = dict(config, extra=dict(config.extra, alternate=homes, scope=base_url)) %}
-{% if i18n_page_locale in ["nl", "fr"] %}
-  {% set base_url = base_url.rstrip("/") %}
-{% endif %}
-
-{% block htmltitle %}
+{# One page serves deep links in every language. Keep paths absolute. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find guides and troubleshooting exercises in English, Dutch and French.">
+  <meta name="robots" content="noindex">
   <title>404 · Page not found · Pagina niet gevonden · Page introuvable | {{ config.site_name }}</title>
-{% endblock %}
-
-{% block content %}
-  <h1>404</h1>
-  {% set labels = {
-    "en": ["Page not found", "Guides home", "Diagnose a problem"],
-    "nl": ["Pagina niet gevonden", "Alle gidsen", "Een probleem oplossen"],
-    "fr": ["Page introuvable", "Accueil des guides", "Dépannage"]
-  } %}
-  {% for home in homes %}
-    {% set heading, start, help = labels[home.lang] %}
-    <section class="guide-recovery" lang="{{ home.lang }}">
-      <h2>{{ heading }}</h2>
-      <a href="{{ home.link }}">{{ start }}</a>
-      <a href="{{ home.link }}diagnostics/">{{ help }}</a>
-    </section>
+  <style>
+    :root {color-scheme:light dark; --paper:#f9f8f2; --ink:#232635; --link:#125a68; --line:#b6bcc1}
+    @media(prefers-color-scheme:dark){:root {--paper:#1d202d;--ink:#f7f5eb;--link:#9ae2ea;--line:#555b69}}
+    body {background:var(--paper);color:var(--ink);font:1.04rem/1.5 system-ui,sans-serif;max-width:38rem;margin:5vh auto;padding:0 6vw}
+    h1 {font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.18}
+    h2 {margin:0;font-size:1.28rem}
+    section {border-top:1px solid var(--line);padding:1.1rem 0 .75rem}
+    a {color:var(--link);display:inline-block;padding:.65rem 0;margin-right:1rem;text-underline-offset:.2em}
+    :focus-visible {outline:3px solid currentColor;outline-offset:3px}
+  </style>
+</head>
+<body>
+<main id="main">
+  <h1>Lenny Guides · 404</h1>
+  {% for lang, base, title, home, diagnosis in [
+    ('en', '/Lenny_Guides/', 'Page not found', 'Guides home', 'Diagnose a problem'),
+    ('nl', '/Lenny_Guides/nl/', 'Pagina niet gevonden', 'Alle gidsen', 'Een probleem oplossen'),
+    ('fr', '/Lenny_Guides/fr/', 'Page introuvable', 'Accueil des guides', 'Dépannage')
+  ] %}
+  <section class="guide-recovery" lang="{{ lang }}">
+    <h2>{{ title }}</h2>
+    <a href="{{ base }}">{{ home }}</a>
+    <a href="{{ base }}diagnostics/">{{ diagnosis }}</a>
+  </section>
   {% endfor %}
-{% endblock %}
+</main>
+</body>
+</html>

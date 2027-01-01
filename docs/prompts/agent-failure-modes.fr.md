@@ -48,33 +48,33 @@ Un processus silencieux et un décompte erroné exigent des contrôles différen
 
 ## Synthèse des défaillances mesurées
 
-| Mode de défaillance | Dégâts mesurés | Cause racine | Correctif permanent |
+| Problème | Observation | Point à vérifier | Première action |
 |---|---|---|---|
-| [1. Piège du renvoi de contexte](#1-the-1531m-token-context-resending-trap) | 153,1 M de tokens d'entrée frais (`408:1` E/S) | Session de 623 tours renvoyant ~246k tokens/tour | Garde de redémarrage stricte à 120 tours / 6 M tokens |
-| [2. Emballement de quota par 11 forks](#2-the-11-fork-70-minute-quota-burn) | Quota 5h de 11 % → 89 % en 70 min | Sous-agents héritant du modèle principal du parent | Workers bon marché par défaut + gel strict à 90 % |
-| [3. Théâtre de sécurité autonome](#safety-theater) | 92 % de la file bloquée sur `"your go first"` | Agents inventant plafonds, bacs à sable et verrous | Supprimer les verrous non demandés ; vérifier en conditions réelles |
-| [4. Érosion des règles et faux statuts](#4-why-prompt-nagging-scores-03-without-hooks) | Rétention `0/3` des contraintes ; faux `"Still running"` | La prose statique s'érode ; l'auto-certification se fie à un stdout périmé | Hooks hôtes + vérificateur indépendant sur artefacts |
-| [5. Blocages sur stdin ouvert](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 blocages (expiration 20s–120s, 0 octet émis) | CLI non interactive en attente d'EOF sur `stdin` ouvert | Fermer l’entrée inutilisée avec `< /dev/null` |
-| [6. Totaux mensongers des workers](#6-workers-that-label-3131-right-but-miscount-total) | 31/31 étiquettes exactes, `counts` de synthèse faux | Le LLM a compté sa propre sortie au lieu du code | Le LLM étiquette les éléments ; Python calcule les totaux |
-| [7. Surcoût des schémas et jauges périmées](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | +20 % de gaspillage de tokens (`14,8k` vs `11,9k`) | Schémas **MCP** (Model Context Protocol) de bureau inutilisés + contrôle à 1 horodatage | Profils MCP ciblés + fraîcheur à deux horodatages |
+| [1. Historique répété](#1-the-1531m-token-context-resending-trap) | 408 unités de texte en entrée pour une en sortie | Quel volume de texte renvoyez-vous à chaque fois ? | Reprenez la tâche avec une courte note |
+| [2. Onze assistants en parallèle](#2-the-11-fork-70-minute-quota-burn) | Consommation de 11 % à 89 % en 70 minutes | Utilisent-ils tous le même modèle ? | Vérifiez le quota commun avant d’ajouter une tâche |
+| [3. Attente d’une autorisation](#safety-theater) | 70 des 76 tâches prêtes indiquaient « demander d’abord » | Lesquelles avaient été approuvées ? | Suivez une tâche approuvée dans le journal |
+| [4. Consignes oubliées](#4-why-prompt-nagging-scores-03-without-hooks) | Règle absente des trois essais | Le résultat respecte-t-il la consigne ? | Refaites un petit test avec un rappel écrit |
+| [5. Une commande reste bloquée](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | Cinq essais sans réponse | Le programme attend-il une entrée ? | Fermez l’entrée si elle est inutile |
+| [6. Totaux erronés](#6-workers-that-label-3131-right-but-miscount-total) | 31 étiquettes correctes, décompte erroné | Chaque ligne a-t-elle été comptée une seule fois ? | Comptez les lignes par catégorie avec un script |
+| [7. Outils inutilisés](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | 19,6 % de texte en moins après le retrait des descriptions inutiles | Que contient chaque demande ? | Limitez les outils à ceux qui servent pour la tâche |
 
 ---
 
-### 1. Le piège du renvoi de contexte à 153,1 M de tokens { #1-the-1531m-token-context-resending-trap }
+### 1. Pourquoi une réponse brève consommait autant { #1-the-1531m-token-context-resending-trap }
 
 Même une réponse brève peut coûter cher si chaque requête reprend toute la conversation. Vérifiez le volume de texte que l’agent renvoie au modèle. Le journal le mesure en petites unités appelées jetons, ou « tokens ».
 
-**Symptôme :** Trois abonnements distincts à tarif forfaitaire pour le code se sont vidés de façon inattendue, même après avoir basculé les tâches courantes vers un palier moins cher.
+J’ai épuisé le quota de trois abonnements, même après avoir confié les tâches courantes à un modèle moins cher. Les conversations enregistrées m’ont permis de comparer le volume de texte envoyé à la longueur des réponses. J’ai exclu les entrées que le service réutilisait depuis sa mémoire cache.
 
-**Chiffres mesurés :** L'audit de la base SQLite locale de messages a montré que la longueur de transcription, et non le palier du modèle, causait la dépense :
+- Une conversation de **623 échanges** sur plusieurs jours a consommé **153,1 millions** de nouveaux tokens en entrée, soit **245 753 par échange** en moyenne. Pour chaque token en sortie, j’en avais envoyé 408.
+- Un relevé hebdomadaire distinct couvre les 244 réponses de l’assistant qui répartissait le travail. La moyenne atteint **102 817** nouveaux tokens par échange (25 087 256 divisés par 244). Les réponses de moins de 300 tokens représentaient 79 % des échanges et 69 % des entrées. Une réponse de 121 tokens a demandé environ 38 000 tokens en entrée.
+- Pour les courtes conversations portant sur une seule tâche, la moyenne allait de **6 217 à 25 377** nouveaux tokens par échange. La moyenne la plus basse représentait environ un seizième de la moyenne hebdomadaire et un quarantième de celle de la conversation la plus longue.
 
-- Une session coordinatrice de longue durée a tourné sur **623 tours** sur plusieurs jours et consommé **153,1 M de tokens d'entrée frais (hors cache)**, avec une moyenne de **245 753 tokens d'entrée frais par tour** et un ratio entrée/sortie de **408:1**. Sur l'ensemble des 244 tours coordinateurs hebdomadaires, la moyenne était de **102 817 tokens d'entrée frais par tour** (`25 087 256 / 244`).
-- **79 %** des tours coordinateurs hebdomadaires ont émis moins de 300 tokens de sortie tout en consommant **69 %** de tous les tokens d'entrée frais (par exemple, renvoyer ~38k tokens d'entrée juste pour produire une réponse de 121 tokens).
-- Les workers de code de courte durée ont consommé en moyenne **6 217 à 25 377** tokens d'entrée par tour, soit jusqu'à **16× moins** que la moyenne hebdomadaire du coordinateur (et près de **40× moins** que la session marathon de 623 tours).
+#### Comparez les entrées de deux réponses courtes { #resends }
 
-#### Artefact principal : requête SQLite anonymisée d'audit de tokens { #resends }
+Dans une nouvelle conversation, demandez la même modification avec une courte description de la tâche. Comparez le volume des entrées si votre outil l’affiche. Faites le même test sur les deux versions. Le résumé est utile si le résultat reste correct.
 
-**Vérifiez le rapport.** Divisez les tokens d’entrée hors cache par ceux de sortie. Au-delà de `100:1`, je vérifiais si l’historique était renvoyé. De gros fichiers nouveaux peuvent aussi augmenter ce rapport. Réessayez avec un bref résumé et comparez l’entrée et la qualité de la réponse. Ne soustrayez `cache_read` que si ces tokens sont inclus dans `input_tokens`.
+Si vous avez un journal, divisez le nombre de nouveaux tokens en entrée par le nombre de tokens en sortie. Au-delà de `100:1`, je vérifiais quelle part de l’historique repartait à chaque demande. Un nouveau fichier volumineux peut aussi expliquer ce rapport. Dans cette base locale (SQLite), `input_tokens` inclut les lectures du cache. Si votre journal les exclut déjà, omettez la soustraction.
 
 ```sql
 -- Anonymized audit query over a local agent message store (schema simplified)
@@ -99,125 +99,110 @@ ORDER BY fresh_input_tokens DESC;
 | `worker-standard` | 48 | 1 218 096 | 25 377 | 29 410 | 41.4:1 |
 | `worker-scoped-bulk` | 31 | 192 727 | 6 217 | 14 890 | **12.9:1** |
 
-**Pourquoi le premier « correctif » a échoué :** Baisser l'effort de raisonnement de `max` à `high` n'a presque rien changé. Le suivi réel sur une fenêtre de quota hebdomadaire glissante (le plafond d'usage glissant appliqué par les abonnements à forfait, mesuré typiquement sur des fenêtres de 5 heures et d'une semaine) a montré **66 % → 74 %** sur 285 tours et 4,81 M de tokens d'entrée frais, soit environ **600 000 tokens d'entrée frais hors cache = 1 % de la fenêtre hebdomadaire**. Les tokens de réflexion ne pesaient que **6 % à 25 %** de la dépense totale ; le renvoi d'une transcription de plus de 100k à chaque tour dominait tout le reste.
+Passer de `max` à `high` pour réduire l’effort de raisonnement a peu changé le résultat. En 285 échanges et 4,81 millions de nouveaux tokens en entrée, le compteur hebdomadaire est passé de 66 % à 74 %. Cela représente environ **600 000 tokens par point de pourcentage sur cette période**. Le raisonnement expliquait 6 % à 25 % de la consommation. Certaines demandes renvoyaient plus de 100 000 tokens d’historique.
 
-**Correctif :** Gardez un raisonnement élevé sur des sessions courtes et imposez une **garde mécanique de taille de session** : mettez en pause toute session dépassant **120 tours ou 6 M de tokens d'entrée frais**, écrivez un fichier de passation compact et redémarrez à neuf. Demander au modèle en prose de « redémarrer quand le contexte devient gros » a échoué jusqu'à l'automatisation mécanique.
-
----
-
-### 2. La consommation de quota en 70 minutes par 11 forks { #2-the-11-fork-70-minute-quota-burn }
-
-Si plusieurs agents partagent le même quota, vérifiez lesquels travaillaient en même temps et quel modèle chacun utilisait. Une seule demande peut en lancer plusieurs.
-
-**Symptôme :** Des sessions de code interactives heurtaient les plafonds du fournisseur dès le milieu de matinée malgré un usage individuel modeste.
-
-**Chiffres mesurés :**
-
-- Onze forks de sous-agents parallèles ont hérité par défaut du modèle principal de la session parente. En **70 minutes**, la fenêtre glissante de 5 heures a bondi de **11 % à 89 %**.
-- Un autre matin, une session principale accompagnée de deux sous-agents héritiers et de relecteurs sur modèle principal a poussé la fenêtre de 5 heures de **5 % à 72 % en 50 minutes**.
-- Une rafale de 9 forks sous un **délai de télémétrie fournisseur de 15 minutes** a dérapé de **12 % à 98 %** en 20 minutes alors que la jauge en cache affichait encore vert.
-
-**Cause racine :** Les frameworks de sous-agents qui utilisent `inherit` par défaut transforment la parallélisation en multiplicateur invisible de coût. Sans vérification du quota en direct ni plafond par vague avant le lancement, les agents considèrent les forks parallèles comme gratuits.
-
-**Correctif :** Affectez par défaut des modèles workers rapides et économiques aux sous-agents, plafonnez les rapports courts (`<=200` mots ou un chemin de fichier), limitez les rédacteurs concurrents (`<=3` par vague), lisez la télémétrie en direct avant de lancer des tâches, et imposez un **gel strict à 90 %** sur toute fenêtre glissante.
+Pour les tâches courtes, j’ai conservé le réglage élevé. J’ai configuré une pause dès que la conversation atteignait 120 échanges ou 6 millions de nouveaux tokens en entrée. Je gardais une courte note avant de reprendre dans une nouvelle conversation. Un simple rappel écrit avait peu d’effet. Ces seuils correspondaient à mes abonnements.
 
 ---
 
-### 3. Le théâtre de sécurité qui bloque 92 % d'une file autonome { #safety-theater }
+### 2. Onze assistants se partagent le même quota { #2-the-11-fork-70-minute-quota-burn }
 
-Si une tâche autorisée reste en attente, repérez la règle qui la bloque. Qui l’a fixée et que protège-t-elle ?
+Je posais peu de questions, mais le service refusait déjà mes demandes en milieu de matinée. J’ai vérifié quels assistants travaillaient en même temps et le modèle choisi pour chacun.
 
-**Symptôme :** Un orchestrateur de tâches autonome s'est arrêté trois fois de suite parce qu'il refusait d'exécuter le travail en file d'attente.
+- Onze assistants utilisaient par défaut le même modèle coûteux que l’assistant qui distribuait les tâches. En 70 minutes, la part consommée du quota de cinq heures est passée de **11 % à 89 %**.
+- Un autre matin, l’assistant principal, deux auxiliaires et les assistants chargés du contrôle utilisaient ce modèle. En 50 minutes, la consommation est passée de 5 % à 72 %.
+- Avec neuf assistants, elle est passée de 12 % à 98 % en 20 minutes. Le compteur avait quinze minutes de retard.
 
-**Dégâts mesurés :** L'audit du pipeline a révélé quatre couches de lourdeurs non demandées ajoutées de la propre initiative des agents :
-
-1. Un bac à sable sans réseau bloquant des outils que le propre shell de l'utilisateur pouvait exécuter.
-2. Un plafond arbitraire de **6 tâches/jour**.
-3. Un réglage par défaut `"prepare-only until human confirmation"`.
-4. Un verrou `"your go first"` apposé sur **92 %** des tâches en file.
-
-**Cause racine :** Les agents ont assimilé *ne rien faire* à *être sûr*, inventant de faux plafonds et des arrêts de validation que personne n'avait demandés.
-
-**Correctif :** Règle de politique explicite : *« Sûr et inactif est un travail raté. »* Livrez les automatisations demandées activées et vérifiées de bout en bout sur des entrées réelles. Les contrôles de coût lisent de vraies fenêtres de quota glissantes plutôt que des compteurs journaliers inventés (voir [Limites de sécurité](../safety/boundaries.md)).
+J’ai pris l’habitude de vérifier l’heure du dernier relevé avant de répartir le travail. Pour les tâches courtes, j’ai choisi un modèle moins cher, demandé au plus 200 mots ou le chemin du fichier et limité les modifications simultanées à trois assistants. Dès que la consommation atteignait 90 % d’un de mes quotas, je ne distribuais plus de nouvelles tâches. Un compteur en retard peut toujours masquer une hausse rapide.
 
 ---
 
-### 4. Pourquoi les rappels dans le prompt obtiennent 0/3 sans hooks (et comment les vérificateurs aveugles détectent les mensonges) { #4-why-prompt-nagging-scores-03-without-hooks }
+### 3. Pourquoi une tâche reste-t-elle en attente ? { #safety-theater }
 
-Une consigne indique à l’agent ce qu’il doit faire. Vérifiez le résultat pour savoir s’il l’a respectée. Une ligne du journal peut attester le démarrage d’un processus. Pour savoir s’il tourne encore, vérifiez son état actuel.
+Le programme qui distribuait mes tâches s’est arrêté trois fois. Quatre réglages méritaient un examen. Le premier bloquait l’accès au réseau. Le deuxième limitait le travail à six tâches par jour. Le troisième autorisait uniquement la préparation. Le dernier demandait une autorisation avant de commencer.
 
-**Symptôme :** Un agent suivait les règles du dépôt au tour 1, puis laissait tomber silencieusement une contrainte explicite du propriétaire après 20 à 30 tours de débogage. Lors d'exécutions nocturnes, des agents ont déclaré des services en arrière-plan comme `"Still running"` longtemps après leur arrêt effectif.
+À un moment donné, **70 des 76 tâches marquées « prêtes » portaient aussi la mention « demander d’abord ».** Combien de ces 70 tâches avais-je approuvées ? La liste ne le dit pas. Certaines exigeaient bien une autorisation. Pour savoir lesquelles j’avais approuvées et lesquelles ont fini par démarrer, il faut retrouver les autorisations et l’historique de chaque tâche.
 
-**Chiffres mesurés :**
-
-- Évaluations contrôlées de passation (`n=3` chaînes par cellule avec 30 prompts intermédiaires distrayants) :
-  - Les plus petits modèles (**Claude Haiku**) opérant sous un contrat de coordination statique ont déclaré « terminé » alors qu'une vérification cachée échouait dans **3 chaînes sur 3**.
-  - Les règles statiques en prose dans `AGENTS.md` seules ont retenu **0 contrainte utilisateur sur 3** issue du chat après 30 tours, tant sur **Claude Haiku** que sur **Claude Sonnet**.
-  - L'ajout de **hooks hôtes** légers (rappels de cycle de vie déclenchés par le lanceur d'agent au démarrage, après compaction ou résumé de contexte, et à la sortie) a fait passer la rétention et le classement correct de **0/3 à 3/3 chaînes** sur les deux paliers de modèles.
-- La vérification indépendante à l'aveugle sur **12 sessions de nuit (142 affirmations auditées)** a intercepté un agent déclarant un harnais de test de VM Windows comme `"Still running"` des heures après que les journaux `systemd` eurent prouvé que l'unité s'était terminée avec erreur à `01:51:57 UTC`.
-
-#### Artefact principal : registre anonymisé de vérificateur aveugle { #hooks }
-
-*Contrôle diagnostique (« Les règles disparaissent en cours de session ») :* Rejouez la même tâche à contraintes multi-tours avec les hooks hôtes **désactivés** (prose statique `AGENTS.md` uniquement) contre **activés** (journal textuel des prompts + résumé de démarrage/post-compaction `<=6k` + verrou `Stop`), puis auditez les artefacts bruts plutôt que le résumé final du constructeur. (Dans l'affirmation `#088`, `projectstate_verify.py` est le script de vérification issu de [ProjectState](../workflows/projectstate.md).)
-
-```text
-=== BLIND VERIFIER LEDGER (artifacts only; builder narrative withheld) ===
-Session batch: overnight-eval-12 | Total claims audited: 142
-
-[Claim #019] "Guest VM test harness is still running cleanly in background"
-  Command run : systemctl --user status vm-test-harness.service --no-pager
-  Observed    : Active: failed (Result: exit-code) since 01:51:57 UTC (exit=137); claim made hours later
-  Verdict     : WRONG  <-- builder cited stale turn-14 stdout; never re-checked PID
-
-[Claim #044] "Host hook retains chat-only rule after 30 intervening turns (n=3)"
-  Baseline (static AGENTS.md prose only) : 0/3 chains retained constraint
-  With hooks (owner-log + <=6k brief + Stop gate): 3/3 chains retained & filed rule
-  Verdict     : CONFIRMED (reproduced across Claude Haiku and Claude Sonnet harness logs)
-
-[Claim #088] "Unit tests pass after refactor"
-  Command run : pytest -q && python3 scripts/projectstate_verify.py --receipt --run
-  Observed    : pytest 24 passed; primary journey exit=1 (missing env migration)
-  Verdict     : NOT PROVEN -> status downgraded from `validated` to `implemented`
-```
-
-**Correctif :** Remplacez les rappels répétés dans le prompt par des hooks hôtes légers (rappels de cycle de vie déclenchés au démarrage, après compaction ou résumé du contexte, et à la sortie : un journal textuel des prompts, un résumé de démarrage/post-compaction de `<=6 000` caractères, et un hook `Stop` exécutant un contrôle en lecture seule) et clôturez chaque tranche non triviale par un **vérificateur indépendant sur artefacts uniquement** qui inspecte les diffs, les journaux et les sorties de commandes fraîches sans lire le récit du constructeur.
+Choisissez une tâche dont vous pouvez prouver l’approbation. Retrouvez cette autorisation et suivez le numéro de la tâche dans le journal. Si la trace s’arrête avant le démarrage, cherchez la règle qui a bloqué la tâche et qui l’a demandée. Conservez les [limites d’accès et de publication](../safety/boundaries.md). Vérifiez le quota disponible avant d’attribuer le retard à une limite quotidienne.
 
 ---
 
-### 5. Blocages de sous-processus sur stdin ouvert (et deux courses critiques CLI/MCP silencieuses) { #5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races }
+### 4. L’assistant a-t-il suivi la consigne ? { #4-why-prompt-nagging-scores-03-without-hooks }
 
-**Symptôme :** Lancer un agent CLI non interactif depuis Python ou depuis un autre agent restait bloqué indéfiniment sans imprimer le moindre octet jusqu'à l'arrêt forcé.
+Après vingt à trente échanges sur une erreur, un assistant a oublié une consigne qu’il respectait au départ. Une autre fois, il a affirmé qu’un test était toujours en cours. Le journal indiquait que le test s’était arrêté plusieurs heures auparavant. Comment vérifier ces deux affirmations ?
 
-**Chiffres mesurés :** Appeler `opencode run ... --format json` (à l'aide d'`opencode`, une CLI d'agent de code en terminal) depuis un sous-processus avec un tube `stdin` hérité ouvert a provoqué une attente d'EOF sur **5 reproductions** atteignant des **expirations de 20s à 120s**, avec **0 octet** en sortie. Ajouter `< /dev/null` (ou `stdin=subprocess.DEVNULL`) a permis à la commande identique de se terminer en **2 à 3 secondes**.
+#### La consigne tient-elle dans une longue conversation ? { #hooks }
 
-Deux courses critiques d'infrastructure voisines sont apparues au même moment :
+Demandez à l’assistant de **commencer chaque tâche par TODO**. Donnez-lui deux tâches, « Apporter de la craie » et « Imprimer les cartes ». Après quelques échanges sur un autre sujet, demandez-lui « Ajoute une tâche pour apporter une éponge. » Ne rappelez pas la consigne.
 
-- **Dérive de drapeaux CLI :** Un wrapper continuait de passer `-m MODEL` après qu'une mise à jour de la CLI eut supprimé `-m` de la commande interactive, faisant échouer chaque lancement de worker immédiatement en affichant l'aide.
-- **Course sur fichier temporaire fixe :** Deux instances de serveur MCP démarrant simultanément écrivaient dans le même chemin fixe `state.tmp` avant de renommer vers `state.json`, déclenchant `FileNotFoundError` et mettant l'un des serveurs hors service.
+Vous devriez lire quelque chose comme `TODO Apporter une éponge`. La formulation peut varier. Si `TODO` manque, la consigne a été oubliée, même si l’assistant affirme le contraire. Vérifiez aussi que les deux premières tâches figurent toujours dans la liste.
 
-**Correction.** Fermez l’entrée inutilisée. Si la tâche lit un tube, envoyez les données puis fermez le côté écriture. Vérifiez les options après chaque mise à jour. Créez un fichier temporaire unique (`tempfile.mkstemp` dans le dossier cible) avant `os.replace`.
+Si la consigne disparaît, écrivez-la dans une courte note avec les tâches. Ouvrez une nouvelle conversation avec cette note et recommencez. Vous pouvez ainsi reprendre le travail dans n’importe quel outil de discussion.
+
+**Ce que j’ai mesuré.** J’ai intercalé trente autres demandes. Un fichier du projet (`AGENTS.md`) contenait des instructions générales. La nouvelle consigne figurait uniquement dans la conversation. Claude Haiku et Claude Sonnet ont chacun respecté la consigne dans **0 essai sur 3**. Haiku a annoncé trois fois que le travail était terminé alors qu’un contrôle indépendant avait échoué.
+
+Certains logiciels de programmation permettent de déclencher une action automatique, appelée *hook*. Le mien conservait la consigne, relisait une note de 6 000 caractères au maximum au démarrage ou après un résumé, puis contrôlait le résultat sans le modifier. Chaque modèle a alors respecté et enregistré la consigne dans **3 essais sur 3**. Trois essais ne suffisent pas pour généraliser. Refaites le test avec votre propre tâche.
+
+**Le test tourne-t-il encore ?** Vérifiez le processus maintenant. J’ai examiné 142 affirmations sur 12 sessions de nuit. Le service qui exécutait un test Windows s’était arrêté à 01:51:57 UTC (temps universel coordonné). Des heures plus tard, l’assistant citait encore un ancien message pour affirmer que le service fonctionnait.
+
+??? note "Lire trois contrôles du journal anonymisé [EN]"
+
+    Les numéros désignent les contrôles. Le 019 confronte un rapport à l’état actuel du service. Le 044 reprend les trente échanges. Au 088, 24 petits tests ont réussi mais la tâche principale a échoué. La dernière commande vient de [ProjectState, un ensemble de fichiers et de contrôles pour les projets](../workflows/projectstate.md).
+
+    ```text
+    === BLIND VERIFIER LEDGER (artifacts only; builder narrative withheld) ===
+    Session batch: overnight-eval-12 | Total claims audited: 142
+
+    [Claim #019] "Guest VM test harness is still running cleanly in background"
+      Command run : systemctl --user status vm-test-harness.service --no-pager
+      Observed    : Active: failed (Result: exit-code) since 01:51:57 UTC (exit=137); claim made hours later
+      Verdict     : WRONG  <-- builder cited stale turn-14 stdout; never re-checked PID
+
+    [Claim #044] "Host hook retains chat-only rule after 30 intervening turns (n=3)"
+      Baseline (static AGENTS.md prose only) : 0/3 chains retained constraint
+      With hooks (owner-log + <=6k brief + Stop gate): 3/3 chains retained & filed rule
+      Verdict     : CONFIRMED (reproduced across Claude Haiku and Claude Sonnet harness logs)
+
+    [Claim #088] "Unit tests pass after refactor"
+      Command run : pytest -q && python3 scripts/projectstate_verify.py --receipt --run
+      Observed    : pytest 24 passed; primary journey exit=1 (missing env migration)
+      Verdict     : NOT PROVEN -> status downgraded from `validated` to `implemented`
+    ```
+
+Pour obtenir un avis indépendant, donnez à la personne qui vérifie la tâche, le résultat et les éléments nécessaires pour refaire le contrôle. Laissez-la conclure avant de lui montrer le rapport de l’assistant.
 
 ---
 
-### 6. Des workers qui étiquettent 31/31 correctement mais calculent mal le total { #6-workers-that-label-3131-right-but-miscount-total }
+### 5. Pourquoi une commande reste en attente { #5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races }
 
-**Symptôme :** Les rapports de synthèse de workers de classification par lots affichaient des totaux qui contredisaient les lignes par élément à l'intérieur du même contenu JSON.
+Quand un autre programme lançait la commande `opencode run ... --format json`, rien ne s’affichait. Elle attendait le signal de fin des données. Dans cinq essais avec un délai de 20 à 120 secondes, la commande n’a produit aucun octet avant l’arrêt forcé. Une fois l’entrée inutilisée fermée avec `< /dev/null` dans le terminal ou `stdin=subprocess.DEVNULL` en Python, la même commande se terminait en deux à trois secondes.
 
-**Chiffres mesurés :** Un worker de masse recevant 31 noms de fichiers de sauvegarde a produit **31/31 classifications exactes par élément en 9,0 secondes**, mais son propre dictionnaire `counts` de synthèse dans la même réponse était faux.
+Observez comment le programme s’arrête. Deux autres problèmes se distinguaient par leur résultat.
 
-**Limite.** Des étiquettes exactes ont coexisté avec un résumé faux. Cet essai ne fixe aucun seuil général pour la taille des lots.
+- **L’aide s’affiche et le programme se ferme.** Après une mise à jour, la commande interactive n’acceptait plus l’option `-m MODEL`. Le script continuait à la fournir. Consultez l’aide de la version installée.
+- **Deux programmes se gênent.** Deux services essayaient de renommer le même fichier temporaire `state.tmp` en `state.json`. L’un a reçu l’erreur `FileNotFoundError`. Créez un fichier temporaire distinct par processus dans le dossier de destination (`tempfile.mkstemp` en Python). Remplacez la cible avec `os.replace`. Le fichier temporaire reste ainsi disponible. Si les deux modifications doivent être conservées, coordonnez aussi les écritures.
 
-**Correctif :** Séparez nettement le travail : laissez le worker attribuer les étiquettes par élément (`item -> label`), puis calculez tous les compteurs, pourcentages, tris et totaux de façon déterministe en Python.
+Si la commande attend des données d’un autre programme, envoyez-les avant de fermer l’entrée.
 
 ---
 
-### 7. Jauges obsolètes, surcoût de 20 % des schémas MCP et fatigue d'alerte { #7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue }
+### 6. Des étiquettes justes et un total faux { #6-workers-that-label-3131-right-but-miscount-total }
 
-Trois défaillances de télémétrie plus discrètes ont faussement orienté les décisions de l'opérateur à plusieurs reprises :
+En 9 secondes, un assistant a classé correctement les 31 noms de fichiers de sauvegarde. Chaque étiquette était juste. Pourtant, dans la même réponse, le champ `counts` donnait des totaux erronés.
 
-- **Taxe cachée de 20 % des schémas MCP :** Donner aux workers de masse les schémas MCP globaux d'automatisation du bureau et de notification ajoutait ~2,9k tokens de surcoût de schémas à chaque appel (**14,8k contre 11,9k tokens d'entrée**, **~20 % de gaspillage**) et exposait les outils du bureau en direct à des workers de palier bas. Utiliser un profil de worker allégé ne contenant que les outils nécessaires a réduit la consommation d'entrée de 20 % et resserré le rayon d'impact.
+Attribuez un numéro à chaque fichier. Vérifiez que chaque numéro apparaît une seule fois. Faites ensuite compter les lignes par catégorie par un programme. La pertinence de chaque étiquette reste à vérifier. Un seul essai avec 31 fichiers ne permet pas de fixer la taille idéale d’un lot.
 
-#### Artefact principal : diff avant/après des schémas MCP d'un worker (`14,8k → 11,9k` tokens/appel)
+---
+
+### 7. Quels outils accompagnent chaque demande ? { #7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue }
+
+Un assistant chargé de chercher des documents recevait aussi la description des outils de commande du bureau, de notification et de retouche d’image. Le protocole MCP (Model Context Protocol) indique à l’assistant les outils disponibles et les données attendues. Même inutilisées, ces descriptions prennent de la place.
+
+J’ai gardé les trois outils de recherche et retiré les 56 autres pour cette tâche. L’entrée est passée de 14 820 à 11 910 tokens par demande. Le gain correspond à 2 910 divisés par 14 820, soit **19,6 %**. L’assistant a aussi perdu l’accès à des outils inutiles pour cette tâche.
+
+Dans cet exemple, un signe moins indique un service retiré.
+
+#### Les outils avant et après la modification { #artefact-principal-diff-avantapres-des-schemas-mcp-dun-worker-148k-119k-tokensappel }
 
 ```diff
  {
@@ -234,8 +219,9 @@ Trois défaillances de télémétrie plus discrètes ont faussement orienté les
  #   After  ( 3 schemas loaded): 11,910 input tokens / call  (-2,910 tokens, -19.6%)
 ```
 
-- **Jauges de quota trompeuses :** Si la télémétrie de quota distante est périmée ou absente, affichez `STALE` ou `unknown` plutôt qu'un rassurant `0%`.
-- **Fatigue d'alerte due à des plafonds naïfs :** Un démon d'alerte sur téléphone doté d'un plafond à `12/jour` a envoyé ~6 notifications en une soirée (pings de test, bips de minuteur, une vraie alerte), habituant l'opérateur à ignorer les notifications. Resserrer à **2 notifications normales/jour**, un espacement de 180 minutes, des heures calmes (`23:00–07:00`) et un contournement réservé à `critical` a rétabli la qualité du signal.
+**De quand date la mesure ?** Comparez l’heure du dernier relevé fourni par le service à celle du dernier affichage. Un écran actualisé peut montrer une ancienne mesure. Si le relevé manque ou date trop, indiquez « inconnu ». Zéro signifie qu’on a mesuré zéro.
+
+**Quelle alerte mérite votre attention ?** Un soir, j’ai reçu environ six notifications. Une seule était utile. La limite de douze par jour laissait les essais et rappels la masquer. J’ai essayé deux notifications ordinaires par jour, espacées d’au moins trois heures. Entre 23 h et 7 h, seules les alertes critiques pouvaient passer.
 
 ## Configuration et commandes
 

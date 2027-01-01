@@ -2,6 +2,7 @@
   "use strict";
 
   var sourceByFrame = new WeakMap();
+  var french = /^fr(?:-|$)/i.test(document.documentElement.lang);
   var dialogEl = null;
   var titleEl = null;
   var stageEl = null;
@@ -169,7 +170,7 @@
     var closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "lvh-spotlight-close";
-    closeBtn.setAttribute("aria-label", nl ? "Sluiten" : "Close expanded view");
+    closeBtn.setAttribute("aria-label", nl ? "Sluiten" : french ? "Fermer le schéma" : "Close expanded view");
     closeBtn.innerHTML = CLOSE_ICON_SVG;
 
     actions.appendChild(hint);
@@ -177,11 +178,23 @@
     bar.appendChild(title);
     bar.appendChild(actions);
 
+    var instruction = document.createElement("p");
+    instruction.id = "lvh-zoom-instruction";
+    instruction.className = "lvh-zoom-instruction";
+    instruction.hidden = true;
+    instruction.textContent = nl
+      ? "Veeg of gebruik de pijltjestoetsen om de rest te zien."
+      : french
+        ? "Faites défiler le schéma avec le doigt ou les flèches du clavier."
+        : "Scroll or use the arrow keys to see the rest.";
     var stage = document.createElement("div");
     stage.className = "lvh-spotlight-stage";
     stage.setAttribute("tabindex", "0");
+    stage.setAttribute("role", "region");
+    stage.setAttribute("aria-label", nl ? "Vergrote weergave" : french ? "Vue agrandie" : "Enlarged view");
 
     shell.appendChild(bar);
+    shell.appendChild(instruction);
     shell.appendChild(stage);
     dialog.appendChild(shell);
     document.body.appendChild(dialog);
@@ -230,7 +243,11 @@
     var dialog = ensureDialog();
     lastTriggerEl = triggerEl || document.activeElement;
     titleEl.textContent = headingText;
+    dialog.querySelector(".lvh-zoom-instruction").hidden = true;
+    stageEl.removeAttribute("aria-describedby");
     stageEl.innerHTML = "";
+    stageEl.scrollTop = 0;
+    stageEl.scrollLeft = 0;
     document.documentElement.classList.add("lvh-spotlight-open");
 
     if (!dialog.open) {
@@ -305,13 +322,13 @@
     }
 
     var nl = isDutch();
-    var heading = findHeadingLabel(frame, "Diagram");
+    var heading = findHeadingLabel(frame, french ? "Schéma" : "Diagram");
     var token = ++openToken;
     showModalDialog(triggerEl, heading);
 
     var status = document.createElement("p");
     status.className = "lvh-spotlight-status";
-    status.textContent = nl ? "Diagram laden..." : "Rendering diagram...";
+    status.textContent = nl ? "Diagram laden..." : french ? "Affichage du schéma…" : "Rendering diagram…";
     stageEl.appendChild(status);
 
     var api = window.mermaid;
@@ -339,6 +356,22 @@
           var svg = stageEl.querySelector("svg");
           if (svg) {
             sizeRenderedSvg(svg, stageEl);
+            if (stageEl.scrollWidth > stageEl.clientWidth + 4 || stageEl.scrollHeight > stageEl.clientHeight + 4) {
+              const hint = dialogEl.querySelector(".lvh-zoom-instruction");
+              hint.hidden = false;
+              stageEl.setAttribute("aria-describedby", hint.id);
+            }
+            stageEl.scrollTop = 0;
+            // Keep the entry point of a wide decision tree on the phone screen.
+            const starts = Array.from(svg.querySelectorAll("g.node")).map(node => {
+              const label = node.querySelector("foreignObject, text") || node;
+              return label.getBoundingClientRect();
+            }).filter(box => box.width && box.height).sort((a,b) => a.top-b.top || a.left-b.left);
+            const view = stageEl.getBoundingClientRect();
+            if (starts.length && starts[0].width < view.width) {
+              const center = starts[0].left + starts[0].width / 2;
+              stageEl.scrollLeft = Math.max(0, center - view.left - view.width / 2 + stageEl.scrollLeft);
+            }
           }
           if (result && typeof result.bindFunctions === "function") {
             result.bindFunctions(stageEl);
@@ -394,10 +427,10 @@
       isImage
         ? nl
           ? "Afbeelding vergroten"
-          : "Expand image"
+          : french ? "Agrandir l’image" : "Expand image"
         : nl
           ? "Diagram vergroten"
-          : "Expand diagram"
+          : french ? "Agrandir le schéma" : "Expand diagram"
     );
     btn.innerHTML = ZOOM_ICON_SVG + "<span>Zoom</span>";
     return btn;

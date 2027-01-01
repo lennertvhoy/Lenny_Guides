@@ -7,7 +7,7 @@ translation_key: student-setup
 
 # Set up your computer for class { #student-setup }
 
-Run your AI coding assistant in `tmux` so you can close the terminal and return to the same session. With an Android phone, you can also check whether the task has finished while you’re away. Allow about **45 minutes** for setup.
+What happens if you close your terminal halfway through a task? With `tmux`, a program that keeps terminal sessions running, you can reopen the same session and see where your coding assistant is. With an Android phone, you can also check whether the task has finished while you’re away. Allow about **45 minutes** for setup.
 
 ## What you will build
 
@@ -19,18 +19,18 @@ Run your AI coding assistant in `tmux` so you can close the terminal and return 
 
 ## Before you start
 
-You need:
+Choose the parts you need. The same computer can run the session and the coding assistant.
 
-- A computer running Linux, macOS, or WSL (Windows Subsystem for Linux).
-- An Android phone (optional if you only work on a laptop).
-- A GitHub or GitLab account.
-- A free Tailscale account (sign in with GitHub, Google, Microsoft, or email).
-- An AI model provider or API account for your coding agent (such as an OpenCode, Anthropic, or OpenAI account).
+- **On the computer.** Use Linux, macOS or Ubuntu under WSL 2 on Windows. Local Git history works without a GitHub or GitLab account.
+- **For step 4.** Use a local model that is already available in OpenCode, or connect to a model provider. A hosted model can require an account or access key and may cost money.
+- **For phone access.** Use an Android phone and sign in to Tailscale on both devices. If you only work on the computer, you can skip remote login, step 2 and steps 5 to 7.
 
 !!! warning "Do not expose SSH to the public internet"
     Use Tailscale or your local network. Never forward port 22 on your router for this setup.
 
 ## 1. Install Git, SSH, and `tmux` on the host
+
+If you will only work on this computer, install Git, `curl` and `tmux` for your system. Skip the SSH server and the commands that start and check it. Continue at step 3. The full command blocks below include remote login for the phone exercise.
 
 ### Windows with Ubuntu in WSL 2
 
@@ -113,20 +113,21 @@ Key `tmux` shortcuts:
 
 ## 4. Install a coding agent
 
-This walkthrough uses **OpenCode** (a terminal AI coding agent; Claude Code and OpenAI Codex CLI work similarly inside `tmux`):
+This example uses **OpenCode**, a coding assistant that runs in the terminal. If you already use another terminal assistant, open it in your `tmux` session and check which model is selected.
 
-```bash
-curl -fsSL https://opencode.ai/install | bash
-```
-
-Start it inside one of your `tmux` panes:
+For OpenCode, use the [installation instructions for your computer](https://opencode.ai/docs/). On Windows, run the Linux commands in Ubuntu. Open a new terminal pane after installation so the shell can find the program. Check its location before starting it.
 
 ```bash
 cd ~/Projects/my-project
-opencode
+command -v opencode && opencode
 ```
 
-On first launch, follow the on-screen setup prompt to sign in to your AI provider (or enter your API key) and select your default model.
+Choose the model before giving the assistant a task.
+
+- **Local model.** If [Ollama is running with a model available](https://opencode.ai/docs/providers/#ollama), open `/models` and select that model under Ollama. This route needs no cloud account. If the model is missing, check that Ollama is running on the same computer and that you have downloaded a model for generating text.
+- **Hosted model.** Use `/connect` to choose your provider and follow its sign-in instructions. Then choose the model in `/models`. Check the price before sending your first request.
+
+Try a harmless check in the empty practice folder. Ask “Which folder are we in? Show the path and leave the files alone.” In another pane in the same folder, run `pwd` and compare the paths. If they differ, correct the working folder before asking for edits.
 
 ## 5. Set up Termux on Android
 

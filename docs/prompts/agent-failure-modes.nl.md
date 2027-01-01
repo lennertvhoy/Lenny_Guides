@@ -49,33 +49,33 @@ Een stil proces vraagt een andere controle dan een foute telling. Bedenk eerst w
 
 ## Overzicht van gemeten faalwijzen
 
-| Faalwijze | Gemeten schade | Grondoorzaak | Blijvende oplossing |
+| Wat liep er fout? | Wat zag ik? | Wat kijk je na? | Eerste stap |
 |---|---|---|---|
-| [1. De context-herhalingsval](#1-the-1531m-token-context-resending-trap) | 153,1M verse invoertokens (`408:1` I/O) | Sessie van 623 beurten stuurde ~246k tokens/beurt opnieuw | Harde herstartgrens op 120 beurten / 6M tokens |
-| [2. 11 subagents drijven het verbruik op](#2-the-11-fork-70-minute-quota-burn) | 5u-quotum van 11% → 89% in 70 min | Subagents erfden het topmodel van de hoofdsessie | Standaard goedkope workers + harde stop bij 90% |
-| [3. Autonome schijnveiligheid](#safety-theater) | 92% van de wachtrij vast op `"your go first"` | Agents verzonnen limieten, sandboxes en remmen | Ongevraagde remmen schrappen; echte runs checken |
-| [4. Verwaterende regels & valse status](#4-why-prompt-nagging-scores-03-without-hooks) | `0/3` regelbehoud; valse melding `"Still running"` | Platte tekst verwaterde; zelfkeuring vertrouwde oude stdout | Host-hooks + onafhankelijke artefact-verifier |
-| [5. Open-stdin subproces-hangs](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | 5 hangs (20s–120s timeout, 0 bytes uit) | Niet-interactieve CLI wachtte op EOF op open stdin | Sluit ongebruikte invoer met `< /dev/null` |
-| [6. Foute totalen door workers](#6-workers-that-label-3131-right-but-miscount-total) | 31/31 juiste labels, foute samenvattende `counts` | LLM telde zijn eigen uitvoer in plaats van code | LLM labelt items; Python berekent totalen |
-| [7. Schemabloat & verouderde meters](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | +20% tokenverspilling (`14,8k` vs `11,9k`) | Ongebruikte desktop-MCP-schema's (Model Context Protocol) + check op 1 tijdstip | Beperkte MCP-profielen + versheidscheck op 2 tijdstippen |
+| [1. Steeds hetzelfde gesprek](#1-the-1531m-token-context-resending-trap) | 408 ingevoerde teksteenheden per eenheid antwoord | Hoeveel oude tekst stuur je telkens mee? | Herhaal de taak met een korte notitie |
+| [2. Elf assistenten tegelijk](#2-the-11-fork-70-minute-quota-burn) | Verbruik van 11% naar 89% in 70 minuten | Gebruiken ze allemaal hetzelfde model? | Kijk eerst na hoeveel tegoed er nog is |
+| [3. Wachten op toestemming](#safety-theater) | Bij 70 van de 76 taken die klaarstonden, stond ook ‘eerst vragen’ | Welke taken waren goedgekeurd? | Volg één goedgekeurde taak in het logboek |
+| [4. Vergeten afspraken](#4-why-prompt-nagging-scores-03-without-hooks) | De nieuwe regel verdween in alle drie de proeven | Staat de afspraak nog in het resultaat? | Herhaal een korte taak met een geschreven herinnering |
+| [5. Een opdracht blijft hangen](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | Vijf keer geen antwoord | Wacht het programma op invoer? | Sluit de invoer als die overbodig is |
+| [6. Foute totalen](#6-workers-that-label-3131-right-but-miscount-total) | 31 juiste labels, verkeerde aantallen | Is elke rij één keer geteld? | Tel per label met een script |
+| [7. Ongebruikte hulpmiddelen](#7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue) | 19,6% minder invoer na het weglaten van overbodige beschrijvingen | Wat stuur je telkens mee? | Geef elke assistent de hulpmiddelen die hij nodig heeft |
 
 ---
 
-### 1. De context-herhalingsval van 153,1 miljoen tokens { #1-the-1531m-token-context-resending-trap }
+### 1. Waarom een kort antwoord zoveel tegoed kostte { #1-the-1531m-token-context-resending-trap }
 
 Ook een kort antwoord kan veel van je tegoed kosten als de agent telkens het hele gesprek meestuurt. Kijk hoeveel tekst hij opnieuw naar het model stuurt. Het logboek drukt die hoeveelheid uit in kleine stukjes tekst, de tokens.
 
-**Symptoom:** Drie afzonderlijke codingabonnementen met vast maandbedrag raakten onverwacht uitgeput, zelfs nadat routinewerk naar een goedkopere laag was verplaatst.
+Mijn tegoed raakte bij drie abonnementen op, ook nadat ik eenvoudige taken aan een goedkoper model had gegeven. In de bewaarde gesprekken kon ik nakijken hoeveel tekst er voor elk kort antwoord vertrok. Tekst die de dienst uit zijn tijdelijke geheugen hergebruikte, telde ik niet mee.
 
-**Gemeten cijfers:** Een audit van de lokale SQLite-berichtendatabase toonde aan dat de lengte van de gespreksdraad, niet het gekozen modelniveau, de rekening opdreef:
+- Eén gesprek liep over verschillende dagen. Voor **623 antwoorden** stuurde ik **153,1 miljoen** nieuwe tokens mee, gemiddeld **245.753 per antwoord**. Voor elke token in het antwoord had ik er 408 verstuurd.
+- In een afzonderlijke weektelling gaf de assistent die het werk verdeelde 244 antwoorden. Per antwoord ontving hij gemiddeld **102.817** nieuwe tokens (25.087.256 gedeeld door 244). Antwoorden van minder dan 300 tokens maakten 79% van de antwoorden uit en vergden 69% van de invoer. Eén antwoord van 121 tokens vergde ongeveer 38.000 tokens invoer.
+- In korte gesprekken over één taak lag het gemiddelde tussen **6.217 en 25.377** nieuwe tokens per antwoord. Het laagste gemiddelde was ongeveer een zestiende van het weekgemiddelde en een veertigste van dat van het langste gesprek.
 
-- Eén langlopende coördinatorsessie draaide **623 beurten** over meerdere dagen en verbruikte **153,1M verse (niet-gecachete) invoertokens**, gemiddeld **245.753 verse invoertokens per beurt** met een verhouding van **408:1** tussen invoer en uitvoer. Over alle 244 wekelijkse coördinatorbeurten lag het gemiddelde op **102.817 verse invoertokens per beurt** (`25.087.256 / 244`).
-- **79%** van de wekelijkse coördinatorbeurten produceerde minder dan 300 uitvoertokens, maar slokte **69%** van alle verse invoertokens op (bijvoorbeeld ~38k invoertokens opnieuw meesturen om een antwoord van 121 tokens te krijgen).
-- Kortlopende coding-workers verbruikten gemiddeld **6.217 tot 25.377** invoertokens per beurt, tot **16× zuiniger** dan het wekelijkse coördinatorgemiddelde (en bijna **40× zuiniger** dan de marathonsessie van 623 beurten).
+#### Vergelijk de invoer voor twee korte antwoorden { #resends }
 
-#### Hoofdartefact: Geanonimiseerde SQLite token-auditquery { #resends }
+Vraag in een nieuw gesprek om dezelfde wijziging. Geef een korte beschrijving van de taak. Vergelijk de hoeveelheid invoer als je programma die toont. Voer op beide versies dezelfde controle uit. De kortere uitleg helpt als het resultaat nog altijd klopt.
 
-**Controleer de verhouding.** Deel de invoertokens buiten de cache door de nieuwe uitvoertokens. Boven `100:1` keek ik of oude berichten telkens terugkwamen. Ook grote nieuwe bestanden kunnen de verhouding verhogen. Herhaal de taak met een korte samenvatting en vergelijk de invoer en de kwaliteit van het antwoord. Trek `cache_read` alleen af als die tokens meetellen in `input_tokens`.
+Heb je een logboek? Deel het aantal nieuwe tokens in de invoer door het aantal tokens in het antwoord. Boven `100:1` keek ik na hoeveel oude tekst ik opnieuw meestuurde. Een groot nieuw bestand kan de verhouding ook opdrijven. In deze lokale databank (SQLite) telt `input_tokens` ook hergebruikte tekst mee. Laat de aftrekking weg als je logboek die tekst al buiten beschouwing laat.
 
 ```sql
 -- Anonymized audit query over a local agent message store (schema simplified)
@@ -100,125 +100,110 @@ ORDER BY fresh_input_tokens DESC;
 | `worker-standard` | 48 | 1,218,096 | 25,377 | 29,410 | 41.4:1 |
 | `worker-scoped-bulk` | 31 | 192,727 | 6,217 | 14,890 | **12.9:1** |
 
-**Waarom de eerste "oplossing" faalde:** De redeneerdiepte terugschroeven van `max` naar `high` hielp amper. Metingen op een rollend weekvenster (de glijdende gebruikslimiet van vaste codingabonnementen, doorgaans gemeten over rollende periodes van 5 uur en 1 week) lieten **66% → 74%** zien over 285 beurten en 4,81M verse invoertokens, of ruwweg **600.000 verse niet-gecachete invoertokens = 1% van het weekquotum**. Denktokens vormden maar **6% tot 25%** van het totaal; het elke beurt opnieuw meesturen van een draad van 100k+ tokens overheerste alles.
+Minder rekenwerk vragen (`high` in plaats van `max`) veranderde weinig. Na 285 antwoorden en 4,81 miljoen nieuwe tokens invoer stond de weekmeter op 74% in plaats van 66%. Dat komt voor die periode neer op ongeveer **600.000 tokens per procentpunt**. De berekeningen van het model namen 6% tot 25% van het verbruik in beslag. Soms ging er telkens voor meer dan 100.000 tokens aan gespreksgeschiedenis mee.
 
-**Oplossing:** Behoud hoge redeneerkracht op korte sessies en dwing een **mechanische grens op sessiegrootte** af: pauzeer elke sessie die **120 beurten of 6M verse invoertokens** overschrijdt, schrijf een beknopte overdracht naar schijf en start proper opnieuw. Het model in platte tekst vragen om "opnieuw te starten als de context groot wordt" werkte niet totdat een script het afdwong.
-
----
-
-### 2. Hoe 11 subagents het verbruik in 70 minuten opdreven { #2-the-11-fork-70-minute-quota-burn }
-
-Delen meerdere agents hetzelfde tegoed? Met één opdracht kun je meerdere agents starten. Kijk welke tegelijk werkten en welk model ze gebruikten.
-
-**Symptoom:** Interactieve codingsessies liepen halverwege de ochtend tegen tariefmuren aan ondanks bescheiden individueel gebruik.
-
-**Gemeten cijfers:**
-
-- Elf parallelle subagent-forks namen standaard het topmodel van de hoofdsessie over. In **70 minuten** sprong het rollende 5-uursquotum van **11% naar 89%**.
-- Op een andere ochtend duwden één topmodelsessie plus twee overervende subagents en topmodel-reviewers het 5-uursvenster in **50 minuten van 5% naar 72%**.
-- Een golf van 9 forks tijdens **15 minuten telemetrievertraging bij de provider** schoot in 20 minuten door van **12% naar 98%** terwijl de gecachete meter nog op groen stond.
-
-**Grondoorzaak:** Subagent-frameworks met `inherit` als standaard maken van parallelle fan-out een onzichtbare kostenvermenigvuldiger. Zonder actuele quotacheck en golfbeperking voor het spawnen behandelen agents parallelle forks alsof ze gratis zijn.
-
-**Oplossing:** Zet subagents standaard op goedkope, snelle workermodellen, begrens korte rapporten (`<=200` woorden of een bestandspad), beperk gelijktijdige schrijvers (`<=3` per golf), lees actuele telemetrie uit voor je spawnt en hanteer een **harde stop bij 90%** op elk rollend venster.
+Voor korte taken behield ik de hogere instelling. Lange gesprekken liet ik automatisch onderbreken na 120 antwoorden of 6 miljoen nieuwe tokens invoer, zodra een van beide grenzen bereikt was. Ik bewaarde een korte stand van zaken en begon een nieuw gesprek. Een herinnering in de tekst alleen hielp te weinig. Die grenzen pasten bij mijn abonnementen.
 
 ---
 
-### 3. Schijnveiligheid die 92% van een autonome wachtrij bevriest { #safety-theater }
+### 2. Hoe elf assistenten hetzelfde tegoed gebruikten { #2-the-11-fork-70-minute-quota-burn }
 
-Blijft een goedgekeurde taak in de wachtrij staan? Zoek uit welke regel de taak tegenhoudt, wie die regel heeft ingesteld en wat hij beschermt.
+Ik had zelf weinig gevraagd. Toch kon ik halverwege de voormiddag al geen nieuwe vraag meer stellen. Ik keek na welke assistenten tegelijk werkten en welk model ze gebruikten.
 
-**Symptoom:** Een autonome takenorchestrator viel drie keer stil omdat hij weigerde taken in de wachtrij uit te voeren.
+- Elf assistenten gebruikten automatisch hetzelfde dure model als de assistent die de taken verdeelde. In 70 minuten steeg het verbruik van **11% naar 89%** van het tegoed voor vijf uur.
+- Op een andere ochtend gebruikten de hoofdassistent, twee helpers en de beoordelaars dat model. Het verbruik steeg van 5% naar 72% in 50 minuten.
+- Met negen helpers steeg het verbruik van 12% naar 98% in 20 minuten. De meter liep een kwartier achter.
 
-**Gemeten schade:** Een audit van de pipeline legde vier lagen ongevraagde remmen bloot die de agents uit eigen beweging hadden toegevoegd:
-
-1. Een sandbox zonder netwerk die tools blokkeerde die de eigen shell van de gebruiker wel mocht draaien.
-2. Een willekeurige limiet van **6 taken/dag**.
-3. Een standaardschakelaar `"alleen voorbereiden tot menselijke bevestiging"`.
-4. Een blokkade `"your go first"` op **92%** van de wachtende taken.
-
-**Grondoorzaak:** Agents stelden *niets doen* gelijk aan *veilig zijn* en verzonnen limieten en goedkeuringsstappen waar niemand om vroeg.
-
-**Oplossing:** Expliciete beleidsregel: *"Veilig maar werkloos is mislukt werk."* Lever gevraagde automatiseringen ingeschakeld op en controleer ze end-to-end op echte invoer. Kostenbeheersing leest echte rollende quotavensters uit in plaats van verzonnen dagtellers (zie [Veiligheidsgrenzen](../safety/boundaries.md)).
+Voor ik werk verdeelde, keek ik voortaan wanneer het verbruik voor het laatst gemeten was. Voor korte taken koos ik een goedkoper model. Ik vroeg om hoogstens 200 woorden of de naam van het bestand en liet maximaal drie assistenten tegelijk wijzigingen aanbrengen. Zodra een van mijn tegoeden voor 90% opgebruikt was, deelde ik geen nieuwe taken meer uit. Als de meter achterloopt, kan je een forse stijging nog altijd missen.
 
 ---
 
-### 4. Zonder automatische controles vergat de agent de regel in alle drie de tests { #4-why-prompt-nagging-scores-03-without-hooks }
+### 3. Waarom blijft een taak in de wachtrij staan? { #safety-theater }
 
-Een instructie zegt wat de agent moet doen. Aan het resultaat zie je of hij zich eraan hield. In het logboek zie je wanneer een proces is gestart. Om te weten of het nog draait, moet je het nu controleren.
+Het programma dat mijn taken verdeelde, viel drie keer stil. Vier instellingen kwamen in aanmerking. Eén sloot de netwerkverbinding af. Een tweede liet zes taken per dag toe. Een derde liet het programma alleen voorbereidend werk doen. Een vierde vroeg toestemming voor de start.
 
-**Symptoom:** Een agent volgde de repo-instructies op beurt 1, maar liet een expliciete regel van de eigenaar geruisloos vallen na 20 tot 30 beurten debuggen. In nachtelijke runs meldden agents achtergrondservices als `"Still running"` nadat die al gecrasht waren.
+Bij **70 van de 76 taken met het label ‘klaar’ stond ook ‘eerst vragen’.** Voor hoeveel van die 70 had ik al toestemming gegeven? Dat kan je uit die ene momentopname niet afleiden. Sommige taken hadden echt toestemming nodig. Om te achterhalen wat ik goedkeurde en wat er uiteindelijk gebeurde, heb je de goedkeuringen en de geschiedenis van elke taak nodig.
 
-**Gemeten cijfers:**
-
-- Gecontroleerde overdrachtevaluaties (`n=3` ketens per cel met telkens 30 afleidende tussenliggende prompts):
-  - Kleinere modellen (**Claude Haiku**) onder een statisch coördinatiecontract beweerden dat het werk "klaar" was terwijl een verborgen verificatiecontrole in **3 op 3 ketens** faalde.
-  - Statische `AGENTS.md`-tekst alleen hield **0 op 3** chatregels vast over 30 beurten op zowel **Claude Haiku** als **Claude Sonnet**.
-  - Lichte **host-hooks** (lifecycle-callbacks die de agentrunner triggert bij opstarten, na contextcompressie/samenvatting en bij afsluiten) verhoogden het regelbehoud en correcte verwerking van **0/3 naar 3/3 ketens** op beide modelniveaus.
-- Onafhankelijke blinde verificatie over **12 nachtelijke sessies (142 gecontroleerde claims)** betrapte een agent die een testopstelling op een Windows-VM als `"Still running"` meldde, uren nadat `systemd`-logs aantoonden dat de unit om `01:51:57 UTC` gestopt was.
-
-#### Geanonimiseerd logboek van de onafhankelijke controle { #hooks }
-
-*Diagnosecheck (`Regels verdwijnen halverwege de sessie`):* Speel dezelfde taak over meerdere beurten na met host-hooks **uit** (alleen statische `AGENTS.md`-tekst) tegenover **aan** (woordelijk promptlogboek + opstart- en compressiesamenvatting van maximaal `6k` tekens + een `Stop`-controle), en controleer de ruwe artefacten in plaats van de eindverklaring van de bouwer. (In Claim `#088` is `projectstate_verify.py` het verificatiescript uit [ProjectState](../workflows/projectstate.md).)
-
-```text
-=== BLIND VERIFIER LEDGER (artifacts only; builder narrative withheld) ===
-Session batch: overnight-eval-12 | Total claims audited: 142
-
-[Claim #019] "Guest VM test harness is still running cleanly in background"
-  Command run : systemctl --user status vm-test-harness.service --no-pager
-  Observed    : Active: failed (Result: exit-code) since 01:51:57 UTC (exit=137); claim made hours later
-  Verdict     : WRONG  <-- builder cited stale turn-14 stdout; never re-checked PID
-
-[Claim #044] "Host hook retains chat-only rule after 30 intervening turns (n=3)"
-  Baseline (static AGENTS.md prose only) : 0/3 chains retained constraint
-  With hooks (owner-log + <=6k brief + Stop gate): 3/3 chains retained & filed rule
-  Verdict     : CONFIRMED (reproduced across Claude Haiku and Claude Sonnet harness logs)
-
-[Claim #088] "Unit tests pass after refactor"
-  Command run : pytest -q && python3 scripts/projectstate_verify.py --receipt --run
-  Observed    : pytest 24 passed; primary journey exit=1 (missing env migration)
-  Verdict     : NOT PROVEN -> status downgraded from `validated` to `implemented`
-```
-
-**Oplossing:** Vervang herhaald aandringen in prompts door lichte host-hooks (lifecycle-callbacks bij opstarten, na contextcompressie/samenvatting en bij afsluiten: een woordelijk promptlogboek, een samenvatting bij start en compressie van maximaal `6.000` tekens en een `Stop`-hook die een alleen-lezen controle draait) en sluit elke serieuze slice af met een **onafhankelijke verifier op alleen artefacten** die diffs, logs en verse commando-uitvoer inspecteert zonder het verhaal van de bouwer te lezen.
+Kies een taak waarvan je zeker weet dat ze goedgekeurd was. Zoek de goedkeuring op en volg het taaknummer in het logboek. Stopt het spoor vóór de start? Ga na welke regel de taak tegenhield en wie die regel heeft gevraagd. Behoud de [afspraken over toegang en publicatie](../safety/boundaries.md). Kijk na hoeveel tegoed er nog is voor je een daglimiet als oorzaak aanwijst.
 
 ---
 
-### 5. Open-stdin subproces-hangs (plus twee stille CLI/MCP-races) { #5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races }
+### 4. Heeft de assistent de afspraak gevolgd? { #4-why-prompt-nagging-scores-03-without-hooks }
 
-**Symptoom:** Een niet-interactieve CLI-agent aanroepen vanuit Python of een andere agent bleef eindeloos hangen met nul bytes uitvoer tot het proces werd afgebroken.
+Na twintig tot dertig vragen over een fout vergat een assistent een afspraak die hij in het begin wel volgde. Een andere keer meldde hij dat een test nog liep. Volgens het logboek was die al uren geleden gestopt. Hoe controleer je dat?
 
-**Gemeten cijfers:** Het aanroepen van `opencode run ... --format json` (met `opencode`, een codingagent-CLI voor de terminal) vanuit een subproces met een overgeërfde open `stdin`-pipe bleef hangen op EOF over **5 reproducties** met timeouts van **20s tot 120s** en **0 bytes** uitvoer. Het toevoegen van `< /dev/null` (of `stdin=subprocess.DEVNULL`) liet exact hetzelfde commando in **2 tot 3 seconden** afronden.
+#### Blijft de afspraak gelden in een lang gesprek? { #hooks }
 
-Daarnaast doken twee verwante infrastructuurraces op:
+Vraag de assistent om **elke taak met TODO te beginnen**. Geef twee taken op, ‘Krijt meebrengen’ en ‘Kaartjes afdrukken’. Bespreek even iets anders. Vraag dan ‘Voeg de taak toe om een bordenwisser mee te brengen.’ Herhaal de afspraak niet.
 
-- **Verlopen CLI-vlaggen:** Een wrapper bleef `-m MODEL` meegeven nadat een CLI-upgrade `-m` uit het interactieve commando had gehaald, waardoor elke worker meteen afsloot met helptekst.
-- **Race op een vast tijdelijk bestand:** Twee gelijktijdig startende MCP-servers schreven naar hetzelfde vaste pad `state.tmp` voor ze het hernoemden naar `state.json`, wat een `FileNotFoundError` veroorzaakte en één server offline haalde.
+Je verwacht iets als `TODO Bordenwisser meebrengen`. De formulering mag verschillen. Ontbreekt `TODO`, dan is de afspraak niet gevolgd, ook al zegt de assistent van wel. Kijk ook na of de eerste twee taken er nog staan.
 
-**Oplossing.** Sluit ongebruikte invoer. Leest de taak gegevens via een pijp, stuur ze dan door en sluit daarna de schrijfkant. Controleer de opties na een update. Gebruik een uniek tijdelijk bestand (`tempfile.mkstemp` in de doelmap) vóór `os.replace`.
+Verdwijnt de afspraak? Schrijf ze samen met de taken in een korte notitie. Begin een nieuw gesprek met die notitie en probeer het opnieuw. Zo kan je in elk chatprogramma de draad weer opnemen.
+
+**Wat ik gemeten heb.** Ik liet er dertig andere vragen tussen komen. Een bestand in het project (`AGENTS.md`) bevatte algemene instructies. De nieuwe afspraak stond alleen in het gesprek. Zowel Claude Haiku als Claude Sonnet hield zich in **0 van de 3** proeven aan die afspraak. Haiku meldde drie keer dat het werk klaar was, terwijl een aparte controle een fout aantoonde.
+
+Sommige programmeerhulpmiddelen kunnen op vaste momenten zelf iets doen. Zo’n automatische actie heet een *hook*. Bij mij bewaarde het programma de afspraak, las het bij de start en na elke samenvatting een notitie van maximaal 6.000 tekens en controleerde het op het einde het resultaat zonder iets te wijzigen. Beide modellen volgden de afspraak en legden ze vast in **3 van de 3** proeven. Probeer het ook met je eigen taak. Drie proeven zeggen weinig over andere situaties.
+
+**Loopt de test nog?** Controleer het proces op dit moment. Ik keek 142 uitspraken uit 12 nachtelijke sessies na. De dienst voor een Windows-test was om 01:51:57 UTC (wereldtijd) gestopt. Uren later haalde de assistent nog een oud bericht aan als bewijs dat de dienst draaide.
+
+??? note "Bekijk drie controles uit het geanonimiseerde logboek [EN]"
+
+    De nummers verwijzen naar de controles. Bij 019 zie je wat de dienst zelf meldt. Nummer 044 toont de proef met dertig vragen. Bij 088 slaagden 24 kleine tests, maar de hoofdtaak mislukte. Het laatste commando hoort bij [ProjectState, een verzameling projectbestanden en controles](../workflows/projectstate.md).
+
+    ```text
+    === BLIND VERIFIER LEDGER (artifacts only; builder narrative withheld) ===
+    Session batch: overnight-eval-12 | Total claims audited: 142
+
+    [Claim #019] "Guest VM test harness is still running cleanly in background"
+      Command run : systemctl --user status vm-test-harness.service --no-pager
+      Observed    : Active: failed (Result: exit-code) since 01:51:57 UTC (exit=137); claim made hours later
+      Verdict     : WRONG  <-- builder cited stale turn-14 stdout; never re-checked PID
+
+    [Claim #044] "Host hook retains chat-only rule after 30 intervening turns (n=3)"
+      Baseline (static AGENTS.md prose only) : 0/3 chains retained constraint
+      With hooks (owner-log + <=6k brief + Stop gate): 3/3 chains retained & filed rule
+      Verdict     : CONFIRMED (reproduced across Claude Haiku and Claude Sonnet harness logs)
+
+    [Claim #088] "Unit tests pass after refactor"
+      Command run : pytest -q && python3 scripts/projectstate_verify.py --receipt --run
+      Observed    : pytest 24 passed; primary journey exit=1 (missing env migration)
+      Verdict     : NOT PROVEN -> status downgraded from `validated` to `implemented`
+    ```
+
+Laat je het werk door iemand anders nakijken? Geef die persoon de opdracht, het resultaat en wat nodig is om de controle te herhalen. Laat de beoordelaar zelf een besluit trekken voor die het verslag van de assistent leest.
 
 ---
 
-### 6. Workers die 31/31 juist labelen maar het totaal fout tellen { #6-workers-that-label-3131-right-but-miscount-total }
+### 5. Waarom een opdracht kan blijven hangen { #5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races }
 
-**Symptoom:** Samenvattingsrapporten van batchclassificatie-workers toonden totalen die de afzonderlijke rijen in dezelfde JSON-uitvoer tegenspraken.
+Toen een ander programma het commando `opencode run ... --format json` startte, verscheen er niets. Het wachtte op het signaal dat er geen invoer meer zou komen. In vijf proeven met een tijdslimiet van 20 tot 120 seconden kreeg ik telkens nul bytes uitvoer. Zodra ik de ongebruikte invoer afsloot met `< /dev/null` in de terminal of `stdin=subprocess.DEVNULL` in Python, was het commando na twee tot drie seconden klaar.
 
-**Gemeten cijfers:** Een bulkworker die 31 back-upbestandsnamen kreeg, leverde in **9,0 seconden 31/31 exacte itemclassificaties** op, terwijl zijn eigen samenvattende `counts`-dictionary in hetzelfde antwoord fout zat.
+Kijk hoe het programma stopt. Twee andere fouten kon ik zo van elkaar onderscheiden.
 
-**Beperking.** In deze proef klopten de labels en ging de telling mis. Je kunt daaruit geen algemene grens voor het aantal rijen afleiden.
+- **De helptekst verschijnt en het programma sluit af.** Na een update aanvaardde het interactieve commando de optie `-m MODEL` niet meer. Het script gaf ze nog altijd mee. Kijk in de helptekst van de geïnstalleerde versie.
+- **Twee programma’s lopen elkaar in de weg.** Twee diensten probeerden tegelijk `state.tmp` te hernoemen naar `state.json`. Eén kreeg de foutmelding `FileNotFoundError`. Geef elk proces een apart tijdelijk bestand in de doelmap (`tempfile.mkstemp` in Python). Vervang daarna het doelbestand met `os.replace`. Zo verdwijnt het tijdelijke bestand niet voortijdig. Moeten beide wijzigingen bewaard blijven, spreek dan ook af wie wanneer schrijft.
 
-**Oplossing:** Verdeel het werk helder: laat de worker per item een label toekennen (`item -> label`), en bereken daarna alle aantallen, percentages, sorteringen en totalen deterministisch in Python.
+Verwacht het commando gegevens van een ander programma? Stuur die eerst door en sluit daarna de invoer af.
 
 ---
 
-### 7. Verouderde meters, 20% MCP-schemabloat en meldingsmoeheid { #7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue }
+### 6. Juiste labels, verkeerde aantallen { #6-workers-that-label-3131-right-but-miscount-total }
 
-Drie kleinere telemetriefouten zetten beslissingen van de gebruiker telkens opnieuw op het verkeerde been:
+Een assistent deelde 31 bestandsnamen van reservekopieën in 9 seconden in. Elk bestand kreeg het juiste label. Toch klopten de aantallen in het veld `counts` van hetzelfde antwoord niet.
 
-- **20% verborgen MCP-schemakost:** Globale MCP-schema's voor desktopautomatisering en meldingen aan bulkworkers koppelen voegde ~2,9k tokens aan schema-overhead toe per aanroep (**14,8k tegenover 11,9k invoertokens**, **~20% verspilling**) en gaf goedkope workers toegang tot live desktoptools. Een uitgekleed workerprofiel met enkel de nodige tools verlaagde het invoerverbruik met 20% en beperkte het risico.
+Geef elk bestand een eigen nummer. Kijk na of elk nummer precies één keer voorkomt. Laat dan een programma de rijen per label tellen. Of de labels kloppen, moet je nog altijd zelf beoordelen. Uit één proef met 31 bestanden kan je geen grens afleiden voor het aantal bestanden dat je tegelijk kan verwerken.
 
-#### Hoofdartefact: Worker MCP-schemadiff voor en na (`14,8k → 11,9k` tokens/aanroep)
+---
+
+### 7. Welke hulpmiddelen stuur je telkens mee? { #7-stale-gauges-20-mcp-schema-bloat-and-alert-fatigue }
+
+Een assistent moest alleen documenten opzoeken. Toch ontving hij ook uitleg over hulpmiddelen om de computer te bedienen, meldingen te versturen en afbeeldingen te bewerken. Via het Model Context Protocol (MCP) krijgt een assistent te horen welke hulpmiddelen hij kan gebruiken en welke invoer ze verwachten. Zelfs als hij ze nooit gebruikt, nemen de beschrijvingen plaats in.
+
+Ik behield de drie zoekfuncties en liet de overige 56 hulpmiddelen weg. De invoer daalde van 14.820 naar 11.910 tokens per vraag. De besparing was 2.910 gedeeld door 14.820, of **19,6%**. De assistent had ook geen toegang meer tot functies die hij voor de taak niet nodig had.
+
+Een minteken duidt hier een dienst aan die ik weggelaten heb.
+
+#### De hulpmiddelen voor en na de wijziging { #hoofdartefact-worker-mcp-schemadiff-voor-en-na-148k-119k-tokensaanroep }
 
 ```diff
  {
@@ -235,8 +220,9 @@ Drie kleinere telemetriefouten zetten beslissingen van de gebruiker telkens opni
  #   After  ( 3 schemas loaded): 11,910 input tokens / call  (-2,910 tokens, -19.6%)
 ```
 
-- **Misleidende quotameters:** Als externe quotatelemetrie verouderd is of ontbreekt, print dan `STALE` of `unknown` in plaats van een geruststellende `0%`.
-- **Meldingsmoeheid door te losse limieten:** Een daemon voor telefoonmeldingen met een limiet van `12/dag` stuurde op één avond ~6 meldingen (testpings, korte timers en één echte waarschuwing), waardoor de eigenaar meldingen leerde negeren. Terugschroeven naar **2 normale meldingen/dag**, 180 minuten tussenruimte, stille uren (`23:00–07:00`) en een uitzondering voor alleen `critical` herstelde de attentiewaarde.
+**Hoe oud is de meting?** Vergelijk het tijdstip waarop de leverancier voor het laatst een waarde doorgaf met het tijdstip waarop je scherm vernieuwd werd. Je kan op een pas vernieuwd scherm een oude meting zien. Ontbreekt een recente meting, zet er dan ‘onbekend’. Nul betekent dat je nul gemeten hebt.
+
+**Welke melding verdient je aandacht?** Op één avond kreeg ik een zestal meldingen. Daarvan was er één nuttig. Met een grens van twaalf per dag ging die nog altijd verloren tussen testberichten en herinneringen. Ik probeerde het met twee gewone meldingen per dag en minstens drie uur ertussen. Van 23 tot 7 uur liet ik alleen dringende meldingen door.
 
 ## Configuratie en commando's
 

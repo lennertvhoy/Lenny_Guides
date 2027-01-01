@@ -42,19 +42,19 @@ Beluister je de Engelse opname `[EN]`? Pauzeer dan bij elk probleem en formuleer
   <p>Voeg relevante foutmeldingen toe nadat je privégegevens hebt verwijderd. Laat je vermoeden over de cache uit die eerste vraag. De volgende persoon kan de waarneming nu controleren en zelf een verklaring zoeken.</p>
 </details>
 
-Ik bekeek de logbestanden van **1.600 lokale sessies** van één ontwikkelaar met drie terminalprogramma’s voor AI-assistenten (CLI’s, van het Engelse *command-line interfaces*). Na het wegfilteren van automatisch aangemaakte opdrachten en de uitvoer van programma’s bleven **129 interactieve sessies** over. Daarin schreef de ontwikkelaar **566 berichten**.
+Ik bekeek 1.600 gespreksverslagen van één ontwikkelaar die met drie programma’s in de terminal werkte. Ik liet automatische opdrachten en de uitvoer van die programma’s weg. Er bleven 129 gesprekken over waarin de ontwikkelaar zelf 566 berichten schreef.
 
-- De **mediaan was 17 woorden** per bericht. Meegekopieerde specificaties en foutmeldingen trokken het gemiddelde op tot 135,3 woorden.
-- **48,1%** van de beurten telt **15 woorden of minder**; **77,4%** blijft bij **60 woorden of minder**.
-- **36 sessies** telden 3+ menselijke beurten; **19 diepgaande sessies** haalden 10+ beurten (max 41).
+- De **mediaan was 17 woorden** per bericht. Meegekopieerde opdrachten en foutmeldingen trokken het gemiddelde op tot 135,3 woorden.
+- **48,1%** van de berichten telde hoogstens **15 woorden** en **77,4%** hoogstens **60**.
+- In **36 gesprekken** schreef de ontwikkelaar minstens drie berichten, in **19 gesprekken** minstens tien. Het maximum was 41.
 
 Kies voor een nieuwe taak een [startopdracht](prompt-patterns.md). Wil je bijsturen? Kopieer de opdracht in het kader en vul ontbrekende paden of voorwaarden aan. Met de oefening eronder controleer je het resultaat in vijf minuten.
 
 ---
 
-## Sneloverzicht voor in de terminal
+## Hoe wil je bijsturen? { #sneloverzicht-voor-in-de-terminal }
 
-Zoek je situatie in de tabel en kies de bijbehorende opdracht.
+Kies de situatie die je herkent. De link brengt je bij een korte opdracht en een manier om het resultaat te controleren.
 
 | Situatie | Opdracht |
 |---|---|
@@ -75,25 +75,27 @@ Zoek je situatie in de tabel en kies de bijbehorende opdracht.
 | Een vermoeden stuurt de beoordeling | [15. Geef waarnemingen door](#15-unbiased-raw-observations-dump) |
 | De tekst valt in herhaling | [16. Kies wat je behoudt](#16-salvage-or-cut-editorial-prune) |
 
-### Waargenomen frequentie in het corpus van 129 sessies
+### Hoe vaak kwam elke aanpak voor? { #waargenomen-frequentie-in-het-corpus-van-129-sessies }
 
-| Stuurgewoonte | Gekoppelde technieken | Aantal beurten | Aandeel van beurten | Aparte sessies |
+Zo lees je de eerste rij. In 87 van de 566 berichten ging het over de keuze van een hulpmiddel of een gebruikslimiet. Die berichten kwamen uit 46 gesprekken. De cijfers tonen hoe één ontwikkelaar werkte. Welke aanpak het best werkt, kun je er niet uit afleiden.
+
+| Wat vroeg de ontwikkelaar? | Voorbeelden | Berichten | Aandeel van de 566 | Gesprekken |
 |---|---|---:|---:|---:|
-| Live budget- en rolgebaseerde modelsturing | [#12](#12-live-budget-steering) | 87 | 15,4% | 46 |
-| Visueel bewijs, live demo en echte runs afdwingen | [#3](#3-forced-demo-trap) | 79 | 14,0% | 61 |
-| Bevoegdheidsomslag tegen ongevraagde remmen | [#5](#5-authority-flip) | 44 | 7,8% | 27 |
-| Controles met frisse ogen en kritische heraudits | [#4](#4-error-class-escalation), [#6](#6-fresh-eyes-escalation) | 44 | 7,8% | 31 |
-| Multi-agentgolven, metaprompts en schone overdrachten | [#1](#1-one-big-prompt), [#2](#2-recon-then-synthesis), [#11](#11-consolidate-and-switch-mode) | 41 | 7,2% | 22 |
-| Tussentijdse correcties en doorvragen naar oorzaken | [#4](#4-error-class-escalation), [#9](#9-blast-radius-snapback) | 38 | 6,7% | 27 |
-| Structurele preventie (templates, regels, scripts) | [#10](#10-upstream-immunity-capture) | 36 | 6,4% | 29 |
-| Redactionele stem, stijlzuiverheid en toon | [#7](#7-editorial-snapback) | 33 | 5,8% | 19 |
-| Anti-breekbaarheid en minimaal risicobereik | [#8](#8-anti-brittleness-pass), [#9](#9-blast-radius-snapback) | 29 | 5,1% | 20 |
-| Sessie-archeologie en eerdere status opzoeken | [#11](#11-consolidate-and-switch-mode) | 17 | 3,0% | 12 |
+| Een model kiezen dat past bij de taak en het resterende budget | [12. Kies per taak een hulpmiddel](#12-live-budget-steering){ .technique-link } | 87 | 15,4% | 46 |
+| Tonen dat het resultaat werkt | [3. Toon de toepassing](#3-forced-demo-trap){ .technique-link } | 79 | 14,0% | 61 |
+| Werk afmaken waarvoor al toestemming was gegeven | [5. Voer de afgesproken taak uit](#5-authority-flip){ .technique-link } | 44 | 7,8% | 27 |
+| Iemand anders het resultaat laten controleren | [4. Zoek gelijkaardige fouten](#4-error-class-escalation){ .technique-link }<br>[6. Laat iemand opnieuw kijken](#6-fresh-eyes-escalation){ .technique-link } | 44 | 7,8% | 31 |
+| Het werk verdelen en de resultaten doorgeven | [1. Bereid de volgende taak voor](#1-one-big-prompt){ .technique-link }<br>[2. Verdeel het nazicht](#2-recon-then-synthesis){ .technique-link }<br>[11. Noteer wat vaststaat](#11-consolidate-and-switch-mode){ .technique-link } | 41 | 7,2% | 22 |
+| Een verkeerde veronderstelling rechtzetten | [4. Zoek gelijkaardige fouten](#4-error-class-escalation){ .technique-link }<br>[9. Beperk de wijziging](#9-blast-radius-snapback){ .technique-link } | 38 | 6,7% | 27 |
+| Voorkomen dat dezelfde fout terugkomt | [10. Voorkom herhaling](#10-upstream-immunity-capture){ .technique-link } | 36 | 6,4% | 29 |
+| De formulering en bedoeling van de auteur behouden | [7. Leg de keuze uit](#7-editorial-snapback){ .technique-link } | 33 | 5,8% | 19 |
+| De wijziging beperken en de gevolgen controleren | [8. Test wat er bij fouten gebeurt](#8-anti-brittleness-pass){ .technique-link }<br>[9. Beperk de wijziging](#9-blast-radius-snapback){ .technique-link } | 29 | 5,1% | 20 |
+| Een eerdere beslissing opzoeken | [11. Noteer wat vaststaat](#11-consolidate-and-switch-mode){ .technique-link } | 17 | 3,0% | 12 |
 
-*Opmerking: **Techniek #13 ([Topadviseur zonder tools](#13-zero-tool-consultant))** en **Technieken #14 tot en met #16** zijn toegevoegd na de oorspronkelijke audit op 129 sessies over drie CLI's en hebben daarom geen rij in de historische frequentietabel hierboven.*
+*Ik voegde [advies vragen zonder toegang tot hulpmiddelen](#13-zero-tool-consultant) en de technieken 14 tot en met 16 pas na de telling toe. Hoe vaak ze voorkwamen, weten we dus niet.*
 
-!!! info "Vervolganalyse van 966 prompts over vier coding-CLI's (Antigravity, OpenCode, Claude Code, Codex)"
-    De tweede steekproef telde 966 verschillende opdrachten na het weglaten van privégegevens (474 Antigravity, 246 OpenCode, 222 Claude Code, 24 Codex). De mediaan bedroeg 16 woorden, het gemiddelde 23. Van de opdrachten telde 48,9% hoogstens 15 woorden en 72,4% hoogstens 30. Voorbeelden 14 tot 16 komen uit die steekproef.
+!!! info "Wat leerde ik uit een tweede reeks van 966 berichten?"
+    De tweede steekproef telde 966 verschillende berichten zonder privégegevens (474 Antigravity, 246 OpenCode, 222 Claude Code, 24 Codex). De mediaan bedroeg 16 woorden, het gemiddelde 23. Van de opdrachten telde 48,9% hoogstens 15 woorden en 72,4% hoogstens 30. Voorbeelden 14 tot 16 komen uit die steekproef.
 
 ---
 
