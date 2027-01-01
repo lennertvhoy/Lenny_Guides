@@ -13,12 +13,12 @@ For developers using two or more artificial intelligence (AI) agents from the co
 
 ## Problem
 
-Unstructured parallel delegation burns flat-rate subscriptions and produces unverifiable diffs through four concrete failure modes documented with raw measurements in [Seven Real AI Agent Failure Modes](../prompts/agent-failure-modes.md):
+I had two ways of running through my allowance. I could keep one assistant talking for days or put several to work at once. Look at what ran in parallel and how much text went into each request. These are separate observations from [seven incidents I investigated](../prompts/agent-failure-modes.md).
 
-- **Flagship model inheritance:** Sub-agents inheriting a parent's flagship model multiply rolling 5-hour quota spend linearly ([Failure Mode #2](../prompts/agent-failure-modes.md#2-the-11-fork-70-minute-quota-burn)).
-- **Long-thread context resending:** Unbounded coordinator chats resend 100k+ tokens every turn (`408:1` input-to-output ratio) until weekly quota collapses ([Failure Mode #1](../prompts/agent-failure-modes.md#1-the-1531m-token-context-resending-trap)).
-- **Open-stdin subprocess hangs:** Headless **CLI** (command-line interface) invocations block indefinitely waiting for **EOF** (end of file) unless `< /dev/null` is passed ([Failure Mode #5](../prompts/agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)).
-- **Hidden MCP schema bloat and lying totals:** Attaching unneeded **MCP** (Model Context Protocol, a standard for connecting AI models to external tools) schemas adds ~20% input-token waste per call, and bulk workers miscount their own summary totals ([Failure Modes #6 and #7](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total)).
+- **Shared allowance.** In one November 2026 session, eleven assistants inherited the same model. Usage went from 11% to at least 89% of the five-hour allowance in about 70 minutes. [Failure Mode #2](../prompts/agent-failure-modes.md#2-the-11-fork-70-minute-quota-burn)
+- **Long conversations.** A token is a small piece of text. In one conversation spanning several days, I counted 408 fresh input tokens for every output token across 623 turns. That ratio describes the whole conversation. [Failure Mode #1](../prompts/agent-failure-modes.md#1-the-1531m-token-context-resending-trap)
+- **A command waiting for input.** A program that reads until the end of its input can keep waiting while a pipe stays open. If it needs no input, redirect standard input from an empty source with `< /dev/null`. [Failure Mode #5](../prompts/agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)
+- **Tool descriptions and totals.** The Model Context Protocol (MCP) lets an agent discover and use tools. In one search task I removed 56 unused tool descriptions and kept three. Input dropped by 19.6% per request. In a separate task, the assistant got 31 labels right and the totals wrong. Count the rows independently. [Failure Modes #6 and #7](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total)
 
 ## Before You Fan Out: Four Execution Shapes
 
@@ -34,7 +34,7 @@ Most coding tasks do **not** need parallel panes. A **`git worktree`** is a buil
 | **Parallel pane + Git worktree** | Two or more independent features, refactors, or fixes that need to build and test concurrently without colliding on one working directory. | Give each pane its own `git worktree` folder and non-overlapping file ownership, lock shared interfaces first, and merge back in one convergence pass. |
 | **Fresh zero-history session** | After two failed fix attempts, around turn 100, or whenever you need an unbiased code or cold-reader review. | Hand the new session only disk truth (a `<=6 KB` handoff, raw error log, or raw `git diff`) so old guesses cannot bias it. |
 
-**Aligning human resets (~100 turns) with automated caps (120 turns):** Interactive human sessions work best when you proactively write a compact handoff and start fresh around **~100 turns** (or earlier after two failed fix attempts), before dead ends clutter the prompt. Unattended coordinator loops enforce a hard mechanical ceiling at **120 turns** (or **6M fresh input tokens**) so automated runs cannot silently drift into a 600-turn token fire.
+**When to start a new chat.** A handover at around 100 turns gives you time to check what the next session needs. Two failed fixes may be a reason to do it sooner. In September 2026 I set my unattended work to pause after 120 turns or 6 million fresh input tokens, whichever came first. Those were settings for that workload. Check your own usage and work quality before choosing yours.
 
 ## What actually works
 
@@ -64,7 +64,7 @@ This matches the four compute lanes in [Local vs. Cloud Routing](../local-ai/loc
 | :--- | :--- | :--- |
 | **1. Deterministic Scripts** | Inventories, file sweeps, counting, sorting, regex, YAML/JSON checks, local search | Zero LLM tokens. Always compute counts and totals in code after worker labeling. |
 | **2. Local GPU Inference** | Local text-to-speech, **OCR** (optical character recognition), offline/privacy-sensitive drafting via **Ollama** or **`llama.cpp`** (local open-weight LLM runners) | Keeps restricted data off cloud APIs and keeps drafts moving when cloud quotas hit a 90% hold. |
-| **3. Cheap Bulk Worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (`-20%` input tokens), pass names/paths only, never secrets or **PII** (personally identifiable information). |
+| **3. Cheap Bulk Worker** | Classification, log triage, mechanical refactors, boilerplate drafts | Close stdin (`< /dev/null`), strip unrelated MCP schemas (input fell by 19.6% in the search example), pass names/paths only, never secrets or **PII** (personally identifiable information). |
 | **4. Frontier Model** | Architecture, causal debugging, UI polish, teaching design | Keep high reasoning enabled; cap session length mechanically instead of downgrading reasoning depth. |
 
 **Verification stage (Independent Verifier):** Close non-trivial work from Lanes 3 and 4 with a separate verifier context that reads only diffs, artifacts, and real command exit codes, never the builder's summary.
@@ -73,8 +73,8 @@ This matches the four compute lanes in [Local vs. Cloud Routing](../local-ai/loc
 
 - **One manifest for model IDs:** Hardcoding model names across scripts causes silent breakage whenever providers rename or retire a model. Store `workers.model`, `verifier.model`, and effort tiers in one shared YAML manifest and add a lint check that fails if any script hardcodes a model string.
 - **Two-timestamp quota freshness:** Compute staleness from the **older** of the upstream fetch timestamp and the local update timestamp so a ticking local heartbeat never masks a dead upstream fetch. Readings older than 30 minutes or past the window reset time report `STALE`/`unknown`, never `0%`.
-- **Hard 60% / 70% / 90% thresholds:** Speculative multi-pane fan-outs pause early at `>= 60%`, general backlog shifts to the Tight band at `>= 70%` (see [Queue Scheduling & Quota Bands](queue-scheduling-and-anti-stall.md#quota-bands)), and at `>= 90%` of any rolling window you **hold** all new forks, let running workers wrap up cleanly, and drop back to deterministic scripts and local inference.
-- **Mechanical context-size guard:** Pause any coordinator crossing **120 turns or 6M fresh input tokens**, write a handoff file, and restart fresh.
+- **Example limits.** In this setup, pause optional parallel work at 60% of the allowance, reduce lower-priority work at 70% and stop assigning new tasks at 90%. Let work in progress finish. Scripts and local models remain available. See [how I grouped the readings](queue-scheduling-and-anti-stall.md#quota-bands).
+- **A fresh conversation.** At the pause, record the goal, the last verified result and the next check before restarting.
 
 ### Seven Reusable Multi-Agent Workflow Patterns
 

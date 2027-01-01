@@ -40,6 +40,8 @@ When a test suite mirrors the author's assumptions, a release scan checks the wr
 
 I ran **316 trials** in [StatePort](https://lennertvhoy.github.io/StatePort-Site/), a local app that lets an agent work on files. I kept some tests outside the agent’s workspace. In **36 of 138 valid cloud runs**, every visible test passed but a hidden check failed.
 
+In the quiz task, 15 of 18 completed cloud runs failed the same check. I’d told the agent to give each answer option a unique number. My hidden test also expected it to reject a repeated **attempt** number. I’d left that rule out of the brief. On the other study task, the requirement to detect a changed rating was in the brief.
+
 The split matters. It happened in 31 of 34 runs on study tasks and 5 of 104 on software project tasks. These figures apply to the tasks tested. They cannot establish why each check failed or predict the risk for your project. The [benchmark paper](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html) reports local repair attempts separately.
 
 !!! tip "Test this live in your browser"

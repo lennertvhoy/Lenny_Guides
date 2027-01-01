@@ -51,7 +51,7 @@ A silent process and a wrong count need different tests. Start with the smallest
 | What went wrong | Observed result | What to check | First action |
 |---|---|---|---|
 | [1. Repeated history](#1-the-1531m-token-context-resending-trap) | 408 input tokens for each output token | How much old text travels with each request? | Repeat the task with a short note |
-| [2. Eleven assistants at once](#2-the-11-fork-70-minute-quota-burn) | Usage rose from 11% to 89% in 70 minutes | Did they all use the same model? | Check the shared allowance before adding another task |
+| [2. Eleven assistants at once](#2-the-11-fork-70-minute-quota-burn) | Usage rose from 11% to at least 89% in about 70 minutes | Did they all use the same model? | Check the shared allowance before adding another task |
 | [3. Tasks waiting for approval](#safety-theater) | 70 of 76 ready tasks also said “ask first” | Which had permission? | Trace one approved task through its history |
 | [4. Forgotten instructions](#4-why-prompt-nagging-scores-03-without-hooks) | 0 of 3 runs kept the new rule | Is it in the result? | Repeat a small task with a written reminder |
 | [5. A command never finishes](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | Five silent trials | Is the command waiting for input? | Close the input if the task needs none |
@@ -64,10 +64,10 @@ A silent process and a wrong count need different tests. Start with the smallest
 
 Even a short reply can use up a large share of your allowance if each request includes the entire conversation. Check how much text the agent sends back to the model. The log measures text in small units called tokens.
 
-I used up the allowance on three subscriptions even after moving routine work to a cheaper model. The saved conversations gave me a way to check how much text went in for each short answer. The figures below exclude input the service reused from its cache.
+Moving routine work to a cheaper model hadn’t stopped me running through the allowances on three subscriptions. In September 2026 I went back to the saved conversations. How much text had gone in for each short answer? I excluded input the service reused from its cache.
 
 - One long conversation lasted **623 turns** over several days. It used **153.1 million** fresh input tokens, an average of **245,753 per turn**. For every token in the answers, I had sent 408.
-- A separate weekly count covered 244 turns by the assistant assigning work. The average was **102,817** fresh input tokens per turn (25,087,256 divided by 244). Replies under 300 tokens accounted for 79% of turns and 69% of fresh input. One 121-token answer took about 38,000 input tokens.
+- A separate reading partway through the week covered 244 turns by the assistant assigning work. The average was **102,817** fresh input tokens per turn (25,087,256 divided by 244). Replies under 300 tokens accounted for 79% of turns and 69% of fresh input. One 121-token answer took about 38,000 input tokens.
 - Shorter sessions for individual tasks used **6,217 to 25,377** fresh input tokens per turn on average. The smallest average was about one sixteenth of the weekly figure and one fortieth of the longest conversation’s average.
 
 #### Compare the input for two short answers { #resends }
@@ -101,15 +101,15 @@ ORDER BY fresh_input_tokens DESC;
 
 Changing the reasoning setting from `max` to `high` made little difference. Over 285 turns the weekly usage meter went from 66% to 74% for 4.81 million fresh input tokens. That works out to about **600,000 tokens per percentage point in that period**. Reasoning accounted for 6% to 25% of consumption. Some requests included over 100,000 tokens of conversation history.
 
-I kept the higher setting for short tasks. In longer chats I set the tool to pause after 120 turns or 6 million fresh input tokens, whichever came first. I saved a short handover and started a new chat. A written reminder alone had been easy to miss. These thresholds reflect my subscriptions.
+I kept the higher setting for short tasks. For longer chats I chose a point at which to stop, save a handover and start fresh. The tool paused after 120 turns or 6 million fresh input tokens, whichever came first. A written reminder alone had been easy to miss. I picked those limits for the workload and subscriptions I had then.
 
 ---
 
 ### 2. Where eleven assistants spent the shared allowance { #2-the-11-fork-70-minute-quota-burn }
 
-My own requests looked modest, yet by mid-morning the service stopped accepting them. I checked which assistants had run at the same time and which model each had used.
+One morning I’d asked for very little, yet the service was already refusing new requests. A short chat can have a long history. This time I also had to count how many assistants were drawing on the same allowance. These readings came from separate sessions.
 
-- Eleven assistants inherited the same expensive model as the one that assigned the work. In 70 minutes, the share of the five-hour allowance used rose from **11% to 89%**.
+- In November 2026, eleven assistants inherited the same expensive model as the one that assigned the work. In about 70 minutes, usage rose from **11% to at least 89%** of the five-hour allowance.
 - One morning the main assistant, two helpers and the reviewers used that model. Usage went from 5% to 72% in 50 minutes.
 - With nine helpers, usage rose from 12% to 98% in 20 minutes. The meter was 15 minutes behind.
 
@@ -119,7 +119,7 @@ I started checking the time of the last reading before assigning more work. For 
 
 ### 3. Why is the queue waiting? { #safety-theater }
 
-The program that assigned my tasks stopped three times. Four settings were worth checking. One blocked network access, another allowed six tasks per day, a third only prepared work and a fourth asked for permission before starting.
+In November 2026 the program that assigned my tasks stopped three times. Four different settings could account for a job going nowhere. One blocked network access, another allowed six tasks per day, a third only prepared work and a fourth asked for permission before starting.
 
 In one snapshot, **70 of the 76 jobs marked “ready” also said “ask first”.** How many of those 70 had I approved? The snapshot cannot tell you. Some jobs really did need permission. To find out which I approved and which eventually ran, you need the approval records and the history of each job.
 

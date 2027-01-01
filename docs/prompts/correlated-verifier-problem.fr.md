@@ -40,6 +40,8 @@ En écrivant le test et le programme, vous pouvez faire deux fois la même erreu
 
 J’ai réalisé **316 essais** dans [StatePort](https://lennertvhoy.github.io/StatePort-Site/) `[EN]`, une application locale qui permet à un agent de travailler sur des fichiers. J’ai gardé certains tests hors du dossier de travail de l’agent. Lors de **36 des 138 essais valides dans le cloud**, tous les tests visibles ont réussi, mais un contrôle caché a échoué.
 
+Pour le quiz, 15 des 18 essais menés à terme dans le cloud ont échoué au même contrôle. J’avais demandé un identifiant unique pour chaque réponse proposée. Mon test caché exigeait aussi que le programme refuse un identifiant de **tentative** déjà utilisé. J’avais omis cette règle dans la consigne. Pour l’autre exercice, la consigne exigeait bien la détection d’une évaluation modifiée.
+
 Cela concerne 31 essais sur 34 pour les exercices d’étude et 5 sur 104 pour les tâches de développement. Ces chiffres ne permettent ni d’expliquer chaque échec ni de prédire le risque pour votre projet. Le [rapport de mesure](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html) `[EN]` traite séparément les tentatives de correction locales.
 
 !!! tip "Tester en direct dans votre navigateur"

@@ -40,6 +40,8 @@ Schrijf je zelf de test? Dan kun je dezelfde denkfout maken als toen je de code 
 
 Ik voerde **316 proeven** uit in [StatePort](https://lennertvhoy.github.io/StatePort-Site/) `[EN]`, een lokale app waarmee een agent aan bestanden werkt. Een deel van de tests hield ik buiten de werkmap van de agent. Bij **36 van de 138 geldige proeven met cloudmodellen** slaagden alle zichtbare tests, maar mislukte een verborgen controle.
 
+Bij de quiz liepen 15 van de 18 voltooide proeven met cloudmodellen op dezelfde controle vast. In de opdracht had ik voor elke antwoordoptie een uniek nummer gevraagd. Mijn verborgen test verwachtte ook een foutmelding als een **pogingnummer** opnieuw opdook. Die regel ontbrak in mijn opdracht. Bij de andere studieopdracht stond er wél dat het programma een gewijzigde beoordeling moest opsporen.
+
 Bij de studieopdrachten gebeurde dat in 31 van de 34 proeven, bij de programmeeropdrachten in 5 van de 104. Die cijfers gelden voor deze opdrachten. Ze verklaren niet waarom elke controle mislukte en voorspellen je eigen foutkans niet. Het [onderzoeksverslag](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html) `[EN]` behandelt lokale herstelpogingen apart.
 
 !!! tip "Test dit live in je browser"

@@ -51,7 +51,7 @@ Un processus silencieux et un décompte erroné exigent des contrôles différen
 | Problème | Observation | Point à vérifier | Première action |
 |---|---|---|---|
 | [1. Historique répété](#1-the-1531m-token-context-resending-trap) | 408 unités de texte en entrée pour une en sortie | Quel volume de texte renvoyez-vous à chaque fois ? | Reprenez la tâche avec une courte note |
-| [2. Onze assistants en parallèle](#2-the-11-fork-70-minute-quota-burn) | Consommation de 11 % à 89 % en 70 minutes | Utilisent-ils tous le même modèle ? | Vérifiez le quota commun avant d’ajouter une tâche |
+| [2. Onze assistants en parallèle](#2-the-11-fork-70-minute-quota-burn) | Consommation de 11 % à au moins 89 % en 70 minutes environ | Utilisent-ils tous le même modèle ? | Vérifiez le quota commun avant d’ajouter une tâche |
 | [3. Attente d’une autorisation](#safety-theater) | 70 des 76 tâches prêtes indiquaient « demander d’abord » | Lesquelles avaient été approuvées ? | Suivez une tâche approuvée dans le journal |
 | [4. Consignes oubliées](#4-why-prompt-nagging-scores-03-without-hooks) | Règle absente des trois essais | Le résultat respecte-t-il la consigne ? | Refaites un petit test avec un rappel écrit |
 | [5. Une commande reste bloquée](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | Cinq essais sans réponse | Le programme attend-il une entrée ? | Fermez l’entrée si elle est inutile |
@@ -64,10 +64,10 @@ Un processus silencieux et un décompte erroné exigent des contrôles différen
 
 Même une réponse brève peut coûter cher si chaque requête reprend toute la conversation. Vérifiez le volume de texte que l’agent renvoie au modèle. Le journal le mesure en petites unités appelées jetons, ou « tokens ».
 
-J’ai épuisé le quota de trois abonnements, même après avoir confié les tâches courantes à un modèle moins cher. Les conversations enregistrées m’ont permis de comparer le volume de texte envoyé à la longueur des réponses. J’ai exclu les entrées que le service réutilisait depuis sa mémoire cache.
+J’ai épuisé le crédit de trois abonnements, même après avoir confié les tâches courantes à un modèle moins cher. En septembre 2026, j’ai repris les conversations enregistrées. Quelle quantité de texte avais-je envoyée pour chaque réponse courte ? J’ai exclu les données que le service réutilisait depuis son cache.
 
 - Une conversation de **623 échanges** sur plusieurs jours a consommé **153,1 millions** de nouveaux tokens en entrée, soit **245 753 par échange** en moyenne. Pour chaque token en sortie, j’en avais envoyé 408.
-- Un relevé hebdomadaire distinct couvre les 244 réponses de l’assistant qui répartissait le travail. La moyenne atteint **102 817** nouveaux tokens par échange (25 087 256 divisés par 244). Les réponses de moins de 300 tokens représentaient 79 % des échanges et 69 % des entrées. Une réponse de 121 tokens a demandé environ 38 000 tokens en entrée.
+- Un relevé distinct en cours de semaine couvre 244 échanges avec l’assistant qui répartissait le travail. La moyenne atteint **102 817** nouveaux tokens par échange (25 087 256 divisés par 244). Les réponses de moins de 300 tokens représentaient 79 % des échanges et 69 % des entrées. Une réponse de 121 tokens a demandé environ 38 000 tokens en entrée.
 - Pour les courtes conversations portant sur une seule tâche, la moyenne allait de **6 217 à 25 377** nouveaux tokens par échange. La moyenne la plus basse représentait environ un seizième de la moyenne hebdomadaire et un quarantième de celle de la conversation la plus longue.
 
 #### Comparez les entrées de deux réponses courtes { #resends }
@@ -101,15 +101,15 @@ ORDER BY fresh_input_tokens DESC;
 
 Passer de `max` à `high` pour réduire l’effort de raisonnement a peu changé le résultat. En 285 échanges et 4,81 millions de nouveaux tokens en entrée, le compteur hebdomadaire est passé de 66 % à 74 %. Cela représente environ **600 000 tokens par point de pourcentage sur cette période**. Le raisonnement expliquait 6 % à 25 % de la consommation. Certaines demandes renvoyaient plus de 100 000 tokens d’historique.
 
-Pour les tâches courtes, j’ai conservé le réglage élevé. J’ai configuré une pause dès que la conversation atteignait 120 échanges ou 6 millions de nouveaux tokens en entrée. Je gardais une courte note avant de reprendre dans une nouvelle conversation. Un simple rappel écrit avait peu d’effet. Ces seuils correspondaient à mes abonnements.
+Pour les tâches courtes, j’ai gardé le réglage élevé. Pour les longues conversations, j’ai configuré une pause dès que j’atteignais 120 échanges ou 6 millions de nouveaux tokens en entrée. Je notais où j’en étais avant de commencer une nouvelle conversation. Un simple rappel écrit passait facilement inaperçu. Ces seuils correspondaient à ma charge de travail et à mes abonnements de l’époque.
 
 ---
 
 ### 2. Onze assistants se partagent le même quota { #2-the-11-fork-70-minute-quota-burn }
 
-Je posais peu de questions, mais le service refusait déjà mes demandes en milieu de matinée. J’ai vérifié quels assistants travaillaient en même temps et le modèle choisi pour chacun.
+Un matin, j’avais à peine posé quelques questions que le service refusait déjà mes demandes. J’ai vérifié combien d’assistants utilisaient le même quota en parallèle. Les relevés ci-dessous proviennent de sessions distinctes.
 
-- Onze assistants utilisaient par défaut le même modèle coûteux que l’assistant qui distribuait les tâches. En 70 minutes, la part consommée du quota de cinq heures est passée de **11 % à 89 %**.
+- En novembre 2026, onze assistants utilisaient par défaut le même modèle coûteux que l’assistant qui répartissait le travail. En 70 minutes environ, la part consommée du quota de cinq heures est passée de **11 % à au moins 89 %**.
 - Un autre matin, l’assistant principal, deux auxiliaires et les assistants chargés du contrôle utilisaient ce modèle. En 50 minutes, la consommation est passée de 5 % à 72 %.
 - Avec neuf assistants, elle est passée de 12 % à 98 % en 20 minutes. Le compteur avait quinze minutes de retard.
 
@@ -119,7 +119,7 @@ J’ai pris l’habitude de vérifier l’heure du dernier relevé avant de rép
 
 ### 3. Pourquoi une tâche reste-t-elle en attente ? { #safety-theater }
 
-Le programme qui distribuait mes tâches s’est arrêté trois fois. Quatre réglages méritaient un examen. Le premier bloquait l’accès au réseau. Le deuxième limitait le travail à six tâches par jour. Le troisième autorisait uniquement la préparation. Le dernier demandait une autorisation avant de commencer.
+En novembre 2026, le programme qui répartissait mes tâches s’est arrêté trois fois. Quatre réglages pouvaient empêcher une tâche de démarrer. Le premier bloquait l’accès au réseau. Le deuxième limitait le travail à six tâches par jour. Le troisième n’autorisait que la préparation. Le quatrième demandait une autorisation avant de commencer.
 
 À un moment donné, **70 des 76 tâches marquées « prêtes » portaient aussi la mention « demander d’abord ».** Combien de ces 70 tâches avais-je approuvées ? La liste ne le dit pas. Certaines exigeaient bien une autorisation. Pour savoir lesquelles j’avais approuvées et lesquelles ont fini par démarrer, il faut retrouver les autorisations et l’historique de chaque tâche.
 

@@ -52,7 +52,7 @@ Een stil proces vraagt een andere controle dan een foute telling. Bedenk eerst w
 | Wat liep er fout? | Wat zag ik? | Wat kijk je na? | Eerste stap |
 |---|---|---|---|
 | [1. Steeds hetzelfde gesprek](#1-the-1531m-token-context-resending-trap) | 408 ingevoerde teksteenheden per eenheid antwoord | Hoeveel oude tekst stuur je telkens mee? | Herhaal de taak met een korte notitie |
-| [2. Elf assistenten tegelijk](#2-the-11-fork-70-minute-quota-burn) | Verbruik van 11% naar 89% in 70 minuten | Gebruiken ze allemaal hetzelfde model? | Kijk eerst na hoeveel tegoed er nog is |
+| [2. Elf assistenten tegelijk](#2-the-11-fork-70-minute-quota-burn) | Verbruik van 11% naar minstens 89% in ongeveer 70 minuten | Gebruiken ze allemaal hetzelfde model? | Kijk eerst na hoeveel tegoed er nog is |
 | [3. Wachten op toestemming](#safety-theater) | Bij 70 van de 76 taken die klaarstonden, stond ook ‘eerst vragen’ | Welke taken waren goedgekeurd? | Volg één goedgekeurde taak in het logboek |
 | [4. Vergeten afspraken](#4-why-prompt-nagging-scores-03-without-hooks) | De nieuwe regel verdween in alle drie de proeven | Staat de afspraak nog in het resultaat? | Herhaal een korte taak met een geschreven herinnering |
 | [5. Een opdracht blijft hangen](#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races) | Vijf keer geen antwoord | Wacht het programma op invoer? | Sluit de invoer als die overbodig is |
@@ -65,10 +65,10 @@ Een stil proces vraagt een andere controle dan een foute telling. Bedenk eerst w
 
 Ook een kort antwoord kan veel van je tegoed kosten als de agent telkens het hele gesprek meestuurt. Kijk hoeveel tekst hij opnieuw naar het model stuurt. Het logboek drukt die hoeveelheid uit in kleine stukjes tekst, de tokens.
 
-Mijn tegoed raakte bij drie abonnementen op, ook nadat ik eenvoudige taken aan een goedkoper model had gegeven. In de bewaarde gesprekken kon ik nakijken hoeveel tekst er voor elk kort antwoord vertrok. Tekst die de dienst uit zijn tijdelijke geheugen hergebruikte, telde ik niet mee.
+Ook nadat ik eenvoudige taken aan een goedkoper model had gegeven, raakte het tegoed van drie abonnementen op. In september 2026 bekeek ik de bewaarde gesprekken opnieuw. Hoeveel tekst stuurde ik mee voor elk kort antwoord? Tekst die de dienst uit zijn tijdelijke geheugen haalde, telde ik niet mee.
 
 - Eén gesprek liep over verschillende dagen. Voor **623 antwoorden** stuurde ik **153,1 miljoen** nieuwe tokens mee, gemiddeld **245.753 per antwoord**. Voor elke token in het antwoord had ik er 408 verstuurd.
-- In een afzonderlijke weektelling gaf de assistent die het werk verdeelde 244 antwoorden. Per antwoord ontving hij gemiddeld **102.817** nieuwe tokens (25.087.256 gedeeld door 244). Antwoorden van minder dan 300 tokens maakten 79% van de antwoorden uit en vergden 69% van de invoer. Eén antwoord van 121 tokens vergde ongeveer 38.000 tokens invoer.
+- In een aparte telling in de loop van de week kwam de assistent die het werk verdeelde aan 244 antwoorden. Per antwoord ontving hij gemiddeld **102.817** nieuwe tokens (25.087.256 gedeeld door 244). Antwoorden van minder dan 300 tokens maakten 79% van de antwoorden uit en vergden 69% van de invoer. Eén antwoord van 121 tokens vergde ongeveer 38.000 tokens invoer.
 - In korte gesprekken over één taak lag het gemiddelde tussen **6.217 en 25.377** nieuwe tokens per antwoord. Het laagste gemiddelde was ongeveer een zestiende van het weekgemiddelde en een veertigste van dat van het langste gesprek.
 
 #### Vergelijk de invoer voor twee korte antwoorden { #resends }
@@ -102,15 +102,15 @@ ORDER BY fresh_input_tokens DESC;
 
 Minder rekenwerk vragen (`high` in plaats van `max`) veranderde weinig. Na 285 antwoorden en 4,81 miljoen nieuwe tokens invoer stond de weekmeter op 74% in plaats van 66%. Dat komt voor die periode neer op ongeveer **600.000 tokens per procentpunt**. De berekeningen van het model namen 6% tot 25% van het verbruik in beslag. Soms ging er telkens voor meer dan 100.000 tokens aan gespreksgeschiedenis mee.
 
-Voor korte taken behield ik de hogere instelling. Lange gesprekken liet ik automatisch onderbreken na 120 antwoorden of 6 miljoen nieuwe tokens invoer, zodra een van beide grenzen bereikt was. Ik bewaarde een korte stand van zaken en begon een nieuw gesprek. Een herinnering in de tekst alleen hielp te weinig. Die grenzen pasten bij mijn abonnementen.
+Voor korte taken behield ik de hogere instelling. Bij lange gesprekken liet ik het programma pauzeren na 120 antwoorden of 6 miljoen nieuwe tokens invoer, zodra een van beide grenzen bereikt was. Ik noteerde kort waar ik stond en begon een nieuw gesprek. Een geschreven herinnering werd al eens overgeslagen. Die grenzen koos ik voor het werk en de abonnementen die ik toen had.
 
 ---
 
 ### 2. Hoe elf assistenten hetzelfde tegoed gebruikten { #2-the-11-fork-70-minute-quota-burn }
 
-Ik had zelf weinig gevraagd. Toch kon ik halverwege de voormiddag al geen nieuwe vraag meer stellen. Ik keek na welke assistenten tegelijk werkten en welk model ze gebruikten.
+Op een ochtend had ik zelf nog maar weinig gevraagd en toch kon ik al geen nieuwe vraag meer stellen. Ik keek ook na hoeveel assistenten tegelijk van hetzelfde tegoed gebruikmaakten. De metingen hieronder komen uit verschillende sessies.
 
-- Elf assistenten gebruikten automatisch hetzelfde dure model als de assistent die de taken verdeelde. In 70 minuten steeg het verbruik van **11% naar 89%** van het tegoed voor vijf uur.
+- In november 2026 gebruikten elf assistenten automatisch hetzelfde dure model als de assistent die het werk verdeelde. In ongeveer 70 minuten steeg het verbruik van **11% naar minstens 89%** van het tegoed voor vijf uur.
 - Op een andere ochtend gebruikten de hoofdassistent, twee helpers en de beoordelaars dat model. Het verbruik steeg van 5% naar 72% in 50 minuten.
 - Met negen helpers steeg het verbruik van 12% naar 98% in 20 minuten. De meter liep een kwartier achter.
 
@@ -120,7 +120,7 @@ Voor ik werk verdeelde, keek ik voortaan wanneer het verbruik voor het laatst ge
 
 ### 3. Waarom blijft een taak in de wachtrij staan? { #safety-theater }
 
-Het programma dat mijn taken verdeelde, viel drie keer stil. Vier instellingen kwamen in aanmerking. Eén sloot de netwerkverbinding af. Een tweede liet zes taken per dag toe. Een derde liet het programma alleen voorbereidend werk doen. Een vierde vroeg toestemming voor de start.
+In november 2026 viel het programma dat mijn taken verdeelde drie keer stil. Vier instellingen konden een taak tegenhouden. Eén blokkeerde de netwerktoegang. Een tweede liet zes taken per dag toe. Een derde liet het programma alleen voorbereidend werk doen. Een vierde vroeg eerst toestemming.
 
 Bij **70 van de 76 taken met het label ‘klaar’ stond ook ‘eerst vragen’.** Voor hoeveel van die 70 had ik al toestemming gegeven? Dat kan je uit die ene momentopname niet afleiden. Sommige taken hadden echt toestemming nodig. Om te achterhalen wat ik goedkeurde en wat er uiteindelijk gebeurde, heb je de goedkeuringen en de geschiedenis van elke taak nodig.
 

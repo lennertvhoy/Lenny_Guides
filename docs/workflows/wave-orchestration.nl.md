@@ -14,12 +14,12 @@ Voor ontwikkelaars die minstens twee agents met artificiële intelligentie (AI) 
 
 ## Probleem
 
-Ongestructureerde parallelle delegatie verbrandt vaste abonnementen en levert onverifieerbare diffs op via vier concrete faalwijzen die met ruwe metingen gedocumenteerd zijn in [Zeven echte faalwijzen van AI-agents](../prompts/agent-failure-modes.md):
+Mijn tegoed raakte op twee manieren op. De ene keer liep één gesprek dagenlang door. De andere keer werkten meerdere assistenten tegelijk. Kijk welke taken tegelijk liepen en hoeveel tekst er per vraag vertrok. Deze voorbeelden komen uit [zeven voorvallen die ik onderzocht](../prompts/agent-failure-modes.md).
 
-- **Overerving van topmodellen:** Subagents die het topmodel van een hoofdsessie erven, vermenigvuldigen het verbruik van het rollende 5-uursvenster lineair ([Faalwijze #2](../prompts/agent-failure-modes.md#2-the-11-fork-70-minute-quota-burn)).
-- **Herhaald contextversturen in lange draden:** Onbegrensde coördinatorchats sturen elke beurt 100k+ tokens opnieuw (`408:1` invoer-uitvoerverhouding) tot het weekquotum instort ([Faalwijze #1](../prompts/agent-failure-modes.md#1-the-1531m-token-context-resending-trap)).
-- **Open-stdin subproces-hangs:** Headless **CLI**-aanroepen (command-line interface) blijven eindeloos wachten op **EOF** (end of file) tenzij `< /dev/null` meegegeven wordt ([Faalwijze #5](../prompts/agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)).
-- **Verborgen MCP-schemabloat en foute totalen:** Overbodige **MCP**-schema's (Model Context Protocol, een standaard om AI-modellen aan externe tools te koppelen) toevoegen kost ~20% extra invoertokens per aanroep, en bulkworkers tellen hun eigen totalen fout op ([Faalwijzen #6 en #7](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total)).
+- **Gedeeld tegoed.** Tijdens één sessie in november 2026 gebruikten elf assistenten automatisch hetzelfde model. In ongeveer 70 minuten steeg het verbruik van 11% naar minstens 89% van het tegoed voor vijf uur. [Faalwijze #2](../prompts/agent-failure-modes.md#2-the-11-fork-70-minute-quota-burn)
+- **Lange gesprekken.** Een token is een stukje tekst. In één gesprek over verschillende dagen vergeleek ik de invoer met de antwoorden. Over de 623 antwoorden samen telde ik 408 nieuwe tokens invoer per token uitvoer. Die verhouding geldt voor dat hele gesprek. [Faalwijze #1](../prompts/agent-failure-modes.md#1-the-1531m-token-context-resending-trap)
+- **Een programma dat op invoer wacht.** Zolang een ander programma de verbinding openhoudt, kan de lezer op meer invoer blijven wachten. Heeft het commando geen invoer nodig, geef het dan met `< /dev/null` een lege invoerbron. [Faalwijze #5](../prompts/agent-failure-modes.md#5-open-stdin-subprocess-hangs-plus-two-silent-climcp-races)
+- **Hulpmiddelen en tellingen.** Via het Model Context Protocol (MCP) kan een agent nagaan welke hulpmiddelen hij kan gebruiken. Voor één zoekopdracht behield ik drie hulpmiddelen en liet ik de beschrijving van 56 andere weg. Per vraag had ik 19,6% minder invoer nodig. Bij een andere taak gaf de assistent 31 bestanden het juiste label, maar klopten de totalen niet. Tel de rijen zelf na. [Faalwijzen #6 en #7](../prompts/agent-failure-modes.md#6-workers-that-label-3131-right-but-miscount-total)
 
 ## Voor je opschaalt: vier uitvoeringsvormen
 
@@ -35,7 +35,7 @@ De meeste codingtaken hebben **geen** parallelle panes nodig. Een **`git worktre
 | **Parallelle pane + Git worktree** | Twee of meer onafhankelijke features, refactors of fixes die tegelijk moeten bouwen en testen zonder op één werkmap te botsen. | Geef elke pane een eigen `git worktree`-map en niet-overlappend bestandseigenaarschap, vergrendel gedeelde interfaces eerst en merge terug in één samenvoegingsrun. |
 | **Verse sessie zonder geschiedenis** | Na twee mislukte fixpogingen, rond beurt 100 of telkens wanneer je een onbevooroordeelde code- of lezersreview nodig hebt. | Geef de nieuwe sessie alleen waarheid op schijf (`<=6 KB` overdracht, ruwe foutlog of ruwe `git diff`) zodat oude gokken haar niet sturen. |
 
-**Menselijke resets (~100 beurten) afstemmen op automatische limieten (120 beurten):** Interactieve menselijke sessies werken best wanneer je proactief een compacte overdracht schrijft en rond **~100 beurten** opnieuw begint (of sneller na twee mislukte fixpogingen), voordat dode sporen de prompt vervuilen. Onbemande coördinatorlussen hanteren een harde mechanische grens op **120 beurten** (of **6M verse invoertokens**) zodat geautomatiseerde runs nooit stilzwijgend uitlopen in een tokenbrand van 600 beurten.
+**Wanneer begin je een nieuw gesprek?** Rond de 100 antwoorden kan je kort noteren wat je in het volgende gesprek nodig hebt. Na twee mislukte pogingen kan het al vroeger zinvol zijn. In september 2026 liet ik het programma bij onbewaakte taken pauzeren na 120 antwoorden of 6 miljoen nieuwe tokens invoer, zodra een van beide grenzen bereikt was. Kies je eigen grenzen op basis van het verbruik en de kwaliteit van het werk.
 
 ## Wat in de praktijk werkt
 
@@ -65,7 +65,7 @@ Dit sluit aan bij de vier rekenbanen in [Lokale vs. cloud-routing](../local-ai/l
 | :--- | :--- | :--- |
 | **1. Deterministische scripts** | Inventarissen, bestandsveegacties, tellen, sorteren, regex, YAML/JSON-checks, lokaal zoeken | Nul LLM-tokens. Bereken tellingen en totalen altijd in code na het labelen door de worker. |
 | **2. Lokale GPU-inferentie** | Lokale spraaksynthese, **OCR** (optische tekenherkenning), offline of privacygevoelige concepten via **Ollama** of **`llama.cpp`** (lokale open-weight LLM-runners) | Houdt afgeschermde data weg van cloud-API's en houdt concepten draaiend bij een cloud-quotastop op 90%. |
-| **3. Goedkope bulkworker** | Classificatie, logtriage, mechanische refactors, standaardconcepten | Sluit stdin (`< /dev/null`), strip overbodige MCP-schema's (`-20%` invoertokens), geef alleen namen/paden door, nooit geheimen of **PII** (persoonsgegevens). |
+| **3. Goedkope bulkworker** | Classificatie, logtriage, mechanische refactors, standaardconcepten | Sluit stdin (`< /dev/null`), strip overbodige MCP-schema's (bij de zoekopdracht daalde de invoer met 19,6%), geef alleen namen/paden door, nooit geheimen of **PII** (persoonsgegevens). |
 | **4. Topmodel** | Architectuur, oorzakelijk debuggen, UI-afwerking, didactisch ontwerp | Houd hoge redeneerkracht ingeschakeld; begrens sessielengte mechanisch in plaats van redeneerdiepte te verlagen. |
 
 **Verificatiefase (onafhankelijke verifier):** Sluit niet-triviaal werk uit Banen 3 en 4 af met een aparte verifiercontext die enkel diffs, artefacten en echte exitcodes leest, nooit de samenvatting van de bouwer.
@@ -74,8 +74,8 @@ Dit sluit aan bij de vier rekenbanen in [Lokale vs. cloud-routing](../local-ai/l
 
 - **Eén manifest voor model-ID's:** Modelnamen hardcoderen over scripts heen geeft stille fouten zodra providers een model hernoemen of uitfaseren. Bewaar `workers.model`, `verifier.model` en inspanningsniveaus in één gedeeld YAML-manifest en voeg een lintcheck toe die faalt als een script een modelstring hardcodeert.
 - **Versheid van quotameters op twee tijdstippen:** Bereken veroudering vanaf het **oudste** van het externe ophaaltijdstip en het lokale bijwerktijdstip zodat een tikkende lokale heartbeat nooit een dode externe ophaling maskeert. Metingen ouder dan 30 minuten of voorbij het resetmoment melden `STALE`/`unknown`, nooit `0%`.
-- **Harde drempels op 60% / 70% / 90%:** Speculatieve multi-pane fan-outs pauzeren vroeg bij `>= 60%`, algemene backlog schuift op `>= 70%` naar de band Krap (zie [Wachtrijplanning en quotabanden](queue-scheduling-and-anti-stall.md#quota-bands)), en bij `>= 90%` van elk rollend venster **stop** je alle nieuwe forks, laat je lopende workers proper afronden en val je terug op deterministische scripts en lokale inferentie.
-- **Mechanische grens op contextgrootte:** Pauzeer elke coördinator die **120 beurten of 6M verse invoertokens** kruist, schrijf een overdrachtsbestand en start proper opnieuw.
+- **Voorbeeld van drempels.** Stel extra werk uit zodra 60% van het tegoed op is. Geef vanaf 70% voorrang aan dringende taken. Start vanaf 90% geen nieuwe taken meer. Laat de lopende taken afwerken. Scripts en lokale modellen kan je blijven gebruiken. Lees [hoe ik het verbruik indeelde](queue-scheduling-and-anti-stall.md#quota-bands).
+- **Een nieuw gesprek.** Noteer bij de pauze het doel, het laatste resultaat dat je zelf hebt gecontroleerd en de volgende controle.
 
 ### Zeven herbruikbare multi-agent workflowpatronen
 
