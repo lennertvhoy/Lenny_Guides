@@ -1,0 +1,12 @@
+id: clm-lg-002
+statement: Troubleshooting entries in diagnostics.yml drive generated EN/NL/FR lookup
+  pages deterministically.
+kind: invariant
+transferability: general
+reliability: ast_verified
+source_refs:
+- path: scripts/gen_diagnostics.py
+  selector: functions
+  sha256: e441cfa8c5a4e460d2ae91dbb045b40ef7890b59da6f7bf3a57ef87f4810c66b
+last_verified: '2027-01-01'
+adr_ref: docs/adr/0001-two-tier-docs.yaml

@@ -1,0 +1,25 @@
+id: lg-diagnostics
+title: Diagnostic Lookup
+quadrant: howto
+audience: cold_student
+prerequisites:
+- lg-workflows
+canonical_terms:
+- term: symptom table
+  aliases_banned:
+  - faq wall
+claim_ids: &id001
+- clm-lg-002
+learning_objective: Jump directly from an observed failure symptom to the first verifying
+  test.
+page_path: ../diagnostics/
+visual_plan:
+  engine: graphviz
+  purpose: Show Diagnostic Lookup
+  must_represent_claims: *id001
+assessment_probes:
+- q: What role does Diagnostic Lookup serve in this site?
+  expected_concept_edge:
+  - lg_diagnostics
+  - supports
+  - cold_reader

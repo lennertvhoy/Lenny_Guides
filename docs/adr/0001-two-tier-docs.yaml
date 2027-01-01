@@ -1,0 +1,11 @@
+id: 0001-two-tier-docs
+date: '2027-01-01'
+decision: Keep narrative guides and NL/FR translations separate from the machine-generated
+  Tier-1 Reference table.
+rejected_alternative: Re-translating full chapters whenever a config value or anchor
+  hash updates.
+failure_prevented: Translation drift and unnecessary narrative churn.
+transferable: true
+affects_claims:
+- clm-lg-001
+- clm-lg-002

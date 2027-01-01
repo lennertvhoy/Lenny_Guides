@@ -1,0 +1,12 @@
+id: clm-lg-001
+statement: Lenny Guides builds from mkdocs.yml with Material theme, local search,
+  and EN/NL/FR i18n support.
+kind: fact
+transferability: general
+reliability: ast_verified
+source_refs:
+- path: mkdocs.yml
+  selector: site_name|site_url
+  sha256: 63eda58e6f3c543ba4ef4f93f929ad45cf733f30a7b89fc3aa6432691426bd88
+last_verified: '2027-01-01'
+adr_ref: docs/adr/0001-two-tier-docs.yaml

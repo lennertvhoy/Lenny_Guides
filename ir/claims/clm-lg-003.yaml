@@ -1,0 +1,11 @@
+id: clm-lg-003
+statement: Every interactive lab includes a mutation or model verification suite alongside
+  the browser UI.
+kind: invariant
+transferability: general
+reliability: ast_verified
+source_refs:
+- path: scripts/test_fsrs_mutation_labs.py
+  selector: functions
+  sha256: 5ed43beb8478ab366da9827a350a34e8b38878bb588ede2153cabf94b5797078
+last_verified: '2027-01-01'

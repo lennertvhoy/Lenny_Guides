@@ -1,0 +1,25 @@
+id: lg-labs
+title: Interactive Verification Labs
+quadrant: tutorial
+audience: cold_student
+prerequisites:
+- lg-workflows
+canonical_terms:
+- term: mutation test
+  aliases_banned:
+  - fake quiz
+claim_ids: &id001
+- clm-lg-003
+learning_objective: Prove whether a test suite catches deliberate faults in a sandboxed
+  model.
+page_path: ../interactive/
+visual_plan:
+  engine: graphviz
+  purpose: Show Interactive Verification Labs
+  must_represent_claims: *id001
+assessment_probes:
+- q: What role does Interactive Verification Labs serve in this site?
+  expected_concept_edge:
+  - lg_labs
+  - supports
+  - cold_reader

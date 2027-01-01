@@ -1,0 +1,27 @@
+id: lg-reference
+title: Tier-1 Reference & Provenance
+quadrant: reference
+audience: cold_student
+prerequisites:
+- lg-diagnostics
+canonical_terms:
+- term: selector hash
+  aliases_banned:
+  - manual changelog
+claim_ids: &id001
+- clm-lg-001
+- clm-lg-002
+- clm-lg-003
+learning_objective: Verify exact source bindings behind generated diagnostics and
+  site metadata.
+page_path: ./
+visual_plan:
+  engine: graphviz
+  purpose: Show Tier-1 Reference & Provenance
+  must_represent_claims: *id001
+assessment_probes:
+- q: What role does Tier-1 Reference & Provenance serve in this site?
+  expected_concept_edge:
+  - lg_reference
+  - supports
+  - cold_reader

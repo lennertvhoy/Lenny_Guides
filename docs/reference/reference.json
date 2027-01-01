@@ -1,0 +1,88 @@
+{
+  "schema": "pedc-tier1-reference/v1",
+  "site_title": "Lenny Guides",
+  "built_at_utc": "2027-01-01 02:33 UTC",
+  "quadrant": "reference",
+  "tier": 1,
+  "llm_prose": false,
+  "counts": {
+    "claims": 3,
+    "general_claims": 3,
+    "local_glue_claims": 0,
+    "concepts": 4,
+    "adrs": 1,
+    "stale_claims": 0,
+    "tier2_rebuild_count": 0
+  },
+  "ordered_concepts": [
+    "lg-workflows",
+    "lg-diagnostics",
+    "lg-labs",
+    "lg-reference"
+  ],
+  "dag_cycles": [],
+  "missing_prerequisites": [],
+  "claims": [
+    {
+      "id": "clm-lg-001",
+      "statement": "Lenny Guides builds from mkdocs.yml with Material theme, local search, and EN/NL/FR i18n support.",
+      "kind": "fact",
+      "transferability": "general",
+      "reliability": "ast_verified",
+      "source_refs": [
+        {
+          "path": "mkdocs.yml",
+          "selector": "site_name|site_url",
+          "sha256": "63eda58e6f3c543ba4ef4f93f929ad45cf733f30a7b89fc3aa6432691426bd88"
+        }
+      ],
+      "adr_ref": "docs/adr/0001-two-tier-docs.yaml",
+      "last_verified": "2027-01-01",
+      "status": "fresh"
+    },
+    {
+      "id": "clm-lg-002",
+      "statement": "Troubleshooting entries in diagnostics.yml drive generated EN/NL/FR lookup pages deterministically.",
+      "kind": "invariant",
+      "transferability": "general",
+      "reliability": "ast_verified",
+      "source_refs": [
+        {
+          "path": "scripts/gen_diagnostics.py",
+          "selector": "functions",
+          "sha256": "e441cfa8c5a4e460d2ae91dbb045b40ef7890b59da6f7bf3a57ef87f4810c66b"
+        }
+      ],
+      "adr_ref": "docs/adr/0001-two-tier-docs.yaml",
+      "last_verified": "2027-01-01",
+      "status": "fresh"
+    },
+    {
+      "id": "clm-lg-003",
+      "statement": "Every interactive lab includes a mutation or model verification suite alongside the browser UI.",
+      "kind": "invariant",
+      "transferability": "general",
+      "reliability": "ast_verified",
+      "source_refs": [
+        {
+          "path": "scripts/test_fsrs_mutation_labs.py",
+          "selector": "functions",
+          "sha256": "5ed43beb8478ab366da9827a350a34e8b38878bb588ede2153cabf94b5797078"
+        }
+      ],
+      "last_verified": "2027-01-01",
+      "status": "fresh"
+    }
+  ],
+  "adrs": [
+    {
+      "id": "0001-two-tier-docs",
+      "decision": "Keep narrative guides and NL/FR translations separate from the machine-generated Tier-1 Reference table.",
+      "rejected_alternative": "Re-translating full chapters whenever a config value or anchor hash updates.",
+      "failure_prevented": "Translation drift and unnecessary narrative churn.",
+      "transferable": true,
+      "date": "2027-01-01"
+    }
+  ],
+  "taste_constraints_count": 3
+}

@@ -1,0 +1,24 @@
+id: lg-workflows
+title: AI Workflow Guides
+quadrant: explanation
+audience: cold_student
+prerequisites: []
+canonical_terms:
+- term: project state
+  aliases_banned:
+  - chat memory dump
+claim_ids: &id001
+- clm-lg-001
+learning_objective: Keep project context and rules durable outside ephemeral chat
+  history.
+page_path: ../workflows/projectstate/
+visual_plan:
+  engine: graphviz
+  purpose: Show AI Workflow Guides
+  must_represent_claims: *id001
+assessment_probes:
+- q: What role does AI Workflow Guides serve in this site?
+  expected_concept_edge:
+  - lg_workflows
+  - supports
+  - cold_reader
