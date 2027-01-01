@@ -45,7 +45,7 @@ How do you know when you can trust an AI answer? It helps to decide what you’d
 
 - [What the hidden tests caught](https://lennertvhoy.github.io/field-notes/harness-benchmark/)
 - [Seven failures I measured](prompts/agent-failure-modes.md)
-- [Handbook for supervising coding agents](https://lennertvhoy.github.io/governing-ai-agents/)
+- [Handbook for supervising coding agents](https://lennertvhoy.github.io/governing-ai-agents/) — start with [Chapter 9: what stays human when AI writes the code](https://lennertvhoy.github.io/governing-ai-agents/#ch9) or the [Chapter 10 starter guide](https://lennertvhoy.github.io/governing-ai-agents/#ch10)
 
 </div>
 

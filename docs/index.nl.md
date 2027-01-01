@@ -45,7 +45,7 @@ Wanneer kun je op een antwoord van AI vertrouwen? Bedenk eerst wat er volgens jo
 
 - [Wat de verborgen tests aan het licht brachten](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]`
 - [Zeven fouten uit de praktijk](prompts/agent-failure-modes.md)
-- [Handboek voor wie AI-agents aanstuurt](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
+- [Handboek voor wie AI-agents aanstuurt](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` — begin bij [hoofdstuk 9: wat menselijk blijft als AI code schrijft](https://lennertvhoy.github.io/governing-ai-agents/#ch9) `[EN]` of bij het [eenvoudige stappenplan in hoofdstuk 10](https://lennertvhoy.github.io/governing-ai-agents/#ch10) `[EN]`
 
 </div>
 

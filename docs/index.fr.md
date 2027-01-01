@@ -45,7 +45,7 @@ Quand peut-on se fier à une réponse de l’IA ? Avant de la lire, demandez-vou
 
 - [Ce que les tests cachés ont révélé](https://lennertvhoy.github.io/field-notes/harness-benchmark/) `[EN]`
 - [Sept incidents mesurés](prompts/agent-failure-modes.md)
-- [Guide de supervision des agents de programmation](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]`
+- [Guide de supervision des agents de programmation](https://lennertvhoy.github.io/governing-ai-agents/) `[EN]` — commencez par le [chapitre 9 : ce qui reste humain quand l’IA écrit le code](https://lennertvhoy.github.io/governing-ai-agents/#ch9) `[EN]` ou le [guide simple du chapitre 10](https://lennertvhoy.github.io/governing-ai-agents/#ch10) `[EN]`
 
 </div>
 
